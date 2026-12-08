@@ -1,0 +1,10 @@
+# Netlify, Next.js'i bu ayarla derler; Next.js çalışma zamanı (OpenNext) otomatik eklenir.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
