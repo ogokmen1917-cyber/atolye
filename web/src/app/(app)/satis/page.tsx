@@ -1,18 +1,15 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { FolderOpen, Phone, Plus, Search, Users } from "lucide-react";
-import { ASAMALAR, ASAMA_AD, TESLIM_AD, aciliyet, baslik, kalanGun, siradaki, type Is } from "@/lib/satis";
+import { FolderOpen, Phone, Plus, Search } from "lucide-react";
+import { SatisSekme } from "@/components/satis-sekme";
+import { ASAMALAR, ASAMA_AD, HAP, TESLIM_AD, aciliyet, baslik, bugunTr, kalanGun, katRenk, siradaki, type Is } from "@/lib/satis";
 import { hepsi } from "@/lib/supabase/hepsi";
 import { sunucuSb } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Satış · AtOlye 2.0" };
 
-type Arama = Promise<{ kayit?: string; uyari?: string; asama?: string; q?: string; gecikti?: string; kat?: string }>;
-// Kategori renkleri: durum renkleriyle (kırmızı, sarı, yeşil) karışmasın diye mavi, lila ve kum.
-const KAT: Record<string, string> = { "OPET Kurumsal Kimlik": "bg-[#CFE0F7]", "OPET Market": "bg-[#DCD5F5]", "Siemens": "bg-[#F0E4C8]" };
-const katRenk = (k: string | null) => KAT[k ?? ""] ?? "bg-[#E3E5E0]";
-const HAP = { gecikti: "bg-late text-white", yakin: "bg-warn text-foreground", normal: "bg-card text-muted-foreground border", kapanis: "bg-done text-white" };
+type Arama = Promise<{ kayit?: string; uyari?: string; asama?: string; q?: string; gecikti?: string; kat?: string; sor?: string }>;
 const adres = (p: Record<string, string | undefined>) => {
   const q = new URLSearchParams(Object.entries(p).filter(([, v]) => v) as [string, string][]).toString();
   return q ? "/satis?" + q : "/satis";
@@ -20,18 +17,21 @@ const adres = (p: Record<string, string | undefined>) => {
 
 // Sunucuda hazırlanır: veri, kullanıcının kendi oturumuyla (RLS altında) okunur.
 async function Liste({ sp }: { sp: Arama }) {
-  const { kayit, uyari, asama, q, gecikti, kat } = await sp;
+  const { kayit, uyari, asama, q, gecikti, kat, sor: sorSec } = await sp;
   const sb = await sunucuSb();
   const [tum, S] = await Promise.all([
     hepsi<Is>((s) => s.from("satis_liste").select("siparis_id,no,bayi,il,kategori,teslim,asama,termin,yetkili,telefon,survey_durum,montaj_randevu,kargo_no,hakedis_durum,parca_toplam,parca_hazir,parca_sevk").not("asama", "in", "(tamam,iptal)").order("termin", { ascending: true, nullsFirst: false }), sb),
     hepsi<{ id: number; sorumlu: { ad: string } | null }>((s) => s.from("siparis").select("id,sorumlu:kisi!siparis_sorumlu_id_fkey(ad)").not("sorumlu_id", "is", null).order("id"), sb),
   ]);
   const sorumlu = new Map(S.map((x) => [x.id, x.sorumlu?.ad ?? ""]));
-  const bugun = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Istanbul" });
+  const bugun = bugunTr();
   const ara = (q ?? "").trim().toLocaleLowerCase("tr");
   const eslesen = tum.filter((x) => !ara || [x.no, x.bayi, x.il, x.yetkili, x.kategori].join(" ").toLocaleLowerCase("tr").includes(ara));
   const geciken = eslesen.filter((x) => aciliyet(x, bugun) === "gecikti");
-  const L = (gecikti ? geciken : eslesen).filter((x) => (!asama || x.asama === asama) && (!kat || x.kategori === kat));
+  const kimde = (x: Is) => sorumlu.get(x.siparis_id) || "";
+  const L = (gecikti ? geciken : eslesen).filter((x) => (!asama || x.asama === asama) && (!kat || x.kategori === kat) && (!sorSec || (sorSec === "-" ? !kimde(x) : kimde(x) === sorSec)));
+  const kisiler = [...new Set(tum.map(kimde).filter(Boolean))].sort((a, b) => a.localeCompare(b, "tr"));
+  const atanmamis = tum.filter((x) => !kimde(x)).length;
   const katlar = [...new Set(tum.map((x) => x.kategori).filter(Boolean))] as string[];
   const say = (k: string) => eslesen.filter((x) => x.asama === k).length;
   const seritler: [string, string, number][] = [["", "Tümü", eslesen.length], ...ASAMALAR.map(([k, ad]) => [k, ad, say(k)] as [string, string, number])];
@@ -48,7 +48,7 @@ async function Liste({ sp }: { sp: Arama }) {
         {seritler.map(([k, ad, n], i) => {
           const acik = !gecikti && (asama ?? "") === k;
           return (
-            <Link key={k} href={adres({ asama: k, q, kat })} aria-current={acik ? "true" : undefined}
+            <Link key={k} href={adres({ asama: k, q, kat, sor: sorSec })} aria-current={acik ? "true" : undefined}
               className={cn(
                 "flex h-[68px] min-w-[104px] flex-1 shrink-0 flex-col justify-center bg-card px-5 text-sm hover:bg-accent",
                 i === 0 ? "rounded-l-xl" : "[clip-path:polygon(0_0,calc(100%-12px)_0,100%_50%,calc(100%-12px)_100%,0_100%,12px_50%)] -ml-2 pl-7",
@@ -70,9 +70,22 @@ async function Liste({ sp }: { sp: Arama }) {
           {geciken.length} Geciken{gecikti ? " · Kaldır" : ""}
         </Link>
         {ara ? <Link href={adres({ asama })} className="text-xs text-muted-foreground underline">Aramayı Temizle</Link> : null}
-        <div role="group" aria-label="Fiyat listesine göre süz" className="flex flex-wrap gap-1.5 md:ml-auto">
+        <div role="group" aria-label="Sorumluya ve fiyat listesine göre süz" className="flex flex-wrap gap-1.5 md:ml-auto">
+          {kisiler.map((k) => (
+            <Link key={k} href={adres({ asama, q, kat, sor: sorSec === k ? undefined : k })} aria-pressed={sorSec === k}
+              className={cn("inline-flex h-8 items-center rounded-full border bg-card px-3 text-xs font-medium", sorSec === k && "border-ink bg-ink text-white")}>
+              {baslik(k)} <span className={cn("ml-1.5 text-muted-foreground", sorSec === k && "text-white/70")}>{tum.filter((x) => kimde(x) === k).length}</span>
+            </Link>
+          ))}
+          {atanmamis ? (
+            <Link href={adres({ asama, q, kat, sor: sorSec === "-" ? undefined : "-" })} aria-pressed={sorSec === "-"}
+              className={cn("inline-flex h-8 items-center rounded-full border border-dashed bg-card px-3 text-xs font-medium", sorSec === "-" && "border-solid border-ink bg-ink text-white")}>
+              Atanmamış <span className={cn("ml-1.5 text-muted-foreground", sorSec === "-" && "text-white/70")}>{atanmamis}</span>
+            </Link>
+          ) : null}
+          <span className="mx-1 w-px self-stretch bg-border max-md:hidden" />
           {katlar.map((k) => (
-            <Link key={k} href={adres({ asama, q, kat: kat === k ? undefined : k })} aria-pressed={kat === k}
+            <Link key={k} href={adres({ asama, q, kat: kat === k ? undefined : k, sor: sorSec })} aria-pressed={kat === k}
               className={cn("inline-flex h-8 items-center rounded-full px-3 text-xs font-medium", katRenk(k), kat === k && "ring-2 ring-ink")}>
               {k}
             </Link>
@@ -146,15 +159,13 @@ async function AramaKutusu({ sp }: { sp: Arama }) {
 export default function Satis({ searchParams }: { searchParams: Arama }) {
   return (
     <>
+      <SatisSekme />
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-5xl font-semibold tracking-tight">Satış</h1>
           <p className="mt-1 text-sm text-muted-foreground">Devam eden işler ve her birinde sıradaki adım</p>
         </div>
         <div className="flex gap-2 max-sm:w-full">
-          <Link href="/musteri" className="inline-flex h-11 items-center gap-2 rounded-lg border bg-card px-4 text-sm font-medium hover:bg-accent max-sm:flex-1 max-sm:justify-center">
-            <Users className="size-4" aria-hidden /> Müşteriler
-          </Link>
           <Link href="/yeni" className="inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/85 max-sm:flex-1 max-sm:justify-center">
             <Plus className="size-4" aria-hidden /> Yeni Kayıt
           </Link>

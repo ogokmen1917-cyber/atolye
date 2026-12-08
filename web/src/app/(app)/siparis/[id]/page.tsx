@@ -1,0 +1,378 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { CalendarClock, Check, ChevronLeft, FileText, ImagePlus, PackageCheck, Pencil, Phone, Plus, Send, Upload, UserRoundPen } from "lucide-react";
+import { Islem, type Alan } from "@/components/islem";
+import { Yukle } from "@/components/yukle";
+import { cizimciAta, ekKalem, farkAc, farkKarar, hakedisIlerle, kargoKapat, musteriOnayKaydet, siparisOnayla, surveyAtla, surveyPlanla, surveyTamamla, yetkiliGuncelle } from "@/lib/islem";
+import { ADIM_SIRA, ASAMA_AD, HAKEDIS_AD, HAP, SURVEY_AD, TESLIM_AD, aciliyet, baslik, bugunTr, dosyaAdi, engel, kalanGun, katRenk, siradaki, tarih, type Is } from "@/lib/satis";
+import { KOVA } from "@/lib/supabase/config";
+import { benKimim, sunucuSb } from "@/lib/supabase/server";
+import { cn } from "@/lib/utils";
+
+type Siparis = Is & {
+  durum: string; onay_at: string | null; bayi_id: number; musteri: string | null; survey_tarih: string | null; survey_gerekli: boolean | null;
+  onay_kayitli: boolean | null; sevk_sayisi: number | null; montaj_ekip: string | null; montaj_foto: number | null; hakedis_tutar: number | null;
+};
+type Kalem = { kalem_id: number; kod: string | null; ad: string | null; tur: string; birim: string | null; miktar: number; parca_toplam: number | null; bekliyor: number; uretimde: number; hazir: number; sevk: number; teslim: number; su_an_bolum: string | null };
+type Dosya = { id: number; tip: string; yol: string; surum: number | null; at: string | null };
+type Fark = { id: number; aciklama: string | null; durum: string; acildi_at: string | null; karar_at: string | null; eski_surum: number; acan_id: number | null; karar_veren: number | null; kalem: { urun: { kod: string; ad: string } | null } | null };
+
+const KARGO = ["Yurtiçi", "Aras", "MNG", "Sürat", "PTT", "Diğer"].map((z) => [z, z] as [string, string]);
+const OLAY: Record<string, string> = {
+  aktarim: "1.x'ten aktarıldı", siparis_onay: "Sipariş onaylandı", musteri_onay: "Müşteri onayı kaydedildi", survey_planla: "Survey planlandı",
+  survey_tamam: "Survey tamamlandı", survey_atla: "Survey atlandı", sevk: "Sevk edildi", kargo_kapat: "Kargo kapatıldı", montaj_kapat: "Montaj kapatıldı",
+  fark_ac: "Fark kartı açıldı", fark_karar: "Fark kartı karara bağlandı", hakedis_ilerle: "Hakediş durumu değişti", ek_kalem: "Ek kalem eklendi",
+};
+const DOSYA_TIP: Record<string, string> = { cizim: "Üretim Çizimi", onay_belgesi: "Müşteri Onay Belgesi", diger: "Diğer" };
+const kalemDurum = (z: Kalem): [string, string] =>
+  z.tur === "hizmet" ? ["Hizmet", "border bg-card text-muted-foreground"]
+    : z.teslim > 0 ? ["Teslim Edildi", "bg-done text-white"]
+    : z.sevk > 0 ? ["Sevk Edildi", "bg-done-soft text-done"]
+    : z.hazir > 0 && z.hazir >= (z.parca_toplam ?? 0) ? ["Hazır", "bg-warn-soft text-foreground"]
+    : z.uretimde > 0 || z.hazir > 0 ? ["Üretimde", "bg-ink text-white"]
+    : ["Bekliyor", "border bg-card text-muted-foreground"];
+
+function Kart({ baslik: b, yan, children, id, className }: { baslik: string; yan?: React.ReactNode; children: React.ReactNode; id?: string; className?: string }) {
+  return (
+    <section id={id} className={cn("scroll-mt-24 rounded-2xl border bg-card", className)}>
+      <header className="flex min-h-14 flex-wrap items-center justify-between gap-2 px-5 py-2.5">
+        <h2 className="text-base font-semibold">{b}</h2>
+        <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">{yan}</div>
+      </header>
+      {children}
+    </section>
+  );
+}
+function Satir({ ad, children, bos = "girilmedi" }: { ad: string; children?: React.ReactNode; bos?: string }) {
+  return (
+    <div className="flex items-baseline justify-between gap-4 border-t px-5 py-2.5 text-sm">
+      <dt className="shrink-0 text-muted-foreground">{ad}</dt>
+      <dd className="min-w-0 text-right font-medium break-words">{children || <span className="font-normal text-muted-foreground">{bos}</span>}</dd>
+    </div>
+  );
+}
+
+type Arama = Promise<{ yeni?: string; uyari?: string }>;
+
+async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Arama }) {
+  const id = +(await params).id;
+  const { yeni, uyari } = await sp;
+  if (!Number.isInteger(id) || id <= 0) notFound();
+  const sb = await sunucuSb();
+  const { data: x0 } = await sb.from("satis_liste").select("*").eq("siparis_id", id).maybeSingle();
+  if (!x0) notFound();
+  const x = x0 as Siparis;
+
+  const [ben, s, K, D, sv, F, O, H, kg, mo, cizimciler, ekipler] = await Promise.all([
+    benKimim(),
+    sb.from("siparis").select("sorumlu_id,cizimci_id,fatura_musteri_id,siparis_tarihi,olusturma").eq("id", id).maybeSingle(),
+    sb.from("kalem_durum").select("*").eq("siparis_id", id).order("kalem_id"),
+    sb.from("dosya").select("id,tip,yol,surum,at").eq("siparis_id", id).order("at", { ascending: false }),
+    sb.from("survey").select("id,durum,tarih,atlama_sebebi,survey_olcu(alan,genislik_cm,yukseklik_cm),survey_foto(id,yol,at)").eq("siparis_id", id).maybeSingle(),
+    sb.from("fark_karti").select("id,aciklama,durum,acildi_at,karar_at,eski_surum,acan_id,karar_veren,kalem!inner(siparis_id,urun(kod,ad))").eq("kalem.siparis_id", id).order("id", { ascending: false }),
+    sb.from("olay").select("at,tip,kisi_id").eq("siparis_id", id).order("at", { ascending: false }).limit(10),
+    sb.from("hakedis").select("durum,tutar,fatura_no,gonderildi_at,odendi_at").eq("siparis_id", id).order("id", { ascending: false }).limit(1),
+    sb.from("kargo").select("firma,kargo_no,fatura_no").eq("siparis_id", id).limit(1),
+    sb.from("musteri_onay").select("onaylayan,onay_tarihi,aciklama").eq("siparis_id", id).order("id", { ascending: false }).limit(1),
+    sb.from("kisi").select("id,ad").eq("rol", "cizim").eq("aktif", true).order("ad"),
+    sb.from("ekip").select("id,ad").order("ad"),
+  ]);
+  const S = (s.data ?? {}) as { sorumlu_id?: number; cizimci_id?: number; fatura_musteri_id?: number; siparis_tarihi?: string; olusturma?: string };
+  const kalemler = (K.data ?? []) as Kalem[];
+  const dosyalar = ((D.data ?? []) as Dosya[]);
+  const belgeler = dosyalar.filter((d) => d.tip !== "montaj_foto");
+  const survey = sv.data as { durum: string; tarih: string | null; atlama_sebebi: string | null; survey_olcu: { alan: string | null; genislik_cm: number | null; yukseklik_cm: number | null }[]; survey_foto: { id: number; yol: string }[] } | null;
+  const fotolar = [...(survey?.survey_foto ?? []).map((f) => ({ yol: f.yol, grup: "Survey" })), ...dosyalar.filter((d) => d.tip === "montaj_foto").map((d) => ({ yol: d.yol, grup: "Montaj" }))];
+  const farklar = (F.data ?? []) as unknown as Fark[];
+  const olaylar = (O.data ?? []) as { at: string; tip: string; kisi_id: number | null }[];
+  const hk = H.data?.[0] as { durum: string; tutar: number | null; fatura_no: string | null; gonderildi_at: string | null; odendi_at: string | null } | undefined;
+  const kargo = kg.data?.[0] as { firma: string | null; kargo_no: string | null; fatura_no: string | null } | undefined;
+  const onay = mo.data?.[0] as { onaylayan: string | null; onay_tarihi: string | null; aciklama: string | null } | undefined;
+
+  const kisiIds = [...new Set([S.sorumlu_id, S.cizimci_id, ...olaylar.map((o) => o.kisi_id), ...farklar.flatMap((f) => [f.acan_id, f.karar_veren])].filter(Boolean))] as number[];
+  const yollar = [...belgeler.map((d) => d.yol), ...fotolar.flatMap((f) => [f.yol, f.yol + ".th.jpg"])];
+  const [kisiR, bayiR, firmaR, imzaR] = await Promise.all([
+    kisiIds.length ? sb.from("kisi").select("id,ad").in("id", kisiIds) : Promise.resolve({ data: [] as { id: number; ad: string }[] }),
+    sb.from("bayi").select("id,ad,il,ilce,adres,yetkili,telefon,musteri_id").eq("id", x.bayi_id).maybeSingle(),
+    S.fatura_musteri_id ? sb.from("musteri").select("id,ad,vergi_dairesi,vergi_no,fatura_adresi").eq("id", S.fatura_musteri_id).maybeSingle() : Promise.resolve({ data: null }),
+    yollar.length ? sb.storage.from(KOVA).createSignedUrls(yollar, 3600) : Promise.resolve({ data: [] as { path: string | null; signedUrl: string }[] }),
+  ]);
+  const kisi = new Map((kisiR.data ?? []).map((k) => [k.id, baslik(k.ad)]));
+  const bayi = bayiR.data as { id: number; ad: string; il: string | null; ilce: string | null; adres: string | null; yetkili: string | null; telefon: string | null } | null;
+  const firma = firmaR.data as { ad: string; vergi_dairesi: string | null; vergi_no: string | null; fatura_adresi: string | null } | null;
+  const imza = new Map<string, string>((imzaR.data ?? []).filter((z) => z.path && z.signedUrl).map((z) => [z.path as string, z.signedUrl as string]));
+
+  const bugun = bugunTr();
+  const a = aciliyet(x, bugun), g = kalanGun(x.termin, bugun), en = engel(x, bugun);
+  const sure = a === "kapanis" ? "Kapandı" : g === null ? "Termin Girilmedi" : g < 0 ? `${-g} Gün Gecikti` : g === 0 ? "Termin Bugün" : `${g} Gün Kaldı`;
+  const sira = ADIM_SIRA[x.asama] ?? -1;
+  const vergiGorur = ben?.rol === "satis" || ben?.rol === "yonetici";
+  const acik = x.durum === "taslak" || x.durum === "onayli";
+  const montajli = x.teslim === "montajli";
+  const sd = survey?.durum ?? (x.asama === "survey" ? "bekliyor" : null);
+  const bugunSaat = `${bugun}T09:00`;
+
+  const adimlar: [string, string][] = [
+    ["Survey", sd === "yapildi" ? tarih(survey?.tarih) ?? "yapıldı" : sd === "atlandi" ? "atlandı" : x.survey_gerekli === false ? "gerekmiyor" : sd === "planlandi" ? `planlandı · ${tarih(survey?.tarih) ?? ""}` : "bekleniyor"],
+    ["Müşteri Onayı", x.onay_at ? tarih(x.onay_at)! : x.onay_kayitli ? "kaydedildi" : "bekleniyor"],
+    ["Üretim", x.parca_toplam ? `${x.parca_hazir ?? 0} / ${x.parca_toplam} hazır` : "bekleniyor"],
+    ["Sevk", x.sevk_sayisi ? `${x.sevk_sayisi} çıkış` : "bekleniyor"],
+    montajli ? ["Montaj", x.montaj_ekip ? baslik(x.montaj_ekip) : x.montaj_randevu ? tarih(x.montaj_randevu)! : "ekip atanmadı"] : ["Kargo", x.kargo_no ?? "girilmedi"],
+    ["Hakediş", HAKEDIS_AD[x.hakedis_durum ?? ""]?.toLocaleLowerCase("tr") ?? "bekleniyor"],
+  ];
+
+  const planAlan: Alan[] = [{ k: "tarih", etiket: "Tarih ve Saat", tip: "datetime-local", zorunlu: true, ilk: bugunSaat }, { k: "ekip", etiket: "Ekip", tip: "select", secenek: [["", "Ekip seçilmedi"], ...(ekipler.data ?? []).map((e) => [String(e.id), baslik(e.ad)] as [string, string])] }];
+  // Aşamaya göre tek birincil işlem; ikincil olanlar yanında durur.
+  const islemler = (
+    <>
+      {x.asama === "survey" && sd !== "planlandi" ? (
+        <>
+          <Islem buyuk gorunum="birincil" baslik="Survey Planla" aciklama={`${x.no} için keşif günü ve ekibi seç.`} alanlar={planAlan} onay="Planla" islem={surveyPlanla.bind(null, id)}><CalendarClock aria-hidden /> Survey Planla</Islem>
+          <Islem buyuk baslik="Survey Atla" aciklama="Survey yapılmayacak. Sebep sipariş geçmişine yazılır." alanlar={[{ k: "sebep", etiket: "Sebep", tip: "textarea", zorunlu: true, ipucu: "ör. Ölçüler elimizde, aynı istasyonda daha önce çalıştık" }]} onay="Atla" islem={surveyAtla.bind(null, id)}>Atla</Islem>
+        </>
+      ) : null}
+      {x.asama === "survey" && sd === "planlandi" ? (
+        <>
+          <Islem buyuk gorunum="birincil" baslik="Survey Sonucu" aciklama="Ölçüleri gir. Fotoğraf yüklediysen ölçüleri boş bırakabilirsin." alanlar={[{ k: "olcu", etiket: "Ölçüler", tip: "olcu" }]} onay="Surveyi Tamamla" islem={surveyTamamla.bind(null, id)}><Check aria-hidden /> Survey Sonucunu Gir</Islem>
+          <Islem buyuk baslik="Survey Tarihini Değiştir" alanlar={planAlan} onay="Kaydet" islem={surveyPlanla.bind(null, id)}>Tarihi Değiştir</Islem>
+          <Islem buyuk baslik="Survey Atla" aciklama="Survey yapılmayacak. Sebep sipariş geçmişine yazılır." alanlar={[{ k: "sebep", etiket: "Sebep", tip: "textarea", zorunlu: true }]} onay="Atla" islem={surveyAtla.bind(null, id)}>Atla</Islem>
+        </>
+      ) : null}
+      {x.asama === "onay" && !x.onay_kayitli ? (
+        <Islem buyuk gorunum="birincil" baslik="Müşteri Onayı" aciklama="Onayı müşteri verir, sen kayda işlersin. Belgeyi Dosyalar bölümünden ekle." alanlar={[{ k: "kim", etiket: "Onaylayan Kişi", zorunlu: true }, { k: "tarih", etiket: "Onay Tarihi", tip: "date", ilk: bugun }, { k: "aciklama", etiket: "Açıklama", tip: "textarea" }]} islem={musteriOnayKaydet.bind(null, id)}><Check aria-hidden /> Müşteri Onayını Kaydet</Islem>
+      ) : null}
+      {x.asama === "onay" && x.onay_kayitli ? (
+        <Islem buyuk gorunum="birincil" baslik="Siparişi Onayla" aciklama={`${x.no} üretime geçecek: parçalar ve rota adımları oluşur, termin bugünden başlar. Bu işlem geri alınamaz.`} onay="Onayla ve Üretime Aktar" islem={siparisOnayla.bind(null, id)}><Send aria-hidden /> Onayla ve Üretime Aktar</Islem>
+      ) : null}
+      {acik && x.durum === "taslak" && montajli && !S.cizimci_id ? (
+        <Islem buyuk baslik="Çizimci Ata" aciklama="Montajlı iş çizimci atanmadan üretime aktarılamaz." alanlar={[{ k: "cizimci", etiket: "Çizimci", tip: "select", zorunlu: true, secenek: [["", "Çizimci seç"], ...(cizimciler.data ?? []).map((c) => [String(c.id), baslik(c.ad)] as [string, string])] }]} onay="Ata" islem={cizimciAta.bind(null, id)}><UserRoundPen aria-hidden /> Çizimci Ata</Islem>
+      ) : null}
+      {x.asama === "kargo" ? (
+        <Islem buyuk gorunum="birincil" baslik="Kargo Girişi" aciklama="Kayıttan sonra sipariş kapanır ve hakedişe düşer." alanlar={[{ k: "firma", etiket: "Kargo Firması", tip: "select", zorunlu: true, secenek: KARGO }, { k: "no", etiket: "Kargo / Takip No", zorunlu: true }, { k: "fatura", etiket: "Fatura No" }]} onay="Kargoyu Kapat" islem={kargoKapat.bind(null, id)}><PackageCheck aria-hidden /> Kargoyu Kapat</Islem>
+      ) : null}
+      {x.asama === "hakedis" && x.hakedis_durum !== "gonderildi" ? (
+        <Islem buyuk gorunum="birincil" baslik="Hakediş Gönderildi" aciklama={`${x.no} hakedişi gönderildi olarak işaretlenecek.`} alanlar={[{ k: "fatura", etiket: "Fatura No" }]} onay="İşaretle" islem={hakedisIlerle.bind(null, id, "gonderildi")}><Send aria-hidden /> Hakedişi Gönderildi İşaretle</Islem>
+      ) : null}
+      {x.asama === "hakedis" && x.hakedis_durum === "gonderildi" ? (
+        <Islem buyuk gorunum="yesil" baslik="Hakediş Ödendi" aciklama={`${x.no} hakedişi ödendi olarak işaretlenecek ve iş tamamlananlara geçecek.`} onay="İşaretle" islem={hakedisIlerle.bind(null, id, "odendi")}><Check aria-hidden /> Ödendi İşaretle</Islem>
+      ) : null}
+    </>
+  );
+
+  return (
+    <>
+      <Link href="/satis" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ChevronLeft className="size-4" aria-hidden /> İş Listesi</Link>
+      {yeni ? (
+        <p role="status" className="mt-3 rounded-xl border border-done/30 bg-done-soft px-4 py-3 text-sm text-done">
+          <b className="font-semibold">{x.no}</b> taslak olarak kaydedildi.{uyari ? ` Not: ${uyari}.` : ""} Sıradaki adım üstteki turuncu düğmede.
+        </p>
+      ) : null}
+
+      <div className="mt-3 overflow-hidden rounded-2xl border bg-card">
+        <div className={cn("flex flex-wrap items-end justify-between gap-4 px-5 py-5 md:px-7", katRenk(x.kategori))}>
+          <div className="min-w-0">
+            <p className="text-sm text-foreground/70">{[x.kategori, TESLIM_AD[x.teslim ?? ""], baslik(x.musteri)].filter(Boolean).join(" · ")}</p>
+            <h1 className="mt-1 text-3xl leading-tight font-semibold tracking-tight md:text-4xl">{x.no}</h1>
+            <p className="mt-1 text-lg font-medium">{baslik(x.bayi)}{x.il ? <span className="font-normal text-foreground/70"> · {baslik(x.il)}</span> : null}</p>
+          </div>
+          <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:[&>button]:flex-1">{islemler}</div>
+        </div>
+        <dl className="grid grid-cols-2 divide-x divide-y border-t md:grid-cols-5 md:divide-y-0">
+          {[
+            ["Şu An", ASAMA_AD[x.asama] ?? x.asama],
+            ["Sıradaki İşlem", siradaki(x)],
+            ["Sorumlu", kisi.get(S.sorumlu_id ?? 0) ?? null],
+            ["Termin", x.termin ? tarih(x.termin, true) : null],
+          ].map(([ad, v]) => (
+            <div key={ad} className="px-5 py-3.5">
+              <dt className="text-xs text-muted-foreground">{ad}</dt>
+              <dd className="mt-0.5 text-sm font-semibold">{v ?? <span className="font-normal text-muted-foreground">{ad === "Sorumlu" ? "atanmadı" : "girilmedi"}</span>}
+                {ad === "Termin" && x.termin ? <span className={cn("ml-2 inline-flex h-6 items-center rounded-full px-2.5 align-middle text-xs font-medium", HAP[a])}>{sure}</span> : null}
+              </dd>
+            </div>
+          ))}
+          <div className="px-5 py-3.5 max-md:col-span-2">
+            <dt className="text-xs text-muted-foreground">Engel</dt>
+            <dd className={cn("mt-0.5 text-sm font-semibold", a === "gecikti" ? "text-late" : !en && "text-done")}>{en ?? "Yok"}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <ol aria-label="Sipariş aşamaları" className="mt-4 grid grid-cols-3 gap-px overflow-hidden rounded-2xl border bg-border md:grid-cols-6">
+        {adimlar.map(([ad, alt], i) => (
+          <li key={ad} aria-current={i === sira ? "step" : undefined} className={cn("bg-card px-4 py-3", i === sira && "bg-ink text-white")}>
+            <span className="flex items-center gap-2 text-sm font-semibold">
+              <span className={cn("grid size-5 shrink-0 place-items-center rounded-full border text-[11px]", i < sira && "border-done bg-done text-white", i === sira && "border-primary bg-primary text-white")}>
+                {i < sira ? <Check className="size-3" aria-hidden /> : i + 1}
+              </span>
+              {ad}
+            </span>
+            <span className={cn("mt-1 block text-xs text-muted-foreground", i === sira && "text-white/70")}>{alt}</span>
+          </li>
+        ))}
+      </ol>
+
+      <div className="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="grid min-w-0 gap-4">
+          <Kart baslik="Kalemler" yan={<>
+            <span>{kalemler.length} kalem</span>
+            {acik ? <Islem gorunum="hayalet" baslik="Ek Kalem Ekle" aciklama={x.durum === "onayli" ? "Sipariş onaylı: eklenen ürün için üretim parçaları ve rota adımları hemen oluşur. Neden sipariş geçmişine yazılır." : "Sipariş taslak: ürün kalem listesine eklenir."}
+              alanlar={[{ k: "urun", etiket: "Ürün", tip: "urun", zorunlu: true, katalog: x.kategori }, { k: "miktar", etiket: "Miktar", tip: "number", zorunlu: true, ilk: "1" }, ...(x.durum === "onayli" ? [{ k: "neden", etiket: "Neden", tip: "textarea", zorunlu: true, ipucu: "ör. Müşteri ek tabela istedi" } as Alan] : [])]}
+              onay="Ekle" islem={ekKalem.bind(null, id, x.durum === "onayli")}><Plus aria-hidden /> Ek Kalem</Islem> : null}
+          </>}>
+            <ul className="divide-y border-t">
+              {kalemler.map((z) => {
+                const [etiket, renk] = kalemDurum(z), top = z.parca_toplam ?? 0, biten = z.hazir + z.sevk + z.teslim;
+                return (
+                  <li key={z.kalem_id} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 px-5 py-3 text-sm md:grid-cols-[88px_minmax(0,1fr)_96px_140px_120px]">
+                    <span className="font-medium text-primary max-md:order-1">{z.kod}</span>
+                    <span className="min-w-0 max-md:order-3 max-md:col-span-2 max-md:font-medium">{baslik(z.ad)}{z.su_an_bolum ? <span className="block text-xs text-muted-foreground">Şu an: {baslik(z.su_an_bolum)}</span> : null}</span>
+                    <span className="text-muted-foreground max-md:order-4">{z.miktar} {baslik(z.birim)}</span>
+                    <span className="max-md:order-5 max-md:justify-self-end">
+                      {z.tur !== "hizmet" && top > 0 ? (
+                        <span className="flex items-center gap-2 text-xs text-muted-foreground"><span className="h-1.5 w-20 overflow-hidden rounded-full bg-border" role="img" aria-label={`${biten} / ${top} parça hazır`}><span className="block h-full bg-done" style={{ width: `${Math.min(100, (100 * biten) / top)}%` }} /></span>{biten}/{top}</span>
+                      ) : null}
+                    </span>
+                    <span className={cn("inline-flex h-6 items-center justify-self-end rounded-full px-2.5 text-xs font-medium max-md:order-2", renk)}>{etiket}</span>
+                  </li>
+                );
+              })}
+              {!kalemler.length ? <li className="px-5 py-8 text-center text-sm text-muted-foreground">Bu siparişte kalem yok. Ek Kalem ile ürün ekle.</li> : null}
+            </ul>
+          </Kart>
+
+          <Kart id="dosyalar" baslik="Dosyalar" yan={<Yukle sid={id} kabul="image/*,.pdf,.dwg,.dxf,.ai,.cdr,.xlsx,.xls,.docx,.zip"><Upload aria-hidden /> Dosya Yükle</Yukle>}>
+            <ul className="divide-y border-t">
+              {belgeler.map((d) => (
+                <li key={d.id} className="flex items-center gap-3 px-5 py-2.5 text-sm">
+                  <FileText className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                  <span className="min-w-0 flex-1"><span className="block truncate font-medium">{dosyaAdi(d.yol)}</span><span className="text-xs text-muted-foreground">{DOSYA_TIP[d.tip] ?? baslik(d.tip)}{d.surum ? ` · v${d.surum}` : ""}{d.at ? ` · ${tarih(d.at)}` : ""}</span></span>
+                  {imza.get(d.yol) ? <a href={imza.get(d.yol)} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center rounded-lg border px-3 text-sm font-medium hover:bg-accent">Aç</a> : <span className="text-xs text-muted-foreground">açılamıyor</span>}
+                </li>
+              ))}
+              {!belgeler.length ? <li className="px-5 py-8 text-center text-sm text-muted-foreground">Henüz dosya yok. Çizimi ya da müşteri onay belgesini buradan yükle.</li> : null}
+            </ul>
+          </Kart>
+
+          <Kart baslik="Fotoğraflar" yan={survey ? <Yukle sid={id} tip="survey_foto" kabul="image/*"><ImagePlus aria-hidden /> Fotoğraf Yükle</Yukle> : <span className="text-xs">Survey planlanınca yüklenir</span>}>
+            {fotolar.length ? (
+              <ul className="grid grid-cols-3 gap-2 border-t p-4 sm:grid-cols-4 md:grid-cols-6">
+                {fotolar.map((f) => (
+                  <li key={f.yol}>
+                    <a href={imza.get(f.yol)} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-lg border bg-tile" title={`${f.grup} · ${dosyaAdi(f.yol)}`}>
+                      {/* eslint-disable-next-line @next/next/no-img-element -- imzalı, kısa ömürlü depo adresi */}
+                      <img src={imza.get(f.yol + ".th.jpg") ?? imza.get(f.yol)} alt={`${f.grup} fotoğrafı: ${dosyaAdi(f.yol)}`} loading="lazy" className="aspect-square w-full object-cover" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="border-t px-5 py-8 text-center text-sm text-muted-foreground">Henüz fotoğraf yok. Hepsi tek yerden yüklenir, kategori seçilmez.</p>}
+          </Kart>
+
+          <Kart baslik="Çizim Değişiklikleri" yan={<>
+            <span>{farklar.filter((f) => f.durum === "bekliyor").length ? `${farklar.filter((f) => f.durum === "bekliyor").length} karar bekliyor` : `${farklar.length} kayıt`}</span>
+            {x.durum === "onayli" && kalemler.length ? <Islem gorunum="hayalet" baslik="Çizim Değişikliği (Fark Kartı)" aciklama="Seçtiğin kalemin açık üretim adımları durur ve üretim müdürünün kararını bekler."
+              alanlar={[{ k: "kalem", etiket: "Kalem", tip: "select", zorunlu: true, secenek: kalemler.filter((k) => k.tur !== "hizmet").map((k) => [String(k.kalem_id), `${k.kod ?? ""} · ${baslik(k.ad).slice(0, 50)}`] as [string, string]) }, { k: "aciklama", etiket: "Ne Değişti", tip: "textarea", zorunlu: true, ipucu: "ör. Ölçü 20 cm uzadı, yeni çizim v2" }]}
+              onay="Kartı Aç" islem={farkAc.bind(null, id)}><Plus aria-hidden /> Fark Kartı Aç</Islem> : null}
+          </>}>
+            <ul className="grid gap-3 border-t p-4 empty:hidden">
+              {farklar.map((f) => {
+                const bek = f.durum === "bekliyor", onayli = f.durum === "onay";
+                const once = belgeler.find((d) => d.tip === "cizim" && d.surum === f.eski_surum), sonra = belgeler.find((d) => d.tip === "cizim" && d.surum === f.eski_surum + 1);
+                return (
+                  <li key={f.id} className={cn("rounded-xl border", bek && "border-warn")}>
+                    <div className="flex flex-wrap items-start justify-between gap-2 px-4 py-3">
+                      <p className="min-w-0 text-sm"><b className="font-semibold text-primary">{f.kalem?.urun?.kod}</b> <span className="font-medium">{baslik(f.kalem?.urun?.ad ?? "")}</span>
+                        <span className="block text-xs text-muted-foreground">{[kisi.get(f.acan_id ?? 0) ? `${kisi.get(f.acan_id ?? 0)} açtı` : null, tarih(f.acildi_at), f.karar_at ? `karar ${tarih(f.karar_at)}${kisi.get(f.karar_veren ?? 0) ? ` · ${kisi.get(f.karar_veren ?? 0)}` : ""}` : null].filter(Boolean).join(" · ")}</span></p>
+                      <span className={cn("inline-flex h-6 items-center rounded-full px-2.5 text-xs font-medium", bek ? "bg-warn text-foreground" : onayli ? "bg-done text-white" : "bg-late text-white")}>{bek ? "Karar Bekliyor" : onayli ? "Onaylandı" : "Reddedildi"}</span>
+                    </div>
+                    <p className="px-4 pb-3 text-sm"><span className="block text-xs text-muted-foreground">Ne Değişti</span>{f.aciklama}</p>
+                    <div className="grid grid-cols-2 gap-2 px-4 pb-3">
+                      {[["Önce", f.eski_surum, once], ["Sonra", f.eski_surum + 1, sonra] as const].map(([ad, v, d]) => (
+                        d && imza.get((d as Dosya).yol) ? (
+                          <a key={ad as string} href={imza.get((d as Dosya).yol)} target="_blank" rel="noopener noreferrer" className="rounded-lg border bg-tile px-3 py-2.5 text-sm hover:bg-accent">
+                            <span className="block text-xs text-muted-foreground">{ad as string} · v{v as number}</span><span className="block truncate font-medium">{dosyaAdi((d as Dosya).yol)}</span>
+                          </a>
+                        ) : (
+                          <p key={ad as string} className="rounded-lg border border-dashed px-3 py-2.5 text-sm text-muted-foreground"><span className="block text-xs">{ad as string} · v{v as number}</span>{ad === "Önce" ? "çizim dosyası yok" : "yeni çizim yüklenmedi"}</p>
+                        )
+                      ))}
+                    </div>
+                    {bek ? (
+                      <div className="flex flex-wrap items-center gap-2 border-t bg-warn-soft px-4 py-3">
+                        <p className="min-w-0 flex-1 basis-full text-xs text-foreground/80 sm:basis-0">Onaylanırsa çizim v{f.eski_surum + 1} geçerli olur ve durdurulan adımlar sıraya girer. Reddedilirse çizim değişmez.</p>
+                        <Islem gorunum="tehlike" baslik="Değişikliği Reddet" aciklama="Çizim sürümü değişmez, bekleyen adımlar yeniden sıraya girer." onay="Reddet" islem={farkKarar.bind(null, f.id, false)}>Reddet</Islem>
+                        <Islem gorunum="yesil" baslik="Değişikliği Onayla" aciklama="Çizim sürümü bir artar ve bekleyen adımlar yeniden sıraya girer." onay="Onayla" islem={farkKarar.bind(null, f.id, true)}><Check aria-hidden /> Onayla</Islem>
+                      </div>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ul>
+            {!farklar.length ? <p className="border-t px-5 py-8 text-center text-sm text-muted-foreground">Çizim değişikliği yok. Müşteri ya da saha değişiklik isterse buradan Fark Kartı açılır.</p> : null}
+          </Kart>
+
+          <Kart baslik="Etkinlik Günlüğü" yan={<span>{olaylar.length ? `son ${olaylar.length} kayıt` : "kayıt yok"}</span>}>
+            <ul className="divide-y border-t">
+              {olaylar.map((o, i) => (
+                <li key={i} className="flex gap-3 px-5 py-2.5 text-sm">
+                  <span className="mt-1.5 size-2 shrink-0 rounded-full bg-primary" aria-hidden />
+                  <span><span className="block font-medium">{OLAY[o.tip] ?? baslik(o.tip.replace(/_/g, " "))}</span><span className="text-xs text-muted-foreground">{[kisi.get(o.kisi_id ?? 0), new Date(o.at).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" })].filter(Boolean).join(" · ")}</span></span>
+                </li>
+              ))}
+              {!olaylar.length ? <li className="px-5 py-8 text-center text-sm text-muted-foreground">Bu sipariş için henüz hareket kaydı yok.</li> : null}
+            </ul>
+          </Kart>
+        </div>
+
+        <div className="grid gap-4">
+          <Kart baslik="Teslim Adresi" yan={bayi ? <Islem gorunum="hayalet" baslik="Yetkili Bilgisi" aciklama="İstasyon yetkilisi ve telefonu." alanlar={[{ k: "yetkili", etiket: "Yetkili", ilk: bayi.yetkili ?? "" }, { k: "telefon", etiket: "Telefon", tip: "tel", ilk: bayi.telefon ?? "" }]} islem={yetkiliGuncelle.bind(null, bayi.id)}><Pencil aria-hidden /> Düzenle</Islem> : null}>
+            <dl>
+              <Satir ad="İstasyon">{baslik(bayi?.ad ?? x.bayi)}</Satir>
+              <Satir ad="İl / İlçe">{[baslik(bayi?.il ?? x.il), baslik(bayi?.ilce ?? null)].filter(Boolean).join(" / ")}</Satir>
+              <Satir ad="Açık Adres">{bayi?.adres}</Satir>
+              <Satir ad="Yetkili">{baslik(bayi?.yetkili ?? x.yetkili)}</Satir>
+              <Satir ad="Telefon">{(bayi?.telefon ?? x.telefon) ? <a href={`tel:${(bayi?.telefon ?? x.telefon)!.replace(/[^\d+]/g, "")}`} className="inline-flex items-center gap-1.5 text-primary hover:underline"><Phone className="size-3.5" aria-hidden />{bayi?.telefon ?? x.telefon}</a> : null}</Satir>
+            </dl>
+          </Kart>
+
+          <Kart baslik="Fatura Firması">
+            <dl>
+              <Satir ad="Firma">{baslik(firma?.ad ?? null)}</Satir>
+              {vergiGorur ? (<><Satir ad="Vergi Dairesi">{firma?.vergi_dairesi}</Satir><Satir ad="Vergi No">{firma?.vergi_no}</Satir><Satir ad="Fatura Adresi">{firma?.fatura_adresi}</Satir></>) : <p className="border-t px-5 py-2.5 text-xs text-muted-foreground">Vergi bilgisi yalnız Satış ve Yönetici rolünde görünür.</p>}
+            </dl>
+          </Kart>
+
+          <Kart baslik="Survey" yan={sd ? <span>{SURVEY_AD[sd] ?? sd}</span> : null}>
+            <dl>
+              {x.survey_gerekli === false && !survey ? <p className="border-t px-5 py-2.5 text-sm text-muted-foreground">Bu iş için survey gerekmiyor.</p> : <Satir ad="Tarih" bos="planlanmadı">{tarih(survey?.tarih, true)}</Satir>}
+              {sd === "atlandi" ? <Satir ad="Atlama Sebebi">{survey?.atlama_sebebi}</Satir> : null}
+              {(survey?.survey_olcu ?? []).map((o, i) => <Satir key={i} ad={o.alan ?? "Alan"}>{`${o.genislik_cm ?? "—"} × ${o.yukseklik_cm ?? "—"} cm`}</Satir>)}
+              {survey && !survey.survey_olcu.length && sd !== "atlandi" ? <Satir ad="Ölçüler" bos="girilmedi" /> : null}
+            </dl>
+          </Kart>
+
+          <Kart baslik="Kayıt Bilgisi">
+            <dl>
+              <Satir ad="Sipariş Tarihi">{tarih(S.siparis_tarihi ?? S.olusturma, true)}</Satir>
+              <Satir ad="Müşteri Onayı" bos="bekleniyor">{onay ? `${baslik(onay.onaylayan)}${onay.onay_tarihi ? ` · ${tarih(onay.onay_tarihi)}` : ""}` : null}</Satir>
+              <Satir ad="Çizimci" bos={montajli ? "atanmadı" : "gerekmiyor"}>{kisi.get(S.cizimci_id ?? 0)}</Satir>
+              {montajli ? (<><Satir ad="Montaj Ekibi" bos="atanmadı">{baslik(x.montaj_ekip)}</Satir><Satir ad="Montaj Randevusu" bos="verilmedi">{tarih(x.montaj_randevu, true)}</Satir></>) : (<><Satir ad="Kargo Firması">{kargo?.firma}</Satir><Satir ad="Kargo No">{kargo?.kargo_no ?? x.kargo_no}</Satir></>)}
+              <Satir ad="Hakediş" bos="bekleniyor">{hk ? `${HAKEDIS_AD[hk.durum] ?? hk.durum}${hk.fatura_no ? ` · Fatura ${hk.fatura_no}` : ""}` : null}</Satir>
+              <Satir ad="Hakediş Tutarı" bos="fiyat girilmedi">{hk?.tutar != null ? `${Number(hk.tutar).toLocaleString("tr-TR")} ₺` : null}</Satir>
+            </dl>
+          </Kart>
+        </div>
+      </div>
+    </>
+  );
+}
+
+export default function SiparisDetay({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Arama }) {
+  return (
+    <Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-2xl border bg-card" />}>
+      <Detay params={params} sp={searchParams} />
+    </Suspense>
+  );
+}

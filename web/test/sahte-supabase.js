@@ -1,46 +1,100 @@
-// Sahte Supabase: akış testinde gerçek veritabanı yerine kullanılır (port 9999).
+// Sahte Supabase: akış testlerinde gerçek veritabanı yerine kullanılır (port 9999). Basit eq / in süzmesi yapar.
 const http = require("http");
 const log = [];
+const is = (o) => ({ durum: "onayli", bayi_id: 10, musteri: "OPET PETROLCÜLÜK A.Ş.", onay_kayitli: true, survey_gerekli: true, yetkili: "ALİ VELİ", telefon: "0532 000 00 00", ...o });
 const D = {
+  kisi: [{ id: 1, auth_id: "u1", ad: "OSMAN G", rol: "yonetici", aktif: true }, { id: 2, ad: "ŞEYMA", rol: "satis", aktif: true }, { id: 3, ad: "MUSTAFA KÜTÜKÇÜ", rol: "cizim", aktif: true }],
+  ekip: [{ id: 1, ad: "EKİP 1" }, { id: 2, ad: "EKİP 2" }],
   musteri: [
-    { id: 1, ad: "OPET PETROLCÜLÜK A.Ş.", ust_musteri_id: null, vergi_dairesi: "Kavaklıdere", vergi_no: "123", fatura_adresi: "Söğütözü" },
-    { id: 2, ad: "SUNPET", ust_musteri_id: 1 },
-    { id: 3, ad: "BSH SIEMENS", ust_musteri_id: null },
+    { id: 1, ad: "OPET PETROLCÜLÜK A.Ş.", aktif: true, ust_musteri_id: null, vergi_dairesi: "Kavaklıdere", vergi_no: "123", fatura_adresi: "Söğütözü" },
+    { id: 2, ad: "SUNPET", aktif: true, ust_musteri_id: 1 },
+    { id: 3, ad: "BSH SIEMENS", aktif: true, ust_musteri_id: null },
   ],
-  bayi: [{ id: 10, ad: "KIZILAY İSTASYONU 3", musteri_id: 1, il: "ANKARA", ilce: "ÇANKAYA", adres: "Atatürk Bulvarı 112", yetkili: "Ali Veli", telefon: "0532" }],
+  bayi: [
+    { id: 10, ad: "KIZILAY İSTASYONU 3", musteri_id: 1, il: "ANKARA", ilce: "ÇANKAYA", adres: "Atatürk Bulvarı 112", yetkili: "Ali Veli", telefon: "0532 000 00 00" },
+    { id: 11, ad: "SUNPET GÖLBAŞI", musteri_id: 2, il: "ANKARA", ilce: "GÖLBAŞI" },
+    { id: 12, ad: "GÜRBÜZ DTM", musteri_id: 3, il: "İSTANBUL" },
+  ],
   urun: [
-    { id: 100, kod: "OP0003", ad: "SERGİ STANDI 3", katalog: "OPET Market", birim: "adet", tur: "uretim" },
-    { id: 101, kod: "OP0011", ad: "DUVAR ÜNİTESİ", katalog: "OPET Market", birim: "adet", tur: "uretim" },
-    ...["KASA BANKOSU", "ORTA GONDOL 120", "ORTA GONDOL 90", "KAHVE ÜNİTESİ", "SOĞUTUCU ÇERÇEVESİ", "GAZETELİK", "DUVAR RAFI 5 KATLI", "KÖŞE DOLGU PANELİ", "TEZGAH ALTI DOLAP", "IŞIKLI KUTU HARF", "FİYAT ETİKET RAYI", "ÇÖP KUTUSU ÜNİTESİ"].map((ad, i) => ({ id: 110 + i, kod: "OP" + String(20 + i).padStart(4, "0"), ad, katalog: "OPET Market", birim: "adet", tur: "uretim" })),
-    { id: 140, kod: "OPH001", ad: "MARKET MONTAJ BEDELİ", katalog: "OPET Market", birim: "adet", tur: "hizmet" },
-    { id: 141, kod: "OPH002", ad: "ŞEHİR DIŞI NAKLİYE", katalog: "OPET Market", birim: "adet", tur: "hizmet" },
-    { id: 200, kod: "KK0101", ad: "FİYAT PANOSU", katalog: "OPET Kurumsal Kimlik", birim: "adet", tur: "uretim" },
+    { id: 100, kod: "OP0003", ad: "SERGİ STANDI 3", katalog: "OPET Market", birim: "adet", tur: "uretim", aktif: true },
+    { id: 101, kod: "OP0011", ad: "DUVAR ÜNİTESİ", katalog: "OPET Market", birim: "adet", tur: "uretim", aktif: true },
+    ...["KASA BANKOSU", "ORTA GONDOL 120", "ORTA GONDOL 90", "KAHVE ÜNİTESİ", "SOĞUTUCU ÇERÇEVESİ", "GAZETELİK", "DUVAR RAFI 5 KATLI", "KÖŞE DOLGU PANELİ", "TEZGAH ALTI DOLAP", "IŞIKLI KUTU HARF", "FİYAT ETİKET RAYI", "ÇÖP KUTUSU ÜNİTESİ"].map((ad, i) => ({ id: 110 + i, kod: "OP" + String(20 + i).padStart(4, "0"), ad, katalog: "OPET Market", birim: "adet", tur: "uretim", aktif: true })),
+    { id: 140, kod: "OPH001", ad: "MARKET MONTAJ BEDELİ", katalog: "OPET Market", birim: "adet", tur: "hizmet", aktif: true },
+    { id: 141, kod: "OPH002", ad: "ŞEHİR DIŞI NAKLİYE", katalog: "OPET Market", birim: "adet", tur: "hizmet", aktif: true },
+    { id: 200, kod: "KK0101", ad: "FİYAT PANOSU", katalog: "OPET Kurumsal Kimlik", birim: "adet", tur: "uretim", aktif: true },
+    { id: 300, kod: "SM0201", ad: "KASA ÜNİTESİ", katalog: "Siemens", birim: "adet", tur: "uretim", aktif: true },
   ],
-  siparis: [{ id: 1, no: "SIP-15826", sorumlu: { ad: "ŞEYMA" } }, { id: 2, sorumlu: { ad: "EDA" } }, { id: 3, sorumlu: { ad: "ŞEYMA" } }, { id: 6, sorumlu: { ad: "EDA" } }],
+  siparis: [
+    { id: 1, no: "SIP-15826", sorumlu_id: 2, cizimci_id: 3, fatura_musteri_id: 1, siparis_tarihi: "2026-11-01", sorumlu: { ad: "ŞEYMA" } },
+    { id: 2, no: "SIP-15831", sorumlu_id: 2, fatura_musteri_id: 1, sorumlu: { ad: "ŞEYMA" } },
+    { id: 3, no: "SIP-15834", sorumlu_id: 1, cizimci_id: 3, sorumlu: { ad: "OSMAN G" } },
+    { id: 4, no: "SIP-15838" }, { id: 5, no: "SIP-15840" }, { id: 6, no: "SIP-15812", sorumlu_id: 2, sorumlu: { ad: "ŞEYMA" } }, { id: 7, no: "SIP-15843" }, { id: 8, no: "SIP-15800" },
+  ],
   satis_liste: [
-    { siparis_id: 1, no: "SIP-15826", bayi: "KIZILAY İSTASYONU 3", il: "ANKARA", kategori: "OPET Market", teslim: "montajli", asama: "montaj", termin: "2026-12-05", yetkili: "ALİ VELİ", telefon: "0532 000 00 00", montaj_randevu: "2026-12-04", parca_toplam: 26, parca_hazir: 26 },
-    { siparis_id: 2, no: "SIP-15831", bayi: "SÖĞÜT PETROL İMRAHOR", il: "ANKARA", kategori: "OPET Kurumsal Kimlik", teslim: "montajli", asama: "onay", termin: "2026-12-10", yetkili: "MEHMET SÖĞÜT", telefon: "0533 111 11 11" },
-    { siparis_id: 3, no: "SIP-15834", bayi: "GÜRBÜZ DTM CEVAHİR AVM", il: "İSTANBUL", kategori: "Siemens", teslim: "montajli", asama: "uretim", termin: "2026-12-19", yetkili: "AYŞE GÜRBÜZ", telefon: "0535 222 22 22", parca_toplam: 14, parca_hazir: 9 },
-    { siparis_id: 4, no: "SIP-15838", bayi: "KASAPOĞLU PETROL MANAVGAT", il: "ANTALYA", kategori: "OPET Market", teslim: "montajli", asama: "survey", termin: "2026-12-24", yetkili: "HASAN KASAPOĞLU", telefon: null, survey_durum: "bekliyor" },
-    { siparis_id: 5, no: "SIP-15840", bayi: "EKMEKÇİLER 2 PETROL", il: "KASTAMONU", kategori: "OPET Kurumsal Kimlik", teslim: "kargo", asama: "kargo", termin: "2026-12-11", yetkili: "CEM EKMEKÇİ", telefon: "0536 333 33 33", kargo_no: null },
-    { siparis_id: 6, no: "SIP-15812", bayi: "ALEV PETROL KURUÇEŞME", il: "KOCAELİ", kategori: "OPET Kurumsal Kimlik", teslim: "montajli", asama: "hakedis", termin: "2026-11-28", yetkili: "ALEV HANIM", telefon: "0537 444 44 44", hakedis_durum: "hazirlanacak" },
-    { siparis_id: 7, no: "SIP-15843", bayi: "YEŞİLOVA PETROL", il: "ANKARA", kategori: "OPET Market", teslim: "fabrika", asama: "sevk", termin: null, yetkili: null, telefon: null, parca_toplam: 8, parca_hazir: 8 },
+    is({ siparis_id: 1, no: "SIP-15826", bayi: "KIZILAY İSTASYONU 3", il: "ANKARA", kategori: "OPET Market", teslim: "montajli", asama: "montaj", termin: "2026-12-05", montaj_randevu: "2026-12-04", montaj_ekip: "EKİP 1", parca_toplam: 26, parca_hazir: 26, parca_sevk: 26, sevk_sayisi: 1, survey_durum: "yapildi", survey_tarih: "2026-11-03", onay_at: "2026-11-06" }),
+    is({ siparis_id: 2, no: "SIP-15831", bayi: "SÖĞÜT PETROL İMRAHOR", il: "ANKARA", kategori: "OPET Kurumsal Kimlik", teslim: "montajli", asama: "onay", durum: "taslak", onay_kayitli: false, termin: "2026-12-10", survey_durum: "yapildi" }),
+    is({ siparis_id: 3, no: "SIP-15834", bayi: "GÜRBÜZ DTM CEVAHİR AVM", il: "İSTANBUL", kategori: "Siemens", teslim: "montajli", asama: "uretim", termin: "2026-12-19", parca_toplam: 14, parca_hazir: 9, parca_sevk: 0, bayi_id: 12 }),
+    is({ siparis_id: 4, no: "SIP-15838", bayi: "KASAPOĞLU PETROL MANAVGAT", il: "ANTALYA", kategori: "OPET Market", teslim: "montajli", asama: "survey", durum: "taslak", onay_kayitli: false, termin: "2026-12-24", telefon: null, survey_durum: null }),
+    is({ siparis_id: 5, no: "SIP-15840", bayi: "EKMEKÇİLER 2 PETROL", il: "KASTAMONU", kategori: "OPET Kurumsal Kimlik", teslim: "kargo", asama: "kargo", termin: "2026-12-11", kargo_no: null, survey_gerekli: false, parca_toplam: 4, parca_hazir: 4, parca_sevk: 4 }),
+    is({ siparis_id: 6, no: "SIP-15812", bayi: "ALEV PETROL KURUÇEŞME", il: "KOCAELİ", kategori: "OPET Kurumsal Kimlik", teslim: "montajli", asama: "hakedis", durum: "kapandi", termin: "2026-11-28", hakedis_durum: "hazirlanacak" }),
+    is({ siparis_id: 7, no: "SIP-15843", bayi: "YEŞİLOVA PETROL", il: "ANKARA", kategori: "OPET Market", teslim: "fabrika", asama: "sevk", termin: null, yetkili: null, telefon: null, parca_toplam: 8, parca_hazir: 8, parca_sevk: 0 }),
+    is({ siparis_id: 8, no: "SIP-15800", bayi: "SUNPET GÖLBAŞI", il: "ANKARA", kategori: "OPET Market", teslim: "kargo", asama: "hakedis", durum: "kapandi", termin: "2026-11-20", hakedis_durum: "gonderildi", bayi_id: 11 }),
+    is({ siparis_id: 9, no: "SIP-15850", bayi: "KIZILAY İSTASYONU 3", il: "ANKARA", kategori: "OPET Market", teslim: "montajli", asama: "survey", durum: "taslak", onay_kayitli: false, termin: "2026-12-28", survey_durum: "planlandi", survey_tarih: "2026-12-12" }),
   ],
+  kalem_durum: [
+    { kalem_id: 31, siparis_id: 3, kod: "SM0101", ad: "TEŞHİR STANDI", tur: "uretim", birim: "adet", miktar: 6, parca_toplam: 6, bekliyor: 0, uretimde: 2, hazir: 4, sevk: 0, teslim: 0, su_an_bolum: "MOBİLYA TEZGAH" },
+    { kalem_id: 32, siparis_id: 3, kod: "SM0102", ad: "DUVAR PANELİ", tur: "uretim", birim: "adet", miktar: 8, parca_toplam: 8, bekliyor: 3, uretimde: 0, hazir: 5, sevk: 0, teslim: 0 },
+    { kalem_id: 33, siparis_id: 3, kod: "SMH001", ad: "MONTAJ BEDELİ", tur: "hizmet", birim: "adet", miktar: 1, parca_toplam: 0, bekliyor: 0, uretimde: 0, hazir: 0, sevk: 0, teslim: 0 },
+  ],
+  dosya: [
+    { id: 1, siparis_id: 3, tip: "cizim", yol: "v2/dosya/3/1700000000000-ab12-cizim.pdf", surum: 1, at: "2026-11-20T10:00:00Z" },
+    { id: 2, siparis_id: 3, tip: "onay_belgesi", yol: "v2/dosya/3/1700000000001-cd34-onay.pdf", surum: 1, at: "2026-11-21T10:00:00Z" },
+  ],
+  survey: [
+    { id: 1, siparis_id: 3, durum: "yapildi", tarih: "2026-11-15", survey_olcu: [{ alan: "Vitrin", genislik_cm: 240, yukseklik_cm: 120 }], survey_foto: [{ id: 1, yol: "v2/survey/3/1700000000002-ef56-vitrin.jpg" }] },
+    { id: 2, siparis_id: 9, durum: "planlandi", tarih: "2026-12-12", survey_olcu: [], survey_foto: [] },
+  ],
+  fark_karti: [{ id: 1, aciklama: "Ölçü 20 cm uzadı", durum: "bekliyor", acildi_at: "2026-12-01T10:00:00Z", eski_surum: 1, acan_id: 2, kalem: { siparis_id: 3, urun: { kod: "SM0101", ad: "TEŞHİR STANDI" } } }],
+  olay: [{ siparis_id: 3, at: "2026-11-22T10:00:00Z", tip: "siparis_onay", kisi_id: 2 }, { siparis_id: 3, at: "2026-11-01T10:00:00Z", tip: "aktarim", kisi_id: null }],
+  hakedis: [{ id: 1, siparis_id: 6, durum: "hazirlanacak", tutar: null, fatura_no: null, olustu_at: "2026-11-29T10:00:00Z" }, { id: 2, siparis_id: 8, durum: "gonderildi", tutar: 48500, fatura_no: "F-2026-101", gonderildi_at: "2026-11-22T10:00:00Z" }],
+  kargo: [], musteri_onay: [{ id: 1, siparis_id: 3, onaylayan: "AYŞE GÜRBÜZ", onay_tarihi: "2026-11-21" }],
+};
+let D_KOLON = new Set();
+const suz = (rows, url) => {
+  D_KOLON = new Set(rows.flatMap((r) => Object.keys(r)));
+  for (const [k, v] of url.searchParams) {
+    if (["select", "order", "limit", "offset", "or"].includes(k) || k.includes(".")) continue;
+    if (!(D_KOLON.has(k))) continue; // sahte veride hiç olmayan kolon: süzme
+    if (v.startsWith("eq.")) rows = rows.filter((r) => String(r[k] ?? "") === v.slice(3));
+    else if (v.startsWith("neq.")) rows = rows.filter((r) => String(r[k] ?? "") !== v.slice(4));
+    else if (v.startsWith("in.(")) { const s = v.slice(4, -1).split(",").map((x) => x.replace(/"/g, "")); rows = rows.filter((r) => s.includes(String(r[k] ?? ""))); }
+    else if (v.startsWith("not.in.(")) { const s = v.slice(8, -1).split(","); rows = rows.filter((r) => !s.includes(String(r[k] ?? ""))); }
+    else if (v === "not.is.null") rows = rows.filter((r) => r[k] != null);
+  }
+  const or = url.searchParams.get("or");
+  if (or) { const t = (or.match(/ilike\.%([^%]*)%/) || [])[1]?.toLocaleLowerCase("tr") ?? ""; rows = rows.filter((r) => (r.kod + " " + r.ad).toLocaleLowerCase("tr").includes(t)); }
+  return rows;
 };
 http.createServer((q, r) => {
   let body = "";
   q.on("data", (c) => (body += c));
   q.on("end", () => {
-    const u = q.url, m = q.method, tb = u.split("?")[0].split("/").pop();
-    const yaz = (kod, b) => { r.writeHead(kod, { "content-type": "application/json" }); r.end(JSON.stringify(b)); };
-    if (u.includes("/__log")) return yaz(200, log);
-    if (m !== "GET") log.push(m + " " + tb + " " + body.slice(0, 300));
-    if (u.includes("/auth/v1/user")) return yaz(200, { id: "u1", aud: "authenticated", email: "a@b.c", role: "authenticated" });
-    if (u.includes("/rpc/kisi_id")) return yaz(200, 1);
-    if (tb === "kisi") return yaz(200, { id: 1, ad: "OSMAN G", rol: "yonetici" });
-    if (m === "POST" && tb === "siparis") return body.includes("DUP") ? yaz(409, { code: "23505", message: "dup" }) : yaz(200, { id: 5 });
+    const url = new URL(q.url, "http://x"), m = q.method, yol = url.pathname, tb = yol.split("/").pop();
+    const yaz = (kod, b) => { r.writeHead(kod, { "content-type": "application/json", "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" }); r.end(JSON.stringify(b)); };
+    if (m === "OPTIONS") return yaz(200, {});
+    if (yol === "/__log") return yaz(200, log);
+    if (m !== "GET") log.push(m + " " + yol.replace(/^\/(rest|storage)\/v1\//, "") + " " + body.slice(0, 300));
+    if (yol.includes("/auth/v1/user")) return yaz(200, { id: "u1", aud: "authenticated", email: "a@b.c", role: "authenticated" });
+    if (yol.startsWith("/storage/v1/object/upload/sign/")) return m === "POST" ? yaz(200, { url: yol.replace("/storage/v1", "") + "?token=sahte" }) : yaz(200, { Key: yol });
+    if (yol.startsWith("/storage/v1/object/sign/")) return yaz(200, (JSON.parse(body || "{}").paths || []).map((p) => ({ path: p, signedURL: `/object/sign/dosyalar/${p}?token=sahte`, error: null })));
+    if (yol.startsWith("/storage/")) return yaz(200, {});
+    if (yol.includes("/rpc/kisi_id")) return yaz(200, 1);
+    if (yol.includes("/rpc/")) return body.includes("HATA") ? yaz(400, { message: "Yetki yok" }) : yaz(200, {});
+    if (m === "POST" && tb === "siparis") return body.includes("DUP") ? yaz(409, { code: "23505", message: "dup" }) : yaz(200, { id: 3 });
     if (m === "POST" && tb === "musteri") return yaz(200, { id: 77 });
     if (m !== "GET") return yaz(200, []);
-    yaz(200, D[tb] || []);
+    const rows = suz(D[tb] || [], url);
+    if ((q.headers.accept || "").includes("vnd.pgrst.object")) return rows[0] ? yaz(200, rows[0]) : yaz(406, { code: "PGRST116", message: "no rows" });
+    yaz(200, rows);
   });
 }).listen(9999);

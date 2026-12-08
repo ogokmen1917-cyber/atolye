@@ -51,9 +51,9 @@ export async function kaydet(_: KayitDurum, f: FormData): Promise<KayitDurum> {
       return { hata: "Kalemler kaydedilemedi, sipariş açılmadı. Tekrar dene." };
     }
   }
-  const q = new URLSearchParams({ kayit: no });
+  const q = new URLSearchParams({ yeni: "1" });
   if (uyari.length) q.set("uyari", uyari.join(", "));
-  redirect("/satis?" + q.toString());
+  redirect(`/siparis/${sp.id}?${q.toString()}`);
 }
 
 export async function markaEkle(ad: string, ust: number | null): Promise<{ id?: number; hata?: string }> {

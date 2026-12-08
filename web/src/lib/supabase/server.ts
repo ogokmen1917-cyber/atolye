@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
-import { SCHEMA, SUPABASE_KEY, SUPABASE_URL } from "./config";
+import { CEREZ, SCHEMA, SUPABASE_KEY, SUPABASE_URL } from "./config";
 
 /** Sunucu tarafı istemci: her sorgu, çerezdeki kullanıcının kendi oturumuyla (RLS altında) çalışır. */
 export async function sunucuSb() {
@@ -9,6 +9,7 @@ export async function sunucuSb() {
   const jar = await cookies();
   return createServerClient(SUPABASE_URL, SUPABASE_KEY, {
     db: { schema: SCHEMA },
+    cookieOptions: CEREZ,
     cookies: {
       getAll: () => jar.getAll(),
       setAll(list) {

@@ -1,11 +1,12 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase/config";
+import { CEREZ, SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase/config";
 
 // Her istekte oturumu yeniler; girişsiz kullanıcıyı /giris sayfasına yollar.
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
   const sb = createServerClient(SUPABASE_URL, SUPABASE_KEY, {
+    cookieOptions: CEREZ,
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll(list) {

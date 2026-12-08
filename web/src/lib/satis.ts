@@ -43,3 +43,32 @@ export function aciliyet(x: Is, bugun: string): Aciliyet {
   if (g === null) return "normal";
   return g < 0 ? "gecikti" : g <= 3 ? "yakin" : "normal";
 }
+
+export const tarih = (d: string | null | undefined, uzun = false) =>
+  d ? new Date(d).toLocaleDateString("tr-TR", { day: "numeric", month: uzun ? "long" : "short", timeZone: "Europe/Istanbul" }) : null;
+export const bugunTr = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Istanbul" });
+
+/** İşi şu an ne tutuyor. Yoksa null. */
+export function engel(x: Is & { onay_kayitli?: boolean | null }, bugun: string): string | null {
+  const g = kalanGun(x.termin, bugun);
+  const gec = g !== null && g < 0 && !["hakedis", "tamam", "iptal"].includes(x.asama) ? `${-g} gün gecikme` : null;
+  let e: string | null = null;
+  if (x.asama === "survey") e = x.survey_durum === "planlandi" ? "Survey yapılması bekleniyor" : "Survey planlanmadı";
+  else if (x.asama === "onay") e = x.onay_kayitli ? "Sipariş onayı bekleniyor" : "Müşteri onayı bekleniyor";
+  else if (x.asama === "uretim" && x.parca_toplam) e = `${x.parca_toplam - (x.parca_hazir ?? 0)} parça üretimde`;
+  else if (x.asama === "sevk" && x.parca_toplam) e = `${x.parca_toplam - (x.parca_sevk ?? 0)} parça sevk bekliyor`;
+  else if (x.asama === "montaj" && !x.montaj_randevu) e = "Montaj randevusu yok";
+  else if (x.asama === "kargo" && !x.kargo_no) e = "Kargo numarası girilmedi";
+  return [gec, e].filter(Boolean).join(" · ") || null;
+}
+
+export const ADIM_SIRA: Record<string, number> = { survey: 0, onay: 1, uretim: 2, sevk: 3, montaj: 4, kargo: 4, hakedis: 5, tamam: 6 };
+export const HAKEDIS_AD: Record<string, string> = { hazirlanacak: "Hazırlanacak", gonderildi: "Gönderildi", odendi: "Ödendi" };
+export const SURVEY_AD: Record<string, string> = { bekliyor: "Bekliyor", planlandi: "Planlandı", yapildi: "Yapıldı", atlandi: "Atlandı" };
+
+// Kategori renkleri: durum renkleriyle (kırmızı, sarı, yeşil) karışmasın diye mavi, lila ve kum.
+const KAT: Record<string, string> = { "OPET Kurumsal Kimlik": "bg-[#CFE0F7]", "OPET Market": "bg-[#DCD5F5]", "Siemens": "bg-[#F0E4C8]" };
+export const katRenk = (k: string | null) => KAT[k ?? ""] ?? "bg-[#E3E5E0]";
+export const HAP = { gecikti: "bg-late text-white", yakin: "bg-warn text-foreground", normal: "border bg-card text-muted-foreground", kapanis: "bg-done text-white" };
+export const dosyaAdi = (yol: string) => yol.split("/").pop()!.replace(/^\d+-(?:[a-z0-9]{4}-)?/, "");
+export const resimMi = (yol: string) => /\.(jpe?g|png|gif|webp)$/i.test(yol);
