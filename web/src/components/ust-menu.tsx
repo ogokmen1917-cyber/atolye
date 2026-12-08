@@ -1,19 +1,19 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Boxes, Factory, Home, Layers, LogOut, Tablet, Truck, Wallet, Wrench } from "lucide-react";
+import { Boxes, Factory, Home, Layers, LogOut, Truck, Wallet, Wrench } from "lucide-react";
 import { cikisYap } from "@/app/giris/actions";
 import { Logo } from "@/components/logo";
 import { cn } from "@/lib/utils";
 
+// Menü işin akış sırasındadır: iş Satış'ta başlar, Üretim, Sevkiyat ve Montaj'dan geçer.
 const MENU = [
   { href: "/ana", ad: "Ana Sayfa", ikon: Home },
-  { href: "/uretim", ad: "Üretim", ikon: Factory },
   { href: "/satis", ad: "Satış", ikon: Wallet },
-  { href: "/urun", ad: "Ürün Kartları", ikon: Layers },
+  { href: "/uretim", ad: "Üretim", ikon: Factory },
   { href: "/sevk", ad: "Sevkiyat", ikon: Truck },
   { href: "/montaj", ad: "Montaj", ikon: Wrench },
-  { href: "/tablet", ad: "Atölye Tableti", ikon: Tablet },
+  { href: "/urun", ad: "Ürün Kartları", ikon: Layers },
   { href: "/depo", ad: "Depo", ikon: Boxes },
 ];
 const SATIS = ["/satis", "/yeni", "/siparis", "/survey", "/hakedis", "/musteri"];
@@ -25,7 +25,7 @@ export function UstMenu({ ad }: { ad: string }) {
   return (
     <header className="sticky top-0 z-40 border-b-2 border-primary bg-ink text-white">
       <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-4 px-4 max-md:pb-2 md:h-16 md:flex-nowrap lg:px-9">
-        <Link href="/satis" aria-label="AtOlye ana sayfa" className="flex h-12 items-center max-md:flex-1">
+        <Link href="/ana" aria-label="AtOlye ana sayfa" className="flex h-12 items-center max-md:flex-1">
           <Logo className="text-xl" />
         </Link>
         <nav aria-label="Ana menü" className="flex flex-1 gap-1 overflow-x-auto [scrollbar-width:none] max-md:order-3 max-md:basis-full">

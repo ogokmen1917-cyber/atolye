@@ -17,8 +17,8 @@ const KOK = "http://localhost:3111";
   const kaydet = async (ad) => { await pencere().getByRole("button", { name: ad, exact: true }).click(); await p.waitForTimeout(1300); };
 
   // İş listesi ve süzgeçler
-  await git("/satis", "main ul > li");
-  const satir = () => p.locator("main ul > li a:has-text('Aç')").count();
+  await git("/satis?grup=yok", "main ul > li");
+  const satir = () => p.locator("main ul > li").count();
   assert.equal(await satir(), 9, "aktif işlerin hepsi listelenmeli");
   await git("/satis?asama=hakedis", "main ul > li"); assert.equal(await satir(), 2, "aşama süzgeci");
   await git("/satis?sor=%C5%9EEYMA", "main ul > li"); assert.equal(await satir(), 3, "sorumlu süzgeci");

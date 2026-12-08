@@ -59,6 +59,8 @@ const D = {
   hakedis: [{ id: 1, siparis_id: 6, durum: "hazirlanacak", tutar: null, fatura_no: null, olustu_at: "2026-11-29T10:00:00Z" }, { id: 2, siparis_id: 8, durum: "gonderildi", tutar: 48500, fatura_no: "F-2026-101", gonderildi_at: "2026-11-22T10:00:00Z" }],
   kargo: [], musteri_onay: [{ id: 1, siparis_id: 3, onaylayan: "AYŞE GÜRBÜZ", onay_tarihi: "2026-11-21" }],
 };
+// SAHTE=gercek: 142 işlik gerçek ölçekli veriyle çalışır (test/gercek-olcek.js).
+if (process.env.SAHTE === "gercek") { const G = require("./gercek-olcek.js"); D.satis_liste = G.satis_liste; D.siparis = G.siparis; D.olay = G.aktarim; D.hakedis = []; D.survey = []; D.fark_karti = []; }
 let D_KOLON = new Set();
 const suz = (rows, url) => {
   D_KOLON = new Set(rows.flatMap((r) => Object.keys(r)));

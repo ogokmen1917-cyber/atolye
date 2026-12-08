@@ -26,6 +26,7 @@ const GORUNUM = {
   koyu: "bg-ink text-white hover:bg-ink/85",
   yesil: "bg-done text-white hover:bg-done/85",
   ikincil: "border bg-card hover:bg-accent",
+  ikon: "size-[38px] rounded-full bg-[#FFE3D6] px-0 text-[#C2410C] hover:bg-[#FFD3BF] [&_svg]:size-[19px]",
   hayalet: "text-done hover:bg-done-soft",
   tehlike: "border border-late/40 bg-card text-late hover:bg-late-soft",
 };

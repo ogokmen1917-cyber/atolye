@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/outfit";
 import "./globals.css";
 import { Toaster } from "sonner";
 

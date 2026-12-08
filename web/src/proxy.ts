@@ -26,7 +26,7 @@ export async function proxy(request: NextRequest) {
   }
   if (data.user && giris) {
     const url = request.nextUrl.clone();
-    url.pathname = "/satis";
+    url.pathname = "/ana";
     return NextResponse.redirect(url);
   }
   return response;

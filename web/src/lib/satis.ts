@@ -4,7 +4,10 @@ export type Is = {
   teslim: string | null; asama: string; termin: string | null; yetkili: string | null; telefon: string | null;
   survey_durum: string | null; montaj_randevu: string | null; kargo_no: string | null; hakedis_durum: string | null;
   parca_toplam: number | null; parca_hazir: number | null; parca_sevk: number | null;
+  montaj_ekip?: string | null;
 };
+/** satis_liste görünümünden iş satırı için okunan sütunlar. */
+export const IS_SUTUN = "siparis_id,no,bayi,il,kategori,teslim,asama,termin,yetkili,telefon,survey_durum,montaj_randevu,montaj_ekip,kargo_no,hakedis_durum,parca_toplam,parca_hazir,parca_sevk";
 
 export const ASAMALAR: [string, string][] = [
   ["survey", "Survey"], ["onay", "Müşteri Onayı"], ["uretim", "Üretim"], ["sevk", "Sevk"],
@@ -67,8 +70,44 @@ export const HAKEDIS_AD: Record<string, string> = { hazirlanacak: "Hazırlanacak
 export const SURVEY_AD: Record<string, string> = { bekliyor: "Bekliyor", planlandi: "Planlandı", yapildi: "Yapıldı", atlandi: "Atlandı" };
 
 // Kategori renkleri: durum renkleriyle (kırmızı, sarı, yeşil) karışmasın diye mavi, lila ve kum.
-const KAT: Record<string, string> = { "OPET Kurumsal Kimlik": "bg-[#CFE0F7]", "OPET Market": "bg-[#DCD5F5]", "Siemens": "bg-[#F0E4C8]" };
-export const katRenk = (k: string | null) => KAT[k ?? ""] ?? "bg-[#E3E5E0]";
+const KAT: Record<string, string> = { "OPET Kurumsal Kimlik": "#9DBDE8", "OPET Market": "#B5A8E6", Siemens: "#D9BF7A" };
+export const katHex = (k: string | null) => KAT[k ?? ""] ?? "#D9D5CA";
+export const katRenk = (k: string | null) => ({ "OPET Kurumsal Kimlik": "bg-[#CFE0F7]", "OPET Market": "bg-[#DCD5F5]", Siemens: "bg-[#F0E4C8]" })[k ?? ""] ?? "bg-[#E3E5E0]";
+
+/** Bu iş şu an Satış'tan adım bekliyor mu? */
+export const sendenMi = (x: Is) => x.asama === "onay" || x.asama === "kargo" || (x.asama === "survey" && x.survey_durum !== "planlandi") || (x.asama === "hakedis" && x.hakedis_durum !== "gonderildi");
+
+/** Satırdaki durum etiketi. Renk anlamı parça sayfasındaki gibidir. */
+export function durum(x: Is): { ton: "mavi" | "yesil" | "sari" | "lila" | "turuncu" | "kirmizi" | "gri"; ad: string } {
+  switch (x.asama) {
+    case "survey": return x.survey_durum === "planlandi" ? { ton: "mavi", ad: "Survey Planlandı" } : { ton: "turuncu", ad: "Survey Planlanacak" };
+    case "onay": return { ton: "turuncu", ad: "Onay Bekleniyor" };
+    case "uretim": return { ton: "yesil", ad: "Üretimde" };
+    case "sevk": return (x.parca_hazir ?? 0) < (x.parca_toplam ?? 0) ? { ton: "sari", ad: "Kısmi Hazır" } : { ton: "sari", ad: "Sevke Hazır" };
+    case "montaj": return x.montaj_ekip ? { ton: "lila", ad: "Montajda" } : { ton: "kirmizi", ad: "Ekip Atanmadı" };
+    case "kargo": return { ton: "turuncu", ad: "Kargo No Bekliyor" };
+    case "hakedis": return x.hakedis_durum === "gonderildi" ? { ton: "mavi", ad: "Ödeme Bekleniyor" } : { ton: "turuncu", ad: "Hakediş Hazırlanacak" };
+    case "tamam": return { ton: "gri", ad: "Tamamlandı" };
+    default: return { ton: "gri", ad: ASAMA_AD[x.asama] ?? x.asama };
+  }
+}
 export const HAP = { gecikti: "bg-late text-white", yakin: "bg-warn text-foreground", normal: "border bg-card text-muted-foreground", kapanis: "bg-done text-white" };
 export const dosyaAdi = (yol: string) => yol.split("/").pop()!.replace(/^\d+-(?:[a-z0-9]{4}-)?/, "");
 export const resimMi = (yol: string) => /\.(jpe?g|png|gif|webp)$/i.test(yol);
+
+/** 1.x'ten kopyalanan siparişlerin kimlikleri: bu kayıtlar donmuş olduğu için gecikme hesabına girmez. */
+export async function eskiKayitlar(sb: { from: (t: string) => any }): Promise<Set<number>> { // eslint-disable-line @typescript-eslint/no-explicit-any
+  const out = new Set<number>();
+  for (let i = 0; i < 20; i++) {
+    const { data } = await sb.from("olay").select("siparis_id").eq("tip", "aktarim").order("siparis_id").range(i * 1000, i * 1000 + 999);
+    (data ?? []).forEach((r: { siparis_id: number }) => out.add(r.siparis_id));
+    if (!data || data.length < 1000) break;
+  }
+  return out;
+}
+/** Uzun firma adını okunur kısaltır: "ZER MERKEZİ HİZ.TİC A.Ş (OPET X PETROL)" → "X Petrol". */
+export function kisaAd(bayi: string | null): string {
+  const t = (bayi ?? "").trim();
+  const ic = t.match(/^(?:ZER MERKEZİ|OPET PETROLCÜLÜK)[^(]*\(\s*(?:OPET\s+)?(.+?)\)?\s*$/i);
+  return baslik(ic ? ic[1] : t);
+}
