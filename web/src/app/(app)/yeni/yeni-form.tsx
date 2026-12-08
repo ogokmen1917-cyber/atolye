@@ -2,7 +2,7 @@
 import { useActionState, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, ChevronLeft, FileSpreadsheet, Plus, Search, Trash2 } from "lucide-react";
+import { ChevronLeft, FileSpreadsheet, Plus, Search, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -65,6 +65,8 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler, onerilenN
   const [katalog, setKatalog] = useState<string | null>(kataloglar[0] ?? null);
   const [ara, setAra] = useState("");
   const [tur, setTur] = useState("");
+  const [urunAcik, setUrunAcik] = useState(false);
+  const [secim, setSecim] = useState<number[]>([]);
   const [kalem, setKalem] = useState<Record<number, number>>({});
 
   const f = firmalar.find((m) => String(m.id) === firma);
@@ -75,7 +77,7 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler, onerilenN
   const secIst = istasyonlar.find((i) => String(i.id) === ist);
   const secMarka = musteriler.find((m) => m.id === marka);
   const q = ara.toLocaleLowerCase("tr");
-  // Liste hep açıktır: ürünü bilmeyen kişi fiyat listesine göz atıp seçebilir; yazınca daralır.
+  // Ürün penceresi: ürünü bilmeyen kişi fiyat listesine göz atıp seçebilir; yazınca daralır.
   const listede = urunler.filter((u) => u.katalog === katalog);
   const bulunan = listede.filter((u) => (!tur || u.tur === tur) && (!q || (u.kod + " " + u.ad).toLocaleLowerCase("tr").includes(q)));
   const secili = urunler.filter((u) => u.id in kalem);
@@ -192,52 +194,19 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler, onerilenN
             </div>
           </Bolum>
 
-          <Bolum baslik="Kalemler" aciklama="Fiyat listesindeki ürünler aşağıda açık durur. Listeden seç ya da arayarak daralt, sonra adedi gir.">
-            <div className="grid gap-3 sm:grid-cols-[220px_1fr]">
-              <div className="grid gap-2">
+          <Bolum baslik="Kalemler" aciklama="Ürün Ekle ile fiyat listesi açılır. Listeden seç ya da arayarak bul, sonra adedi gir.">
+            <div className="flex flex-wrap items-end gap-3">
+              <div className="grid w-full gap-2 sm:w-60">
                 <Label htmlFor="kat">Fiyat Listesi</Label>
                 <Select value={katalog} onValueChange={(v) => { setKatalog(v); setTur(""); }}>
                   <SelectTrigger id="kat" className={SECIM}><SelectValue /></SelectTrigger>
                   <SelectContent>{kataloglar.map((k) => <SelectItem key={k} value={k}>{k}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
-              <div className="grid gap-2">
-                <Label htmlFor="ara">Ürün Ara</Label>
-                <div className="relative">
-                  <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-                  <Input id="ara" value={ara} onChange={(e) => setAra(e.target.value)} placeholder="Kod ya da ürün adı" className="h-11 bg-card pl-9 text-base md:text-sm" />
-                </div>
-              </div>
+              <Button type="button" className="h-11 px-5 max-sm:w-full" onClick={() => { setAra(""); setTur(""); setSecim([]); setUrunAcik(true); }}>
+                <Plus aria-hidden /> Ürün Ekle
+              </Button>
             </div>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <div role="group" aria-label="Ürün türü" className="flex flex-wrap gap-1.5">
-                {TUR.filter(([k]) => !k || listede.some((u) => u.tur === k)).map(([k, ad]) => (
-                  <button key={k} type="button" aria-pressed={tur === k} onClick={() => setTur(k)}
-                    className={cn("h-8 rounded-full border bg-card px-3 text-xs font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50", tur === k && "border-ink bg-ink text-white")}>
-                    {ad} <span className={cn("ml-1 text-muted-foreground", tur === k && "text-white/70")}>{k ? listede.filter((u) => u.tur === k).length : listede.length}</span>
-                  </button>
-                ))}
-              </div>
-              <p aria-live="polite" className="ml-auto text-xs text-muted-foreground">{bulunan.length} ürün{q || tur ? " bulundu" : ""}</p>
-            </div>
-            <ul aria-label="Fiyat listesindeki ürünler" className="mt-2 max-h-80 divide-y overflow-y-auto overscroll-contain rounded-xl border bg-tile">
-              {bulunan.map((u) => {
-                const ekli = u.id in kalem;
-                return (
-                  <li key={u.id} className="flex items-center gap-3 px-4 py-2 text-sm">
-                    <span className="w-20 shrink-0 font-medium text-primary">{u.kod}</span>
-                    <span className="min-w-0 flex-1 md:truncate">{u.ad}</span>
-                    <span className="w-14 shrink-0 text-xs text-muted-foreground max-sm:hidden">{u.birim}</span>
-                    {ekli ? (
-                      <span className="inline-flex h-9 w-[88px] shrink-0 items-center justify-center gap-1 text-xs font-medium text-done"><Check className="size-4" aria-hidden /> Eklendi</span>
-                    ) : (
-                      <Button type="button" variant="outline" className="h-9 w-[88px] shrink-0 bg-card" aria-label={u.ad + " ekle"} onClick={() => setKalem({ ...kalem, [u.id]: 1 })}><Plus aria-hidden /> Ekle</Button>
-                    )}
-                  </li>
-                );
-              })}
-              {!bulunan.length ? <li className="px-4 py-8 text-center text-sm text-muted-foreground">Bu aramaya uyan ürün yok. Yazımı kontrol et ya da türü Tümü yap.</li> : null}
-            </ul>
             <h3 className="mt-6 text-sm font-semibold">Siparişe Eklenenler</h3>
             <ul className="mt-2 divide-y rounded-xl border">
               {secili.map((u) => (
@@ -250,7 +219,7 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler, onerilenN
                     onClick={() => { const k = { ...kalem }; delete k[u.id]; setKalem(k); }}><Trash2 aria-hidden /></Button>
                 </li>
               ))}
-              {!secili.length ? <li className="px-4 py-8 text-center text-sm text-muted-foreground">Henüz kalem yok. Yukarıdaki listeden ürün ekle.</li> : null}
+              {!secili.length ? <li className="px-4 py-8 text-center text-sm text-muted-foreground">Henüz kalem yok. Ürün Ekle ile listeden seç.</li> : null}
             </ul>
           </Bolum>
         </div>
@@ -263,6 +232,55 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler, onerilenN
           </div>
         </div>
       </form>
+
+      <Dialog open={urunAcik} onOpenChange={setUrunAcik}>
+        <DialogContent className="flex h-[min(720px,calc(100dvh-2rem))] flex-col gap-0 p-0 sm:max-w-2xl">
+          <DialogHeader className="gap-3 border-b p-4 pr-12">
+            <DialogTitle>Ürün Seç · {katalog}</DialogTitle>
+            <DialogDescription className="sr-only">Listeden ürün işaretle, sonra Ekle ile siparişe aktar.</DialogDescription>
+            <div className="relative">
+              <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+              <Input id="ara" aria-label="Ürün ara" autoFocus value={ara} onChange={(e) => setAra(e.target.value)} placeholder="Kod ya da ürün adı" className="h-11 bg-card pl-9 text-base md:text-sm" />
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <div role="group" aria-label="Ürün türü" className="flex flex-wrap gap-1.5">
+                {TUR.filter(([k]) => !k || listede.some((u) => u.tur === k)).map(([k, ad]) => (
+                  <button key={k} type="button" aria-pressed={tur === k} onClick={() => setTur(k)}
+                    className={cn("h-8 rounded-full border bg-card px-3 text-xs font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50", tur === k && "border-ink bg-ink text-white")}>
+                    {ad} <span className={cn("ml-1 text-muted-foreground", tur === k && "text-white/70")}>{k ? listede.filter((u) => u.tur === k).length : listede.length}</span>
+                  </button>
+                ))}
+              </div>
+              <p aria-live="polite" className="ml-auto text-xs text-muted-foreground">{bulunan.length} ürün{q || tur ? " bulundu" : ""}</p>
+            </div>
+          </DialogHeader>
+          <ul aria-label="Fiyat listesindeki ürünler" className="min-h-0 flex-1 divide-y overflow-y-auto overscroll-contain">
+            {bulunan.map((u) => {
+              const ekli = u.id in kalem, isaretli = secim.includes(u.id);
+              return (
+                <li key={u.id}>
+                  <label className={cn("flex min-h-12 cursor-pointer items-center gap-3 px-4 py-2 text-sm hover:bg-tile", isaretli && "bg-accent hover:bg-accent", ekli && "cursor-default opacity-60 hover:bg-transparent")}>
+                    <input type="checkbox" className="size-4 shrink-0 accent-[var(--primary)]" disabled={ekli} checked={ekli || isaretli}
+                      onChange={() => setSecim(isaretli ? secim.filter((x) => x !== u.id) : [...secim, u.id])} />
+                    <span className="w-20 shrink-0 font-medium text-primary">{u.kod}</span>
+                    <span className="min-w-0 flex-1">{u.ad}</span>
+                    <span className="shrink-0 text-xs text-muted-foreground">{ekli ? "Siparişte" : u.birim}</span>
+                  </label>
+                </li>
+              );
+            })}
+            {!bulunan.length ? <li className="px-4 py-10 text-center text-sm text-muted-foreground">Bu aramaya uyan ürün yok. Yazımı kontrol et ya da türü Tümü yap.</li> : null}
+          </ul>
+          <div className="flex items-center gap-3 border-t p-4">
+            <p className="flex-1 text-sm text-muted-foreground"><b className="font-semibold text-foreground">{secim.length}</b> ürün seçildi</p>
+            <Button type="button" variant="outline" className="h-11 px-4" onClick={() => setUrunAcik(false)}>Vazgeç</Button>
+            <Button type="button" className="h-11 px-5" disabled={!secim.length}
+              onClick={() => { setKalem({ ...kalem, ...Object.fromEntries(secim.map((id) => [id, 1])) }); setUrunAcik(false); }}>
+              Siparişe Ekle
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={pencere !== null} onOpenChange={(a) => { if (!a) setPencere(null); }}>
         <DialogContent>
