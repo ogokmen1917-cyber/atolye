@@ -11,6 +11,10 @@ const D = {
   urun: [
     { id: 100, kod: "OP0003", ad: "SERGİ STANDI 3", katalog: "OPET Market", birim: "adet", tur: "uretim" },
     { id: 101, kod: "OP0011", ad: "DUVAR ÜNİTESİ", katalog: "OPET Market", birim: "adet", tur: "uretim" },
+    ...["KASA BANKOSU", "ORTA GONDOL 120", "ORTA GONDOL 90", "KAHVE ÜNİTESİ", "SOĞUTUCU ÇERÇEVESİ", "GAZETELİK", "DUVAR RAFI 5 KATLI", "KÖŞE DOLGU PANELİ", "TEZGAH ALTI DOLAP", "IŞIKLI KUTU HARF", "FİYAT ETİKET RAYI", "ÇÖP KUTUSU ÜNİTESİ"].map((ad, i) => ({ id: 110 + i, kod: "OP" + String(20 + i).padStart(4, "0"), ad, katalog: "OPET Market", birim: "adet", tur: "uretim" })),
+    { id: 140, kod: "OPH001", ad: "MARKET MONTAJ BEDELİ", katalog: "OPET Market", birim: "adet", tur: "hizmet" },
+    { id: 141, kod: "OPH002", ad: "ŞEHİR DIŞI NAKLİYE", katalog: "OPET Market", birim: "adet", tur: "hizmet" },
+    { id: 200, kod: "KK0101", ad: "FİYAT PANOSU", katalog: "OPET Kurumsal Kimlik", birim: "adet", tur: "uretim" },
   ],
   siparis: [{ no: "SIP-15826" }],
   satis_liste: [{ siparis_id: 1, no: "SIP-15826", bayi: "KIZILAY İSTASYONU 3", il: "ANKARA", kategori: "OPET Market", asama: "montaj", termin: "2026-11-20" }],

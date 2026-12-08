@@ -2,7 +2,7 @@
 import { useActionState, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronLeft, FileSpreadsheet, Plus, Search, Trash2 } from "lucide-react";
+import { Check, ChevronLeft, FileSpreadsheet, Plus, Search, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -13,7 +13,9 @@ import { istasyonEkle, kaydet, markaEkle, type KayitDurum } from "./actions";
 
 export type Musteri = { id: number; ad: string; ust: number | null; vd?: string; vn?: string; fa?: string };
 export type Istasyon = { id: number; ad: string; musteri: number; il?: string; ilce?: string; adres?: string; yetkili?: string; telefon?: string };
-export type Urun = { id: number; kod: string; ad: string; katalog: string; birim: string };
+export type Urun = { id: number; kod: string; ad: string; katalog: string; birim: string; tur: string };
+
+const TUR: [string, string][] = [["", "Tümü"], ["uretim", "Üretim"], ["hazir", "Hazır Ürün"], ["hizmet", "Hizmet"]];
 
 const TESLIM = [
   { k: "Montajlı", s: "Survey, Çizim, Üretim, Sevk, Montaj" },
@@ -62,6 +64,7 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler, onerilenN
   const [teslim, setTeslim] = useState("Montajlı");
   const [katalog, setKatalog] = useState<string | null>(kataloglar[0] ?? null);
   const [ara, setAra] = useState("");
+  const [tur, setTur] = useState("");
   const [kalem, setKalem] = useState<Record<number, number>>({});
 
   const f = firmalar.find((m) => String(m.id) === firma);
@@ -72,7 +75,9 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler, onerilenN
   const secIst = istasyonlar.find((i) => String(i.id) === ist);
   const secMarka = musteriler.find((m) => m.id === marka);
   const q = ara.toLocaleLowerCase("tr");
-  const bulunan = q ? urunler.filter((u) => u.katalog === katalog && !(u.id in kalem) && (u.kod + " " + u.ad).toLocaleLowerCase("tr").includes(q)).slice(0, 5) : [];
+  // Liste hep açıktır: ürünü bilmeyen kişi fiyat listesine göz atıp seçebilir; yazınca daralır.
+  const listede = urunler.filter((u) => u.katalog === katalog);
+  const bulunan = listede.filter((u) => (!tur || u.tur === tur) && (!q || (u.kod + " " + u.ad).toLocaleLowerCase("tr").includes(q)));
   const secili = urunler.filter((u) => u.id in kalem);
   const hata = durum.alan ?? {};
 
@@ -187,11 +192,11 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler, onerilenN
             </div>
           </Bolum>
 
-          <Bolum baslik="Kalemler" aciklama="Fiyat listesinden ürün ara, ekle ve adedi gir. Kalemler sonradan da eklenebilir.">
+          <Bolum baslik="Kalemler" aciklama="Fiyat listesindeki ürünler aşağıda açık durur. Listeden seç ya da arayarak daralt, sonra adedi gir.">
             <div className="grid gap-3 sm:grid-cols-[220px_1fr]">
               <div className="grid gap-2">
                 <Label htmlFor="kat">Fiyat Listesi</Label>
-                <Select value={katalog} onValueChange={setKatalog}>
+                <Select value={katalog} onValueChange={(v) => { setKatalog(v); setTur(""); }}>
                   <SelectTrigger id="kat" className={SECIM}><SelectValue /></SelectTrigger>
                   <SelectContent>{kataloglar.map((k) => <SelectItem key={k} value={k}>{k}</SelectItem>)}</SelectContent>
                 </Select>
@@ -204,18 +209,37 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler, onerilenN
                 </div>
               </div>
             </div>
-            {bulunan.length ? (
-              <ul className="mt-3 divide-y rounded-xl border bg-tile">
-                {bulunan.map((u) => (
-                  <li key={u.id} className="flex items-center gap-3 px-4 py-2.5 text-sm">
-                    <span className="w-20 shrink-0 font-medium text-primary">{u.kod}</span>
-                    <span className="min-w-0 flex-1 truncate">{u.ad}</span>
-                    <Button type="button" variant="outline" className="h-9 bg-card" onClick={() => setKalem({ ...kalem, [u.id]: 1 })}><Plus aria-hidden /> Ekle</Button>
-                  </li>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <div role="group" aria-label="Ürün türü" className="flex flex-wrap gap-1.5">
+                {TUR.filter(([k]) => !k || listede.some((u) => u.tur === k)).map(([k, ad]) => (
+                  <button key={k} type="button" aria-pressed={tur === k} onClick={() => setTur(k)}
+                    className={cn("h-8 rounded-full border bg-card px-3 text-xs font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50", tur === k && "border-ink bg-ink text-white")}>
+                    {ad} <span className={cn("ml-1 text-muted-foreground", tur === k && "text-white/70")}>{k ? listede.filter((u) => u.tur === k).length : listede.length}</span>
+                  </button>
                 ))}
-              </ul>
-            ) : null}
-            <ul className="mt-4 divide-y rounded-xl border">
+              </div>
+              <p aria-live="polite" className="ml-auto text-xs text-muted-foreground">{bulunan.length} ürün{q || tur ? " bulundu" : ""}</p>
+            </div>
+            <ul aria-label="Fiyat listesindeki ürünler" className="mt-2 max-h-80 divide-y overflow-y-auto overscroll-contain rounded-xl border bg-tile">
+              {bulunan.map((u) => {
+                const ekli = u.id in kalem;
+                return (
+                  <li key={u.id} className="flex items-center gap-3 px-4 py-2 text-sm">
+                    <span className="w-20 shrink-0 font-medium text-primary">{u.kod}</span>
+                    <span className="min-w-0 flex-1 md:truncate">{u.ad}</span>
+                    <span className="w-14 shrink-0 text-xs text-muted-foreground max-sm:hidden">{u.birim}</span>
+                    {ekli ? (
+                      <span className="inline-flex h-9 w-[88px] shrink-0 items-center justify-center gap-1 text-xs font-medium text-done"><Check className="size-4" aria-hidden /> Eklendi</span>
+                    ) : (
+                      <Button type="button" variant="outline" className="h-9 w-[88px] shrink-0 bg-card" aria-label={u.ad + " ekle"} onClick={() => setKalem({ ...kalem, [u.id]: 1 })}><Plus aria-hidden /> Ekle</Button>
+                    )}
+                  </li>
+                );
+              })}
+              {!bulunan.length ? <li className="px-4 py-8 text-center text-sm text-muted-foreground">Bu aramaya uyan ürün yok. Yazımı kontrol et ya da türü Tümü yap.</li> : null}
+            </ul>
+            <h3 className="mt-6 text-sm font-semibold">Siparişe Eklenenler</h3>
+            <ul className="mt-2 divide-y rounded-xl border">
               {secili.map((u) => (
                 <li key={u.id} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 px-4 py-3 text-sm md:grid-cols-[90px_1fr_60px_110px_auto]">
                   <span className="font-medium text-primary">{u.kod}</span>
@@ -226,7 +250,7 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler, onerilenN
                     onClick={() => { const k = { ...kalem }; delete k[u.id]; setKalem(k); }}><Trash2 aria-hidden /></Button>
                 </li>
               ))}
-              {!secili.length ? <li className="px-4 py-8 text-center text-sm text-muted-foreground">Henüz kalem yok. Yukarıdan ürün arayıp ekle.</li> : null}
+              {!secili.length ? <li className="px-4 py-8 text-center text-sm text-muted-foreground">Henüz kalem yok. Yukarıdaki listeden ürün ekle.</li> : null}
             </ul>
           </Bolum>
         </div>
