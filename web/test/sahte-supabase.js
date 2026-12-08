@@ -16,8 +16,16 @@ const D = {
     { id: 141, kod: "OPH002", ad: "ŞEHİR DIŞI NAKLİYE", katalog: "OPET Market", birim: "adet", tur: "hizmet" },
     { id: 200, kod: "KK0101", ad: "FİYAT PANOSU", katalog: "OPET Kurumsal Kimlik", birim: "adet", tur: "uretim" },
   ],
-  siparis: [{ no: "SIP-15826" }],
-  satis_liste: [{ siparis_id: 1, no: "SIP-15826", bayi: "KIZILAY İSTASYONU 3", il: "ANKARA", kategori: "OPET Market", asama: "montaj", termin: "2026-11-20" }],
+  siparis: [{ id: 1, no: "SIP-15826", sorumlu: { ad: "ŞEYMA" } }, { id: 2, sorumlu: { ad: "EDA" } }, { id: 3, sorumlu: { ad: "ŞEYMA" } }, { id: 6, sorumlu: { ad: "EDA" } }],
+  satis_liste: [
+    { siparis_id: 1, no: "SIP-15826", bayi: "KIZILAY İSTASYONU 3", il: "ANKARA", kategori: "OPET Market", teslim: "montajli", asama: "montaj", termin: "2026-12-05", yetkili: "ALİ VELİ", telefon: "0532 000 00 00", montaj_randevu: "2026-12-04", parca_toplam: 26, parca_hazir: 26 },
+    { siparis_id: 2, no: "SIP-15831", bayi: "SÖĞÜT PETROL İMRAHOR", il: "ANKARA", kategori: "OPET Kurumsal Kimlik", teslim: "montajli", asama: "onay", termin: "2026-12-10", yetkili: "MEHMET SÖĞÜT", telefon: "0533 111 11 11" },
+    { siparis_id: 3, no: "SIP-15834", bayi: "GÜRBÜZ DTM CEVAHİR AVM", il: "İSTANBUL", kategori: "Siemens", teslim: "montajli", asama: "uretim", termin: "2026-12-19", yetkili: "AYŞE GÜRBÜZ", telefon: "0535 222 22 22", parca_toplam: 14, parca_hazir: 9 },
+    { siparis_id: 4, no: "SIP-15838", bayi: "KASAPOĞLU PETROL MANAVGAT", il: "ANTALYA", kategori: "OPET Market", teslim: "montajli", asama: "survey", termin: "2026-12-24", yetkili: "HASAN KASAPOĞLU", telefon: null, survey_durum: "bekliyor" },
+    { siparis_id: 5, no: "SIP-15840", bayi: "EKMEKÇİLER 2 PETROL", il: "KASTAMONU", kategori: "OPET Kurumsal Kimlik", teslim: "kargo", asama: "kargo", termin: "2026-12-11", yetkili: "CEM EKMEKÇİ", telefon: "0536 333 33 33", kargo_no: null },
+    { siparis_id: 6, no: "SIP-15812", bayi: "ALEV PETROL KURUÇEŞME", il: "KOCAELİ", kategori: "OPET Kurumsal Kimlik", teslim: "montajli", asama: "hakedis", termin: "2026-11-28", yetkili: "ALEV HANIM", telefon: "0537 444 44 44", hakedis_durum: "hazirlanacak" },
+    { siparis_id: 7, no: "SIP-15843", bayi: "YEŞİLOVA PETROL", il: "ANKARA", kategori: "OPET Market", teslim: "fabrika", asama: "sevk", termin: null, yetkili: null, telefon: null, parca_toplam: 8, parca_hazir: 8 },
+  ],
 };
 http.createServer((q, r) => {
   let body = "";

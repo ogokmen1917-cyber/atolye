@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { hepsi } from "@/lib/supabase/hepsi";
 import { benKimim, sunucuSb } from "@/lib/supabase/server";
 import { YeniForm, type Istasyon, type Musteri, type Urun } from "./yeni-form";
 
@@ -7,18 +8,6 @@ export const metadata = { title: "Yeni Kayıt · AtOlye 2.0" };
 const baslik = (t: string | null) =>
   (t ?? "").toLocaleLowerCase("tr").replace(/(^|[\s.(/-])\S/g, (c) => c.toLocaleUpperCase("tr"));
 const BIRIM: Record<string, string> = { adet: "Adet", m: "Metre", m2: "m²", takim: "Takım", kg: "Kg" };
-
-type Sb = Awaited<ReturnType<typeof sunucuSb>>;
-/** Supabase tek istekte en çok 1000 satır döndürür; hepsini sayfa sayfa okur. */
-async function hepsi<T>(sorgu: (sb: Sb) => { range: (a: number, b: number) => PromiseLike<{ data: unknown[] | null }> }, sb: Sb): Promise<T[]> {
-  const out: T[] = [];
-  for (let i = 0; i < 20; i++) {
-    const { data } = await sorgu(sb).range(i * 1000, i * 1000 + 999);
-    out.push(...((data ?? []) as T[]));
-    if (!data || data.length < 1000) break;
-  }
-  return out;
-}
 
 async function Form() {
   const sb = await sunucuSb();
