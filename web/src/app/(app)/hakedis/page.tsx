@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 export const metadata = { title: "Hakediş · AtOlye 2.0" };
 type Arama = Promise<{ d?: string }>;
 type Satir = Is & { hakedis_tutar: number | null };
-type Hk = { siparis_id: number; durum: string; tutar: number | null; fatura_no: string | null; olustu_at: string | null; gonderildi_at: string | null; odendi_at: string | null };
+type Hk = { siparis_id: number; durum: string; tutar: number | null; bedelsiz: string | null; fatura_no: string | null; olustu_at: string | null; gonderildi_at: string | null; odendi_at: string | null };
 const SEKME = ["hazirlanacak", "gonderildi", "odendi"];
 const ALT: Record<string, string> = { hazirlanacak: "sizde bekliyor", gonderildi: "ödeme bekliyor", odendi: "kapandı" };
 const HAP: Record<string, string> = { hazirlanacak: "bg-warn text-foreground", gonderildi: "bg-ink text-white", odendi: "bg-done text-white" };
@@ -22,7 +22,7 @@ async function Liste({ sp }: { sp: Arama }) {
   const sb = await sunucuSb();
   const [tum, H] = await Promise.all([
     hepsi<Satir>((s) => s.from("satis_liste").select("siparis_id,no,bayi,il,kategori,teslim,asama,termin,yetkili,telefon,survey_durum,montaj_randevu,kargo_no,hakedis_durum,hakedis_tutar,parca_toplam,parca_hazir,parca_sevk").in("asama", ["hakedis", "tamam"]).order("siparis_id", { ascending: false }), sb),
-    hepsi<Hk>((s) => s.from("hakedis").select("siparis_id,durum,tutar,fatura_no,olustu_at,gonderildi_at,odendi_at").order("id"), sb),
+    hepsi<Hk>((s) => s.from("hakedis").select("siparis_id,durum,tutar,bedelsiz,fatura_no,olustu_at,gonderildi_at,odendi_at").order("id"), sb),
   ]);
   const hk = new Map(H.map((h) => [h.siparis_id, h]));
   const durum = (x: Satir) => x.hakedis_durum ?? hk.get(x.siparis_id)?.durum ?? "hazirlanacak";
@@ -60,13 +60,13 @@ async function Liste({ sp }: { sp: Arama }) {
                 </p>
               </div>
               <dl className="grid content-center gap-0.5 px-4 py-3 text-sm max-md:grid-cols-2 max-md:border-t">
-                <div><dt className="text-xs text-muted-foreground">Tutar</dt><dd className="font-medium">{para(h?.tutar ?? x.hakedis_tutar) ?? <span className="font-normal text-muted-foreground">fiyat girilmedi</span>}</dd></div>
+                <div><dt className="text-xs text-muted-foreground">Tutar</dt><dd className="font-medium">{h?.bedelsiz ? (h.bedelsiz === "garanti" ? "Garanti Kapsamında" : "Bedelsiz") : Number(h?.tutar ?? x.hakedis_tutar ?? 0) > 0 ? para(h?.tutar ?? x.hakedis_tutar) : <span className="font-normal text-muted-foreground">fiyat girilmedi</span>}</dd></div>
                 <div><dt className="text-xs text-muted-foreground md:sr-only">Fatura No</dt><dd className="text-xs text-muted-foreground">{h?.fatura_no ? `Fatura ${h.fatura_no}` : "fatura no girilmedi"}</dd></div>
               </dl>
               <div className="flex flex-wrap items-center gap-2 px-4 py-3 max-md:border-t max-md:[&>button]:flex-1">
                 {secili === "hazirlanacak" ? <Islem gorunum="birincil" baslik="Hakediş Gönderildi" aciklama={`${x.no} hakedişi gönderildi olarak işaretlenecek.`} alanlar={[{ k: "fatura", etiket: "Fatura No" }]} onay="İşaretle" islem={hakedisIlerle.bind(null, x.siparis_id, "gonderildi")}><Send aria-hidden /> Gönderildi</Islem> : null}
                 {secili === "gonderildi" ? <Islem gorunum="yesil" baslik="Hakediş Ödendi" aciklama={`${x.no} hakedişi ödendi olarak işaretlenecek ve iş tamamlananlara geçecek.`} onay="İşaretle" islem={hakedisIlerle.bind(null, x.siparis_id, "odendi")}><Check aria-hidden /> Ödendi</Islem> : null}
-                <Link href={`/siparis/${x.siparis_id}`} className="inline-flex h-10 items-center rounded-lg bg-ink px-4 text-sm font-medium text-white hover:bg-ink/85">Aç</Link>
+                <Link href={`/hakedis/${x.siparis_id}`} className="inline-flex h-10 items-center rounded-lg bg-ink px-4 text-sm font-medium text-white hover:bg-ink/85">Kalemler</Link>
               </div>
             </li>
           );
@@ -83,7 +83,7 @@ export default function Hakedis({ searchParams }: { searchParams: Arama }) {
       <SatisSekme />
       <div className="mb-5">
         <h1 className="text-5xl font-semibold tracking-tight">Hakediş</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Montajı ya da kargosu kapanan işler. Gönderildi ve ödendi adımlarını buradan işaretle</p>
+        <p className="mt-1 text-sm text-muted-foreground">Montajı ya da kargosu kapanan işler. Kalemleri ve fiyatları düzenle, gönderildi ve ödendi adımlarını işaretle</p>
       </div>
       <Suspense fallback={<div aria-busy="true" className="h-[60dvh] animate-pulse rounded-2xl border bg-card" />}>
         <Liste sp={searchParams} />

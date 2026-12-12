@@ -1,0 +1,64 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ChevronLeft } from "lucide-react";
+import { Etiket } from "@/components/parca";
+import { HAKEDIS_AD, TESLIM_AD, baslik, kisaAd, type Is } from "@/lib/satis";
+import { hepsi } from "@/lib/supabase/hepsi";
+import { sunucuSb } from "@/lib/supabase/server";
+import { HakedisForm, type Satir, type Urun } from "./hakedis-form";
+
+export const metadata = { title: "Hakediş Kalemleri · AtOlye 2.0" };
+type Hk = { id: number; durum: string; tutar: number | null; fatura_no: string | null; bedelsiz: string | null; bedelsiz_not: string | null };
+type Ham = { id: number; kaynak: string; birim: string; miktar: number; birim_fiyat: number | null; dahil: boolean; aciklama: string | null; urun: { kod: string; ad: string; tur: string } | null };
+/** Sayıyı Türkçe ondalık virgülüyle, binlik ayırıcı olmadan yazar (kutuya yazılan değerle aynı biçim). */
+const tr = (n: number) => String(n).replace(".", ",");
+const BEDELSIZ: Record<string, string> = { garanti: "Garanti Kapsamında", bedelsiz: "Bedelsiz" };
+
+/** Bir siparişin hakediş kalemleri. Adresteki numara sipariş numarasıdır (sipariş sayfasıyla aynı). */
+async function Icerik({ params }: { params: Promise<{ id: string }> }) {
+  const sid = +(await params).id;
+  if (!Number.isInteger(sid)) notFound();
+  const sb = await sunucuSb();
+  const [is, hk] = await Promise.all([
+    sb.from("satis_liste").select("siparis_id,no,bayi,il,kategori,teslim").eq("siparis_id", sid).maybeSingle(),
+    sb.from("hakedis").select("id,durum,tutar,fatura_no,bedelsiz,bedelsiz_not").eq("siparis_id", sid).maybeSingle(),
+  ]);
+  const x = is.data as Pick<Is, "siparis_id" | "no" | "bayi" | "il" | "kategori" | "teslim"> | null;
+  const h = hk.data as Hk | null;
+  if (!x || !h) notFound();
+  const acik = h.durum === "hazirlanacak";
+  const [K, U] = await Promise.all([
+    hepsi<Ham>((s) => s.from("hakedis_kalem").select("id,kaynak,birim,miktar,birim_fiyat,dahil,aciklama,urun(kod,ad,tur)").eq("hakedis_id", h.id).order("id"), sb),
+    acik ? hepsi<Urun>((s) => s.from("urun").select("id,kod,ad,katalog,birim,tur").eq("aktif", true).order("kod"), sb) : Promise.resolve([] as Urun[]),
+  ]);
+  const satirlar: Satir[] = K.map((k) => ({ id: k.id, kaynak: k.kaynak === "ek" ? "ek" : "siparis", kod: k.urun?.kod ?? "", ad: k.urun?.ad ?? "", tur: k.urun?.tur ?? "", birim: k.birim, miktar: tr(k.miktar), fiyat: k.birim_fiyat == null ? "" : tr(k.birim_fiyat), dahil: k.dahil, aciklama: k.aciklama ?? "" }));
+
+  return (
+    <>
+      <Link href={h.durum === "hazirlanacak" ? "/hakedis" : `/hakedis?d=${h.durum}`} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+        <ChevronLeft className="size-4" aria-hidden /> Hakediş
+      </Link>
+      <div className="mt-2 mb-5 flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-3xl font-semibold tracking-tight"><Link href={`/siparis/${sid}`} className="text-primary hover:underline">{x.no}</Link> · {kisaAd(x.bayi)}</h1>
+          <p className="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+            {[x.kategori, baslik(x.il), TESLIM_AD[x.teslim ?? ""]].filter(Boolean).join(" · ")}
+            <Etiket ton={h.durum === "odendi" ? "yesil" : h.durum === "gonderildi" ? "mavi" : "turuncu"}>{h.bedelsiz ? BEDELSIZ[h.bedelsiz] : HAKEDIS_AD[h.durum]}</Etiket>
+            {h.fatura_no ? <span>Fatura {h.fatura_no}</span> : null}
+          </p>
+          {h.bedelsiz_not ? <p className="mt-1 text-sm">{h.bedelsiz_not}</p> : null}
+        </div>
+      </div>
+      <HakedisForm key={K.map((k) => [k.id, k.miktar, k.birim_fiyat, k.dahil, k.aciklama].join(":")).join("|") + h.durum} hid={h.id} sid={sid} no={x.no} acik={acik} ilk={satirlar} urunler={U} katalog={x.kategori ?? null} />
+    </>
+  );
+}
+
+export default function HakedisKalemleri({ params }: { params: Promise<{ id: string }> }) {
+  return (
+    <Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-2xl border bg-card" />}>
+      <Icerik params={params} />
+    </Suspense>
+  );
+}

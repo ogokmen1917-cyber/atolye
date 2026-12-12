@@ -59,6 +59,12 @@ const D = {
   fark_karti: [{ id: 1, aciklama: "Ölçü 20 cm uzadı", durum: "bekliyor", acildi_at: "2026-12-01T10:00:00Z", eski_surum: 1, acan_id: 2, kalem: { siparis_id: 3, urun: { kod: "SM0101", ad: "TEŞHİR STANDI" } } }],
   olay: [{ siparis_id: 3, at: "2026-11-22T10:00:00Z", tip: "siparis_onay", kisi_id: 2 }, { siparis_id: 3, at: "2026-11-01T10:00:00Z", tip: "aktarim", kisi_id: null }],
   hakedis: [{ id: 1, siparis_id: 6, durum: "hazirlanacak", tutar: null, fatura_no: null, olustu_at: "2026-11-29T10:00:00Z" }, { id: 2, siparis_id: 8, durum: "gonderildi", tutar: 48500, fatura_no: "F-2026-101", gonderildi_at: "2026-11-22T10:00:00Z" }],
+  hakedis_kalem: [
+    { id: 1, hakedis_id: 1, kalem_id: 61, urun_id: 100, kaynak: "siparis", birim: "adet", miktar: 2, birim_fiyat: 1500, dahil: true, aciklama: null, urun: { kod: "1826811", ad: "OPET YENİ Kanopi Alın Kaplaması", tur: "uretim" } },
+    { id: 2, hakedis_id: 1, kalem_id: 62, urun_id: 101, kaynak: "siparis", birim: "mtul", miktar: 74.5, birim_fiyat: null, dahil: true, aciklama: null, urun: { kod: "1826820", ad: "OPET Kanopi Alın Arka Düz Alın", tur: "uretim" } },
+    { id: 3, hakedis_id: 1, kalem_id: 63, urun_id: 102, kaynak: "siparis", birim: "adet", miktar: 1, birim_fiyat: 900, dahil: false, aciklama: "Önceki faturada alındı: SIP-15700", urun: { kod: "1826834", ad: "OPET YENİ Hava-su Panosu", tur: "uretim" } },
+    { id: 4, hakedis_id: 1, kalem_id: null, urun_id: 103, kaynak: "ek", birim: "km", miktar: 480, birim_fiyat: 33.5, dahil: true, aciklama: null, urun: { kod: "1826914", ad: "OPET Nakliye (tek yön)", tur: "hizmet" } },
+  ],
   kargo: [], musteri_onay: [{ id: 1, siparis_id: 3, onaylayan: "AYŞE GÜRBÜZ", onay_tarihi: "2026-11-21" }],
 };
 // SAHTE=gercek: 142 işlik gerçek ölçekli veriyle çalışır (test/gercek-olcek.js).
@@ -87,7 +93,7 @@ http.createServer((q, r) => {
     const yaz = (kod, b) => { r.writeHead(kod, { "content-type": "application/json", "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" }); r.end(JSON.stringify(b)); };
     if (m === "OPTIONS") return yaz(200, {});
     if (yol === "/__log") return yaz(200, log);
-    if (m !== "GET") log.push(m + " " + yol.replace(/^\/(rest|storage)\/v1\//, "") + " " + body.slice(0, 300));
+    if (m !== "GET") log.push(m + " " + yol.replace(/^\/(rest|storage)\/v1\//, "") + " " + body.slice(0, 1500));
     if (yol.includes("/auth/v1/user")) return yaz(200, { id: "u1", aud: "authenticated", email: "a@b.c", role: "authenticated" });
     if (yol.startsWith("/storage/v1/object/upload/sign/")) return m === "POST" ? yaz(200, { url: yol.replace("/storage/v1", "") + "?token=sahte" }) : yaz(200, { Key: yol });
     if (yol.startsWith("/storage/v1/object/sign/")) return yaz(200, (JSON.parse(body || "{}").paths || []).map((p) => ({ path: p, signedURL: `/object/sign/dosyalar/${p}?token=sahte`, error: null })));

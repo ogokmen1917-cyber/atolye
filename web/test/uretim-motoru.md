@@ -42,3 +42,24 @@ Veritabanı kuralları `v2` şemasındaki işlevlerde durur; bu dosya neyin sın
 
 - İki ayrı oturumdan aynı anda gelen bildirim gerçek iki bağlantıyla denenmedi; koruma satır kilidine ve tekil işlem numarasına dayanıyor.
 - Bölüm Ekranı arayüzü henüz yok; bu işlevler arayüzden çağrılmadı.
+
+# Hakediş kalemleri kabul senaryoları (13 Aralık 2026, hepsi geçti)
+
+Veritabanında, yönetici kimliğiyle, geri alınan tek işlem içinde:
+
+| Senaryo | Beklenen | Sonuç |
+| --- | --- | --- |
+| Sipariş kapanınca | hakediş açılır, 5 sipariş kalemi 5 satır olur | Geçti |
+| Tutarı 0 olan hakedişi gönder | reddedilir | Geçti |
+| Fiyat gir, miktar düzelt, bir kalemi çıkar, iki ek iş ekle | tutar 860 | Geçti |
+| Aynı işlem no ile tekrar | değişmez | Geçti |
+| Sipariş kalemleri | değişmez | Geçti |
+| Sipariş kalemini sil | reddedilir (çıkarılır, silinmez) | Geçti |
+| Negatif miktar, başka hakedişin satırı | reddedilir | Geçti |
+| Ek işi sil | tutar 360 | Geçti |
+| Gönderildikten sonra değiştir | reddedilir | Geçti |
+| Bedelsiz kapat, açıklamasız | reddedilir | Geçti |
+| Bedelsiz kapat (garanti) | ödendi, tutar 0, iş tamamlananlarda | Geçti |
+| Giriş yapmadan | Yetki yok | Geçti |
+
+Ekran akışı `test/hakedis-akis.js` ile sahte sunucuya karşı sınanır.

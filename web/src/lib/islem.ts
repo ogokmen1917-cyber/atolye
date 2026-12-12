@@ -18,6 +18,10 @@ const HATA: Record<string, string> = {
   "Çizimci atanmadı": "Önce çizimci atanmalı.",
   "Ek kalem nedeni gerekli": "Neden yazman gerekli.",
   "Ürün bulunamadı": "Ürün bulunamadı.",
+  "Tutar girilmeden hakediş gönderilemez": "Önce kalemlere fiyat gir. İş bedelsizse Bedelsiz Kapat'ı kullan.",
+  "Gönderilmiş hakediş değiştirilemez": "Bu hakediş gönderilmiş, artık değiştirilemez.",
+  "Sipariş kalemi silinmez; hakedişten çıkarın": "Sipariş kalemi silinmez; hakedişten çıkar.",
+  "Açıklama yazılmalı": "Açıklama yazman gerekli.",
 };
 const cevir = (e: { message?: string } | null) => HATA[e?.message ?? ""] ?? (e?.message ? `İşlem yapılamadı: ${e.message}` : "İşlem yapılamadı.");
 const uuid = (v: string | undefined) => (/^[0-9a-f-]{36}$/i.test(v ?? "") ? v! : crypto.randomUUID());
@@ -88,6 +92,19 @@ export async function hakedisIlerle(sid: number, yeni: "gonderildi" | "odendi", 
   const { data } = await sb.from("hakedis").select("id").eq("siparis_id", sid).eq("durum", onceki).order("id").limit(1);
   if (!data?.[0]) return { hata: "Bu durumda hakediş kaydı yok. Sayfayı yenile." };
   return rpc("hakedis_ilerle", { p_hakedis: data[0].id, p_yeni: yeni, p_fatura_no: bos(f.fatura) }, f, yeni === "gonderildi" ? "Hakediş gönderildi" : "Hakediş ödendi");
+}
+
+export type HakedisSatir = { id?: number; urun_id?: number; miktar: number; birim_fiyat: number | null; dahil?: boolean; aciklama?: string | null; sil?: boolean };
+/** Hakediş satırlarını topluca kaydeder: miktar ve fiyat düzeltme, kalem çıkarma, ek iş ekleme ve silme. */
+export async function hakedisKaydet(hid: number, satirlar: HakedisSatir[], islem: string): Promise<Sonuc> {
+  if (!satirlar.length) return { hata: "Değişiklik yok." };
+  if (satirlar.some((x) => !x.sil && (!Number.isFinite(x.miktar) || x.miktar < 0 || (x.birim_fiyat != null && (!Number.isFinite(x.birim_fiyat) || x.birim_fiyat < 0))))) return { hata: "Miktar ve fiyat sıfır ya da daha büyük bir sayı olmalı." };
+  return rpc("hakedis_kalem_kaydet", { p_hakedis: hid, p_satirlar: satirlar }, { islem }, "Hakediş kalemleri kaydedildi");
+}
+
+export async function hakedisBedelsiz(hid: number, f: Form): Promise<Sonuc> {
+  if (!bos(f.aciklama)) return { hata: "Neden bedelsiz kapandığını yaz." };
+  return rpc("hakedis_bedelsiz", { p_hakedis: hid, p_neden: f.neden === "garanti" ? "garanti" : "bedelsiz", p_not: f.aciklama.trim() }, f, "İş bedelsiz kapatıldı, tamamlananlara geçti");
 }
 
 export async function farkAc(_sid: number, f: Form): Promise<Sonuc> {
