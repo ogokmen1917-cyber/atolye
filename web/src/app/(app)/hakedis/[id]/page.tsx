@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { Etiket } from "@/components/parca";
+import { MIKTAR, PARA, kutu, sayidan } from "@/lib/para";
 import { HAKEDIS_AD, TESLIM_AD, baslik, kisaAd, type Is } from "@/lib/satis";
 import { hepsi } from "@/lib/supabase/hepsi";
 import { sunucuSb } from "@/lib/supabase/server";
@@ -11,8 +12,6 @@ import { HakedisForm, type Satir, type Urun } from "./hakedis-form";
 export const metadata = { title: "Hakediş Kalemleri · AtOlye 2.0" };
 type Hk = { id: number; durum: string; tutar: number | null; fatura_no: string | null; bedelsiz: string | null; bedelsiz_not: string | null };
 type Ham = { id: number; kaynak: string; birim: string; miktar: number; birim_fiyat: number | null; dahil: boolean; aciklama: string | null; urun: { kod: string; ad: string; tur: string } | null };
-/** Sayıyı Türkçe ondalık virgülüyle, binlik ayırıcı olmadan yazar (kutuya yazılan değerle aynı biçim). */
-const tr = (n: number) => String(n).replace(".", ",");
 const BEDELSIZ: Record<string, string> = { garanti: "Garanti Kapsamında", bedelsiz: "Bedelsiz" };
 
 /** Bir siparişin hakediş kalemleri. Adresteki numara sipariş numarasıdır (sipariş sayfasıyla aynı). */
@@ -32,7 +31,7 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
     hepsi<Ham>((s) => s.from("hakedis_kalem").select("id,kaynak,birim,miktar,birim_fiyat,dahil,aciklama,urun(kod,ad,tur)").eq("hakedis_id", h.id).order("id"), sb),
     acik ? hepsi<Urun>((s) => s.from("urun").select("id,kod,ad,katalog,birim,tur").eq("aktif", true).order("kod"), sb) : Promise.resolve([] as Urun[]),
   ]);
-  const satirlar: Satir[] = K.map((k) => ({ id: k.id, kaynak: k.kaynak === "ek" ? "ek" : "siparis", kod: k.urun?.kod ?? "", ad: k.urun?.ad ?? "", tur: k.urun?.tur ?? "", birim: k.birim, miktar: tr(k.miktar), fiyat: k.birim_fiyat == null ? "" : tr(k.birim_fiyat), dahil: k.dahil, aciklama: k.aciklama ?? "" }));
+  const satirlar: Satir[] = K.map((k) => ({ id: k.id, kaynak: k.kaynak === "ek" ? "ek" : "siparis", kod: k.urun?.kod ?? "", ad: k.urun?.ad ?? "", tur: k.urun?.tur ?? "", birim: k.birim, miktar: kutu(sayidan(k.miktar, MIKTAR), MIKTAR), fiyat: kutu(sayidan(k.birim_fiyat, PARA), PARA), dahil: k.dahil, aciklama: k.aciklama ?? "" }));
 
   return (
     <>

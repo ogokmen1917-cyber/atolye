@@ -71,10 +71,10 @@ const KOK = "http://localhost:3111";
   // Survey, Hakediş, Müşteri
   await git("/survey", "main ul > li"); assert.equal(await satir(), 1, "bekleyen survey");
   await git("/survey?d=planlandi", "main ul > li"); assert.equal(await satir(), 1, "planlanan survey");
-  await git("/hakedis", "main ul > li"); assert.equal(await satir(), 1);
+  await git("/hakedis", "main [role=table] a"); assert.equal(await p.locator("main [role=table] a").count(), 1);
   await p.getByRole("button", { name: "Gönderildi" }).click(); await pencere().locator("#i-fatura").fill("F-2026-200"); await kaydet("İşaretle");
   assert.match(await log(), /rpc\/hakedis_ilerle .*"p_hakedis":1.*gonderildi.*F-2026-200/);
-  await git("/hakedis?d=gonderildi", "main ul > li"); assert.ok((await p.locator("main").innerText()).includes("48.500 ₺"), "tutar görünmeli");
+  await git("/hakedis?d=gonderildi", "main [role=table] a"); assert.ok((await p.locator("main").innerText()).includes("48.500,00 ₺"), "tutar görünmeli");
   await p.getByRole("button", { name: "Ödendi" }).click(); await kaydet("İşaretle");
   assert.match(await log(), /rpc\/hakedis_ilerle .*"p_hakedis":2.*odendi/);
   await git("/musteri"); let mt = await p.locator("main").innerText();

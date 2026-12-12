@@ -5,7 +5,7 @@ const ses=Buffer.from(JSON.stringify({access_token:'x.eyJzdWIiOiJ1MSIsImV4cCI6ND
 const log=async()=>(await (await fetch('http://localhost:9999/__log')).json()).join('\n');
 for(const [ad,w,h] of [['m',1440,900],['t',390,844]]){const ctx=await b.newContext({viewport:{width:w,height:h}});await ctx.addCookies([{name:'sb-localhost-auth-token',value:'base64-'+ses,domain:'localhost',path:'/'}]);const p=await ctx.newPage();const e=[];p.on('console',m=>{if(m.type()==='error')e.push(m.text().slice(0,160))});
  const r=await p.goto('http://localhost:3111/hakedis/6',{waitUntil:'networkidle'});
- const satir=()=>p.locator('main ul.divide-y > li:not([aria-hidden])').count();
+ const satir=()=>p.locator('main [role=table] [data-satir]').count();
  console.log(ad,r.status(),'satır',await satir(),'toplam',await p.locator('.fixed b').first().innerText(),'taşma',await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),e);
   if(ad==='m'){
   assert.equal(await satir(),4);
@@ -46,7 +46,7 @@ for(const [ad,w,h] of [['m',1440,900],['t',390,844]]){const ctx=await b.newConte
   console.log('gönderilmiş: düğme sayısı',await p.getByRole('button',{name:/Kaydet|Kalem Ekle|Bedelsiz/}).count());
   assert.equal(await p.getByRole('button',{name:/Kaydet|Kalem Ekle|Bedelsiz/}).count(),0);
   // liste
-  await p.goto('http://localhost:3111/hakedis',{waitUntil:'networkidle'});assert.ok(await p.getByRole('link',{name:'Kalemler'}).first().isVisible());
+  await p.goto('http://localhost:3111/hakedis',{waitUntil:'networkidle'});assert.ok(await p.getByRole('link',{name:/hakediş kalemleri/}).first().isVisible());
   console.log('GEÇTİ: hakediş kalemleri');
  }
  await ctx.close()}
