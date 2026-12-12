@@ -6,12 +6,15 @@ export type Sira = (typeof SIRALAR)[number][0];
 export const siraOku = (s: string | undefined): Sira => (SIRALAR.some(([k]) => k === s) ? (s as Sira) : "termin");
 
 const oran = (x: Is) => (x.parca_toplam ? (x.parca_hazir ?? 0) / x.parca_toplam : -1);
-/** Termin: yakın olan üstte, termini olmayan sonda. Geliş: önce açılan üstte. Hazır: bitmeye en yakın üstte. */
-export function sirala(L: Is[], sira: Sira): Is[] {
+/**
+ * Termin: yakın olan üstte, termini olmayan sonda. Geliş: önce açılan üstte. Hazır: bitmeye en yakın üstte.
+ * `termin` verilirse sıralama o tarihe göre yapılır (Üretim, iç üretim terminini kullanır).
+ */
+export function sirala(L: Is[], sira: Sira, termin: (x: Is) => string | null = (x) => x.termin): Is[] {
   const K = [...L];
   if (sira === "gelis") return K.sort((a, b) => a.siparis_id - b.siparis_id);
   if (sira === "hazir") return K.sort((a, b) => oran(b) - oran(a));
-  return K.sort((a, b) => (a.termin ?? "9999").localeCompare(b.termin ?? "9999"));
+  return K.sort((a, b) => (termin(a) ?? "9999").localeCompare(termin(b) ?? "9999"));
 }
 
 /** Kategoriye göre gruplar; en kalabalık kategori üstte. */

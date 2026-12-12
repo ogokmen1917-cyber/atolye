@@ -46,6 +46,8 @@ const D = {
     { kalem_id: 32, siparis_id: 3, kod: "SM0102", ad: "DUVAR PANELİ", tur: "uretim", birim: "adet", miktar: 8, parca_toplam: 8, bekliyor: 3, uretimde: 0, hazir: 5, sevk: 0, teslim: 0 },
     { kalem_id: 33, siparis_id: 3, kod: "SMH001", ad: "MONTAJ BEDELİ", tur: "hizmet", birim: "adet", miktar: 1, parca_toplam: 0, bekliyor: 0, uretimde: 0, hazir: 0, sevk: 0, teslim: 0 },
   ],
+  siparis_acik_bolum: [{ siparis_id: 3, bolum_id: 1, ad: "Mobilya kesim merkezi", adim: 4 }, { siparis_id: 3, bolum_id: 5, ad: "Ahşap tezgahları", adim: 2 }, { siparis_id: 3, bolum_id: 10, ad: "Yarı montaj ve paketleme", adim: 1 }],
+  siparis_ic_termin: [{ siparis_id: 3, ic_termin: "2026-12-04", elle: false }],
   dosya: [
     { id: 1, siparis_id: 3, tip: "cizim", yol: "v2/dosya/3/1700000000000-ab12-cizim.pdf", surum: 1, at: "2026-11-20T10:00:00Z" },
     { id: 2, siparis_id: 3, tip: "onay_belgesi", yol: "v2/dosya/3/1700000000001-cd34-onay.pdf", surum: 1, at: "2026-11-21T10:00:00Z" },
@@ -60,7 +62,7 @@ const D = {
   kargo: [], musteri_onay: [{ id: 1, siparis_id: 3, onaylayan: "AYŞE GÜRBÜZ", onay_tarihi: "2026-11-21" }],
 };
 // SAHTE=gercek: 142 işlik gerçek ölçekli veriyle çalışır (test/gercek-olcek.js).
-if (process.env.SAHTE === "gercek") { const G = require("./gercek-olcek.js"); D.satis_liste = G.satis_liste; D.siparis = G.siparis; D.olay = G.aktarim; D.hakedis = []; D.survey = []; D.fark_karti = []; }
+if (process.env.SAHTE === "gercek") { const G = require("./gercek-olcek.js"); D.satis_liste = G.satis_liste; D.siparis = G.siparis; D.olay = G.aktarim; D.hakedis = []; D.survey = []; D.fark_karti = []; D.siparis_acik_bolum = G.siparis_acik_bolum || []; D.siparis_ic_termin = G.siparis_ic_termin || []; }
 let D_KOLON = new Set();
 const suz = (rows, url) => {
   D_KOLON = new Set(rows.flatMap((r) => Object.keys(r)));

@@ -1,0 +1,44 @@
+# Üretim motoru kabul senaryoları
+
+Veritabanı kuralları `v2` şemasındaki işlevlerde durur; bu dosya neyin sınandığını ve nasıl tekrar sınanacağını anlatır.
+
+## Kurallar
+
+- **Kısmi miktar.** Her adımın `biten` miktarı vardır. Bir adımda bildirilebilecek en çok miktar:
+  `en az(parça miktarı, önceki adımın biteni) - bu adımın biteni`. İlk adımda önceki yerine parça miktarı kullanılır.
+- **Bildirim:** `v2.adim_miktar_bildir(adım, miktar, işlem no)`. Sıfır, negatif ve fazla miktar reddedilir.
+  Aynı işlem no ikinci kez gelirse hiçbir şey değişmez. Parça satırı kilitlendiği için iki kişi aynı miktarı iki kez ilerletemez.
+- **Geri alma:** `v2.adim_miktar_geri_al(adım, miktar, neden, işlem no)`. Kayıt silinmez, düzeltme olayı düşer.
+  Sonraki adımın kullandığı miktarın altına inilemez. Yalnız üretim müdürü ve yönetici yapar.
+- **Eski "Bitti":** `v2.adim_bitir` en öndeki çalışan adımı tam bitirir; önceki adım tamamlanmadıysa reddeder.
+- **İç üretim termini:** onay tarihi (İstanbul saatiyle) + 12 takvim günü. `v2.ic_termin_degistir` ile elle değişir,
+  neden zorunludur ve eski/yeni tarih olay olarak kaydedilir. Müşteri termini (`siparis.termin`) ayrı durur.
+
+## Sınanan senaryolar (13 Aralık 2026, hepsi geçti)
+
+10 birimlik, 5 adımlı bir parçada, yönetici kimliğiyle, veritabanında geri alınan tek işlem içinde:
+
+| Senaryo | Beklenen | Sonuç |
+| --- | --- | --- |
+| Giriş yapmadan bildirim | Yetki yok | Geçti |
+| Önceki adım 0 iken sonraki adıma bildirim | En fazla 0 | Geçti |
+| 1. adım 6 bildir | biten 6, adım bitmedi | Geçti |
+| Aynı işlem no ile tekrar | değişmez, biten 6 | Geçti |
+| 2. adımın yapılabiliri | 6 | Geçti |
+| 2. adım 2 bildir, yapılabilir | 4 | Geçti |
+| 2. adıma 5 bildir | En fazla 4 | Geçti |
+| 0 ve -1 bildir | reddedilir | Geçti |
+| 1. adımdan 5 geri al (sonraki 2 kullanmış) | reddedilir | Geçti |
+| 1. adımdan 4 geri al | biten 2, 2. adımın yapılabiliri 0 | Geçti |
+| Eski Bitti, önceki adım beklemede ve eksikken | reddedilir | Geçti |
+| Bütün adımlar tamamlanınca | parça Hazır | Geçti |
+| Aynı siparişin diğer 22 parçası | değişmez | Geçti |
+| Hazır parçada bildirim ve geri alma | reddedilir | Geçti |
+| Onay 12 Aralık 09:00 ve 23:30 | iç termin 24 Aralık | Geçti |
+| İç termini elle 30 Aralık yap | eski 24, yeni 30 ve neden kaydedilir | Geçti |
+| Nedensiz termin değişikliği | reddedilir | Geçti |
+
+## Sınanmayanlar
+
+- İki ayrı oturumdan aynı anda gelen bildirim gerçek iki bağlantıyla denenmedi; koruma satır kilidine ve tekil işlem numarasına dayanıyor.
+- Bölüm Ekranı arayüzü henüz yok; bu işlevler arayüzden çağrılmadı.
