@@ -8,14 +8,12 @@ import { UretimKalemleri, type BolumAd } from "@/components/uretim-kalem";
 import { IS_SUTUN, baslik, bugunTr, kalanGun, katRenk, tarih, type Is } from "@/lib/satis";
 import { KOVA } from "@/lib/supabase/config";
 import { benKimim, sunucuSb } from "@/lib/supabase/server";
-import { uretimKalemleri } from "@/lib/uretim";
+import { DOSYA_TIP, dosyaAdi, uretimKalemleri } from "@/lib/uretim";
 import { cn } from "@/lib/utils";
 
 export const metadata = { title: "İş Kartı · AtOlye 2.0" };
 type Dosya = { id: number; tip: string; yol: string; surum: number | null; at: string };
 const TESLIM: Record<string, string> = { montajli: "Montajlı", kargo: "Kargo", fabrika: "Fabrika Teslim" };
-const DOSYA_TIP: Record<string, string> = { cizim: "Çizim", survey_foto: "Survey Fotoğrafı", onay_belge: "Müşteri Onayı", is_kagidi: "İş Kağıdı", montaj_foto: "Montaj Fotoğrafı" };
-const dosyaAdi = (yol: string) => decodeURIComponent(yol.split("/").pop() ?? yol).replace(/^\d{10,}-/, "");
 
 async function Icerik({ params }: { params: Promise<{ id: string }> }) {
   const id = +(await params).id;
@@ -23,7 +21,7 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
   const [ben, sb] = await Promise.all([benKimim(), sunucuSb()]);
   const [I, S, T, B, D] = await Promise.all([
     sb.from("satis_liste").select(IS_SUTUN).eq("siparis_id", id).maybeSingle(),
-    sb.from("siparis").select("aciklama,onay_at,cizimci:kisi!siparis_cizimci_id_fkey(ad)").eq("id", id).maybeSingle(),
+    sb.from("siparis").select("onay_at,cizimci:kisi!siparis_cizimci_id_fkey(ad)").eq("id", id).maybeSingle(),
     sb.from("siparis_ic_termin").select("ic_termin").eq("siparis_id", id).maybeSingle(),
     sb.from("bolum").select("id,kod,ad").order("id"),
     sb.from("dosya").select("id,tip,yol,surum,at").eq("siparis_id", id).neq("tip", "montaj_foto").order("at", { ascending: false }),
@@ -35,7 +33,7 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
   const imzaR = dosyalar.length ? await sb.storage.from(KOVA).createSignedUrls(dosyalar.map((d) => d.yol), 3600) : { data: [] as { path: string | null; signedUrl: string }[] };
   const imza = new Map((imzaR.data ?? []).filter((z) => z.path && z.signedUrl).map((z) => [z.path as string, z.signedUrl]));
   const bolum: BolumAd = new Map(((B.data ?? []) as { id: number; kod: string; ad: string }[]).map((b) => [b.id, b]));
-  const s = S.data as { aciklama: string | null; onay_at: string | null; cizimci: { ad: string } | null } | null;
+  const s = S.data as { onay_at: string | null; cizimci: { ad: string } | null } | null;
   const ic = (T.data as { ic_termin: string } | null)?.ic_termin ?? null, g = kalanGun(ic, bugunTr());
   const hazir = x.parca_hazir ?? 0, top = x.parca_toplam ?? 0, sevk = x.parca_sevk ?? 0;
   const BILGI: [string, React.ReactNode, string?][] = [
@@ -56,7 +54,7 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
           <div className="min-w-0">
             <p className="text-sm text-foreground/70">İş Kartı · {x.kategori ?? "Diğer"}</p>
             <h1 className="t-sayfa">{baslik(x.bayi)}</h1>
-            <p className="text-sm"><span className="sayi font-semibold">{x.no}</span>{x.il ? ` · ${baslik(x.il)}` : ""}{s?.aciklama ? ` · ${s.aciklama}` : ""}</p>
+            <p className="text-sm"><span className="sayi font-semibold">{x.no}</span>{x.il ? ` · ${baslik(x.il)}` : ""}</p>
           </div>
           <span className="ml-auto flex items-center gap-2 rounded-2xl bg-card/70 px-3 py-2 text-sm print:hidden"><Printer className="size-4" aria-hidden />Yazdırmak için Ctrl P</span>
         </header>
@@ -70,7 +68,7 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
         <UretimKalemleri kalemler={kalemler} bolum={bolum} no={x.no} yonetir={ben?.rol === "uretim_mudur" || ben?.rol === "yonetici"} />
       </section>
 
-      <section aria-label="Çizimler ve Dosyalar" className="mt-4 rounded-3xl bg-yuz shadow-kabarik print:hidden">
+      <section id="dosyalar" aria-label="Çizimler ve Dosyalar" className="mt-4 scroll-mt-28 rounded-3xl bg-yuz shadow-kabarik print:hidden">
         <h2 className="px-5 py-3 t-bolum">Çizimler ve Dosyalar</h2>
         {dosyalar.length ? (
           <ul className="grid gap-2 border-t border-background p-4 sm:grid-cols-2 xl:grid-cols-3">

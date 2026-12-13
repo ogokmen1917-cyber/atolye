@@ -2,7 +2,7 @@
 // Satış işlemleri. Her biri kullanıcının kendi oturumuyla çalışır; rol kontrolünü veritabanı fonksiyonu yapar.
 import { createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
-import { MIKTAR, oku, sayidan, sayiya, topla, yaz } from "@/lib/para";
+import { MIKTAR, PARA, oku, sayidan, sayiya, topla, yaz } from "@/lib/para";
 import { KOVA } from "@/lib/supabase/config";
 import { sunucuSb } from "@/lib/supabase/server";
 
@@ -15,7 +15,6 @@ const HATA: Record<string, string> = {
   "Müşteri onayı kaydedilmemiş": "Önce müşteri onayını kaydet.",
   "Survey tamamlanmadı veya atlanmadı": "Önce survey tamamlanmalı ya da atlanmalı.",
   "Ölçü ya da fotoğraf girilmeden survey tamamlanmaz": "En az bir ölçü gir ya da fotoğraf yükle.",
-  "Sevk edilmemiş parça var": "Sevk edilmemiş parça var.",
   "Kargo numarası gerekli": "Kargo numarası gerekli.",
   "Çizimci atanmadı": "Önce çizimci atanmalı.",
   "Ek kalem nedeni gerekli": "Neden yazman gerekli.",
@@ -24,6 +23,11 @@ const HATA: Record<string, string> = {
   "Gönderilmiş hakediş değiştirilemez": "Bu hakediş gönderilmiş, artık değiştirilemez.",
   "Sipariş kalemi silinmez; hakedişten çıkarın": "Sipariş kalemi silinmez; hakedişten çıkar.",
   "Açıklama yazılmalı": "Açıklama yazman gerekli.",
+  "Sipariş onaylı değil": "Sipariş onaylı değil; bu işlem yapılamaz.",
+  "Yüklenecek bir şey seçilmedi": "Yüklenecek parça seç.",
+  "Sevk edilmemiş parça var": "Sevk edilmemiş parça var. Montaj, bütün parçalar gittikten sonra kapanır.",
+  "Sevk edilmemiş hazır ürün var": "Stoktan gidecek ürün henüz sevk edilmemiş.",
+  "Teslim alan adı gerekli": "Teslim alan kişinin adını yaz.",
   "Bu katalogda açık bir taslak liste var; önce o silinmeli ya da yürürlüğe alınmalı": "Bu katalogda eski düzenden kalma bir taslak liste var. Yöneticiye haber ver.",
   "Parça üretimde değil": "Bu parça üretimde değil.",
   "Çizim değişti, onay bekleniyor": "Çizim değişti. Fark kartı onaylanmadan bu adım ilerlemez.",
@@ -176,7 +180,7 @@ export async function firmaGuncelle(musteri: number, f: Form): Promise<Sonuc> {
 
 // ---- Dosya ve fotoğraf: sunucu tek kullanımlık yükleme izni verir, dosya tarayıcıdan doğrudan depoya gider.
 const temiz = (n: string) => n.normalize("NFKD").replace(/[^\w.-]+/g, "_").replace(/^_+|_+$/g, "").slice(-50) || "dosya";
-const TIPLER = ["cizim", "onay_belgesi", "diger", "survey_foto"];
+const TIPLER = ["cizim", "onay_belgesi", "diger", "survey_foto", "montaj_foto"];
 
 export async function yuklemeIzni(sid: number, tip: string, ad: string, resim: boolean): Promise<{ hata?: string; yol?: string; token?: string; kucukYol?: string; kucukToken?: string }> {
   if (!TIPLER.includes(tip)) return { hata: "Dosya türü geçersiz." };
@@ -311,12 +315,6 @@ export async function ekKalemler(sid: number, onayli: boolean, kalemler: { urun:
   return { mesaj: `${eklenen} kalem eklendi${eksik ? `. ${eksik} üründe stok eksiği var` : ""}` };
 }
 
-/** Sipariş açıklamasını yazar; boş bırakılırsa silinir. Onaylı siparişte de değişir, eski ve yeni metin geçmişe düşer. */
-export async function siparisAciklama(sid: number, f: Form): Promise<Sonuc> {
-  if ((f.aciklama ?? "").trim().length > 500) return { hata: "Açıklama en çok 500 karakter olabilir." };
-  return rpc("siparis_aciklama_yaz", { p_siparis: sid, p_aciklama: f.aciklama ?? "" }, f, "Açıklama kaydedildi");
-}
-
 /** Fiyatları doğrudan kaydeder. Geçmişi veritabanı tutar: gün değiştiyse eski fiyatlar kapanan listede kalır. */
 export async function fiyatGuncelle(musteri: number, katalog: string, satirlar: FiyatSatir[], islem: string): Promise<Sonuc> {
   if (!satirlar.length) return { hata: "Değişen fiyat yok." };
@@ -351,4 +349,155 @@ export async function adimElleIlerlet(kalem: number, f: Form): Promise<Sonuc> {
   }
   revalidatePath("/", "layout");
   return n ? { mesaj: f.hedef === "son" ? "Kalem hazır olarak işaretlendi" : "Kalem seçilen bölüme alındı" } : { hata: "İlerletilecek adım yok; kalem zaten o bölümde ya da ileride." };
+}
+
+// ───────── Sevkiyat
+
+export type SevkHazirlik = { hata?: string; parcalar: { id: number; no: number; kalem: number; kod: string; ad: string }[]; stok: { kalem: number; kod: string; ad: string; birim: string; ayrilan: number }[]; teslim: string | null; ekip: string | null };
+/** Sevk Et penceresi açılırken okunur: sevke hazır parçalar, stoktan ayrılmış hazır ürünler ve montaj ekibi. */
+export async function sevkHazirlik(sid: number): Promise<SevkHazirlik> {
+  const sb = await sunucuSb();
+  const [P, KH, S, M] = await Promise.all([
+    sb.from("parca").select("id,no,kalem!inner(id,siparis_id,urun(kod,ad))").eq("kalem.siparis_id", sid).eq("durum", "hazir").order("id"),
+    sb.from("kalem").select("id,miktar,birim,urun(kod,ad)").eq("siparis_id", sid).eq("tur", "hazir").order("id"),
+    sb.from("siparis").select("teslim").eq("id", sid).maybeSingle(),
+    sb.from("montaj_isi").select("ekip(ad)").eq("siparis_id", sid).maybeSingle(),
+  ]);
+  if (P.error) return { hata: cevir(P.error), parcalar: [], stok: [], teslim: null, ekip: null };
+  type U = { kod: string; ad: string } | null;
+  const kalemler = (KH.data ?? []) as unknown as { id: number; birim: string; urun: U }[];
+  const kalan = new Map<number, number>();
+  if (kalemler.length) {
+    const H = await sb.from("stok_hareket").select("kalem_id,tip,miktar").in("kalem_id", kalemler.map((k) => k.id));
+    for (const h of (H.data ?? []) as { kalem_id: number; tip: string; miktar: number }[]) kalan.set(h.kalem_id, (kalan.get(h.kalem_id) ?? 0) + (h.tip === "ayir" ? +h.miktar : h.tip === "ayir_iptal" || h.tip === "cikis" ? -h.miktar : 0));
+  }
+  return {
+    parcalar: ((P.data ?? []) as unknown as { id: number; no: number; kalem: { id: number; urun: U } }[]).map((p) => ({ id: p.id, no: p.no, kalem: p.kalem.id, kod: p.kalem.urun?.kod ?? "", ad: p.kalem.urun?.ad ?? "Parça" })),
+    stok: kalemler.filter((k) => (kalan.get(k.id) ?? 0) > 0).map((k) => ({ kalem: k.id, kod: k.urun?.kod ?? "", ad: k.urun?.ad ?? "", birim: k.birim, ayrilan: kalan.get(k.id)! })),
+    teslim: (S.data as { teslim: string | null } | null)?.teslim ?? null,
+    ekip: (M.data as unknown as { ekip: { ad: string } | null } | null)?.ekip?.ad ?? null,
+  };
+}
+/** Seçilen parçaları ve stoktan giden ürünleri sevk eder. Montajlı iş, ekibi atanmadan sevk edilmez. */
+export async function sevkEt(sid: number, parcalar: number[], stok: Record<number, string>, islem: string): Promise<Sonuc> {
+  const hazir: Record<number, number> = {};
+  for (const [k, v] of Object.entries(stok)) {
+    const m = oku(v, MIKTAR);
+    if (m.tip === "hata") return { hata: m.neden };
+    if (m.tip === "sayi" && m.v > 0n) hazir[+k] = sayiya(m.v, MIKTAR);
+  }
+  if (!parcalar.length && !Object.keys(hazir).length) return { hata: "Yüklenecek parça seç." };
+  const sb = await sunucuSb();
+  const [S, M] = await Promise.all([sb.from("siparis").select("teslim").eq("id", sid).maybeSingle(), sb.from("montaj_isi").select("ekip_id").eq("siparis_id", sid).maybeSingle()]);
+  if ((S.data as { teslim: string } | null)?.teslim === "montajli" && !(M.data as { ekip_id: number | null } | null)?.ekip_id) return { hata: "Montajlı iş, montaj ekibi atanmadan sevk edilmez. Önce Montaj ekranından ekip ata." };
+  return rpc("sevk_olustur", { p_siparis: sid, p_parcalar: parcalar, p_hazir: hazir }, { islem }, `${parcalar.length + Object.keys(hazir).length} kalem sevk edildi`);
+}
+
+// ───────── Montaj
+
+/** Montaj ekibini ve randevu gününü yazar. */
+export async function montajEkipAta(sid: number, f: Form): Promise<Sonuc> {
+  if (!+f.ekip) return { hata: "Ekip seç." };
+  const sb = await sunucuSb();
+  const { data, error } = await sb.from("montaj_isi").update({ ekip_id: +f.ekip, randevu: bos(f.randevu), arac: bos(f.arac) }).eq("siparis_id", sid).select("id");
+  if (error) return { hata: cevir(error) };
+  if (!data?.length) return { hata: "Bu siparişin montaj kaydı yok ya da kapanmış; ekip atanamadı." };
+  revalidatePath("/", "layout");
+  return { mesaj: "Montaj ekibi kaydedildi" };
+}
+/** Ekibin sahaya çıktığı günü işaretler (bugün). */
+export async function montajSahaya(sid: number, f: Form): Promise<Sonuc> {
+  const sb = await sunucuSb();
+  const { data, error } = await sb.from("montaj_isi").update({ sahada_bas: bos(f.gun) ?? new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Istanbul" }) }).eq("siparis_id", sid).select("id");
+  if (error) return { hata: cevir(error) };
+  if (!data?.length) return { hata: "Montaj kaydı bulunamadı." };
+  revalidatePath("/", "layout");
+  return { mesaj: "Ekip sahaya çıktı" };
+}
+export async function montajKapat(sid: number, f: Form): Promise<Sonuc> {
+  if (!bos(f.ta)) return { hata: "Teslim alan kişinin adını yaz." };
+  return rpc("montaj_kapat", { p_siparis: sid, p_teslim_alan: f.ta.trim() }, f, "Montaj kapandı, sipariş hakedişe düştü");
+}
+export async function montajMasraf(isi: number, f: Form): Promise<Sonuc> {
+  const t = oku(f.tutar ?? "", PARA);
+  if (t.tip !== "sayi" || t.v <= 0n) return { hata: t.tip === "hata" ? t.neden : "Tutarı yaz." };
+  const sb = await sunucuSb();
+  const { data: ben } = await sb.rpc("kisi_id");
+  const { error } = await sb.from("montaj_masraf").insert({ montaj_isi_id: isi, tarih: bos(f.tarih), tur: f.tur || "Diğer", tutar: sayiya(t.v, PARA), aciklama: bos(f.aciklama), kisi_id: ben ?? null });
+  if (error) return { hata: cevir(error) };
+  revalidatePath("/", "layout");
+  return { mesaj: "Masraf kaydedildi" };
+}
+
+// ───────── Ürün kartları
+
+const TURLER = ["uretim", "hazir", "hizmet"], BIRIMLER = ["adet", "takim", "m2", "mtul", "km", "is"];
+export async function urunEkle(f: Form): Promise<Sonuc & { id?: number }> {
+  if (!bos(f.kod) || !bos(f.ad)) return { hata: "Kod ve ürün adı gerekli." };
+  if (!TURLER.includes(f.tur) || !BIRIMLER.includes(f.birim)) return { hata: "Tür ve birim seç." };
+  const sb = await sunucuSb();
+  const { data, error } = await sb.from("urun").insert({ kod: f.kod.trim(), ad: f.ad.trim(), katalog: bos(f.katalog), tur: f.tur, birim: f.birim, aktif: true }).select("id").single();
+  if (error) return { hata: error.code === "23505" ? "Bu kodla bir ürün kartı zaten var." : cevir(error) };
+  revalidatePath("/", "layout");
+  return { mesaj: "Ürün kartı açıldı", id: data.id };
+}
+export async function urunGuncelle(id: number, f: Form): Promise<Sonuc> {
+  if (!bos(f.ad)) return { hata: "Ürün adı gerekli." };
+  if (!TURLER.includes(f.tur) || !BIRIMLER.includes(f.birim)) return { hata: "Tür ve birim seç." };
+  const sb = await sunucuSb();
+  const { data, error } = await sb.from("urun").update({ ad: f.ad.trim(), katalog: bos(f.katalog), tur: f.tur, birim: f.birim, olcu: bos(f.olcu), malzeme: bos(f.malzeme), boya: bos(f.boya), isikli: f.isikli === "evet" }).eq("id", id).select("id");
+  if (error) return { hata: cevir(error) };
+  if (!data?.length) return { hata: "Ürün kartını değiştirme yetkin yok." };
+  revalidatePath("/", "layout");
+  return { mesaj: "Ürün kartı kaydedildi" };
+}
+export async function urunAktif(id: number, aktif: boolean): Promise<Sonuc> {
+  const sb = await sunucuSb();
+  const { data, error } = await sb.from("urun").update({ aktif }).eq("id", id).select("id");
+  if (error) return { hata: cevir(error) };
+  if (!data?.length) return { hata: "Ürün kartını değiştirme yetkin yok." };
+  revalidatePath("/", "layout");
+  return { mesaj: aktif ? "Ürün yeniden kullanıma açıldı" : "Ürün kullanımdan kaldırıldı" };
+}
+/** Ürünün rotasını baştan yazar. Açık siparişlerin rotası değişmez; yeni onaylanan siparişler bu rotayı alır. Yazım yarıda kalırsa eski rota geri konur. */
+export async function urunRotaKaydet(id: number, rota: { bolum: number; dk: string }[]): Promise<Sonuc> {
+  const satir: { urun_id: number; sira: number; bolum_id: number; plan_dk: number | null }[] = [];
+  for (const [i, r] of rota.entries()) {
+    const d = oku(r.dk, MIKTAR);
+    if (d.tip === "hata") return { hata: `${i + 1}. adımın süresi okunamadı. ${d.neden}` };
+    if (!Number.isInteger(r.bolum)) return { hata: `${i + 1}. adımın bölümünü seç.` };
+    satir.push({ urun_id: id, sira: i + 1, bolum_id: r.bolum, plan_dk: d.tip === "sayi" && d.v > 0n ? sayiya(d.v, MIKTAR) : null });
+  }
+  const sb = await sunucuSb();
+  const eski = ((await sb.from("urun_rota").select("urun_id,sira,bolum_id,plan_dk,tahmini").eq("urun_id", id)).data ?? []) as Record<string, unknown>[];
+  const sil = await sb.from("urun_rota").delete().eq("urun_id", id);
+  if (sil.error) return { hata: cevir(sil.error) };
+  if (satir.length) {
+    const yaz_ = await sb.from("urun_rota").insert(satir);
+    if (yaz_.error) { if (eski.length) await sb.from("urun_rota").insert(eski); return { hata: cevir(yaz_.error) + " Eski rota geri kondu." }; }
+  }
+  const toplam = satir.reduce((a, x) => a + (x.plan_dk ?? 0), 0);
+  await sb.from("urun").update({ toplam_sure_dk: toplam || null }).eq("id", id);
+  revalidatePath("/", "layout");
+  return { mesaj: satir.length ? `Rota kaydedildi: ${satir.length} bölüm` : "Rota boşaltıldı" };
+}
+
+// ───────── Depo
+
+export async function malzemeEkle(f: Form): Promise<Sonuc> {
+  if (!bos(f.kod) || !bos(f.ad) || !bos(f.birim)) return { hata: "Kod, ad ve birim gerekli." };
+  const mn = oku(f.min ?? "", MIKTAR);
+  if (mn.tip === "hata") return { hata: mn.neden };
+  const sb = await sunucuSb();
+  const { error } = await sb.from("malzeme").insert({ kod: f.kod.trim(), ad: f.ad.trim(), grup: f.grup === "sarf" ? "sarf" : "hammadde", birim: f.birim.trim(), min_stok: mn.tip === "sayi" ? sayiya(mn.v, MIKTAR) : null, aktif: true });
+  if (error) return { hata: error.code === "23505" ? "Bu kodla bir malzeme zaten var." : cevir(error) };
+  revalidatePath("/", "layout");
+  return { mesaj: "Malzeme kartı açıldı" };
+}
+/** Malzeme girişi, çıkışı ya da sayım. Sayımda yazılan miktar eldeki miktarın yerine geçer. */
+export async function malzemeIslem(malzeme: number, tip: "giris" | "cikis" | "sayim", f: Form): Promise<Sonuc> {
+  const m = oku(f.miktar ?? "", MIKTAR);
+  if (m.tip === "hata") return { hata: m.neden };
+  if (m.tip === "bos" || (tip !== "sayim" && m.v <= 0n)) return { hata: "Miktarı yaz." };
+  return rpc("malzeme_islem", { p_malzeme: malzeme, p_tip: tip, p_miktar: sayiya(m.v, MIKTAR), p_siparis: null, p_aciklama: bos(f.aciklama), p_satin: null }, f, tip === "giris" ? "Giriş kaydedildi" : tip === "cikis" ? "Çıkış kaydedildi" : "Sayım kaydedildi");
 }

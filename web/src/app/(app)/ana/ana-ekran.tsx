@@ -63,7 +63,7 @@ export async function AnaEkran({ ad, yonetici, sb }: { ad: string; yonetici: boo
   const bekleyenSatir = [
     { ad: "Müşteri Onayı", n: say("onay"), href: "/satis?asama=onay" },
     { ad: "Survey", n: bekleyen.filter((x) => x.asama === "survey").length, href: "/survey" },
-    { ad: "Kargo", n: say("kargo"), href: "/satis?asama=kargo" },
+    { ad: "Kargo", n: say("kargo"), href: "/kargo" },
     { ad: "Hakediş", n: bekleyen.filter((x) => x.asama === "hakedis").length, href: "/hakedis" },
   ].filter((s) => s.n);
 

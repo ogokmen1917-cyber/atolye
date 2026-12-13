@@ -2,12 +2,14 @@
 // Bölüme Göre: her bölümün altında o an iş yapılabilen siparişler.
 import { Suspense } from "react";
 import Link from "next/link";
-import { ChevronDown, ChevronUp, Clock, FileText, Search } from "lucide-react";
+import { ChevronDown, ChevronUp, Clock, FileText, Paperclip, Search } from "lucide-react";
 import { KatIkon, Sayfalama } from "@/components/parca";
 import { UretimBasi } from "@/components/uretim-basi";
 import { UretimKalemleri, type BolumAd } from "@/components/uretim-kalem";
 import { adres } from "@/lib/liste";
 import { IS_SUTUN, baslik, bugunTr, kalanGun, katHex, kisaAd, tarih, type Is } from "@/lib/satis";
+import { KOVA } from "@/lib/supabase/config";
+import { DOSYA_TIP, dosyaAdi } from "@/lib/uretim";
 import { hepsi } from "@/lib/supabase/hepsi";
 import { benKimim, sunucuSb } from "@/lib/supabase/server";
 import { uretimKalemleri } from "@/lib/uretim";
@@ -24,12 +26,15 @@ const KART = "rounded-[20px] bg-card shadow-kabarik-kucuk";
 async function Icerik({ sp }: { sp: Sorgu }) {
   const p = await sp;
   const [ben, sb] = await Promise.all([benKimim(), sunucuSb()]);
-  const [tum, acik, ic, B] = await Promise.all([
+  const [tum, acik, ic, B, DS] = await Promise.all([
     hepsi<Is>((s) => s.from("satis_liste").select(IS_SUTUN).eq("asama", "uretim").order("siparis_id"), sb),
     hepsi<AcikBolum>((s) => s.from("siparis_acik_bolum").select("siparis_id,bolum_id,ad,adim").order("siparis_id").order("bolum_id"), sb),
     hepsi<{ siparis_id: number; ic_termin: string }>((s) => s.from("siparis_ic_termin").select("siparis_id,ic_termin").order("siparis_id"), sb),
     sb.from("bolum").select("id,kod,ad").order("id"),
+    hepsi<{ id: number; siparis_id: number }>((s) => s.from("dosya").select("id,siparis_id").neq("tip", "montaj_foto").order("id"), sb),
   ]);
+  const dosyaSayi = new Map<number, number>();
+  for (const d of DS) dosyaSayi.set(d.siparis_id, (dosyaSayi.get(d.siparis_id) ?? 0) + 1);
   const bolumler = (B.data ?? []) as Bolum[];
   const bolumAd: BolumAd = new Map(bolumler.map((b) => [b.id, b]));
   const bugun = bugunTr();
@@ -106,9 +111,12 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const acikSiparis = gorunen.find((x) => x.siparis_id === acikId);
   const [kalemler, S, D] = acikSiparis ? await Promise.all([
     uretimKalemleri(sb, acikSiparis.siparis_id),
-    sb.from("siparis").select("aciklama,onay_at").eq("id", acikSiparis.siparis_id).maybeSingle(),
-    sb.from("dosya").select("id").eq("siparis_id", acikSiparis.siparis_id).neq("tip", "montaj_foto"),
+    sb.from("siparis").select("onay_at").eq("id", acikSiparis.siparis_id).maybeSingle(),
+    sb.from("dosya").select("id,tip,yol,surum").eq("siparis_id", acikSiparis.siparis_id).neq("tip", "montaj_foto").order("at", { ascending: false }),
   ]) : [[], null, null];
+  const dosyalar = (D?.data ?? []) as { id: number; tip: string; yol: string; surum: number | null }[];
+  const imzaR = dosyalar.length ? await sb.storage.from(KOVA).createSignedUrls(dosyalar.map((d) => d.yol), 3600) : { data: [] as { path: string | null; signedUrl: string }[] };
+  const imza = new Map((imzaR.data ?? []).filter((z) => z.path && z.signedUrl).map((z) => [z.path as string, z.signedUrl]));
 
   return (
     <>
@@ -145,7 +153,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
           return (
             <li key={x.siparis_id} id={`s${x.siparis_id}`} className={cn(KART, "min-w-0 scroll-mt-28 overflow-hidden", ac && "my-2 shadow-kabarik")}>
               <Link href={git({ ac: ac ? undefined : String(x.siparis_id) })} scroll={false} aria-expanded={ac} aria-label={`${kisaAd(x.bayi)} ${x.no}, kalemleri ${ac ? "kapat" : "aç"}`}
-                className="grid min-h-[58px] grid-cols-[5px_32px_minmax(0,1fr)_20px] items-center gap-x-3.5 pr-4 outline-none hover:bg-yuz/60 focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-inset lg:grid-cols-[5px_32px_minmax(0,280px)_minmax(0,1fr)_112px_200px_20px]">
+                className="grid min-h-[58px] grid-cols-[5px_32px_minmax(0,1fr)_20px] items-center gap-x-3.5 pr-4 outline-none hover:bg-yuz/60 focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-inset lg:grid-cols-[5px_32px_minmax(0,280px)_minmax(0,1fr)_112px_200px_40px_20px]">
                 <i aria-hidden className="self-stretch" style={{ background: katHex(x.kategori) }} />
                 <KatIkon kat={x.kategori} />
                 <span className="min-w-0 py-2 leading-tight">
@@ -163,15 +171,26 @@ async function Icerik({ sp }: { sp: Sorgu }) {
                   <span aria-hidden className="h-2 flex-1 overflow-hidden rounded-full shadow-gomuk"><i className="block h-full rounded-full bg-done" style={{ width: `${top ? (hazir / top) * 100 : 0}%` }} /></span>
                   <span className="sayi text-sm whitespace-nowrap">{hazir} / {top} <span className="font-sans text-muted-foreground">hazır</span></span>
                 </span>
+                {dosyaSayi.get(x.siparis_id) ? <span className="flex items-center gap-1 text-sm text-navy max-lg:hidden" title={`${dosyaSayi.get(x.siparis_id)} dosya`}><Paperclip className="size-4" aria-hidden /><span className="sayi">{dosyaSayi.get(x.siparis_id)}</span><span className="sr-only"> dosya</span></span> : <span className="max-lg:hidden" />}
                 {ac ? <ChevronUp className="size-5 text-muted-foreground" aria-hidden /> : <ChevronDown className="size-5 text-muted-foreground" aria-hidden />}
               </Link>
               {ac ? (
                 <div className="border-t border-background bg-[#F6F4EE]">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-5 py-2.5 t-yan">
-                    <Link href={`/uretim/is/${x.siparis_id}`} className="flex h-8 items-center gap-1.5 rounded-2xl bg-card px-3 font-medium text-[#1F2A44] shadow-kabarik-kucuk outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy"><FileText className="size-4 text-navy" aria-hidden />İş Kartı ve Çizimler{D?.data?.length ? <span className="sayi">{D.data.length}</span> : null}</Link>
+                    <Link href={`/uretim/is/${x.siparis_id}`} className="flex h-8 items-center gap-1.5 rounded-2xl bg-card px-3 font-medium text-[#1F2A44] shadow-kabarik-kucuk outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy"><FileText className="size-4 text-navy" aria-hidden />İş Kartı</Link>
                     <span>{S?.data?.onay_at ? <>Onay <span className="sayi">{tarih(String(S.data.onay_at).slice(0, 10))}</span> · </> : null}İç termin <span className="sayi">{tarih(t) ?? "yok"}</span> · Müşteri termini <span className="sayi">{tarih(x.termin) ?? "yok"}</span></span>
-                    {S?.data?.aciklama ? <span className="text-foreground">{S.data.aciklama}</span> : null}
                     <span className="ml-auto"><span className="sayi">{kalemler.length}</span> kalem · <span className="sayi">{kalemler.filter((k) => k.su < 0).length}</span> hazır</span>
+                  </div>
+                  {/* Siparişe eklenen dosyalar: tek dokunuşla açılır, başka sayfaya gitmeden. */}
+                  <div className="flex flex-wrap items-center gap-2 border-t border-background px-5 py-2.5">
+                    <span className="flex items-center gap-1.5 t-etiket"><Paperclip className="size-4 text-navy" aria-hidden />Dosyalar</span>
+                    {dosyalar.map((d) => (
+                      <a key={d.id} href={imza.get(d.yol) ?? undefined} target="_blank" rel="noopener noreferrer" aria-disabled={!imza.get(d.yol)} title={`${DOSYA_TIP[d.tip] ?? d.tip}${d.surum ? ` · sürüm ${d.surum}` : ""}`}
+                        className="flex h-9 max-w-72 items-center gap-2 rounded-[18px] bg-card pr-3.5 pl-2.5 text-sm font-medium text-[#1F2A44] shadow-kabarik-kucuk outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy aria-disabled:pointer-events-none aria-disabled:opacity-60">
+                        <FileText className="size-4 shrink-0 text-navy" aria-hidden /><span className="truncate">{dosyaAdi(d.yol)}</span><span className="shrink-0 t-kucuk">{DOSYA_TIP[d.tip] ?? d.tip}</span>
+                      </a>
+                    ))}
+                    {!dosyalar.length ? <span className="t-yan">Bu siparişe dosya eklenmemiş. Çizim ve iş kağıdını Satış, sipariş sayfasından ekler.</span> : null}
                   </div>
                   <UretimKalemleri kalemler={kalemler} bolum={bolumAd} no={x.no} yonetir={yonetir} />
                 </div>

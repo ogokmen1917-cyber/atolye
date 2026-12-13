@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Boxes, ChartColumn, ChevronDown, Factory, Home, Layers, List, LogOut, MapPin, Plus, Receipt, Search, Tag, Truck, Users, Wrench, type LucideIcon } from "lucide-react";
+import { Boxes, ChartColumn, ChevronDown, CircleCheck, Factory, Home, Layers, List, LogOut, MapPin, Package, Plus, Receipt, Search, Tag, Truck, Users, Wrench, type LucideIcon } from "lucide-react";
 import { cikisYap } from "@/app/giris/actions";
 import { cn } from "@/lib/utils";
 
@@ -13,7 +13,9 @@ const MODUL: { ad: string; kok: string; sekme: Sekme[] }[] = [
     { href: "/ana", ad: "Ana Ekran", ikon: Home },
     { href: "/satis", ad: "Açık", ikon: List, ek: ["/siparis", "/yeni", "/ara"] },
     { href: "/survey", ad: "Survey", ikon: MapPin },
+    { href: "/kargo", ad: "Kargo", ikon: Package },
     { href: "/hakedis", ad: "Hakediş", ikon: Receipt },
+    { href: "/kapali", ad: "Kapalı", ikon: CircleCheck },
     { href: "/musteri", ad: "Müşteriler", ikon: Users },
     { href: "/fiyat", ad: "Fiyatlar", ikon: Tag },
   ] },

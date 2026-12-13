@@ -26,7 +26,7 @@ const KOK = "http://localhost:3111";
   // tablo başlıkları, kalem ve doküman sayısı, başlıktan sıralama
   await git("/satis", SATIR);
   const T = p.getByRole("table", { name: "Açık siparişler" });
-  assert.deepEqual((await T.getByRole("columnheader").allInnerTexts()).map((t) => t.trim()).filter(Boolean), ["Kategori", "Sip No", "Sipariş Adı", "İl", "Açıklama", "Adet", "Doküman", "Sip. Tarihi", "Termin", "Güncel Durum"]);
+  assert.deepEqual((await T.getByRole("columnheader").allInnerTexts()).map((t) => t.trim()).filter(Boolean), ["Kategori", "Sip No", "Sipariş Adı", "İl", "Adet", "Doküman", "Sip. Tarihi", "Termin", "Güncel Durum"]);
   const s3 = T.getByRole("row").filter({ hasText: "SIP-15834" }); assert.match(await s3.innerText(), /3 kalem/); assert.match(await s3.innerText(), /\n2\n|\s2\s/);
   await T.getByRole("link", { name: "Sip No" }).click(); await p.waitForURL("**sira=no**"); await p.waitForTimeout(600);
   const nolar = (await T.locator("[role=row] > [role=cell]:nth-child(3)").allInnerTexts()); assert.deepEqual(nolar, [...nolar].sort((a, b) => a.localeCompare(b, "tr", { numeric: true })), "Sip No artan sıralı");
@@ -54,11 +54,8 @@ const KOK = "http://localhost:3111";
   assert.equal(await pencere().getByLabel(/miktarı/).inputValue(), "2", "hata sonrası yazılan silinmemeli");
   await pencere().locator("#ek-neden").fill("Müşteri ek pano istedi"); await pencere().getByRole("button", { name: "1 Kalemi Ekle" }).click(); await p.waitForTimeout(1300);
   assert.match(await log(), /rpc\/siparis_ek_kalem .*"p_urun":300.*"p_miktar":2/);
-  // Sipariş açıklaması
-  await p.getByRole("button", { name: "Açıklamayı düzenle" }).click(); await pencere().locator("#i-aciklama").fill("Totem ve saçak yenileme"); await kaydet("Kaydet");
-  assert.match(await log(), /rpc\/siparis_aciklama_yaz .*"p_siparis":3,"p_aciklama":"Totem ve saçak yenileme"/);
   // Yetkili düzenle
-  await p.getByRole("button", { name: "Düzenle", exact: true }).click(); await pencere().locator("#i-telefon").fill("0555 111 22 33"); await kaydet("Kaydet");
+  await p.getByRole("button", { name: "Düzenle" }).click(); await pencere().locator("#i-telefon").fill("0555 111 22 33"); await kaydet("Kaydet");
   assert.match(await log(), /PATCH bayi .*0555 111 22 33/);
   // Dosya yükleme: izin, depo, kayıt
   await p.locator("input[type=file]").first().setInputFiles({ name: "yeni cizim.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 test") });

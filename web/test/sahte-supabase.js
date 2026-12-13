@@ -104,7 +104,24 @@ Object.assign(D, {
     { id: 301, no: 1, miktar: 1, durum: "bekliyor", kalem_id: 34, adim: [{ id: 3010, sira: 1, bolum_id: 1, durum: "sirada", biten: 0 }, { id: 3011, sira: 2, bolum_id: 10, durum: "sirada", biten: 0 }] },
   ],
   kalem: [{ id: 31, siparis_id: 3 }, { id: 32, siparis_id: 3 }, { id: 33, siparis_id: 3 }, { id: 41, siparis_id: 1 }],
+  // Sevkiyat, Montaj, Ürün Kartları, Depo
+  montaj_isi: [
+    { id: 1, siparis_id: 1, ekip_id: 1, randevu: "2026-12-04", sahada_bas: null, arac: null, durum: "bekliyor", ekip: { ad: "EKİP 1" } },
+    { id: 3, siparis_id: 3, ekip_id: null, randevu: null, sahada_bas: null, arac: null, durum: "bekliyor", ekip: null },
+  ],
+  sevk: [{ id: 1, at: "2026-12-10T09:30:00+03:00", siparis_id: 1, arac: "Kamyonet", plaka: "06 ABC 123", kisi: { ad: "HASAN" }, sevk_parca: [{ parca_id: 1 }, { parca_id: 2 }] }],
+  depo_bekleyen: [{ parca_id: 101, siparis_id: 3, siparis_no: "SIP-15834", kod: "SM0101", ad: "TEŞHİR STANDI" }, { parca_id: 102, siparis_id: 3, siparis_no: "SIP-15834", kod: "SM0101", ad: "TEŞHİR STANDI" }, { parca_id: 201, siparis_id: 3, siparis_no: "SIP-15834", kod: "SM0102", ad: "DUVAR PANELİ" }],
+  malzeme_hareket: [{ id: 1, tip: "giris", miktar: 40, sonra: 52, aciklama: "İrsaliye 1182", at: "2026-12-11T10:00:00+03:00", malzeme: { kod: "SAC-2", ad: "2 mm DKP Sac", birim: "plaka" }, kisi: { ad: "HASAN" } }],
+  urun_rota: [{ urun_id: 100, sira: 1, bolum_id: 1, plan_dk: 30 }, { urun_id: 100, sira: 2, bolum_id: 5, plan_dk: null }, { urun_id: 100, sira: 3, bolum_id: 10, plan_dk: 15 }],
+  rota_sablon: [{ ad: "İstasyon mobilyası", rota: "MB>AH>YP", sira: 1 }, { ad: "Folyo/baskı", rota: "FB", sira: 2 }],
+  stok_hareket: [], montaj_masraf: [],
 });
+D.malzeme_durum = [
+  { malzeme_id: 1, kod: "SAC-2", ad: "2 mm DKP Sac", grup: "hammadde", birim: "plaka", eldeki: 52, min_stok: 20, kritik: false, aktif: true, yolda_veya_talep: 0 },
+  { malzeme_id: 2, kod: "VDA-8", ad: "8 mm Vida", grup: "sarf", birim: "kutu", eldeki: 1.5, min_stok: 5, kritik: true, aktif: true, yolda_veya_talep: 10 },
+];
+for (const p of D.parca) p.kalem = { id: p.kalem_id, siparis_id: 3, urun: { kod: { 31: "SM0101", 32: "SM0102", 34: "SM0103" }[p.kalem_id], ad: { 31: "TEŞHİR STANDI", 32: "DUVAR PANELİ", 34: "KASA BANKOSU" }[p.kalem_id] } };
+{ const s3 = D.siparis.find((x) => x.id === 3); if (s3) s3.teslim = "montajli"; }
 // SAHTE=gercek: 142 işlik gerçek ölçekli veriyle çalışır (test/gercek-olcek.js).
 if (process.env.SAHTE === "gercek") { const G = require("./gercek-olcek.js"); D.satis_liste = G.satis_liste; D.siparis = G.siparis; D.olay = G.aktarim; D.hakedis = []; D.survey = []; D.fark_karti = []; D.siparis_acik_bolum = G.siparis_acik_bolum || []; D.siparis_ic_termin = G.siparis_ic_termin || []; }
 const AYAR = { rol: "yonetici" };
@@ -144,7 +161,7 @@ http.createServer((q, r) => {
     if (yol.includes("/rpc/")) return body.includes("HATA") ? yaz(400, { message: "Yetki yok" }) : yaz(200, {});
     if (m === "POST" && tb === "siparis") return body.includes("DUP") ? yaz(409, { code: "23505", message: "dup" }) : yaz(200, { id: 3 });
     if (m === "POST" && tb === "musteri") return yaz(200, { id: 77 });
-    if (m !== "GET") return yaz(200, []);
+    if (m !== "GET") return (q.headers.accept || "").includes("vnd.pgrst.object") ? yaz(200, { id: 900 }) : yaz(200, (q.headers.prefer || "").includes("return=representation") ? [{ id: 1 }] : []);
     const rows = suz(D[tb] || [], url);
     if ((q.headers.accept || "").includes("vnd.pgrst.object")) return rows[0] ? yaz(200, rows[0]) : yaz(406, { code: "PGRST116", message: "no rows" });
     yaz(200, rows);

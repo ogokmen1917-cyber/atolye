@@ -120,7 +120,6 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler, onerilenN
               <Alan id="tem" etiket="Müşteri Temsilcisi" value={temsilci} readOnly className="[&_input]:bg-tile" />
               <Alan id="tg" name="tg" etiket="Termin (Gün)" type="number" min={1} defaultValue={21} hata={hata.tg} />
               <Alan id="tarih" name="tarih" etiket="Sipariş Tarihi" type="date" defaultValue={bugun} />
-              <Alan id="aciklama" name="aciklama" etiket="Açıklama (İsteğe Bağlı)" maxLength={500} placeholder="ör. Totem ve saçak yenileme" className="sm:col-span-2" />
             </div>
           </Bolum>
 

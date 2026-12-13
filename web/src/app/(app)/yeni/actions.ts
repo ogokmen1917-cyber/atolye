@@ -34,7 +34,7 @@ export async function kaydet(_: KayitDurum, f: FormData): Promise<KayitDurum> {
   }
   const { data: sp, error } = await sb.from("siparis").insert({
     no, bayi_id: ist, katalog: bos(s(f, "katalog")), teslim: TESLIM[s(f, "teslim")] ?? "montajli", termin_gun: tg,
-    acan_id: ben ?? null, sorumlu_id: ben ?? null, fatura_musteri_id: firma || null, siparis_tarihi: bos(s(f, "tarih")), aciklama: bos(s(f, "aciklama").slice(0, 500)),
+    acan_id: ben ?? null, sorumlu_id: ben ?? null, fatura_musteri_id: firma || null, siparis_tarihi: bos(s(f, "tarih")),
   }).select("id").single();
   if (error || !sp) {
     const ayni = error?.code === "23505";

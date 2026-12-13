@@ -1,0 +1,62 @@
+// Sevkiyat, Montaj, Ürün Kartları, Depo, Kargo, Kapalı Siparişler: ana akışlar, yazı seti, telefon.
+const {chromium}=require(process.env.PLAYWRIGHT || 'playwright');const assert=require('assert');
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROME});
+const ses=Buffer.from(JSON.stringify({access_token:'x.eyJzdWIiOiJ1MSIsImV4cCI6NDEwMjQ0NDgwMH0.x',refresh_token:'r',expires_at:4102444800,expires_in:3600,token_type:'bearer',user:{id:'u1',email:'a@b.c'}})).toString('base64url');
+const ac=async(w,h)=>{const ctx=await b.newContext({viewport:{width:w,height:h}});await ctx.addCookies([{name:'sb-localhost-auth-token',value:'base64-'+ses,domain:'localhost',path:'/'}]);const p=await ctx.newPage();p.hatalar=[];p.on('console',m=>{if(m.type()==='error')p.hatalar.push(m.text().slice(0,200))});return p};
+const U='http://localhost:3111';const log=async()=>(await (await fetch('http://localhost:9999/__log')).json());const son=async(re)=>(await log()).filter(x=>re.test(x)).pop();
+const p=await ac(1440,900);const d=p.getByRole('dialog');
+// ── Sevkiyat: üretimi süren işin hazır parçaları da listede; montajlı iş ekipsiz sevk edilmez
+await p.goto(U+'/sevk',{waitUntil:'networkidle'});const st=p.getByRole('table',{name:'Sevk bekleyenler'});await st.waitFor();
+assert.match(await st.innerText(),/Gürbüz/i);assert.match(await st.innerText(),/Yeşilova/i);assert.match(await st.getByRole('row').filter({hasText:'SIP-15834'}).innerText(),/Ekip atanmadı/);
+await st.getByRole('button',{name:/Sevk Et.*SIP-15834/}).click();await d.getByText(/Montaj ekibi atanmamış/).waitFor();assert.ok(await d.getByRole('button',{name:'Sevk Et'}).isDisabled());await p.keyboard.press('Escape');
+// fabrika teslim iş: kalem kalem işaretli gelir, parçalı sevkte adet düşülür
+await st.getByRole('button',{name:/Sevk Et.*SIP-15843/}).click();await d.getByText('TEŞHİR STANDI').waitFor();
+assert.match(await d.innerText(),/9 \/ 9 parça yüklenecek/);await d.getByLabel('TEŞHİR STANDI kaç parça gidecek').fill('2');assert.match(await d.innerText(),/7 \/ 9 parça yüklenecek/);
+await d.getByRole('button',{name:'Sevk Et'}).click();await d.waitFor({state:'hidden'});
+let L=await son(/rpc\/sevk_olustur/);let g=JSON.parse(L.slice(L.indexOf('{')));assert.equal(g.p_siparis,7);assert.equal(g.p_parcalar.length,7);assert.deepEqual(g.p_hazir,{});
+// kargo sekmesi ve son gidenler
+await p.getByRole('link',{name:/Kargoya Verilecek/}).click();await p.waitForURL('**g=kargo');const kt=p.getByRole('table',{name:'Kargoya verilecekler'});await kt.waitFor();
+await kt.getByRole('button',{name:/Kargoyu Kapat/}).click();await d.locator('#i-no').fill('YK123456');await d.getByRole('button',{name:'Kargoyu Kapat'}).click();await d.waitFor({state:'hidden'});
+assert.match(await son(/rpc\/kargo_kapat/),/"p_siparis":5,"p_kargo_no":"YK123456"/);
+await p.getByRole('link',{name:/Son Gidenler/}).click();await p.getByRole('table',{name:'Son gidenler'}).waitFor();assert.match(await p.getByRole('table').innerText(),/06 ABC 123/);
+// ── Montaj: ekip bekleyen iş, ekip atama, sahaya çıkarma, ekiplere göre
+await p.goto(U+'/montaj',{waitUntil:'networkidle'});const mt=p.getByRole('table',{name:'Ekip Bekleyen'});await mt.waitFor();assert.match(await mt.innerText(),/Gürbüz/i);
+await mt.getByRole('button',{name:'Ekip Ata'}).click();await d.getByRole('combobox').selectOption('2');await d.locator('#i-randevu').fill('2026-12-22');await d.getByRole('button',{name:'Kaydet'}).click();await d.waitFor({state:'hidden'});
+assert.match(await son(/PATCH montaj_isi/),/"ekip_id":2,"randevu":"2026-12-22"/);
+await p.getByRole('navigation',{name:'Görünüm'}).getByRole('link',{name:/Planlı/}).click();await p.waitForURL('**g=planli');const pt=p.getByRole('table',{name:'Planlı'});await pt.waitFor();
+await pt.getByRole('button',{name:'Sahaya Çıkar'}).click();await d.getByRole('button',{name:'Sahaya Çıkar'}).click();await d.waitFor({state:'hidden'});assert.match(await son(/PATCH montaj_isi/),/"sahada_bas":"20/);
+await p.getByRole('link',{name:'Ekiplere Göre'}).click();await p.getByRole('region',{name:'Ekip 1'}).waitFor();assert.match(await p.getByRole('region',{name:'Ekip 1'}).innerText(),/Kızılay/i);
+// ── Ürün Kartları: liste, rota, kart, şablonla rota
+await p.goto(U+'/urun?k=OPET%20Market',{waitUntil:'networkidle'});const ut=p.getByRole('table',{name:'Ürün kartları'});await ut.waitFor();
+assert.match(await ut.getByRole('row').filter({hasText:'OP0003'}).innerText(),/MB[\s\S]*AH[\s\S]*YP/);assert.match(await ut.getByRole('row').filter({hasText:'OP0011'}).innerText(),/Rota yok/);
+await ut.getByRole('link',{name:/OP0011/}).click();await p.waitForURL('**/urun/101');await p.getByText('Rota boş').waitFor();
+await p.getByRole('button',{name:'İstasyon mobilyası'}).click();assert.equal(await p.getByLabel('1. bölüm',{exact:true}).inputValue(),'1');await p.getByLabel('1. bölüm süresi, dakika').fill('12,5');
+await p.getByRole('button',{name:'3. bölümü çıkar'}).click();await p.getByRole('button',{name:'Rotayı Kaydet'}).click();await p.getByText('Rota kaydedildi: 2 bölüm').waitFor();
+assert.ok(await son(/DELETE urun_rota/));L=await son(/POST urun_rota/);assert.match(L,/"sira":1,"bolum_id":1,"plan_dk":12.5\},\{"urun_id":101,"sira":2,"bolum_id":5,"plan_dk":null/);
+await p.goto(U+'/urun',{waitUntil:'networkidle'});await p.getByRole('button',{name:'Yeni Ürün Kartı'}).click();await d.locator('#i-kod').fill('OP9999');await d.locator('#i-ad').fill('Deneme Standı');await d.getByRole('button',{name:'Kartı Aç'}).click();await d.waitFor({state:'hidden'});
+assert.match(await son(/POST urun /),/"kod":"OP9999","ad":"Deneme Standı"/);
+// ── Depo: kritik malzeme, giriş, yeni malzeme, sevk bekleyen ürün, hareketler
+await p.goto(U+'/depo',{waitUntil:'networkidle'});const dt=p.getByRole('table',{name:'Malzemeler'});await dt.waitFor();
+assert.match((await dt.getByRole('row').nth(1).innerText()),/VDA-8[\s\S]*En Azın Altında/,'kritik malzeme üstte');
+await dt.getByRole('button',{name:'SAC-2 giriş'}).click();await d.locator('#i-miktar').fill('12,5');await d.getByRole('button',{name:'Kaydet'}).click();await d.waitFor({state:'hidden'});
+assert.match(await son(/rpc\/malzeme_islem/),/"p_malzeme":1,"p_tip":"giris","p_miktar":12.5/);
+await p.getByRole('button',{name:'Yeni Malzeme'}).click();await d.locator('#i-kod').fill('BOYA-1');await d.locator('#i-ad').fill('Toz Boya RAL 9016');await d.locator('#i-birim').fill('kg');await d.getByRole('button',{name:'Kartı Aç'}).click();await d.waitFor({state:'hidden'});
+assert.match(await son(/POST malzeme /),/"kod":"BOYA-1".*"grup":"hammadde","birim":"kg"/);
+await p.getByRole('link',{name:/Sevk Bekleyen Ürün/}).click();const bt=p.getByRole('table',{name:'Sevk bekleyen ürünler'});await bt.waitFor();assert.match(await bt.innerText(),/SIP-15834[\s\S]*3[\s\S]*2/);
+await p.getByRole('link',{name:/Son Hareketler/}).click();await p.getByRole('table',{name:'Son hareketler'}).waitFor();assert.match(await p.getByRole('table').innerText(),/İrsaliye 1182/);
+// ── Satış: Kargo ve Kapalı sekmeleri
+await p.goto(U+'/kargo',{waitUntil:'networkidle'});await p.getByRole('table',{name:'Kargo işleri'}).waitFor();assert.match(await p.getByRole('table').innerText(),/Kargo No Bekliyor/);
+assert.equal(await p.getByRole('navigation',{name:'Satış ekranları'}).getByRole('link',{name:'Kargo'}).getAttribute('aria-current'),'page');
+await p.goto(U+'/kapali',{waitUntil:'networkidle'});await p.getByRole('heading',{name:'Kapalı Siparişler'}).waitFor();assert.equal(await p.getByRole('navigation',{name:'Aşama'}).count(),0);
+await p.goto(U+'/satis?il=ANTALYA',{waitUntil:'networkidle'});await p.getByRole('table',{name:'Açık siparişler'}).waitFor();assert.equal(await p.locator("main [role=table] a[href^='/siparis/']").count(),1);
+console.log('masaüstü hata',p.hatalar);assert.deepEqual(p.hatalar,[]);
+const YOL=['/sevk','/sevk?g=kargo','/sevk?g=giden','/montaj','/montaj?g=ekip','/urun','/urun/100','/depo','/depo?g=urun','/depo?g=hareket','/kargo','/kapali'];
+const SET=[12,14,16,18,20,28,40,56];
+for(const yol of YOL){await p.goto(U+yol,{waitUntil:'networkidle'});await p.waitForTimeout(300);
+ const boy=await p.evaluate(()=>[...new Set([...document.querySelectorAll('header *, main *')].filter(e=>[...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim())).map(e=>parseFloat(getComputedStyle(e).fontSize)))]);
+ const dis=boy.filter(b=>!SET.includes(b));assert.deepEqual(dis,[],yol+' set dışı yazı boyu: '+dis);
+ assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,yol+' masaüstünde taşmamalı');
+ await p.screenshot({path:'/tmp/md'+yol.replace(/\W+/g,'_')+'.jpg',type:'jpeg',quality:70});}
+for(const yol of YOL){const t=await ac(390,844);await t.goto(U+yol,{waitUntil:'networkidle'});await t.waitForTimeout(300);
+ assert.equal(await t.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,yol+' telefonda taşmamalı');assert.deepEqual(t.hatalar,[]);await t.context().close()}
+console.log('GEÇTİ: modüller');await b.close()})().catch(e=>{console.error('KALDI',e.message.slice(0,600));process.exit(1)})

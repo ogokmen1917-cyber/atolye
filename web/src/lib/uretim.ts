@@ -41,3 +41,8 @@ export async function uretimKalemleri(sb: Awaited<ReturnType<typeof sunucuSb>>, 
     return { id: k.kalem_id, kod: k.kod, ad: k.ad, birim: k.birim, tur: k.tur, miktar: m(k.miktar), parca: parcalar.length, hazir: parcalar.filter((p) => !URETIMDE.has(p.durum)).length, rota: R, su: R.findIndex((r) => r.biten < r.hedef) };
   }).filter((k): k is UKalem => k !== null && k.rota.length > 0);
 }
+
+/** Dosya türünün ekranda görünen adı. */
+export const DOSYA_TIP: Record<string, string> = { cizim: "Çizim", onay_belgesi: "Müşteri Onayı", diger: "Diğer", survey_foto: "Survey Fotoğrafı", montaj_foto: "Montaj Fotoğrafı" };
+/** Depo yolundan dosya adı: baştaki zaman damgası ve rastgele ek atılır. */
+export const dosyaAdi = (yol: string) => decodeURIComponent(yol.split("/").pop() ?? yol).replace(/^\d{10,}-([a-z0-9]{4}-)?/, "");
