@@ -66,10 +66,15 @@ Ekran akışı `test/hakedis-akis.js` ile sahte sunucuya karşı sınanır.
 
 ## Üretim ekranları (13 Aralık 2026)
 
-- **İşler** `/uretim`: üretimdeki siparişler, iç termin sırasıyla.
-- **Bölümler** `/uretim/bolumler`: bölüm başına sipariş, geciken, şimdi yapılabilir ve önceki bölümü bekleyen adım. Usta yalnız kendi bölümünü görür.
-- **Bölüm Ekranı** `/uretim/bolum/[id]`: satır bir siparişin bir kalemidir, kalemin o bölümdeki parçalarını toplar.
-  Bildirilen miktar parça sırasıyla adımlara dağıtılır; her adımın işlem numarası pencerenin işlem numarasından türetilir,
-  aynı gönderim tekrar gelirse hiçbir adım iki kez ilerlemez. Geri almayı yalnız üretim müdürü ve yönetici görür.
-- **Malzeme** `/uretim/malzeme` ve **Rapor** `/uretim/rapor`: var olan görünümlerden okur, yazmaz.
+1.0'daki kullanımın devamı: tek ekran, üç görünüm.
+
+- **Siparişe Göre** `/uretim`: sipariş kartı yerinde açılır (`?ac=<sipariş>`), kalemler rotasıyla görünür.
+  1 adetlik kalemde ✓ tek dokunuşla bildirir; çok adetlide Miktar Gir açılır. Miktar parça sırasıyla adımlara dağıtılır.
+- **Bölüme Göre** `/uretim?g=bolum`: her bölümün altında o an iş yapılabilen siparişler.
+- **Usta Ekranı** `/uretim/bolum/[id]`: bölümün kalemleri; usta yalnız kendi bölümünü görür. Telefonda kart görünümü.
+- **İş Kartı** `/uretim/is/[id]`: üretimin sipariş sayfası. Fiyat, fatura, hakediş yoktur.
+- **Üretim Raporu** `/uretim/rapor`: geciken, bu hafta termini olan, yeni gelen, devam eden; bölümlerin haftalık bitirdiği adım.
+- Geri alma ve elle ilerletme yalnız üretim müdürü ve yöneticide görünür. Elle ilerletme, hedef bölümden önceki adımları
+  var olan `adim_miktar_bildir` ile sırayla bitirir; her adım ayrı olay kaydı düşer.
+- Her adımın işlem numarası pencerenin işlem numarasından türetilir; aynı gönderim tekrar gelirse hiçbir adım iki kez ilerlemez.
 - Sınama: `node test/uretim-akis.js` (sahte sunucu ve geliştirme sunucusu açıkken).

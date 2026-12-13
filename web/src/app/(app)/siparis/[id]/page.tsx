@@ -6,7 +6,7 @@ import { Islem, type Alan } from "@/components/islem";
 import { Yukle } from "@/components/yukle";
 import type { Urun } from "@/components/urun-sec";
 import { EkKalem } from "./ek-kalem";
-import { cizimciAta, farkAc, farkKarar, hakedisIlerle, kargoKapat, musteriOnayKaydet, siparisOnayla, surveyAtla, surveyPlanla, surveyTamamla, yetkiliGuncelle } from "@/lib/islem";
+import { cizimciAta, farkAc, farkKarar, hakedisIlerle, kargoKapat, musteriOnayKaydet, siparisAciklama, siparisOnayla, surveyAtla, surveyPlanla, surveyTamamla, yetkiliGuncelle } from "@/lib/islem";
 import { ADIM_SIRA, ASAMA_AD, HAKEDIS_AD, HAP, SURVEY_AD, TESLIM_AD, aciliyet, baslik, bugunTr, dosyaAdi, engel, kalanGun, katRenk, siradaki, tarih, type Is } from "@/lib/satis";
 import { KOVA } from "@/lib/supabase/config";
 import { hepsi } from "@/lib/supabase/hepsi";
@@ -69,7 +69,7 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
 
   const [ben, s, K, D, sv, F, O, H, kg, mo, cizimciler, ekipler] = await Promise.all([
     benKimim(),
-    sb.from("siparis").select("sorumlu_id,cizimci_id,fatura_musteri_id,siparis_tarihi,olusturma").eq("id", id).maybeSingle(),
+    sb.from("siparis").select("sorumlu_id,cizimci_id,fatura_musteri_id,siparis_tarihi,olusturma,aciklama").eq("id", id).maybeSingle(),
     sb.from("kalem_durum").select("*").eq("siparis_id", id).order("kalem_id"),
     sb.from("dosya").select("id,tip,yol,surum,at").eq("siparis_id", id).order("at", { ascending: false }),
     sb.from("survey").select("id,durum,tarih,atlama_sebebi,survey_olcu(alan,genislik_cm,yukseklik_cm),survey_foto(id,yol,at)").eq("siparis_id", id).maybeSingle(),
@@ -81,7 +81,7 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
     sb.from("kisi").select("id,ad").eq("rol", "cizim").eq("aktif", true).order("ad"),
     sb.from("ekip").select("id,ad").order("ad"),
   ]);
-  const S = (s.data ?? {}) as { sorumlu_id?: number; cizimci_id?: number; fatura_musteri_id?: number; siparis_tarihi?: string; olusturma?: string };
+  const S = (s.data ?? {}) as { sorumlu_id?: number; cizimci_id?: number; fatura_musteri_id?: number; siparis_tarihi?: string; olusturma?: string; aciklama?: string | null };
   const kalemler = (K.data ?? []) as Kalem[];
   const dosyalar = ((D.data ?? []) as Dosya[]);
   const belgeler = dosyalar.filter((d) => d.tip !== "montaj_foto");
@@ -181,6 +181,11 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
             <p className="text-sm text-foreground/70">{[x.kategori, TESLIM_AD[x.teslim ?? ""], baslik(x.musteri)].filter(Boolean).join(" · ")}</p>
             <h1 className="sayi mt-1 t-sayfa">{x.no}</h1>
             <p className="mt-1 text-lg font-medium">{baslik(x.bayi)}{x.il ? <span className="font-normal text-foreground/70"> · {baslik(x.il)}</span> : null}</p>
+            <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-foreground/80">
+              {S.aciklama ? <span>{S.aciklama}</span> : <span className="text-foreground/60">Açıklama yok</span>}
+              {x.asama !== "iptal" ? <Islem gorunum="hayalet" className="h-8 px-2" baslik="Sipariş Açıklaması" aciklama="Listede ve sipariş sayfasında görünür. Boş bırakırsan silinir."
+                alanlar={[{ k: "aciklama", etiket: "Açıklama", tip: "textarea", ilk: S.aciklama ?? "", ipucu: "ör. Totem ve saçak yenileme" }]} islem={siparisAciklama.bind(null, id)}><Pencil aria-hidden /><span className="sr-only">Açıklamayı düzenle</span></Islem> : null}
+            </p>
           </div>
           <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:[&>button]:flex-1">{islemler}</div>
         </div>

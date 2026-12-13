@@ -18,9 +18,7 @@ const MODUL: { ad: string; kok: string; sekme: Sekme[] }[] = [
     { href: "/fiyat", ad: "Fiyatlar", ikon: Tag },
   ] },
   { ad: "Üretim", kok: "/uretim", sekme: [
-    { href: "/uretim", ad: "İşler", ikon: List, tam: true },
-    { href: "/uretim/bolumler", ad: "Bölümler", ikon: Factory, ek: ["/uretim/bolum"] },
-    { href: "/uretim/malzeme", ad: "Malzeme", ikon: Boxes },
+    { href: "/uretim", ad: "Üretim", ikon: Factory, ek: ["/uretim/bolum", "/uretim/is"], tam: true },
     { href: "/uretim/rapor", ad: "Rapor", ikon: ChartColumn },
   ] },
   { ad: "Sevkiyat", kok: "/sevk", sekme: [{ href: "/sevk", ad: "Sevkiyat", ikon: Truck }] },
@@ -38,7 +36,7 @@ export function UstMenu({ ad }: { ad: string }) {
   const bas = ad.split(" ").map((x) => x[0]).join("").slice(0, 2).toLocaleUpperCase("tr");
 
   return (
-    <header className="sticky top-0 z-40 bg-background/85 px-3 pt-3 pb-2 backdrop-blur lg:px-9 lg:pt-4">
+    <header className="sticky top-0 z-40 bg-background/85 print:hidden px-3 pt-3 pb-2 backdrop-blur lg:px-9 lg:pt-4">
       <div className="mx-auto flex max-w-[1368px] flex-wrap items-center gap-x-4 rounded-[28px] bg-yuz px-4 shadow-kabarik max-md:pb-2 md:h-[76px] md:flex-nowrap lg:px-6">
         <div className="relative flex h-14 items-center gap-2.5 max-md:flex-1">
           <Link href="/ana" aria-label="AtOlye ana ekran" className="text-xl font-semibold tracking-tight">AtOlye</Link>
@@ -56,10 +54,10 @@ export function UstMenu({ ad }: { ad: string }) {
             </div>
           ) : null}
         </div>
-        {/* Ekranda tek turuncu düğme: Yeni Kayıt. Yeni kayıt sayfasının kendisinde gösterilmez. */}
-        <Link href="/yeni" aria-hidden={yol === "/yeni" ? true : undefined} tabIndex={yol === "/yeni" ? -1 : undefined} className={cn("flex h-10 items-center gap-2 rounded-[20px] bg-primary px-4 text-sm font-medium text-white shadow-[5px_5px_14px_rgb(255_85_26/0.35)] hover:bg-primary/90 max-sm:px-3", yol === "/yeni" && "invisible")}>
+        {/* Ekranda tek turuncu düğme: Yeni Kayıt. Yalnız Satış modülünde durur; yeni kayıt sayfasının kendisinde gösterilmez. */}
+        {modul.ad === "Satış" ? <Link href="/yeni" aria-hidden={yol === "/yeni" ? true : undefined} tabIndex={yol === "/yeni" ? -1 : undefined} className={cn("flex h-10 items-center gap-2 rounded-[20px] bg-primary px-4 text-sm font-medium text-white shadow-[5px_5px_14px_rgb(255_85_26/0.35)] hover:bg-primary/90 max-sm:px-3", yol === "/yeni" && "invisible")}>
           <Plus className="size-4" aria-hidden /><span className="max-sm:sr-only">Yeni Kayıt</span>
-        </Link>
+        </Link> : null}
         <nav aria-label={`${modul.ad} ekranları`} className="flex flex-1 gap-0.5 overflow-x-auto [scrollbar-width:none] max-md:order-3 max-md:basis-full">
           {modul.sekme.map((s) => {
             const secili = sekmeAcik(s);

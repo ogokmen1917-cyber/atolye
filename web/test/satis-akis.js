@@ -17,7 +17,7 @@ const KOK = "http://localhost:3111";
   const kaydet = async (ad) => { await pencere().getByRole("button", { name: ad, exact: true }).click(); await p.waitForTimeout(1300); };
 
   // İş listesi ve süzgeçler
-  const SATIR = "main [role=table] a";
+  const SATIR = "main [role=table] a[href^='/siparis/']";
   await git("/satis", SATIR);
   const satir = () => p.locator(SATIR).count();
   assert.equal(await satir(), 9, "aktif işlerin hepsi listelenmeli");
@@ -26,7 +26,7 @@ const KOK = "http://localhost:3111";
   // tablo başlıkları, kalem ve doküman sayısı, başlıktan sıralama
   await git("/satis", SATIR);
   const T = p.getByRole("table", { name: "Açık siparişler" });
-  assert.deepEqual((await T.getByRole("columnheader").allInnerTexts()).map((t) => t.trim()).filter(Boolean), ["Kategori", "Sip No", "Sipariş Adı", "İl", "Adet", "Doküman", "Sip. Tarihi", "Termin", "Güncel Durum"]);
+  assert.deepEqual((await T.getByRole("columnheader").allInnerTexts()).map((t) => t.trim()).filter(Boolean), ["Kategori", "Sip No", "Sipariş Adı", "İl", "Açıklama", "Adet", "Doküman", "Sip. Tarihi", "Termin", "Güncel Durum"]);
   const s3 = T.getByRole("row").filter({ hasText: "SIP-15834" }); assert.match(await s3.innerText(), /3 kalem/); assert.match(await s3.innerText(), /\n2\n|\s2\s/);
   await T.getByRole("link", { name: "Sip No" }).click(); await p.waitForURL("**sira=no**"); await p.waitForTimeout(600);
   const nolar = (await T.locator("[role=row] > [role=cell]:nth-child(3)").allInnerTexts()); assert.deepEqual(nolar, [...nolar].sort((a, b) => a.localeCompare(b, "tr", { numeric: true })), "Sip No artan sıralı");
@@ -45,14 +45,20 @@ const KOK = "http://localhost:3111";
   assert.match(await log(), /rpc\/fark_karar .*"p_onay":true/);
   // Ek kalem: ürün arama
   await p.getByRole("button", { name: "Ek Kalem" }).click();
-  await pencere().getByLabel("Ürün ara").fill("kasa"); await p.waitForTimeout(900);
-  await pencere().getByRole("button", { name: /SM0201/ }).click();
-  await kaydet("Ekle");
-  assert.match(await pencere().getByRole("alert").innerText(), /Neden gerekli/, "onaylı siparişte neden zorunlu");
-  await pencere().locator("#i-neden").fill("Müşteri ek pano istedi"); await kaydet("Ekle");
-  assert.match(await log(), /rpc\/siparis_ek_kalem .*"p_urun":300/);
+  assert.ok(await pencere().getByRole("group", { name: "Fiyat listesi" }).isVisible(), "Yeni Kayıt'taki ürün penceresi: fiyat listesi seçilebilir");
+  await pencere().getByLabel("Ürün ara").fill("kasa"); await p.waitForTimeout(500);
+  await pencere().getByRole("checkbox").first().check(); await pencere().getByRole("button", { name: "Devam" }).click();
+  await pencere().getByLabel(/miktarı/).fill("2");
+  await pencere().getByRole("button", { name: "1 Kalemi Ekle" }).click(); await p.waitForTimeout(900);
+  assert.match(await pencere().getByRole("alert").innerText(), /Neden yazman gerekli/, "onaylı siparişte neden zorunlu");
+  assert.equal(await pencere().getByLabel(/miktarı/).inputValue(), "2", "hata sonrası yazılan silinmemeli");
+  await pencere().locator("#ek-neden").fill("Müşteri ek pano istedi"); await pencere().getByRole("button", { name: "1 Kalemi Ekle" }).click(); await p.waitForTimeout(1300);
+  assert.match(await log(), /rpc\/siparis_ek_kalem .*"p_urun":300.*"p_miktar":2/);
+  // Sipariş açıklaması
+  await p.getByRole("button", { name: "Açıklamayı düzenle" }).click(); await pencere().locator("#i-aciklama").fill("Totem ve saçak yenileme"); await kaydet("Kaydet");
+  assert.match(await log(), /rpc\/siparis_aciklama_yaz .*"p_siparis":3,"p_aciklama":"Totem ve saçak yenileme"/);
   // Yetkili düzenle
-  await p.getByRole("button", { name: "Düzenle" }).click(); await pencere().locator("#i-telefon").fill("0555 111 22 33"); await kaydet("Kaydet");
+  await p.getByRole("button", { name: "Düzenle", exact: true }).click(); await pencere().locator("#i-telefon").fill("0555 111 22 33"); await kaydet("Kaydet");
   assert.match(await log(), /PATCH bayi .*0555 111 22 33/);
   // Dosya yükleme: izin, depo, kayıt
   await p.locator("input[type=file]").first().setInputFiles({ name: "yeni cizim.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 test") });
@@ -80,8 +86,9 @@ const KOK = "http://localhost:3111";
   await git("/siparis/999999", "main"); assert.match(await p.locator("body").innerText(), /bulunamadı|404|not found/i, "olmayan sipariş");
 
   // Survey, Hakediş, Müşteri
-  await git("/survey", "main ul > li"); assert.equal(await satir(), 1, "bekleyen survey");
-  await git("/survey?d=planlandi", "main ul > li"); assert.equal(await satir(), 1, "planlanan survey");
+  const li = () => p.locator("main ul > li").count();
+  await git("/survey", "main ul > li"); assert.equal(await li(), 1, "bekleyen survey");
+  await git("/survey?d=planlandi", "main ul > li"); assert.equal(await li(), 1, "planlanan survey");
   await git("/hakedis", "main [role=table] a"); assert.equal(await p.locator("main [role=table] a").count(), 1);
   await p.getByRole("button", { name: "Gönderildi" }).click(); await pencere().locator("#i-fatura").fill("F-2026-200"); await kaydet("İşaretle");
   assert.match(await log(), /rpc\/hakedis_ilerle .*"p_hakedis":1.*gonderildi.*F-2026-200/);
@@ -89,7 +96,7 @@ const KOK = "http://localhost:3111";
   await p.getByRole("button", { name: "Ödendi" }).click(); await kaydet("İşaretle");
   assert.match(await log(), /rpc\/hakedis_ilerle .*"p_hakedis":2.*odendi/);
   await git("/musteri"); let mt = await p.locator("main").innerText();
-  for (const t of ["Opet Petrolcülük A.Ş.", "1 marka · 2 istasyon", "Kavaklıdere", "Sunpet Gölbaşı", "Açık İş"]) assert.ok(mt.includes(t), "müşteride olmalı: " + t);
+  for (const t of ["Opet Petrolcülük A.Ş.", "istasyon ·", "Kavaklıdere", "Sunpet Gölbaşı", "Açık İş", "Termini Geçen", "Telefon"]) assert.ok(mt.includes(t), "müşteride olmalı: " + t);
   await git("/musteri?q=g%C3%BCrb%C3%BCz"); mt = await p.locator("main").innerText();
   assert.ok(mt.includes("Gürbüz Dtm") && !mt.includes("Kızılay İstasyonu 3"), "müşteri araması");
 

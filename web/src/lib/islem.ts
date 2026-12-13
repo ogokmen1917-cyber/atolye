@@ -24,6 +24,7 @@ const HATA: Record<string, string> = {
   "Gönderilmiş hakediş değiştirilemez": "Bu hakediş gönderilmiş, artık değiştirilemez.",
   "Sipariş kalemi silinmez; hakedişten çıkarın": "Sipariş kalemi silinmez; hakedişten çıkar.",
   "Açıklama yazılmalı": "Açıklama yazman gerekli.",
+  "Bu katalogda açık bir taslak liste var; önce o silinmeli ya da yürürlüğe alınmalı": "Bu katalogda eski düzenden kalma bir taslak liste var. Yöneticiye haber ver.",
   "Parça üretimde değil": "Bu parça üretimde değil.",
   "Çizim değişti, onay bekleniyor": "Çizim değişti. Fark kartı onaylanmadan bu adım ilerlemez.",
   "Bu müşteri ve katalog için açık bir taslak var; önce onu bitirin ya da silin": "Bu müşteri ve katalogda açık bir taslak var. Önce onu bitir ya da sil.",
@@ -308,4 +309,46 @@ export async function ekKalemler(sid: number, onayli: boolean, kalemler: { urun:
     if (/eksik/.test(r.mesaj ?? "")) eksik++;
   }
   return { mesaj: `${eklenen} kalem eklendi${eksik ? `. ${eksik} üründe stok eksiği var` : ""}` };
+}
+
+/** Sipariş açıklamasını yazar; boş bırakılırsa silinir. Onaylı siparişte de değişir, eski ve yeni metin geçmişe düşer. */
+export async function siparisAciklama(sid: number, f: Form): Promise<Sonuc> {
+  if ((f.aciklama ?? "").trim().length > 500) return { hata: "Açıklama en çok 500 karakter olabilir." };
+  return rpc("siparis_aciklama_yaz", { p_siparis: sid, p_aciklama: f.aciklama ?? "" }, f, "Açıklama kaydedildi");
+}
+
+/** Fiyatları doğrudan kaydeder. Geçmişi veritabanı tutar: gün değiştiyse eski fiyatlar kapanan listede kalır. */
+export async function fiyatGuncelle(musteri: number, katalog: string, satirlar: FiyatSatir[], islem: string): Promise<Sonuc> {
+  if (!satirlar.length) return { hata: "Değişen fiyat yok." };
+  if (satirlar.some((x) => x.birim_fiyat != null && (!Number.isFinite(x.birim_fiyat) || x.birim_fiyat < 0))) return { hata: "Fiyat sıfır ya da daha büyük bir sayı olmalı." };
+  return rpc("fiyat_guncelle", { p_musteri: musteri, p_katalog: katalog, p_satirlar: satirlar }, { islem }, `${satirlar.length} fiyat kaydedildi`);
+}
+
+/**
+ * Elle ilerletme: kalemi seçilen bölüme alır. Hedef bölümden önceki bütün adımlar, kalan miktarlarıyla bitmiş sayılır
+ * (`hedef` boşsa kalemin tamamı hazır olur). Her adım ayrı kayıt düşer; üretim müdürü ve yönetici yapar.
+ */
+export async function adimElleIlerlet(kalem: number, f: Form): Promise<Sonuc> {
+  const sb = await sunucuSb();
+  const { data: rol } = await sb.rpc("rol");
+  if (rol !== "uretim_mudur" && rol !== "yonetici") return { hata: "Elle ilerletmeyi üretim müdürü ya da yönetici yapar." };
+  const hedef = f.hedef === "son" ? Infinity : Number(f.hedef);
+  if (!f.hedef || Number.isNaN(hedef)) return { hata: "Hangi bölüme alınacağını seç." };
+  const { data, error } = await sb.from("parca").select("id,no,miktar,durum,adim(id,sira,durum,biten)").eq("kalem_id", kalem).order("no");
+  if (error) return { hata: cevir(error) };
+  const kok = uuid(f.islem);
+  let n = 0;
+  for (const p of (data ?? []) as { miktar: number; durum: string; adim: { id: number; sira: number; durum: string; biten: number }[] }[]) {
+    if (p.durum !== "bekliyor" && p.durum !== "uretimde") continue;
+    for (const a of [...p.adim].sort((x, y) => x.sira - y.sira)) {
+      if (a.sira >= hedef) break;
+      const kalan = (sayidan(p.miktar, MIKTAR) ?? 0n) - (sayidan(a.biten, MIKTAR) ?? 0n);
+      if (a.durum === "bitti" || kalan <= 0n) continue;
+      const r = await sb.rpc("adim_miktar_bildir", { p_adim: a.id, p_miktar: sayiya(kalan, MIKTAR), p_islem: altIslem(kok, a.id) });
+      if (r.error) { revalidatePath("/", "layout"); return { hata: n ? `${n} adım ilerletildi, kalanı yapılamadı. ${cevir(r.error)}` : cevir(r.error) }; }
+      n++;
+    }
+  }
+  revalidatePath("/", "layout");
+  return n ? { mesaj: f.hedef === "son" ? "Kalem hazır olarak işaretlendi" : "Kalem seçilen bölüme alındı" } : { hata: "İlerletilecek adım yok; kalem zaten o bölümde ya da ileride." };
 }

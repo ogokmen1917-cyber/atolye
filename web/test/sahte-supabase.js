@@ -46,6 +46,7 @@ const D = {
     { kalem_id: 31, siparis_id: 3, kod: "SM0101", ad: "TEŞHİR STANDI", tur: "uretim", birim: "adet", miktar: 6, parca_toplam: 6, bekliyor: 0, uretimde: 2, hazir: 4, sevk: 0, teslim: 0, su_an_bolum: "MOBİLYA TEZGAH" },
     { kalem_id: 32, siparis_id: 3, kod: "SM0102", ad: "DUVAR PANELİ", tur: "uretim", birim: "adet", miktar: 8, parca_toplam: 8, bekliyor: 3, uretimde: 0, hazir: 5, sevk: 0, teslim: 0 },
     { kalem_id: 33, siparis_id: 3, kod: "SMH001", ad: "MONTAJ BEDELİ", tur: "hizmet", birim: "adet", miktar: 1, parca_toplam: 0, bekliyor: 0, uretimde: 0, hazir: 0, sevk: 0, teslim: 0 },
+    { kalem_id: 34, siparis_id: 3, kod: "SM0103", ad: "KASA BANKOSU", tur: "uretim", birim: "adet", miktar: 1, parca_toplam: 1, bekliyor: 1, uretimde: 0, hazir: 0, sevk: 0, teslim: 0 },
   ],
   siparis_acik_bolum: [{ siparis_id: 3, bolum_id: 1, ad: "Mobilya kesim merkezi", adim: 4 }, { siparis_id: 3, bolum_id: 5, ad: "Ahşap tezgahları", adim: 2 }, { siparis_id: 3, bolum_id: 10, ad: "Yarı montaj ve paketleme", adim: 1 }],
   siparis_ic_termin: [{ siparis_id: 3, ic_termin: "2026-12-04", elle: false }],
@@ -62,9 +63,8 @@ const D = {
   hakedis: [{ id: 1, siparis_id: 6, durum: "hazirlanacak", tutar: null, fatura_no: null, olustu_at: "2026-11-29T10:00:00Z" }, { id: 2, siparis_id: 8, durum: "gonderildi", tutar: 48500, fatura_no: "F-2026-101", gonderildi_at: "2026-11-22T10:00:00Z" }],
   fiyat_liste: [
     { id: 1, musteri_id: 1, katalog: "OPET Market", ad: "2026 Fiyatları", gecerli_bas: "2026-01-01", gecerli_bit: null, durum: "yururlukte", kaynak_id: null },
-    { id: 2, musteri_id: 1, katalog: "OPET Market", ad: "2027 Zam Listesi", gecerli_bas: "2027-01-01", gecerli_bit: null, durum: "taslak", kaynak_id: 1 },
   ],
-  fiyat_satir: [1, 2].flatMap((l) => [[100, 1000], [101, 250.5], [110, 80], [111, 33.57]].map(([u, f]) => ({ liste_id: l, urun_id: u, birim_fiyat: f }))),
+  fiyat_satir: [1].flatMap((l) => [[100, 1000], [101, 250.5], [110, 80], [111, 33.57]].map(([u, f]) => ({ liste_id: l, urun_id: u, birim_fiyat: f }))),
   hakedis_kalem: [
     { id: 1, hakedis_id: 1, kalem_id: 61, urun_id: 100, kaynak: "siparis", birim: "adet", miktar: 2, birim_fiyat: 1500, dahil: true, aciklama: null, urun: { kod: "1826811", ad: "OPET YENİ Kanopi Alın Kaplaması", tur: "uretim" } },
     { id: 2, hakedis_id: 1, kalem_id: 62, urun_id: 101, kaynak: "siparis", birim: "mtul", miktar: 74.5, birim_fiyat: null, dahil: true, aciklama: null, urun: { kod: "1826820", ad: "OPET Kanopi Alın Arka Düz Alın", tur: "uretim" } },
@@ -78,7 +78,7 @@ const D = {
 const sip3 = { id: 3, no: "SIP-15826", katalog: "OPET Kurumsal Kimlik", bayi: { ad: "ALEV PETROL", il: "ANKARA" } };
 const klm = (id, kod, ad, birim) => ({ id, birim, siparis_id: 3, urun: { kod, ad }, siparis: sip3 });
 Object.assign(D, {
-  bolum: [{ id: 0, kod: "MK", ad: "Metal kesim merkezi" }, { id: 6, kod: "FB", ad: "Folyo ve baskı" }],
+  bolum: [{ id: 0, kod: "MK", ad: "Metal kesim merkezi" }, { id: 1, kod: "MB", ad: "Mobilya kesim merkezi" }, { id: 5, kod: "AH", ad: "Ahşap tezgahları" }, { id: 6, kod: "FB", ad: "Folyo ve baskı" }, { id: 10, kod: "YP", ad: "Yarı montaj ve paketleme" }],
   bolum_yuk: [{ bolum_id: 0, kod: "MK", acik_adim: 4, suresiz_adim: 4, acik_plan_dk: 0, kapasite_saat_hafta: 0 }, { bolum_id: 6, kod: "FB", acik_adim: 1, suresiz_adim: 1, acik_plan_dk: 0, kapasite_saat_hafta: 0 }],
   bolum_kuyruk: [{ bolum_id: 0, calisan: 0, bekleyen: 0, sirada: 3 }, { bolum_id: 6, calisan: 0, bekleyen: 0, sirada: 0 }],
   bolum_yetkili: [{ bolum_id: 0, kisi_id: 1, kisi: { ad: "MUHAMMED ENES GÖKTAŞ" } }],
@@ -95,6 +95,14 @@ Object.assign(D, {
     { adim_id: 505, bolum_id: 6, hedef: 1, biten: 0, yapilabilir: 0 },
   ],
   malzeme_durum: [], malzeme_ihtiyac: [],
+  // Sipariş 3'ün parçaları. Rota: Mobilya kesim (1) > Ahşap tezgahları (5) > Yarı montaj (10).
+  parca: [
+    ...[1, 2, 3, 4].map((n) => ({ id: 100 + n, no: n, miktar: 1, durum: "hazir", kalem_id: 31, adim: [{ id: 1000 + n * 10, sira: 1, bolum_id: 1, durum: "bitti", biten: 1 }, { id: 1001 + n * 10, sira: 2, bolum_id: 5, durum: "bitti", biten: 1 }, { id: 1002 + n * 10, sira: 3, bolum_id: 10, durum: "bitti", biten: 1 }] })),
+    ...[5, 6].map((n) => ({ id: 100 + n, no: n, miktar: 1, durum: "uretimde", kalem_id: 31, adim: [{ id: 1000 + n * 10, sira: 1, bolum_id: 1, durum: "bitti", biten: 1 }, { id: 1001 + n * 10, sira: 2, bolum_id: 5, durum: "sirada", biten: 0 }, { id: 1002 + n * 10, sira: 3, bolum_id: 10, durum: "sirada", biten: 0 }] })),
+    ...[1, 2, 3, 4, 5].map((n) => ({ id: 200 + n, no: n, miktar: 1, durum: "hazir", kalem_id: 32, adim: [{ id: 2000 + n * 10, sira: 1, bolum_id: 1, durum: "bitti", biten: 1 }, { id: 2001 + n * 10, sira: 2, bolum_id: 10, durum: "bitti", biten: 1 }] })),
+    ...[6, 7, 8].map((n) => ({ id: 200 + n, no: n, miktar: 1, durum: "bekliyor", kalem_id: 32, adim: [{ id: 2000 + n * 10, sira: 1, bolum_id: 1, durum: "sirada", biten: 0 }, { id: 2001 + n * 10, sira: 2, bolum_id: 10, durum: "sirada", biten: 0 }] })),
+    { id: 301, no: 1, miktar: 1, durum: "bekliyor", kalem_id: 34, adim: [{ id: 3010, sira: 1, bolum_id: 1, durum: "sirada", biten: 0 }, { id: 3011, sira: 2, bolum_id: 10, durum: "sirada", biten: 0 }] },
+  ],
   kalem: [{ id: 31, siparis_id: 3 }, { id: 32, siparis_id: 3 }, { id: 33, siparis_id: 3 }, { id: 41, siparis_id: 1 }],
 });
 // SAHTE=gercek: 142 işlik gerçek ölçekli veriyle çalışır (test/gercek-olcek.js).
@@ -132,7 +140,7 @@ http.createServer((q, r) => {
     if (yol === "/__rol") { AYAR.rol = url.searchParams.get("rol") || "yonetici"; if (url.searchParams.get("kisi")) D.kisi[0].rol = AYAR.rol; return yaz(200, AYAR); }
     if (yol.includes("/rpc/kisi_id")) return yaz(200, 1);
     if (yol.endsWith("/rpc/rol")) return yaz(200, AYAR.rol);
-    if (yol.endsWith("/rpc/yetkili")) return yaz(200, true);
+    if (yol.endsWith("/rpc/yetkili")) return yaz(200, AYAR.rol !== "usta");
     if (yol.includes("/rpc/")) return body.includes("HATA") ? yaz(400, { message: "Yetki yok" }) : yaz(200, {});
     if (m === "POST" && tb === "siparis") return body.includes("DUP") ? yaz(409, { code: "23505", message: "dup" }) : yaz(200, { id: 3 });
     if (m === "POST" && tb === "musteri") return yaz(200, { id: 77 });

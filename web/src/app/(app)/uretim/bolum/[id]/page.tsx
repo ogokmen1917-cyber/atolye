@@ -2,7 +2,8 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, Undo2 } from "lucide-react";
+import { Undo2 } from "lucide-react";
+import { UretimBasi } from "@/components/uretim-basi";
 import { Islem } from "@/components/islem";
 import { Sayfalama, Secim } from "@/components/parca";
 import { Tablo, type Sutun } from "@/components/tablo";
@@ -27,13 +28,17 @@ async function Icerik({ params, sp }: { params: Promise<{ id: string }>; sp: Sor
   const bid = +(await params).id, p = await sp;
   if (!Number.isInteger(bid)) notFound();
   const [ben, sb] = await Promise.all([benKimim(), sunucuSb()]);
-  const [B, A, Y, T] = await Promise.all([
-    sb.from("bolum").select("id,kod,ad").eq("id", bid).maybeSingle(),
+  const [BB, YT, A, Y, T] = await Promise.all([
+    sb.from("bolum").select("id,kod,ad").order("id"),
+    sb.from("bolum_yetkili").select("bolum_id,kisi_id"),
     hepsi<Adim>((s) => s.from("adim").select("id,sira,durum,biten,parca(id,no,miktar,kalem(id,birim,siparis_id,urun(kod,ad),siparis(id,no,katalog,bayi(ad,il))))").eq("bolum_id", bid).neq("durum", "bitti").order("id"), sb),
     hepsi<Yap>((s) => s.from("adim_yapilabilir").select("adim_id,hedef,biten,yapilabilir").eq("bolum_id", bid).order("adim_id"), sb),
     hepsi<{ siparis_id: number; ic_termin: string }>((s) => s.from("siparis_ic_termin").select("siparis_id,ic_termin").order("siparis_id"), sb),
   ]);
-  const bolum = B.data as { id: number; kod: string; ad: string } | null;
+  const hepsiB = (BB.data ?? []) as { id: number; kod: string; ad: string }[];
+  const benim = new Set(((YT.data ?? []) as { bolum_id: number; kisi_id: number }[]).filter((y) => y.kisi_id === ben?.id).map((y) => y.bolum_id));
+  const bolumler = ben?.rol === "usta" ? hepsiB.filter((b) => benim.has(b.id)) : hepsiB;
+  const bolum = hepsiB.find((b) => b.id === bid) ?? null;
   if (!bolum) notFound();
   const yap = new Map(Y.map((y) => [y.adim_id, y]));
   const termin = new Map(T.map((t) => [t.siparis_id, t.ic_termin]));
@@ -97,25 +102,28 @@ async function Icerik({ params, sp }: { params: Promise<{ id: string }>; sp: Sor
 
   return (
     <>
-      <Link href="/uretim/bolumler" className="inline-flex items-center gap-1 t-yan hover:text-foreground"><ChevronLeft className="size-4" aria-hidden /> Bölümler</Link>
-      <header className="mt-1 mb-4 flex flex-wrap items-center gap-x-4 gap-y-3">
-        <span className="sayi grid size-11 place-items-center rounded-2xl bg-navy font-semibold text-white">{bolum.kod}</span>
-        <div className="min-w-0">
-          <h1 className="t-sayfa">{baslik(bolum.ad)}</h1>
-          <p className="t-yan"><span className="sayi">{yapilabilir.length}</span> kalem şimdi yapılabilir{geciken ? <span className="text-late"> · <span className="sayi">{geciken}</span> kalemin iç termini geçti</span> : null} · <span className="sayi">{bekleyen.length}</span> kalem önceki bölümde</p>
-        </div>
-        <form action={`/uretim/bolum/${bid}`} role="search" className="ml-auto max-sm:w-full">
+      <UretimBasi secili="usta" alt={<><b className="font-medium text-foreground">{baslik(bolum.ad)}</b> · <span className="sayi">{yapilabilir.length}</span> kalem şimdi yapılabilir{geciken ? <span className="text-late"> · <span className="sayi">{geciken}</span> kalemin iç termini geçti</span> : null}</>} />
+      {bolumler.length > 1 ? (
+        <nav aria-label="Bölüm" className="mb-3 flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]">
+          {bolumler.map((b) => (
+            <Link key={b.id} href={`/uretim/bolum/${b.id}`} aria-current={b.id === bid ? "page" : undefined} title={baslik(b.ad)}
+              className={cn("flex h-9 shrink-0 items-center gap-1.5 rounded-[18px] px-3 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-navy", b.id === bid ? "bg-navy text-white" : "bg-yuz text-muted-foreground shadow-gomuk hover:text-foreground")}>
+              <span className="sayi">{b.kod}</span><span className={cn(b.id !== bid && "max-xl:hidden")}>{baslik(b.ad)}</span>
+            </Link>
+          ))}
+        </nav>
+      ) : null}
+      <div className="mb-3 flex flex-wrap items-center gap-2.5">
+        <form action={`/uretim/bolum/${bid}`} role="search" className="max-sm:w-full">
           {p.g ? <input type="hidden" name="g" value={p.g} /> : null}
           <input name="q" defaultValue={p.q ?? ""} aria-label="Sipariş ya da ürün ara" placeholder="Sipariş No ya da Ürün" className="h-10 w-full rounded-[20px] bg-yuz px-4 text-base shadow-gomuk outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-navy sm:w-64 md:text-sm" />
         </form>
-      </header>
-      <div className="mb-4">
         <Secim etiket="Göster" secenek={[{ href: git({ g: undefined }), ad: `Şimdi Yapılabilir ${yapilabilir.length}`, secili: gorunum === "simdi" }, { href: git({ g: "bekleyen" }), ad: `Önceki Bölümde ${bekleyen.length}`, secili: gorunum === "bekleyen" }]} />
       </div>
       {/* Telefonda (usta tezgâh başında) tablo yerine kart: düğme her zaman görünür, yana kaydırma yok. */}
       <div className="hidden md:block">
         <Tablo ad={`${baslik(bolum.ad)} işleri`} sutunlar={sutunlar} satirlar={gorunen} anahtar={(x) => x.kalem} enAz={940}
-          href={(x) => ({ yol: `/siparis/${x.siparis}`, ad: `${x.no} sipariş sayfası` })}
+          href={(x) => ({ yol: `/uretim/is/${x.siparis}`, ad: `${x.no} iş kartı` })}
           bos={q ? "Bu aramaya uyan iş yok." : gorunum === "simdi" ? "Şu an yapılabilir iş yok. Önceki bölümden iş gelince burada görünür." : "Önceki bölümü bekleyen iş yok."} />
       </div>
       {gorunen.length ? (
@@ -123,7 +131,7 @@ async function Icerik({ params, sp }: { params: Promise<{ id: string }>; sp: Sor
           {gorunen.map((x) => { const t = terminYazi(x); return (
             <li key={x.kalem} className="rounded-3xl bg-yuz p-4 shadow-kabarik" style={{ borderLeft: `6px solid ${katHex(x.katalog)}` }}>
               <div className="flex items-baseline justify-between gap-3">
-                <Link href={`/siparis/${x.siparis}`} className="sayi font-semibold text-primary">{x.no}</Link>
+                <Link href={`/uretim/is/${x.siparis}`} className="sayi font-semibold text-primary">{x.no}</Link>
                 <span className={cn("sayi text-sm", t.gec ? "text-late" : "text-muted-foreground")}>{x.termin ? `${tarih(x.termin)} · ` : "Termin yok"}<span className="font-sans">{t.yazi}</span></span>
               </div>
               <p className="mt-1 font-medium">{x.ad}</p>
