@@ -63,3 +63,13 @@ Veritabanında, yönetici kimliğiyle, geri alınan tek işlem içinde:
 | Giriş yapmadan | Yetki yok | Geçti |
 
 Ekran akışı `test/hakedis-akis.js` ile sahte sunucuya karşı sınanır.
+
+## Üretim ekranları (13 Aralık 2026)
+
+- **İşler** `/uretim`: üretimdeki siparişler, iç termin sırasıyla.
+- **Bölümler** `/uretim/bolumler`: bölüm başına sipariş, geciken, şimdi yapılabilir ve önceki bölümü bekleyen adım. Usta yalnız kendi bölümünü görür.
+- **Bölüm Ekranı** `/uretim/bolum/[id]`: satır bir siparişin bir kalemidir, kalemin o bölümdeki parçalarını toplar.
+  Bildirilen miktar parça sırasıyla adımlara dağıtılır; her adımın işlem numarası pencerenin işlem numarasından türetilir,
+  aynı gönderim tekrar gelirse hiçbir adım iki kez ilerlemez. Geri almayı yalnız üretim müdürü ve yönetici görür.
+- **Malzeme** `/uretim/malzeme` ve **Rapor** `/uretim/rapor`: var olan görünümlerden okur, yazmaz.
+- Sınama: `node test/uretim-akis.js` (sahte sunucu ve geliştirme sunucusu açıkken).

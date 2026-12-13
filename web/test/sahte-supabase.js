@@ -73,6 +73,29 @@ const D = {
   ],
   kargo: [], musteri_onay: [{ id: 1, siparis_id: 3, onaylayan: "AYŞE GÜRBÜZ", onay_tarihi: "2026-11-21" }],
 };
+
+// Üretim: iki bölüm, üç kalem. Kalem 31 iki parçalı (her biri 1 adet), kalem 32 kısmi miktarlı, kalem 33 önceki bölümü bekliyor.
+const sip3 = { id: 3, no: "SIP-15826", katalog: "OPET Kurumsal Kimlik", bayi: { ad: "ALEV PETROL", il: "ANKARA" } };
+const klm = (id, kod, ad, birim) => ({ id, birim, siparis_id: 3, urun: { kod, ad }, siparis: sip3 });
+Object.assign(D, {
+  bolum: [{ id: 0, kod: "MK", ad: "Metal kesim merkezi" }, { id: 6, kod: "FB", ad: "Folyo ve baskı" }],
+  bolum_yuk: [{ bolum_id: 0, kod: "MK", acik_adim: 4, suresiz_adim: 4, acik_plan_dk: 0, kapasite_saat_hafta: 0 }, { bolum_id: 6, kod: "FB", acik_adim: 1, suresiz_adim: 1, acik_plan_dk: 0, kapasite_saat_hafta: 0 }],
+  bolum_kuyruk: [{ bolum_id: 0, calisan: 0, bekleyen: 0, sirada: 3 }, { bolum_id: 6, calisan: 0, bekleyen: 0, sirada: 0 }],
+  bolum_yetkili: [{ bolum_id: 0, kisi_id: 1, kisi: { ad: "MUHAMMED ENES GÖKTAŞ" } }],
+  adim: [
+    { id: 501, bolum_id: 0, sira: 1, durum: "sirada", biten: 0, parca: { id: 71, no: 1, miktar: 1, kalem: klm(31, "TT-100", "TOTEM GÖVDE SACI", "adet") } },
+    { id: 502, bolum_id: 0, sira: 1, durum: "sirada", biten: 0, parca: { id: 72, no: 2, miktar: 1, kalem: klm(31, "TT-100", "TOTEM GÖVDE SACI", "adet") } },
+    { id: 503, bolum_id: 0, sira: 1, durum: "sirada", biten: 2.5, parca: { id: 73, no: 1, miktar: 6.2, kalem: klm(32, "KN-210", "KANOPİ ALIN KAPLAMA", "m") } },
+    { id: 504, bolum_id: 0, sira: 2, durum: "sirada", biten: 0, parca: { id: 74, no: 1, miktar: 4, kalem: klm(33, "RF-020", "RAF AYAĞI", "adet") } },
+    { id: 505, bolum_id: 6, sira: 2, durum: "sirada", biten: 0, parca: { id: 75, no: 1, miktar: 1, kalem: klm(34, "FL-001", "CAM FOLYOSU", "adet") } },
+  ],
+  adim_yapilabilir: [
+    { adim_id: 501, bolum_id: 0, hedef: 1, biten: 0, yapilabilir: 1 }, { adim_id: 502, bolum_id: 0, hedef: 1, biten: 0, yapilabilir: 1 },
+    { adim_id: 503, bolum_id: 0, hedef: 6.2, biten: 2.5, yapilabilir: 3.7 }, { adim_id: 504, bolum_id: 0, hedef: 4, biten: 0, yapilabilir: 0 },
+    { adim_id: 505, bolum_id: 6, hedef: 1, biten: 0, yapilabilir: 0 },
+  ],
+  malzeme_durum: [], malzeme_ihtiyac: [],
+});
 // SAHTE=gercek: 142 işlik gerçek ölçekli veriyle çalışır (test/gercek-olcek.js).
 if (process.env.SAHTE === "gercek") { const G = require("./gercek-olcek.js"); D.satis_liste = G.satis_liste; D.siparis = G.siparis; D.olay = G.aktarim; D.hakedis = []; D.survey = []; D.fark_karti = []; D.siparis_acik_bolum = G.siparis_acik_bolum || []; D.siparis_ic_termin = G.siparis_ic_termin || []; }
 const AYAR = { rol: "yonetici" };
@@ -105,7 +128,7 @@ http.createServer((q, r) => {
     if (yol.startsWith("/storage/v1/object/upload/sign/")) return m === "POST" ? yaz(200, { url: yol.replace("/storage/v1", "") + "?token=sahte" }) : yaz(200, { Key: yol });
     if (yol.startsWith("/storage/v1/object/sign/")) return yaz(200, (JSON.parse(body || "{}").paths || []).map((p) => ({ path: p, signedURL: `/object/sign/dosyalar/${p}?token=sahte`, error: null })));
     if (yol.startsWith("/storage/")) return yaz(200, {});
-    if (yol === "/__rol") { AYAR.rol = url.searchParams.get("rol") || "yonetici"; return yaz(200, AYAR); }
+    if (yol === "/__rol") { AYAR.rol = url.searchParams.get("rol") || "yonetici"; if (url.searchParams.get("kisi")) D.kisi[0].rol = AYAR.rol; return yaz(200, AYAR); }
     if (yol.includes("/rpc/kisi_id")) return yaz(200, 1);
     if (yol.endsWith("/rpc/rol")) return yaz(200, AYAR.rol);
     if (yol.endsWith("/rpc/yetkili")) return yaz(200, true);

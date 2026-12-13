@@ -17,7 +17,7 @@ export const ASAMA_AD: Record<string, string> = { ...Object.fromEntries(ASAMALAR
 export const TESLIM_AD: Record<string, string> = { montajli: "Montajlı", kargo: "Kargo", fabrika: "Fabrika Teslim" };
 
 export const baslik = (t: string | null) =>
-  (t ?? "").toLocaleLowerCase("tr").replace(/(^|[\s.(/-])\S/g, (c) => c.toLocaleUpperCase("tr"));
+  (t ?? "").toLocaleLowerCase("tr").replace(/(^|[\s.(/-])\S/g, (c) => c.toLocaleUpperCase("tr")).replace(/(?<=\S) Ve (?=\S)/g, " ve ");
 
 /** Termine kalan gün; geçmişse negatif. Termin yoksa null. */
 export function kalanGun(termin: string | null, bugun: string): number | null {

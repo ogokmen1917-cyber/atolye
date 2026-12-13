@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { IsListesi, IsSatiri, type SatirTermin } from "@/components/is-satiri";
-import { BosDurum, Grup, SayfaBasi, Sayfalama, Secim, type Ton } from "@/components/parca";
+import { ArrowUpDown, Layers } from "lucide-react";
+import { Acilir, AcilirSecenek, BosDurum, Grup, SayfaBasi, Sayfalama, type Ton } from "@/components/parca";
 import { SIRALAR, adres, kategoriyeGore, siraOku, sirala } from "@/lib/liste";
 import { IS_SUTUN, baslik, bugunTr, katHex, type Is } from "@/lib/satis";
 import { hepsi } from "@/lib/supabase/hepsi";
@@ -50,11 +51,15 @@ async function Liste({ sp }: { sp: Sorgu }) {
 
   return (
     <>
-      <SayfaBasi baslik="Üretim" alt={`${tum.length} iş üretimde${geciken ? ` · ${geciken} işin iç termini geçti` : ""}`} />
-      <div className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-2">
-        <Secim etiket="Grupla" secenek={[{ href: git({ grup: undefined, kat: undefined }), ad: "Kategoriye Göre", secili: !duz }, { href: git({ grup: "yok", kat: undefined }), ad: "Gruplama Yok", secili: duz && !p.kat }]} />
-        <Secim etiket="Sırala" secenek={SIRALAR.map(([k, ad]) => ({ href: git({ sira: k === "termin" ? undefined : k }), ad, secili: sira === k }))} />
-      </div>
+      <SayfaBasi baslik="Üretimdeki İşler" alt={`${tum.length} iş üretimde${geciken ? ` · ${geciken} işin iç termini geçti` : ""}`}>
+        <Acilir ikon={ArrowUpDown} etiket="Sıra" deger={SIRALAR.find(([k]) => k === sira)?.[1].replace(" Göre", "")}>
+          {SIRALAR.map(([k, ad]) => <AcilirSecenek key={k} href={git({ sira: k === "termin" ? undefined : k })} secili={sira === k}>{ad}</AcilirSecenek>)}
+        </Acilir>
+        <Acilir ikon={Layers} etiket="Grup" deger={duz ? "Yok" : "Kategori"}>
+          <AcilirSecenek href={git({ grup: undefined, kat: undefined })} secili={!duz}>Kategoriye Göre</AcilirSecenek>
+          <AcilirSecenek href={git({ grup: "yok", kat: undefined })} secili={duz && !p.kat}>Gruplama Yok</AcilirSecenek>
+        </Acilir>
+      </SayfaBasi>
       {!L.length ? (
         <BosDurum baslik="Üretimde iş yok">Müşteri onayı kaydedilen işler buraya düşer.</BosDurum>
       ) : duz ? (

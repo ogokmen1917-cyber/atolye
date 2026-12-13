@@ -2,11 +2,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Boxes, ChevronDown, Factory, Home, Layers, List, LogOut, MapPin, Plus, Receipt, Search, Tag, Truck, Users, Wrench, type LucideIcon } from "lucide-react";
+import { Boxes, ChartColumn, ChevronDown, Factory, Home, Layers, List, LogOut, MapPin, Plus, Receipt, Search, Tag, Truck, Users, Wrench, type LucideIcon } from "lucide-react";
 import { cikisYap } from "@/app/giris/actions";
 import { cn } from "@/lib/utils";
 
-type Sekme = { href: string; ad: string; ikon: LucideIcon; ek?: string[] };
+type Sekme = { href: string; ad: string; ikon: LucideIcon; ek?: string[]; tam?: boolean };
 // Modüller işin akış sırasındadır. Üst bar, içinde bulunulan modülün ekranlarını gösterir.
 const MODUL: { ad: string; kok: string; sekme: Sekme[] }[] = [
   { ad: "Satış", kok: "/ana", sekme: [
@@ -17,7 +17,12 @@ const MODUL: { ad: string; kok: string; sekme: Sekme[] }[] = [
     { href: "/musteri", ad: "Müşteriler", ikon: Users },
     { href: "/fiyat", ad: "Fiyatlar", ikon: Tag },
   ] },
-  { ad: "Üretim", kok: "/uretim", sekme: [{ href: "/uretim", ad: "İşler", ikon: Factory }] },
+  { ad: "Üretim", kok: "/uretim", sekme: [
+    { href: "/uretim", ad: "İşler", ikon: List, tam: true },
+    { href: "/uretim/bolumler", ad: "Bölümler", ikon: Factory, ek: ["/uretim/bolum"] },
+    { href: "/uretim/malzeme", ad: "Malzeme", ikon: Boxes },
+    { href: "/uretim/rapor", ad: "Rapor", ikon: ChartColumn },
+  ] },
   { ad: "Sevkiyat", kok: "/sevk", sekme: [{ href: "/sevk", ad: "Sevkiyat", ikon: Truck }] },
   { ad: "Montaj", kok: "/montaj", sekme: [{ href: "/montaj", ad: "Montaj", ikon: Wrench }] },
   { ad: "Ürün Kartları", kok: "/urun", sekme: [{ href: "/urun", ad: "Ürünler", ikon: Layers }] },
@@ -28,7 +33,7 @@ export function UstMenu({ ad }: { ad: string }) {
   const yol = usePathname();
   const [acik, setAcik] = useState(false);
   const icinde = (h: string) => yol === h || yol.startsWith(h + "/");
-  const sekmeAcik = (s: Sekme) => icinde(s.href) || !!s.ek?.some(icinde);
+  const sekmeAcik = (s: Sekme) => (s.tam ? yol === s.href : icinde(s.href)) || !!s.ek?.some(icinde);
   const modul = MODUL.find((m) => m.sekme.some(sekmeAcik)) ?? MODUL[0];
   const bas = ad.split(" ").map((x) => x[0]).join("").slice(0, 2).toLocaleUpperCase("tr");
 

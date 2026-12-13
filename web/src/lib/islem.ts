@@ -1,6 +1,8 @@
 "use server";
 // Satış işlemleri. Her biri kullanıcının kendi oturumuyla çalışır; rol kontrolünü veritabanı fonksiyonu yapar.
+import { createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
+import { MIKTAR, oku, sayidan, sayiya, topla, yaz } from "@/lib/para";
 import { KOVA } from "@/lib/supabase/config";
 import { sunucuSb } from "@/lib/supabase/server";
 
@@ -22,6 +24,8 @@ const HATA: Record<string, string> = {
   "Gönderilmiş hakediş değiştirilemez": "Bu hakediş gönderilmiş, artık değiştirilemez.",
   "Sipariş kalemi silinmez; hakedişten çıkarın": "Sipariş kalemi silinmez; hakedişten çıkar.",
   "Açıklama yazılmalı": "Açıklama yazman gerekli.",
+  "Parça üretimde değil": "Bu parça üretimde değil.",
+  "Çizim değişti, onay bekleniyor": "Çizim değişti. Fark kartı onaylanmadan bu adım ilerlemez.",
   "Bu müşteri ve katalog için açık bir taslak var; önce onu bitirin ya da silin": "Bu müşteri ve katalogda açık bir taslak var. Önce onu bitir ya da sil.",
   "Başlangıç tarihi yürürlükteki listenin başlangıcından sonra olmalı": "Başlangıç tarihi, yürürlükteki listenin başlangıcından sonra olmalı.",
   "Boş liste yürürlüğe alınamaz": "Listede fiyat yok. Önce fiyat gir ve kaydet.",
@@ -230,4 +234,56 @@ export async function fiyatYururluk(lid: number, f: Form): Promise<Sonuc> {
 }
 export async function fiyatSil(lid: number, f: Form): Promise<Sonuc> {
   return rpc("fiyat_liste_sil", { p_liste: lid }, f, "Taslak silindi");
+}
+
+/** Bir bölümdeki tek satır, aynı kalemin birden çok parçasını (adımını) kapsayabilir. `en`: o adımda şu an bildirilebilecek miktar. */
+export type AdimPay = { id: number; en: number; biten: number };
+// Her adımın kendi işlem numarası, pencerenin işlem numarasından türetilir: aynı gönderim tekrar gelirse hiçbir adım iki kez ilerlemez.
+const altIslem = (islem: string, adim: number) => {
+  const h = createHash("sha1").update(`${islem}:${adim}`).digest("hex");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-a${h.slice(17, 20)}-${h.slice(20, 32)}`;
+};
+const miktarOku = (v: string | undefined): bigint | string => { const m = oku(v ?? "", MIKTAR); return m.tip === "hata" ? m.neden : m.tip === "bos" || m.v <= 0n ? "Miktarı yaz." : m.v; };
+
+/** Bölümde biten miktarı bildirir. Miktar, parça sırasıyla adımlara dağıtılır; sınırı veritabanı ayrıca denetler. */
+export async function adimMiktarBildir(adimlar: AdimPay[], f: Form): Promise<Sonuc> {
+  const m = miktarOku(f.miktar);
+  if (typeof m === "string") return { hata: m };
+  const sinir = topla(adimlar.map((a) => sayidan(a.en, MIKTAR) ?? 0n));
+  if (m > sinir) return { hata: `Şu an en çok ${yaz(sinir, MIKTAR)} bildirilebilir.` };
+  const sb = await sunucuSb(), islem = uuid(f.islem);
+  let kalan = m;
+  for (const a of adimlar) {
+    const en = sayidan(a.en, MIKTAR) ?? 0n;
+    if (kalan <= 0n) break;
+    if (en <= 0n) continue;
+    const pay = kalan < en ? kalan : en;
+    const { error } = await sb.rpc("adim_miktar_bildir", { p_adim: a.id, p_miktar: sayiya(pay, MIKTAR), p_islem: altIslem(islem, a.id) });
+    if (error) { revalidatePath("/", "layout"); return { hata: kalan < m ? `${yaz(m - kalan, MIKTAR)} bildirildi, kalanı yazılamadı. ${cevir(error)}` : cevir(error) }; }
+    kalan -= pay;
+  }
+  revalidatePath("/", "layout");
+  return { mesaj: `${yaz(m, MIKTAR)} bildirildi` };
+}
+
+/** Yanlış bildirilen miktarı geri alır (üretim müdürü ve yönetici). Son bildirilen parçadan başlar; neden zorunludur. */
+export async function adimMiktarGeriAl(adimlar: AdimPay[], f: Form): Promise<Sonuc> {
+  const m = miktarOku(f.miktar);
+  if (typeof m === "string") return { hata: m };
+  if (!bos(f.neden)) return { hata: "Neden geri alındığını yaz." };
+  const sinir = topla(adimlar.map((a) => sayidan(a.biten, MIKTAR) ?? 0n));
+  if (m > sinir) return { hata: `En çok ${yaz(sinir, MIKTAR)} geri alınabilir.` };
+  const sb = await sunucuSb(), islem = uuid(f.islem);
+  let kalan = m;
+  for (const a of [...adimlar].reverse()) {
+    const var_ = sayidan(a.biten, MIKTAR) ?? 0n;
+    if (kalan <= 0n) break;
+    if (var_ <= 0n) continue;
+    const pay = kalan < var_ ? kalan : var_;
+    const { error } = await sb.rpc("adim_miktar_geri_al", { p_adim: a.id, p_miktar: sayiya(pay, MIKTAR), p_neden: f.neden.trim(), p_islem: altIslem(islem, a.id) });
+    if (error) { revalidatePath("/", "layout"); return { hata: kalan < m ? `${yaz(m - kalan, MIKTAR)} geri alındı, kalanı alınamadı. ${cevir(error)}` : cevir(error) }; }
+    kalan -= pay;
+  }
+  revalidatePath("/", "layout");
+  return { mesaj: `${yaz(m, MIKTAR)} geri alındı` };
 }

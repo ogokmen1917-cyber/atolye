@@ -98,6 +98,7 @@ export function Islem({ children, baslik, aciklama, alanlar = [], onay = "Kaydet
   const [hata, setHata] = useState("");
   const [bekliyor, baslat] = useTransition();
 
+  // onSubmit ile gönderilir: form action olsaydı React, hata dönünce de alanları sıfırlar ve yazılan silinirdi.
   function gonder(fd: FormData) {
     const f: Record<string, string> = { islem: no };
     fd.forEach((v, k) => { if (typeof v === "string") f[k] = v; });
@@ -121,7 +122,7 @@ export function Islem({ children, baslik, aciklama, alanlar = [], onay = "Kaydet
       </button>
       <Dialog open={acik} onOpenChange={setAcik}>
         <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md">
-          <form action={gonder} className="grid gap-4">
+          <form onSubmit={(e) => { e.preventDefault(); gonder(new FormData(e.currentTarget)); }} className="grid gap-4">
             <DialogHeader>
               <DialogTitle>{baslik}</DialogTitle>
               {aciklama ? <DialogDescription>{aciklama}</DialogDescription> : null}
