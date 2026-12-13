@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { YalnizMasaustu } from "@/components/masaustu";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
@@ -56,8 +57,10 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
 
 export default function HakedisKalemleri({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-2xl bg-yuz" />}>
-      <Icerik params={params} />
-    </Suspense>
+    <YalnizMasaustu ad="Hakediş Kalemleri" yerine={[{ href: "/hakedis", ad: "Hakediş Listesi" }, { href: "/ana", ad: "Ana Ekran" }]}>
+      <Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-2xl bg-yuz" />}>
+        <Icerik params={params} />
+      </Suspense>
+    </YalnizMasaustu>
   );
 }

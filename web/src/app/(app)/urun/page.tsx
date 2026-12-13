@@ -1,5 +1,6 @@
 // Ürün Kartları: katalog sekmeleri, arama ve rota durumu. Rota, ürünün üretimde hangi bölümlerden geçeceğini belirler.
 import { Suspense } from "react";
+import { YalnizMasaustu } from "@/components/masaustu";
 import Link from "next/link";
 import { ChevronRight, Plus, Search, TriangleAlert } from "lucide-react";
 import { Islem } from "@/components/islem";
@@ -92,5 +93,5 @@ async function Icerik({ sp }: { sp: Sorgu }) {
 }
 
 export default function Urunler({ searchParams }: { searchParams: Sorgu }) {
-  return <Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-2xl bg-yuz" />}><Icerik sp={searchParams} /></Suspense>;
+  return <YalnizMasaustu ad="Ürün Kartları" yerine={[{ href: "/uretim/bolum", ad: "Usta Ekranı" }, { href: "/ana", ad: "Ana Ekran" }]}><Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-2xl bg-yuz" />}><Icerik sp={searchParams} /></Suspense></YalnizMasaustu>;
 }

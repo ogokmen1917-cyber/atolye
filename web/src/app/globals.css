@@ -106,7 +106,7 @@
   --warn-soft: #FBF4D4;
   --late: #B42318;
   --late-soft: #FBE9E7;
-  --font-sans: "Outfit Variable", Arial, sans-serif;
+  --font-sans: "Geist Variable", Arial, sans-serif;
   /* Ortak set (Aralık 2026): yumuşak yüzey, canlı mavi yardımcı renk (değişken adı navy olarak kaldı). Turuncu yalnız birincil düğme ve SIP numarası. */
   --yuz: #EAF2FA;
   --navy: #3D6CC4;
@@ -166,3 +166,8 @@
 @utility t-kucuk { font-size: 12px; line-height: 1.4; color: var(--muted-foreground); }
 /* Sayı, para, tarih ve SIP numarası: eş aralıklı, haneler alt alta gelir. */
 @utility sayi { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+
+/* İşin şu an olduğu bölümü gösteren noktanın halesi: yavaşça nefes alır. Ekrandaki tek hareket budur. Renk --hale-renk ile verilir. */
+@keyframes hale { 0%, 100% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--hale-renk, #3D6CC4) 24%, transparent); } 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--hale-renk, #3D6CC4) 9%, transparent); } }
+@utility hale { box-shadow: 0 0 0 4px color-mix(in srgb, var(--hale-renk, #3D6CC4) 20%, transparent); animation: hale 2.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .hale { animation: none; } }

@@ -78,3 +78,11 @@ Ekran akışı `test/hakedis-akis.js` ile sahte sunucuya karşı sınanır.
   var olan `adim_miktar_bildir` ile sırayla bitirir; her adım ayrı olay kaydı düşer.
 - Her adımın işlem numarası pencerenin işlem numarasından türetilir; aynı gönderim tekrar gelirse hiçbir adım iki kez ilerlemez.
 - Sınama: `node test/uretim-akis.js` (sahte sunucu ve geliştirme sunucusu açıkken).
+
+## Siparişe Göre tablosu (Aralık 2026)
+
+Siparişe Göre artık kart değil tablodur: her sipariş bir satır, her bölüm bir sütun. Hücredeki işaret siparişin o bölümdeki yerini söyler:
+yeşil tik bölüm bitti, sayı iş burada (o an yapılabilir adım sayısı; iç termin geçtiyse kırmızı), boş halka sırada, boş hücre rotada yok.
+Başlıkta bölümün toplam açık adımı yazar; en çok açık adımı olan iki bölümün sütunu hafif mavidir.
+Satır açılınca kalemler aynı sütunlara oturur ve işlemler (bitti, miktar gir, geri al, elle ilerlet) oradan yapılır.
+Telefonda bu tablo açılmaz (`YalnizMasaustu`); yerine Usta Ekranı ve QR Oku önerilir.

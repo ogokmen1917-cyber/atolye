@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { YalnizMasaustu } from "@/components/masaustu";
 import Link from "next/link";
 import { KatIkon, SayfaBasi } from "@/components/parca";
 import { PARA, kutu, sayidan } from "@/lib/para";
@@ -65,11 +66,11 @@ async function Icerik({ sp }: { sp: Arama }) {
 
 export default function Fiyat({ searchParams }: { searchParams: Arama }) {
   return (
-    <>
+    <YalnizMasaustu ad="Fiyat Listeleri" yerine={[{ href: "/ana", ad: "Ana Ekran" }, { href: "/satis", ad: "Açık Siparişler" }]}>
       <SayfaBasi baslik="Fiyat Listeleri" alt="Tutarlar KDV hariç, TL. Eski fiyatlar tarihiyle saklanır; açılmış hakedişler değişmez" />
       <Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-2xl bg-yuz" />}>
         <Icerik sp={searchParams} />
       </Suspense>
-    </>
+    </YalnizMasaustu>
   );
 }

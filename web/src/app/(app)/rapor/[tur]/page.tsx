@@ -1,6 +1,7 @@
 // Raporlar: sekiz rapor aynı çerçevede açılır. Üstte dönem ve süzgeçler, özet kutuları, en çok iki grafik, altta döküm.
 // Döküm satırına tıklanınca alta inilir (sipariş listesi, sipariş sayfası, iş kartı). Excel dökümün tamamını alır.
 import { Suspense } from "react";
+import { YalnizMasaustu } from "@/components/masaustu";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CalendarDays, ChevronLeft, ChevronRight, Fuel, MapPin, TriangleAlert, User } from "lucide-react";
@@ -116,5 +117,5 @@ async function Icerik({ params, sp }: { params: Promise<{ tur: string }>; sp: So
 }
 
 export default function RaporSayfasi({ params, searchParams }: { params: Promise<{ tur: string }>; searchParams: Sorgu }) {
-  return <Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-2xl bg-yuz" />}><Icerik params={params} sp={searchParams} /></Suspense>;
+  return <YalnizMasaustu ad="Raporlar" yerine={[{ href: "/ana", ad: "Ana Ekran" }, { href: "/satis", ad: "Açık Siparişler" }]}><Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-2xl bg-yuz" />}><Icerik params={params} sp={searchParams} /></Suspense></YalnizMasaustu>;
 }

@@ -1,5 +1,6 @@
 // Ürün kartı: kimlik bilgileri, rota ve ürünün açık siparişlerdeki kullanımı.
 import { Suspense } from "react";
+import { YalnizMasaustu } from "@/components/masaustu";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft, Pencil } from "lucide-react";
@@ -91,5 +92,5 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
 }
 
 export default function UrunKarti({ params }: { params: Promise<{ id: string }> }) {
-  return <Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-2xl bg-yuz" />}><Icerik params={params} /></Suspense>;
+  return <YalnizMasaustu ad="Ürün Kartı" yerine={[{ href: "/uretim/bolum", ad: "Usta Ekranı" }, { href: "/ana", ad: "Ana Ekran" }]}><Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-2xl bg-yuz" />}><Icerik params={params} /></Suspense></YalnizMasaustu>;
 }
