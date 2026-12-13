@@ -12,3 +12,9 @@ node test/hakedis-akis.js      # Hakediş kalemleri
 ```
 
 İki test aynı sahte sunucunun kaydını okur; her çalıştırmadan önce sahte sunucuyu yeniden başlat.
+
+## Raporlar, palet, QR, canlı güncelleme
+
+- `rapor-akis.js`: sekiz rapor, alta inme, sıralama, süzgeçler, Excel dosyasının içeriği, kayıtlı görünüm, fiyat yetkisi olmayan kullanıcı, komut paleti (Ctrl K), QR parça sayfası ve etiketler, canlı güncelleme, yazı seti, telefon.
+- `qr-kamera.js`: tarayıcıya sahte kamera olarak gerçek bir etiket görüntüsü verilir (ffmpeg gerekir); ekran kodu okuyup parça sayfasını açar.
+- `soz.test.ts`: "bu ay ankara geciken" gibi cümlelerin rapora çevrilmesi (`node --test test/soz.test.ts`).

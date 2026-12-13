@@ -38,7 +38,7 @@ export const izgara = (S: { en: string }[]) => ({ gridTemplateColumns: S.map((s)
  */
 export function Tablo<T>({ ad, sutunlar, satirlar, anahtar, href, grup, grupSayi, bos, enAz = 720 }: {
   ad: string; sutunlar: Sutun<T>[]; satirlar: T[]; anahtar: (x: T) => string | number;
-  href?: (x: T) => { yol: string; ad: string }; grup?: (x: T) => string;
+  href?: (x: T) => { yol: string; ad: string } | undefined; grup?: (x: T) => string;
   /** Grup başlığındaki sayı; verilmezse tablodaki satır sayısı yazılır. Listenin yalnız başı gösterilirken toplamı yazmak için. */
   grupSayi?: (grup: string) => React.ReactNode; bos: React.ReactNode; enAz?: number;
 }) {

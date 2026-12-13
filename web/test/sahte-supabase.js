@@ -120,6 +120,8 @@ D.malzeme_durum = [
   { malzeme_id: 1, kod: "SAC-2", ad: "2 mm DKP Sac", grup: "hammadde", birim: "plaka", eldeki: 52, min_stok: 20, kritik: false, aktif: true, yolda_veya_talep: 0 },
   { malzeme_id: 2, kod: "VDA-8", ad: "8 mm Vida", grup: "sarf", birim: "kutu", eldeki: 1.5, min_stok: 5, kritik: true, aktif: true, yolda_veya_talep: 10 },
 ];
+// Her parçanın QR kodu: etikette ve QR Oku ekranında kullanılır.
+for (const p of D.parca) p.qr = `00000000-0000-4000-8000-${String(p.id).padStart(12, "0")}`;
 for (const p of D.parca) p.kalem = { id: p.kalem_id, siparis_id: 3, urun: { kod: { 31: "SM0101", 32: "SM0102", 34: "SM0103" }[p.kalem_id], ad: { 31: "TEŞHİR STANDI", 32: "DUVAR PANELİ", 34: "KASA BANKOSU" }[p.kalem_id] } };
 { const s3 = D.siparis.find((x) => x.id === 3); if (s3) s3.teslim = "montajli"; }
 // SAHTE=gercek: 142 işlik gerçek ölçekli veriyle çalışır (test/gercek-olcek.js).
@@ -154,6 +156,8 @@ http.createServer((q, r) => {
     if (yol.startsWith("/storage/v1/object/upload/sign/")) return m === "POST" ? yaz(200, { url: yol.replace("/storage/v1", "") + "?token=sahte" }) : yaz(200, { Key: yol });
     if (yol.startsWith("/storage/v1/object/sign/")) return yaz(200, (JSON.parse(body || "{}").paths || []).map((p) => ({ path: p, signedURL: `/object/sign/dosyalar/${p}?token=sahte`, error: null })));
     if (yol.startsWith("/storage/")) return yaz(200, {});
+    // Başka bir kullanıcının işlemini taklit eder: yeni olay kaydı ekler ve bir işin adını değiştirir (canlı güncelleme testi).
+    if (yol === "/__olay") { D.olay.unshift({ id: 9000 + D.olay.length, siparis_id: 3, at: new Date().toISOString(), tip: "miktar", kisi_id: 2 }); const ad = url.searchParams.get("ad"); if (ad) D.satis_liste[2].bayi = ad; return yaz(200, { n: D.olay[0].id }); }
     if (yol === "/__rol") { AYAR.rol = url.searchParams.get("rol") || "yonetici"; if (url.searchParams.get("kisi")) D.kisi[0].rol = AYAR.rol; return yaz(200, AYAR); }
     if (yol.includes("/rpc/kisi_id")) return yaz(200, 1);
     if (yol.endsWith("/rpc/rol")) return yaz(200, AYAR.rol);

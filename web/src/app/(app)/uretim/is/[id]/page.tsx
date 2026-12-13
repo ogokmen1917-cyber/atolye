@@ -2,7 +2,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, FileText, Printer } from "lucide-react";
+import { ChevronLeft, FileText, Printer, QrCode } from "lucide-react";
 import { KatIkon } from "@/components/parca";
 import { UretimKalemleri, type BolumAd } from "@/components/uretim-kalem";
 import { IS_SUTUN, baslik, bugunTr, kalanGun, katRenk, tarih, type Is } from "@/lib/satis";
@@ -56,7 +56,10 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
             <h1 className="t-sayfa">{baslik(x.bayi)}</h1>
             <p className="text-sm"><span className="sayi font-semibold">{x.no}</span>{x.il ? ` · ${baslik(x.il)}` : ""}</p>
           </div>
-          <span className="ml-auto flex items-center gap-2 rounded-2xl bg-card/70 px-3 py-2 text-sm print:hidden"><Printer className="size-4" aria-hidden />Yazdırmak için Ctrl P</span>
+          <span className="ml-auto flex flex-wrap items-center gap-2 print:hidden">
+            <Link href={`/uretim/is/${id}/etiket`} className="flex h-9 items-center gap-2 rounded-[18px] bg-card px-3.5 text-sm font-medium shadow-kabarik-kucuk outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy"><QrCode className="size-4 text-navy" aria-hidden />QR Etiketleri</Link>
+            <span className="flex items-center gap-2 rounded-2xl bg-card/70 px-3 py-2 text-sm"><Printer className="size-4" aria-hidden />Yazdırmak için Ctrl P</span>
+          </span>
         </header>
         <dl className="grid grid-cols-2 border-t border-background md:grid-cols-3 xl:grid-cols-6">
           {BILGI.map(([ad, v, renk]) => <div key={ad} className="border-background px-5 py-3 xl:border-r xl:last:border-r-0"><dt className="t-kucuk">{ad}</dt><dd className={cn("sayi mt-0.5 font-medium", renk)}>{v}</dd></div>)}

@@ -2,8 +2,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Boxes, ChartColumn, ChevronDown, CircleCheck, Factory, Home, Layers, List, LogOut, MapPin, Package, Plus, Receipt, Search, Tag, Truck, Users, Wrench, type LucideIcon } from "lucide-react";
+import { Boxes, CalendarClock, ChartColumn, ChartLine, Gauge, PackageOpen, QrCode, ChevronDown, CircleCheck, Factory, Home, Layers, List, LogOut, MapPin, Package, Plus, Receipt, Search, Tag, Truck, Users, Wrench, type LucideIcon } from "lucide-react";
 import { cikisYap } from "@/app/giris/actions";
+import { Palet, paletAc } from "@/components/palet";
 import { cn } from "@/lib/utils";
 
 type Sekme = { href: string; ad: string; ikon: LucideIcon; ek?: string[]; tam?: boolean };
@@ -22,12 +23,26 @@ const MODUL: { ad: string; kok: string; sekme: Sekme[] }[] = [
   { ad: "Üretim", kok: "/uretim", sekme: [
     { href: "/uretim", ad: "Üretim", ikon: Factory, ek: ["/uretim/bolum", "/uretim/is"], tam: true },
     { href: "/uretim/rapor", ad: "Rapor", ikon: ChartColumn },
+    { href: "/oku", ad: "QR Oku", ikon: QrCode },
   ] },
   { ad: "Sevkiyat", kok: "/sevk", sekme: [{ href: "/sevk", ad: "Sevkiyat", ikon: Truck }] },
   { ad: "Montaj", kok: "/montaj", sekme: [{ href: "/montaj", ad: "Montaj", ikon: Wrench }] },
   { ad: "Ürün Kartları", kok: "/urun", sekme: [{ href: "/urun", ad: "Ürünler", ikon: Layers }] },
   { ad: "Depo", kok: "/depo", sekme: [{ href: "/depo", ad: "Depo", ikon: Boxes }] },
+  { ad: "Raporlar", kok: "/rapor/satis", sekme: [
+    { href: "/rapor/satis", ad: "Satış", ikon: ChartLine, ek: ["/rapor/liste"] },
+    { href: "/rapor/uretim", ad: "Üretim", ikon: Factory },
+    { href: "/rapor/kapasite", ad: "Kapasite", ikon: Gauge },
+    { href: "/rapor/sevk", ad: "Sevk", ikon: Truck },
+    { href: "/rapor/parcali", ad: "Parçalı Sevk", ikon: PackageOpen },
+    { href: "/rapor/montaj", ad: "Montaj", ikon: Wrench },
+    { href: "/rapor/hakedis", ad: "Hakediş", ikon: Receipt },
+    { href: "/rapor/termin", ad: "Termin", ikon: CalendarClock },
+  ] },
 ];
+
+// Komut paletindeki ekran listesi: modül › ekran.
+const EKRANLAR = MODUL.flatMap((m) => m.sekme.map((s) => ({ ad: m.sekme.length > 1 || m.ad !== s.ad ? `${m.ad} › ${s.ad}` : m.ad, href: s.href })));
 
 export function UstMenu({ ad }: { ad: string }) {
   const yol = usePathname();
@@ -65,7 +80,7 @@ export function UstMenu({ ad }: { ad: string }) {
             const secili = sekmeAcik(s);
             return (
               <Link key={s.href} href={s.href} aria-current={secili ? "page" : undefined}
-                className={cn("flex h-12 w-[70px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-navy", secili && "text-[#1F2A44]")}>
+                className={cn("flex h-12 min-w-[70px] shrink-0 flex-col px-1.5 items-center justify-center gap-0.5 rounded-xl text-xs font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-navy", secili && "text-[#1F2A44]")}>
                 <span className={cn("grid h-[26px] w-[30px] place-items-center rounded-[10px] bg-navy-soft text-navy", secili && "bg-navy text-white shadow-[4px_4px_10px_rgb(61_108_196/0.35)]")}><s.ikon className="size-4" aria-hidden /></span>
                 {s.ad}
               </Link>
@@ -73,18 +88,21 @@ export function UstMenu({ ad }: { ad: string }) {
           })}
         </nav>
         <div className="flex items-center gap-2.5">
-          <form action="/ara" role="search" className="relative max-lg:hidden">
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <input name="q" aria-label="Sipariş ya da istasyon ara" placeholder="Sipariş, İstasyon Ara" autoComplete="off"
-              className="h-9 w-52 rounded-[18px] bg-yuz pr-3 pl-9 text-sm shadow-gomuk outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-navy" />
-          </form>
-          <Link href="/ara" aria-label="Ara" className="grid size-10 place-items-center rounded-[20px] bg-yuz text-muted-foreground shadow-gomuk lg:hidden"><Search className="size-[18px]" aria-hidden /></Link>
+          {/* Arama kutusu komut paletini açar (Ctrl K). Betik çalışmıyorsa bağlantı arama sayfasına gider. */}
+          <Link href="/ara" onClick={(e) => { e.preventDefault(); paletAc(); }} aria-label="Ara ya da komut yaz" aria-keyshortcuts="Control+K"
+            className="relative flex h-9 w-52 items-center rounded-[18px] bg-yuz pr-2 pl-9 text-sm text-muted-foreground shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy max-lg:hidden">
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" aria-hidden />
+            <span className="flex-1 truncate">Sipariş Ara</span>
+            <kbd className="sayi rounded-md bg-card px-1.5 py-0.5 text-xs">Ctrl K</kbd>
+          </Link>
+          <Link href="/ara" onClick={(e) => { e.preventDefault(); paletAc(); }} aria-label="Ara" className="grid size-10 place-items-center rounded-[20px] bg-yuz text-muted-foreground shadow-gomuk lg:hidden"><Search className="size-[18px]" aria-hidden /></Link>
           <form action={cikisYap} className="flex items-center gap-1">
             <span className="grid size-9 max-sm:hidden place-items-center rounded-full bg-navy-soft text-xs font-semibold text-[#1F2A44]" title={ad}>{bas}</span>
             <button type="submit" aria-label="Çıkış yap" title="Çıkış Yap" className="grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-navy-soft hover:text-foreground"><LogOut className="size-[18px]" aria-hidden /></button>
           </form>
         </div>
       </div>
+      <Palet ekranlar={EKRANLAR} />
     </header>
   );
 }

@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { Canli } from "@/components/canli";
 import { UstMenu } from "@/components/ust-menu";
 import { benKimim } from "@/lib/supabase/server";
 
@@ -10,6 +11,7 @@ async function Oturumlu({ children }: { children: React.ReactNode }) {
   return (
     <>
       <UstMenu ad={ben.ad} />
+      <Canli />
       <main className="mx-auto w-full max-w-[1252px] flex-1 px-4 py-4 lg:px-9">{children}</main>
     </>
   );
