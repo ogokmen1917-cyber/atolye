@@ -33,7 +33,7 @@ const assert = require("assert");
   assert.equal(await p.getByRole("list", { name: "Fiyat listesindeki ürünler" }).count(), 0, "ürün listesi sayfada açık durmamalı");
   await p.getByRole("button", { name: "Ürün Ekle" }).click();
   const liste = p.getByRole("list", { name: "Fiyat listesindeki ürünler" });
-  assert.equal(await liste.getByRole("listitem").count(), 16, "pencerede tüm liste görünmeli");
+  assert.equal(await liste.getByRole("listitem").count(), 26, "pencerede tüm liste görünmeli");
   await p.getByRole("button", { name: /^Hizmet/ }).click();
   assert.equal(await liste.getByRole("listitem").count(), 2, "tür filtresi daraltmalı");
   await p.getByRole("button", { name: /^Tümü/ }).click();
