@@ -93,13 +93,13 @@ export async function AnaEkran({ ad, yonetici, sb }: { ad: string; yonetici: boo
 
   return (
     <>
-      <div className="mb-6 flex flex-wrap items-center gap-3">
+      <div className="mb-4 flex flex-wrap items-center gap-3">
         <h1 className="t-sayfa">Merhaba, {baslik(ad).split(" ")[0]}</h1>
         <p className="t-yan">{new Date(bugun + "T00:00:00Z").toLocaleDateString("tr-TR", { day: "numeric", month: "long", weekday: "long", timeZone: "UTC" })}</p>
         {yonetici ? <div className="ml-auto"><Secim etiket="Görünüm" secenek={[{ href: "/ana", ad: "Satış", secili: true }, { href: "/ana?gorunum=yonetici", ad: "Yönetici", secili: false }]} /></div> : null}
       </div>
 
-      <div className="mb-6 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-5 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
         <section aria-label="Açık sipariş" className={KART}>
           <KutuBasi ikon={List} ad="Açık Sipariş" href="/satis" />
           <div className="flex min-h-[84px] items-end gap-4">
@@ -136,7 +136,7 @@ export async function AnaEkran({ ad, yonetici, sb }: { ad: string; yonetici: boo
         </section>
       </div>
 
-      <div className="mb-10 grid grid-cols-1 gap-6 xl:grid-cols-[440px_minmax(0,1fr)]">
+      <div className="mb-7 grid grid-cols-1 gap-5 xl:grid-cols-[440px_minmax(0,1fr)]">
         <section aria-label="Aşama dağılımı" className={KART}>
           <h2 className="mb-5 flex items-center gap-2.5 t-bolum"><Cip ikon={ChartColumn} />Aşama Dağılımı<span className="sayi ml-auto text-lg font-normal">{tum.length} Sipariş</span></h2>
           <ul className="grid gap-1">
@@ -165,7 +165,7 @@ export async function AnaEkran({ ad, yonetici, sb }: { ad: string; yonetici: boo
         </section>
       </div>
 
-      <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
         <h2 className="flex items-center gap-2.5 t-bolum"><Cip ikon={List} />Siparişler</h2>
         <ul aria-label="Kategori renkleri" className="ml-auto flex flex-wrap gap-x-4 gap-y-1 t-yan max-md:hidden">
           {Object.entries(KAT_IKON).map(([k, I]) => <li key={k} className="flex items-center gap-1.5"><span aria-hidden className="grid size-5 place-items-center rounded-md" style={{ background: katHex(k) }}><I className="size-3.5 text-foreground" /></span>{k.replace("OPET ", "")}</li>)}
