@@ -104,7 +104,7 @@ async function Icerik({ sp }: { sp: Arama }) {
 
 export default function AnaSayfa({ searchParams }: { searchParams: Arama }) {
   return (
-    <Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-3xl bg-yuz" />}>
+    <Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-2xl bg-yuz" />}>
       <Icerik sp={searchParams} />
     </Suspense>
   );

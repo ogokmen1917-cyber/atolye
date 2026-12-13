@@ -98,7 +98,7 @@ export function FiyatForm({ musteri, katalog, urunler, ilk, duzenler }: { muster
         <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-card/95 backdrop-blur">
           <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-3 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:px-9">
             <p className="flex-1 t-yan">
-              <b className="sayi text-lg font-semibold text-foreground">{kaydedilecek.length}</b> fiyat değişti
+              <b className="sayi text-base font-semibold text-foreground">{kaydedilecek.length}</b> fiyat değişti
               {sayim.hatali ? <span className="text-late"> · {sayim.hatali} hücrede hata</span> : null}
             </p>
             <Button type="button" variant="ghost" className={IKI} disabled={bekliyor} onClick={() => { setD(ilk); setSuzgec("tumu"); }}>Vazgeç</Button>

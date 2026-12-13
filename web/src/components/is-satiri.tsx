@@ -7,7 +7,7 @@ import { TESLIM_AD, baslik, bugunTr, durum, kalanGun, katHex, kisaAd, sendenMi, 
 export const ASAMA_IKON: Record<string, LucideIcon> = { survey: CalendarCheck, onay: BadgeCheck, uretim: Factory, sevk: Truck, montaj: Wrench, kargo: PackageCheck, hakedis: Banknote };
 
 export function IsListesi({ children }: { children: React.ReactNode }) {
-  return <ul className="overflow-hidden rounded-3xl bg-[#FBFAF6] shadow-kabarik">{children}</ul>;
+  return <ul className="overflow-hidden rounded-2xl bg-[#FBFAF6] shadow-kabarik">{children}</ul>;
 }
 
 /**

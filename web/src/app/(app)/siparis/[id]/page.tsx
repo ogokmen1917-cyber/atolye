@@ -38,7 +38,7 @@ const kalemDurum = (z: Kalem): [string, string] =>
 
 function Kart({ baslik: b, yan, children, id, className }: { baslik: string; yan?: React.ReactNode; children: React.ReactNode; id?: string; className?: string }) {
   return (
-    <section id={id} className={cn("scroll-mt-24 rounded-3xl bg-yuz shadow-kabarik", className)}>
+    <section id={id} className={cn("scroll-mt-24 rounded-2xl bg-yuz shadow-kabarik", className)}>
       <header className="flex min-h-14 flex-wrap items-center justify-between gap-2 px-5 py-2.5">
         <h2 className="text-base font-semibold">{b}</h2>
         <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">{yan}</div>
@@ -175,12 +175,12 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
         </p>
       ) : null}
 
-      <div className="mt-3 overflow-hidden rounded-3xl bg-yuz shadow-kabarik">
+      <div className="mt-3 overflow-hidden rounded-2xl bg-yuz shadow-kabarik">
         <div className={cn("flex flex-wrap items-end justify-between gap-4 px-5 py-5 md:px-7", katRenk(x.kategori))}>
           <div className="min-w-0">
             <p className="text-sm text-foreground/70">{[x.kategori, TESLIM_AD[x.teslim ?? ""], baslik(x.musteri)].filter(Boolean).join(" · ")}</p>
             <h1 className="sayi mt-1 t-sayfa">{x.no}</h1>
-            <p className="mt-1 text-lg font-medium">{baslik(x.bayi)}{x.il ? <span className="font-normal text-foreground/70"> · {baslik(x.il)}</span> : null}</p>
+            <p className="mt-1 text-base font-medium">{baslik(x.bayi)}{x.il ? <span className="font-normal text-foreground/70"> · {baslik(x.il)}</span> : null}</p>
           </div>
           <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:[&>button]:flex-1">{islemler}</div>
         </div>
@@ -379,7 +379,7 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
 
 export default function SiparisDetay({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Arama }) {
   return (
-    <Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-3xl bg-yuz" />}>
+    <Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-2xl bg-yuz" />}>
       <Detay params={params} sp={searchParams} />
     </Suspense>
   );

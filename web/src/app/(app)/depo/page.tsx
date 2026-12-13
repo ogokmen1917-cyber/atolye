@@ -92,7 +92,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
     { k: "kod", ad: "Kod", en: "110px", hucre: (x) => <span className="sayi text-sm font-semibold">{x.kod}</span> },
     { k: "ad", ad: "Malzeme", en: "minmax(220px,1.5fr)", hucre: (x) => <span className="block truncate font-medium">{x.ad}</span> },
     { k: "grup", ad: "Grup", en: "130px", hucre: (x) => <span className="text-sm">{x.grup === "sarf" ? "Sarf ve Bağlantı" : "Hammadde"}</span> },
-    { k: "eldeki", ad: "Eldeki", en: "130px", tip: "sayi", hucre: (x) => <span className={cn("text-lg", x.kritik && "text-late")}>{m(x.eldeki)} <span className="font-sans text-sm text-muted-foreground">{x.birim}</span></span> },
+    { k: "eldeki", ad: "Eldeki", en: "130px", tip: "sayi", hucre: (x) => <span className={cn("text-base", x.kritik && "text-late")}>{m(x.eldeki)} <span className="font-sans text-sm text-muted-foreground">{x.birim}</span></span> },
     { k: "min", ad: "En Az Stok", en: "110px", tip: "sayi", hucre: (x) => (x.min_stok == null ? <span className="text-muted-foreground">—</span> : m(x.min_stok)) },
     { k: "yolda", ad: "Yolda ya da Talepte", en: "150px", tip: "sayi", hucre: (x) => (Number(x.yolda_veya_talep ?? 0) > 0 ? m(x.yolda_veya_talep) : <span className="text-muted-foreground">—</span>) },
     { k: "durum", ad: "Durum", en: "140px", hucre: (x) => x.kritik ? <span className="inline-flex h-7 items-center gap-1 rounded-[14px] bg-late-soft px-2.5 text-sm font-medium text-late"><TriangleAlert className="size-3.5" aria-hidden />En Azın Altında</span> : <span className="inline-flex h-7 items-center rounded-[14px] bg-done-soft px-2.5 text-sm font-medium text-[#14633A]">Yeterli</span> },
@@ -103,11 +103,11 @@ async function Icerik({ sp }: { sp: Sorgu }) {
       {ust}
       {kritik ? <div className="mb-3"><Link href={git({ goster: p.goster === "kritik" ? undefined : "kritik" })} aria-pressed={p.goster === "kritik"} className={cn("inline-flex h-9 items-center gap-1.5 rounded-[18px] px-3.5 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-navy", p.goster === "kritik" ? "bg-late-soft text-late" : "bg-yuz text-muted-foreground shadow-gomuk")}><TriangleAlert className="size-4" aria-hidden />Yalnız En Azın Altındakiler <span className="sayi">{kritik}</span></Link></div> : null}
       {M.length ? <><Tablo ad="Malzemeler" sutunlar={sut} satirlar={L.slice((sayfa - 1) * SAYFA, sayfa * SAYFA)} anahtar={(x) => x.malzeme_id} enAz={1120} bos="Bu süzgece uyan malzeme yok." /><Sayfalama sayfa={sayfa} toplam={L.length} boy={SAYFA} git={(n) => git({ sayfa: String(n) })} /></>
-        : <div className="rounded-3xl bg-yuz px-6 py-14 text-center shadow-kabarik"><p className="t-bolum">Malzeme kartı yok</p><p className="mx-auto mt-1 max-w-md t-yan">{yazar ? "Yeni Malzeme ile ilk kartı aç. Sonra giriş, çıkış ve sayım buradan yapılır." : "Malzeme kartlarını üretim müdürü, sevkiyat ya da yönetici açar."}</p></div>}
+        : <div className="rounded-2xl bg-yuz px-6 py-14 text-center shadow-kabarik"><p className="t-bolum">Malzeme kartı yok</p><p className="mx-auto mt-1 max-w-md t-yan">{yazar ? "Yeni Malzeme ile ilk kartı aç. Sonra giriş, çıkış ve sayım buradan yapılır." : "Malzeme kartlarını üretim müdürü, sevkiyat ya da yönetici açar."}</p></div>}
     </>
   );
 }
 
 export default function Depo({ searchParams }: { searchParams: Sorgu }) {
-  return <Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-3xl bg-yuz" />}><Icerik sp={searchParams} /></Suspense>;
+  return <Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-2xl bg-yuz" />}><Icerik sp={searchParams} /></Suspense>;
 }

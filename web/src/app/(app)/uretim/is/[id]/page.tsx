@@ -48,7 +48,7 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
   return (
     <>
       <Link href={`/uretim?ac=${id}#s${id}`} className="inline-flex items-center gap-1 t-yan hover:text-foreground print:hidden"><ChevronLeft className="size-4" aria-hidden /> Üretim</Link>
-      <section className="mt-2 overflow-hidden rounded-3xl bg-yuz shadow-kabarik">
+      <section className="mt-2 overflow-hidden rounded-2xl bg-yuz shadow-kabarik">
         <header className={cn("flex flex-wrap items-center gap-4 px-5 py-4 md:px-7", katRenk(x.kategori))}>
           <KatIkon kat={x.kategori} />
           <div className="min-w-0">
@@ -63,12 +63,12 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
         </dl>
       </section>
 
-      <section aria-label="Kalemler" className="mt-4 overflow-hidden rounded-3xl bg-card shadow-kabarik">
+      <section aria-label="Kalemler" className="mt-4 overflow-hidden rounded-2xl bg-card shadow-kabarik">
         <h2 className="flex items-baseline gap-3 px-5 py-3 t-bolum">Kalemler <span className="t-yan"><span className="sayi">{kalemler.length}</span> kalem · <span className="sayi">{kalemler.filter((k) => k.su < 0).length}</span> hazır</span></h2>
         <UretimKalemleri kalemler={kalemler} bolum={bolum} no={x.no} yonetir={ben?.rol === "uretim_mudur" || ben?.rol === "yonetici"} />
       </section>
 
-      <section id="dosyalar" aria-label="Çizimler ve Dosyalar" className="mt-4 scroll-mt-28 rounded-3xl bg-yuz shadow-kabarik print:hidden">
+      <section id="dosyalar" aria-label="Çizimler ve Dosyalar" className="mt-4 scroll-mt-28 rounded-2xl bg-yuz shadow-kabarik print:hidden">
         <h2 className="px-5 py-3 t-bolum">Çizimler ve Dosyalar</h2>
         {dosyalar.length ? (
           <ul className="grid gap-2 border-t border-background p-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -88,5 +88,5 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
 }
 
 export default function IsKarti({ params }: { params: Promise<{ id: string }> }) {
-  return <Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-3xl bg-yuz" />}><Icerik params={params} /></Suspense>;
+  return <Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-2xl bg-yuz" />}><Icerik params={params} /></Suspense>;
 }

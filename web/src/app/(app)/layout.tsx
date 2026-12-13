@@ -10,7 +10,7 @@ async function Oturumlu({ children }: { children: React.ReactNode }) {
   return (
     <>
       <UstMenu ad={ben.ad} />
-      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 lg:px-9">{children}</main>
+      <main className="mx-auto w-full max-w-[1252px] flex-1 px-4 py-4 lg:px-9">{children}</main>
     </>
   );
 }
@@ -18,10 +18,10 @@ async function Oturumlu({ children }: { children: React.ReactNode }) {
 function Iskelet() {
   return (
     <>
-      <div className="px-3 pt-3 pb-2 lg:px-9 lg:pt-5"><div className="mx-auto h-14 max-w-[1368px] animate-pulse rounded-[28px] bg-yuz md:h-[76px]" /></div>
-      <div className="mx-auto w-full max-w-[1440px] px-4 py-7 lg:px-9" aria-busy="true">
+      <div className="px-3 pt-3 pb-2 lg:px-9 lg:pt-5"><div className="mx-auto h-14 max-w-[1180px] animate-pulse rounded-[20px] bg-yuz md:h-[60px]" /></div>
+      <div className="mx-auto w-full max-w-[1252px] px-4 py-5 lg:px-9" aria-busy="true">
         <div className="h-9 w-40 animate-pulse rounded-lg bg-border" />
-        <div className="mt-6 h-64 animate-pulse rounded-3xl bg-yuz" />
+        <div className="mt-6 h-64 animate-pulse rounded-2xl bg-yuz" />
       </div>
     </>
   );

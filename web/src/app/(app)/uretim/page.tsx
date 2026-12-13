@@ -91,7 +91,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
             </section>
           ))}
         </div>
-        {!dolu.length ? <p className="rounded-3xl bg-yuz px-5 py-12 text-center shadow-kabarik t-yan">Üretimde iş yok. Satış bir siparişi onayladığında burada görünür.</p> : null}
+        {!dolu.length ? <p className="rounded-2xl bg-yuz px-5 py-12 text-center shadow-kabarik t-yan">Üretimde iş yok. Satış bir siparişi onayladığında burada görünür.</p> : null}
         {bos.length ? <p className="mt-7 t-yan"><b className="font-medium text-foreground">Boş bölümler:</b> {bos.map((b, i) => <span key={b.id}>{i ? ", " : ""}<Link href={`/uretim/bolum/${b.id}`} className="underline-offset-4 hover:underline">{baslik(b.ad)}</Link></span>)}</p> : null}
         <p className="mt-2 t-yan">Sipariş, o an iş yapılabilen her bölümde görünür. Bölüm adına basınca o bölümün Usta Ekranı açılır.</p>
       </>
@@ -199,12 +199,12 @@ async function Icerik({ sp }: { sp: Sorgu }) {
           );
         })}
       </ul>
-      {!gorunen.length ? <p className="rounded-3xl bg-yuz px-5 py-12 text-center shadow-kabarik t-yan">{q || p.kat ? "Bu süzgece uyan sipariş yok." : "Üretimde iş yok. Satış bir siparişi onayladığında burada görünür."}</p> : null}
+      {!gorunen.length ? <p className="rounded-2xl bg-yuz px-5 py-12 text-center shadow-kabarik t-yan">{q || p.kat ? "Bu süzgece uyan sipariş yok." : "Üretimde iş yok. Satış bir siparişi onayladığında burada görünür."}</p> : null}
       <Sayfalama sayfa={sayfa} toplam={L.length} boy={SAYFA} git={(n) => git({ sayfa: String(n), ac: undefined })} />
     </>
   );
 }
 
 export default function Uretim({ searchParams }: { searchParams: Sorgu }) {
-  return <Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-3xl bg-yuz" />}><Icerik sp={searchParams} /></Suspense>;
+  return <Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-2xl bg-yuz" />}><Icerik sp={searchParams} /></Suspense>;
 }

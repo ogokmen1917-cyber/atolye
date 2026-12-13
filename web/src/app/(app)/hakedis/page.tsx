@@ -58,7 +58,7 @@ async function Liste({ sp }: { sp: Arama }) {
           <Link key={k} href={k === "hazirlanacak" ? "/hakedis" : `/hakedis?d=${k}`} aria-current={secili === k ? "true" : undefined}
             className={cn("flex min-h-[84px] min-w-[150px] flex-1 shrink-0 flex-col justify-center rounded-2xl bg-yuz shadow-kabarik-kucuk px-5 py-2 hover:bg-accent", secili === k && "bg-navy text-white hover:bg-navy")}>
             <span className={cn("t-yan", secili === k && "text-white/70")}>{HAKEDIS_AD[k]} · {ALT[k]}</span>
-            <b className="sayi text-[40px] leading-none font-normal tracking-[-0.05em]">{tum.filter((x) => durum(x) === k).length} <span className="text-sm font-medium">iş</span></b>
+            <b className="sayi text-[28px] leading-none font-normal tracking-[-0.05em]">{tum.filter((x) => durum(x) === k).length} <span className="text-sm font-medium">iş</span></b>
             <span className={cn("t-yan", secili === k && "text-white/70")}>{toplam(k) ?? "tutar girilmedi"}</span>
           </Link>
         ))}
@@ -77,7 +77,7 @@ export default function Hakedis({ searchParams }: { searchParams: Arama }) {
         <h1 className="t-sayfa">Hakediş</h1>
         <p className="mt-1 text-sm text-muted-foreground">Montajı ya da kargosu kapanan işler. Kalemleri ve fiyatları düzenle, gönderildi ve ödendi adımlarını işaretle</p>
       </div>
-      <Suspense fallback={<div aria-busy="true" className="h-[60dvh] animate-pulse rounded-3xl bg-yuz" />}>
+      <Suspense fallback={<div aria-busy="true" className="h-[60dvh] animate-pulse rounded-2xl bg-yuz" />}>
         <Liste sp={searchParams} />
       </Suspense>
     </>

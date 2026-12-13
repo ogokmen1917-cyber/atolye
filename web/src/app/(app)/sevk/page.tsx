@@ -91,7 +91,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
     { k: "kat", ad: "", en: "32px", hucre: (x) => <KatIkon kat={x.kategori} /> },
     { k: "sip", ad: "Sipariş", en: "minmax(220px,1.3fr)", hucre: siparisH },
     { k: "teslim", ad: "Teslim", en: "120px", hucre: (x) => <span className="text-sm">{TESLIM[x.teslim ?? ""] ?? "—"}</span> },
-    { k: "yuk", ad: "Yüklenecek", en: "104px", tip: "sayi", hucre: (x) => x.yuk > 0 ? <span className="text-lg font-semibold">{x.yuk}</span> : <span className="text-muted-foreground">0</span> },
+    { k: "yuk", ad: "Yüklenecek", en: "104px", tip: "sayi", hucre: (x) => x.yuk > 0 ? <span className="text-base font-semibold">{x.yuk}</span> : <span className="text-muted-foreground">0</span> },
     { k: "durum", ad: "Hazır / Giden / Toplam", en: "190px", hucre: (x) => { const t = x.parca_toplam ?? 0, h = x.parca_hazir ?? 0, s = x.parca_sevk ?? 0; return (
       <span className="block"><span className="sayi text-sm">{h} / {s} / {t}</span>
         <span aria-hidden className="mt-1 flex h-2 overflow-hidden rounded-full shadow-gomuk"><i className="h-full bg-done" style={{ width: `${t ? (s / t) * 100 : 0}%` }} /><i className="h-full bg-navy" style={{ width: `${t ? ((h - s) / t) * 100 : 0}%` }} /></span></span>
@@ -111,5 +111,5 @@ async function Icerik({ sp }: { sp: Sorgu }) {
 }
 
 export default function Sevk({ searchParams }: { searchParams: Sorgu }) {
-  return <Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-3xl bg-yuz" />}><Icerik sp={searchParams} /></Suspense>;
+  return <Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-2xl bg-yuz" />}><Icerik sp={searchParams} /></Suspense>;
 }

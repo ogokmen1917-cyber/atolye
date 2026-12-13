@@ -56,7 +56,7 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
 
 export default function HakedisKalemleri({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-3xl bg-yuz" />}>
+    <Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-2xl bg-yuz" />}>
       <Icerik params={params} />
     </Suspense>
   );

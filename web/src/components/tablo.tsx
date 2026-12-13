@@ -21,12 +21,12 @@ export type Sutun<T> = {
 /** Ortak sınıflar; giriş tablosu da bunları kullanır. Kenar boşluğu ızgaranın kendisindedir; satırlar eksi kenarla
  * kenara kadar uzar. Boşluk doğrudan alt ızgara satırına verilirse ilk ve son sütun o kadar daralır. */
 export const STIL = {
-  kap: "overflow-x-auto rounded-3xl bg-[#FBFAF6] shadow-kabarik",
-  bas: "col-span-full grid grid-cols-subgrid items-center gap-x-3 border-b border-background -mx-5 px-5 py-2.5 t-etiket",
-  grup: "col-span-full -mx-5 border-b border-background px-5 py-2 t-etiket",
-  satir: "relative col-span-full grid grid-cols-subgrid items-center gap-x-3 border-b border-background -mx-5 px-5 py-1.5 last:border-b-0 min-h-12",
-  ayak: "col-span-full grid grid-cols-subgrid items-center gap-x-3 border-t-2 border-background -mx-5 px-5 py-3 font-medium",
-  bos: "col-span-full px-5 py-12 text-center t-yan",
+  kap: "overflow-x-auto rounded-2xl bg-[#FBFAF6] text-sm shadow-kabarik-kucuk",
+  bas: "col-span-full grid grid-cols-subgrid items-center gap-x-3 border-b border-background -mx-5 px-5 py-1.5 t-kucuk font-medium",
+  grup: "col-span-full -mx-5 border-b border-background bg-[#F6F4EE] px-5 py-1 t-kucuk font-medium",
+  satir: "relative col-span-full grid grid-cols-subgrid items-center gap-x-3 border-b border-background -mx-5 px-5 py-1 last:border-b-0 min-h-10",
+  ayak: "col-span-full grid grid-cols-subgrid items-center gap-x-3 border-t-2 border-background -mx-5 px-5 py-2 font-medium",
+  bos: "col-span-full px-5 py-10 text-center t-yan",
 };
 export const hucreSinif = (tip: Tip | undefined) =>
   cn("min-w-0", (tip === "sayi" || tip === "para") && "sayi text-right whitespace-nowrap", tip === "sip" && "sayi font-semibold whitespace-nowrap text-primary");

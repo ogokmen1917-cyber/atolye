@@ -51,7 +51,7 @@ await p.goto(U+'/kapali',{waitUntil:'networkidle'});await p.getByRole('heading',
 await p.goto(U+'/satis?il=ANTALYA',{waitUntil:'networkidle'});await p.getByRole('table',{name:'Açık siparişler'}).waitFor();assert.equal(await p.locator("main [role=table] a[href^='/siparis/']").count(),1);
 console.log('masaüstü hata',p.hatalar);assert.deepEqual(p.hatalar,[]);
 const YOL=['/sevk','/sevk?g=kargo','/sevk?g=giden','/montaj','/montaj?g=ekip','/urun','/urun/100','/depo','/depo?g=urun','/depo?g=hareket','/kargo','/kapali'];
-const SET=[12,14,16,18,20,28,40,56];
+const SET=[12,14,16,18,20,28];
 for(const yol of YOL){await p.goto(U+yol,{waitUntil:'networkidle'});await p.waitForTimeout(300);
  const boy=await p.evaluate(()=>[...new Set([...document.querySelectorAll('header *, main *')].filter(e=>[...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim())).map(e=>parseFloat(getComputedStyle(e).fontSize)))]);
  const dis=boy.filter(b=>!SET.includes(b));assert.deepEqual(dis,[],yol+' set dışı yazı boyu: '+dis);

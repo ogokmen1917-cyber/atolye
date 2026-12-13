@@ -59,7 +59,7 @@ async function Icerik({ sp }: { sp: Arama }) {
   const uyar = (b: Ist) => !ara || [b.ad, b.il, b.ilce, b.yetkili, b.telefon].join(" ").toLocaleLowerCase("tr").includes(ara);
   // Müşteri seçilmeden arama yapıldıysa, aranan istasyonun müşterisi açılır.
   const sec = gruplar.find((g) => String(g.f.id) === m) ?? (ara ? gruplar.find((g) => g.I.some(uyar)) : undefined) ?? gruplar[0];
-  if (!sec) return <p className="rounded-3xl bg-yuz px-5 py-12 text-center shadow-kabarik t-yan">Müşteri yok. İlk müşteri Yeni Kayıt ekranından eklenir.</p>;
+  if (!sec) return <p className="rounded-2xl bg-yuz px-5 py-12 text-center shadow-kabarik t-yan">Müşteri yok. İlk müşteri Yeni Kayıt ekranından eklenir.</p>;
 
   const iller = [...new Set(sec.I.map((b) => b.il).filter(Boolean))].sort((a, b) => a!.localeCompare(b!, "tr")) as string[];
   const L = sec.I.filter((b) => (!il || b.il === il) && (!mk || String(b.musteri_id) === mk)
@@ -109,7 +109,7 @@ async function Icerik({ sp }: { sp: Arama }) {
         })}
       </nav>
 
-      <section aria-label={baslik(sec.f.ad)} className="mb-4 rounded-3xl bg-yuz shadow-kabarik">
+      <section aria-label={baslik(sec.f.ad)} className="mb-4 rounded-2xl bg-yuz shadow-kabarik">
         <header className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3">
           <Building2 className="size-5 text-navy" aria-hidden />
           <h2 className="min-w-0 truncate t-bolum">{baslik(sec.f.ad)}</h2>
@@ -121,7 +121,7 @@ async function Icerik({ sp }: { sp: Arama }) {
           {KUTU.map(([Ikon, ad, v, renk]) => (
             <div key={ad} className="flex items-center gap-3 border-background px-5 py-3 lg:border-r lg:last:border-r-0">
               <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-xl bg-navy-soft text-navy"><Ikon className="size-[18px]" /></span>
-              <div><dt className="t-kucuk">{ad}</dt><dd className={cn("sayi text-lg leading-tight font-medium", renk)}>{v}</dd></div>
+              <div><dt className="t-kucuk">{ad}</dt><dd className={cn("sayi text-base leading-tight font-medium", renk)}>{v}</dd></div>
             </div>
           ))}
         </dl>
@@ -168,7 +168,7 @@ export default function Musteri({ searchParams }: { searchParams: Arama }) {
   return (
     <>
       <SayfaBasi baslik="Müşteriler" alt="Müşteri seç; istasyonları, yetkilileri ve işleri altında açılır" />
-      <Suspense fallback={<div aria-busy="true" className="h-[60dvh] animate-pulse rounded-3xl bg-yuz" />}>
+      <Suspense fallback={<div aria-busy="true" className="h-[60dvh] animate-pulse rounded-2xl bg-yuz" />}>
         <Icerik sp={searchParams} />
       </Suspense>
     </>

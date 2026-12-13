@@ -28,7 +28,7 @@ async function Form() {
 
 export default function Yeni() {
   return (
-    <Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-3xl bg-yuz" />}>
+    <Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-2xl bg-yuz" />}>
       <Form />
     </Suspense>
   );

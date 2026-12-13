@@ -113,7 +113,7 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler, onerilenN
         </div>
 
         {durum.hata ? <p role="alert" className="mb-4 rounded-xl border border-late/30 bg-late-soft px-4 py-3 text-sm text-late">{durum.hata}</p> : null}
-        <div className="rounded-3xl bg-yuz shadow-kabarik">
+        <div className="rounded-2xl bg-yuz shadow-kabarik">
           <Bolum baslik="Sipariş" aciklama="Taslak için zorunlu alanlar: sipariş no, marka ve istasyon.">
             <div className="grid gap-5 sm:grid-cols-2">
               <Alan id="no" name="no" etiket="Sipariş No" value={no} onChange={(e) => setNo(e.target.value)} hata={hata.no} className="[&_input]:font-semibold [&_input]:text-primary" />

@@ -27,7 +27,7 @@ async function Icerik({ sp }: { sp: Arama }) {
   const musteriler = (M.data ?? []) as { id: number; ad: string; ust_musteri_id: number | null }[];
   const kataloglar = [...new Set(U.map((u) => u.katalog ?? "Diğer"))].sort((a, b) => a.localeCompare(b, "tr"));
   const katalog = kataloglar.includes(p.k ?? "") ? p.k! : kataloglar[0];
-  if (!katalog) return <p className="rounded-3xl bg-yuz px-6 py-16 text-center shadow-kabarik t-yan">Ürün kartı yok. Fiyat girmek için önce ürünler tanımlanmalı.</p>;
+  if (!katalog) return <p className="rounded-2xl bg-yuz px-6 py-16 text-center shadow-kabarik t-yan">Ürün kartı yok. Fiyat girmek için önce ürünler tanımlanmalı.</p>;
   const liste = (k: string) => L.find((l) => l.katalog === k) ?? null;
   // Kataloğun müşterisi: yürürlükteki listesinden; listesi yoksa adında kataloğun ilk sözcüğü geçen ana müşteri (OPET Market → OPET).
   const musteriOf = (k: string) => {
@@ -67,7 +67,7 @@ export default function Fiyat({ searchParams }: { searchParams: Arama }) {
   return (
     <>
       <SayfaBasi baslik="Fiyat Listeleri" alt="Tutarlar KDV hariç, TL. Eski fiyatlar tarihiyle saklanır; açılmış hakedişler değişmez" />
-      <Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-3xl bg-yuz" />}>
+      <Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-2xl bg-yuz" />}>
         <Icerik sp={searchParams} />
       </Suspense>
     </>

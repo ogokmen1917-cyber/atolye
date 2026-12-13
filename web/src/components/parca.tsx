@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 /** Sayfa başlığı. Arama üst bardadır; buraya yalnız sayfanın kendi düğmeleri gelir. */
 export function SayfaBasi({ baslik, alt, children }: { baslik: string; alt?: React.ReactNode; children?: React.ReactNode }) {
   return (
-    <header className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+    <header className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
       <div className="min-w-0">
         <h1 className="t-sayfa">{baslik}</h1>
         {alt ? <p className="mt-0.5 t-yan">{alt}</p> : null}
@@ -26,7 +26,7 @@ export function Arama({ ilk, buyuk, className }: { ilk?: string; buyuk?: boolean
         <Search className="size-[18px]" />
       </span>
       <input name="q" defaultValue={ilk} required aria-label="Sipariş, istasyon ya da il ara" placeholder="Sipariş no, istasyon ya da il"
-        className={cn("w-full rounded-full bg-yuz pr-4 shadow-gomuk outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-navy", buyuk ? "h-14 pl-16 text-lg" : "h-[46px] pl-[52px] text-sm")} />
+        className={cn("w-full rounded-full bg-yuz pr-4 shadow-gomuk outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-navy", buyuk ? "h-14 pl-16 text-base" : "h-[46px] pl-[52px] text-sm")} />
     </form>
   );
 }
@@ -164,19 +164,19 @@ export function OzetKutu({ sayi, ad, ikon, ton = "yesil", href }: { sayi: number
     <>
       <Yuvarlak ikon={ikon} ton={ton} />
       <span>
-        <b className={cn("sayi block text-[40px] leading-none font-normal tracking-[-0.05em]", ton === "turuncu" && "text-primary")}>{sayi}</b>
+        <b className={cn("sayi block text-[28px] leading-none font-normal tracking-[-0.05em]", ton === "turuncu" && "text-primary")}>{sayi}</b>
         <span className="t-etiket">{ad}</span>
       </span>
     </>
   );
-  const sinif = "flex items-center gap-3.5 rounded-3xl bg-yuz px-5 py-4 shadow-kabarik";
+  const sinif = "flex items-center gap-3.5 rounded-2xl bg-yuz px-5 py-4 shadow-kabarik";
   return href ? <Link href={href} className={cn(sinif, "outline-none focus-visible:ring-2 focus-visible:ring-navy")}>{ic}</Link> : <div className={sinif}>{ic}</div>;
 }
 
 /** Liste boşsa ne yapılacağını söyler. */
 export function BosDurum({ baslik, children }: { baslik: string; children?: React.ReactNode }) {
   return (
-    <p className="rounded-3xl bg-yuz px-5 py-8 text-center shadow-gomuk t-yan">
+    <p className="rounded-2xl bg-yuz px-5 py-8 text-center shadow-gomuk t-yan">
       <b className="block font-medium text-foreground">{baslik}</b>
       {children}
     </p>
@@ -186,7 +186,7 @@ export function BosDurum({ baslik, children }: { baslik: string; children?: Reac
 /** Yan sütundaki bilgi kutusu. */
 export function Kutu({ baslik, alt, children }: { baslik: string; alt?: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-3xl bg-yuz p-5 shadow-kabarik">
+    <section className="rounded-2xl bg-yuz p-5 shadow-kabarik">
       <h2 className="t-bolum">{baslik}</h2>
       {alt ? <p className="mb-3 t-yan">{alt}</p> : <div className="mb-3" />}
       {children}

@@ -41,7 +41,7 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
   return (
     <>
       <Link href={`/urun?k=${encodeURIComponent(u.katalog ?? "Diğer")}`} className="inline-flex items-center gap-1 t-yan hover:text-foreground"><ChevronLeft className="size-4" aria-hidden /> Ürün Kartları</Link>
-      <section className="mt-2 overflow-hidden rounded-3xl bg-yuz shadow-kabarik">
+      <section className="mt-2 overflow-hidden rounded-2xl bg-yuz shadow-kabarik">
         <header className={cn("flex flex-wrap items-center gap-4 px-5 py-4 md:px-7", katRenk(u.katalog))}>
           <KatIkon kat={u.katalog} />
           <div className="min-w-0 flex-1">
@@ -66,11 +66,11 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
       </section>
 
       <div className="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <section aria-label="Rota" className="overflow-hidden rounded-3xl bg-yuz shadow-kabarik">
+        <section aria-label="Rota" className="overflow-hidden rounded-2xl bg-yuz shadow-kabarik">
           <h2 className="flex items-baseline gap-3 px-5 py-3 t-bolum">Rota <span className="t-yan">{u.tur !== "uretim" ? `${TUR_AD[u.tur]} üretime girmez; rota gerekmez` : rota.length ? <><span className="sayi">{rota.length}</span> bölüm{u.toplam_sure_dk ? <> · toplam <span className="sayi">{Number(u.toplam_sure_dk).toLocaleString("tr-TR")}</span> dk</> : " · süre girilmedi"}</> : "tanımlı değil"}</span></h2>
           <RotaForm key={JSON.stringify(rota)} urun={id} ilk={rota} bolumler={bolumler} sablonlar={(SB.data ?? []) as { ad: string; rota: string }[]} duzenler={duzenler} />
         </section>
-        <section aria-label="Açık Siparişlerde Kullanım" className="rounded-3xl bg-yuz shadow-kabarik">
+        <section aria-label="Açık Siparişlerde Kullanım" className="rounded-2xl bg-yuz shadow-kabarik">
           <h2 className="px-5 py-3 t-bolum">Açık Siparişlerde</h2>
           <ul className="border-t border-background">
             {kullanim.map((k) => (
@@ -91,5 +91,5 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
 }
 
 export default function UrunKarti({ params }: { params: Promise<{ id: string }> }) {
-  return <Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-3xl bg-yuz" />}><Icerik params={params} /></Suspense>;
+  return <Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-2xl bg-yuz" />}><Icerik params={params} /></Suspense>;
 }

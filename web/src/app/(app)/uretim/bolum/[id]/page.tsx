@@ -94,7 +94,7 @@ async function Icerik({ params, sp }: { params: Promise<{ id: string }>; sp: Sor
       </span>
     ) },
     { k: "yap", ad: gorunum === "simdi" ? "Yapılabilir" : "Durum", en: "132px", hucre: (x) => x.yap > 0n
-      ? <span className="sayi text-lg font-semibold">{m(x.yap)} <span className="font-sans text-sm font-normal text-muted-foreground">{x.birim}</span></span>
+      ? <span className="sayi text-base font-semibold">{m(x.yap)} <span className="font-sans text-sm font-normal text-muted-foreground">{x.birim}</span></span>
       : <span className="t-yan">Önceki bölüm bekleniyor</span> },
     { k: "termin", ad: "İç Termin", en: "108px", hucre: (x) => { const t = terminYazi(x); return x.termin ? <><span className={cn("sayi block text-sm font-medium", t.gec && "text-late")}>{tarih(x.termin)}</span><span className={cn("block t-yan", t.gec ? "text-late" : t.g !== null && t.g <= 3 && "text-[#B93A0C]")}>{t.yazi}</span></> : <span className="t-yan">Termin yok</span>; } },
     { k: "islem", ad: "", en: "minmax(150px,auto)", hucre: (x) => <span className="relative z-10 flex justify-end gap-2">{dugmeler(x)}</span> },
@@ -129,7 +129,7 @@ async function Icerik({ params, sp }: { params: Promise<{ id: string }>; sp: Sor
       {gorunen.length ? (
         <ul aria-label={`${baslik(bolum.ad)} işleri`} className="grid gap-3 md:hidden">
           {gorunen.map((x) => { const t = terminYazi(x); return (
-            <li key={x.kalem} className="rounded-3xl bg-yuz p-4 shadow-kabarik" style={{ borderLeft: `6px solid ${katHex(x.katalog)}` }}>
+            <li key={x.kalem} className="rounded-2xl bg-yuz p-4 shadow-kabarik" style={{ borderLeft: `6px solid ${katHex(x.katalog)}` }}>
               <div className="flex items-baseline justify-between gap-3">
                 <Link href={`/uretim/is/${x.siparis}`} className="sayi font-semibold text-primary">{x.no}</Link>
                 <span className={cn("sayi text-sm", t.gec ? "text-late" : "text-muted-foreground")}>{x.termin ? `${tarih(x.termin)} · ` : "Termin yok"}<span className="font-sans">{t.yazi}</span></span>
@@ -138,19 +138,19 @@ async function Icerik({ params, sp }: { params: Promise<{ id: string }>; sp: Sor
               <p className="t-yan"><span className="sayi">{x.kod}</span> · {x.bayi}{x.il ? ` · ${x.il}` : ""}</p>
               <div className="mt-3 flex items-end justify-between gap-3">
                 <p className="t-yan">Biten <span className="sayi text-foreground">{m(x.biten)} / {m(x.hedef)}</span> {x.birim}</p>
-                {x.yap > 0n ? <p className="t-yan">Yapılabilir <span className="sayi text-lg font-semibold text-foreground">{m(x.yap)}</span> {x.birim}</p> : <p className="t-yan">Önceki bölüm bekleniyor</p>}
+                {x.yap > 0n ? <p className="t-yan">Yapılabilir <span className="sayi text-base font-semibold text-foreground">{m(x.yap)}</span> {x.birim}</p> : <p className="t-yan">Önceki bölüm bekleniyor</p>}
               </div>
               <span aria-hidden className="mt-2 block h-2 overflow-hidden rounded-full shadow-gomuk"><i className="block h-full rounded-full bg-done" style={{ width: `${x.hedef ? Number((x.biten * 100n) / x.hedef) : 0}%` }} /></span>
               {x.yap > 0n || (gerialabilir && x.biten > 0n) ? <div className="mt-3 flex gap-2">{dugmeler(x, true)}</div> : null}
             </li>
           ); })}
         </ul>
-      ) : <p className="rounded-3xl bg-yuz p-5 t-yan shadow-kabarik md:hidden">{q ? "Bu aramaya uyan iş yok." : gorunum === "simdi" ? "Şu an yapılabilir iş yok. Önceki bölümden iş gelince burada görünür." : "Önceki bölümü bekleyen iş yok."}</p>}
+      ) : <p className="rounded-2xl bg-yuz p-5 t-yan shadow-kabarik md:hidden">{q ? "Bu aramaya uyan iş yok." : gorunum === "simdi" ? "Şu an yapılabilir iş yok. Önceki bölümden iş gelince burada görünür." : "Önceki bölümü bekleyen iş yok."}</p>}
       <Sayfalama sayfa={sayfa} toplam={L.length} boy={SAYFA} git={(n) => git({ sayfa: String(n) })} />
     </>
   );
 }
 
 export default function BolumEkrani({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Sorgu }) {
-  return <Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-3xl bg-yuz" />}><Icerik params={params} sp={searchParams} /></Suspense>;
+  return <Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-2xl bg-yuz" />}><Icerik params={params} sp={searchParams} /></Suspense>;
 }

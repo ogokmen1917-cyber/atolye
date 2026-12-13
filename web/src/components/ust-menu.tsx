@@ -38,10 +38,10 @@ export function UstMenu({ ad }: { ad: string }) {
   const bas = ad.split(" ").map((x) => x[0]).join("").slice(0, 2).toLocaleUpperCase("tr");
 
   return (
-    <header className="sticky top-0 z-40 bg-background/85 print:hidden px-3 pt-3 pb-2 backdrop-blur lg:px-9 lg:pt-4">
-      <div className="mx-auto flex max-w-[1368px] flex-wrap items-center gap-x-4 rounded-[28px] bg-yuz px-4 shadow-kabarik max-md:pb-2 md:h-[76px] md:flex-nowrap lg:px-6">
-        <div className="relative flex h-14 items-center gap-2.5 max-md:flex-1">
-          <Link href="/ana" aria-label="AtOlye ana ekran" className="text-xl font-semibold tracking-tight">AtOlye</Link>
+    <header className="sticky top-0 z-40 bg-background/85 print:hidden px-3 pt-2.5 pb-2 backdrop-blur lg:px-9 lg:pt-3">
+      <div className="mx-auto flex max-w-[1180px] flex-wrap items-center gap-x-3 rounded-[20px] bg-yuz px-3.5 shadow-kabarik max-md:pb-2 md:h-[60px] md:flex-nowrap lg:px-4">
+        <div className="relative flex h-12 items-center gap-2 max-md:flex-1">
+          <Link href="/ana" aria-label="AtOlye ana ekran" className="text-base font-semibold tracking-tight">AtOlye</Link>
           <i aria-hidden className="h-5 w-px bg-input" />
           <button type="button" aria-haspopup="menu" aria-expanded={acik} onClick={() => setAcik(!acik)} onKeyDown={(e) => { if (e.key === "Escape") setAcik(false); }}
             className="flex h-9 items-center gap-1 rounded-xl px-1.5 text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-navy">
@@ -57,7 +57,7 @@ export function UstMenu({ ad }: { ad: string }) {
           ) : null}
         </div>
         {/* Ekranda tek turuncu düğme: Yeni Kayıt. Yalnız Satış modülünde durur; yeni kayıt sayfasının kendisinde gösterilmez. */}
-        {modul.ad === "Satış" ? <Link href="/yeni" aria-hidden={yol === "/yeni" ? true : undefined} tabIndex={yol === "/yeni" ? -1 : undefined} className={cn("flex h-10 items-center gap-2 rounded-[20px] bg-primary px-4 text-sm font-medium text-white shadow-[5px_5px_14px_rgb(255_85_26/0.35)] hover:bg-primary/90 max-sm:px-3", yol === "/yeni" && "invisible")}>
+        {modul.ad === "Satış" ? <Link href="/yeni" aria-hidden={yol === "/yeni" ? true : undefined} tabIndex={yol === "/yeni" ? -1 : undefined} className={cn("flex h-9 items-center gap-1.5 rounded-[18px] bg-primary px-3.5 text-sm font-medium text-white shadow-[5px_5px_14px_rgb(255_85_26/0.35)] hover:bg-primary/90 max-sm:px-3", yol === "/yeni" && "invisible")}>
           <Plus className="size-4" aria-hidden /><span className="max-sm:sr-only">Yeni Kayıt</span>
         </Link> : null}
         <nav aria-label={`${modul.ad} ekranları`} className="flex flex-1 gap-0.5 overflow-x-auto [scrollbar-width:none] max-md:order-3 max-md:basis-full">
@@ -65,8 +65,8 @@ export function UstMenu({ ad }: { ad: string }) {
             const secili = sekmeAcik(s);
             return (
               <Link key={s.href} href={s.href} aria-current={secili ? "page" : undefined}
-                className={cn("flex h-[60px] w-[86px] shrink-0 flex-col items-center justify-center gap-1 rounded-2xl text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-navy max-md:w-[76px]", secili && "text-[#1F2A44]")}>
-                <span className={cn("grid size-9 place-items-center rounded-xl bg-navy-soft text-navy", secili && "bg-navy text-white shadow-[4px_4px_10px_rgb(43_58_99/0.35)]")}><s.ikon className="size-5" aria-hidden /></span>
+                className={cn("flex h-12 w-[70px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-navy", secili && "text-[#1F2A44]")}>
+                <span className={cn("grid h-[26px] w-[30px] place-items-center rounded-[10px] bg-navy-soft text-navy", secili && "bg-navy text-white shadow-[4px_4px_10px_rgb(43_58_99/0.35)]")}><s.ikon className="size-4" aria-hidden /></span>
                 {s.ad}
               </Link>
             );
@@ -76,12 +76,12 @@ export function UstMenu({ ad }: { ad: string }) {
           <form action="/ara" role="search" className="relative max-lg:hidden">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
             <input name="q" aria-label="Sipariş ya da istasyon ara" placeholder="Sipariş, İstasyon Ara" autoComplete="off"
-              className="h-10 w-56 rounded-[20px] bg-yuz pr-3 pl-9 text-sm shadow-gomuk outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-navy" />
+              className="h-9 w-52 rounded-[18px] bg-yuz pr-3 pl-9 text-sm shadow-gomuk outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-navy" />
           </form>
           <Link href="/ara" aria-label="Ara" className="grid size-10 place-items-center rounded-[20px] bg-yuz text-muted-foreground shadow-gomuk lg:hidden"><Search className="size-[18px]" aria-hidden /></Link>
           <form action={cikisYap} className="flex items-center gap-1">
-            <span className="grid size-10 max-sm:hidden place-items-center rounded-full bg-navy-soft text-sm font-semibold text-[#1F2A44]" title={ad}>{bas}</span>
-            <button type="submit" aria-label="Çıkış yap" title="Çıkış Yap" className="grid size-10 place-items-center rounded-full text-muted-foreground hover:bg-navy-soft hover:text-foreground"><LogOut className="size-[18px]" aria-hidden /></button>
+            <span className="grid size-9 max-sm:hidden place-items-center rounded-full bg-navy-soft text-xs font-semibold text-[#1F2A44]" title={ad}>{bas}</span>
+            <button type="submit" aria-label="Çıkış yap" title="Çıkış Yap" className="grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-navy-soft hover:text-foreground"><LogOut className="size-[18px]" aria-hidden /></button>
           </form>
         </div>
       </div>

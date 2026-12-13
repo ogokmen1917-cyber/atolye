@@ -159,8 +159,8 @@
   }
 }
 /* Yazı seti: beş boy, üç ağırlık. Ekranlar bu sınıfları kullanır, elle boy verilmez. */
-@utility t-sayfa { font-size: 28px; line-height: 1.2; font-weight: 600; }
-@utility t-bolum { font-size: 18px; line-height: 1.25; font-weight: 600; }
+@utility t-sayfa { font-size: 20px; line-height: 1.25; font-weight: 600; }
+@utility t-bolum { font-size: 16px; line-height: 1.3; font-weight: 600; }
 @utility t-etiket { font-size: 14px; line-height: 1.5; font-weight: 500; color: var(--muted-foreground); }
 @utility t-yan { font-size: 14px; line-height: 1.5; color: var(--muted-foreground); }
 @utility t-kucuk { font-size: 12px; line-height: 1.4; color: var(--muted-foreground); }

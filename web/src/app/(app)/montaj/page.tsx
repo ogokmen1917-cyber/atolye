@@ -85,7 +85,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
           {ekipler.map((e) => {
             const I = L.filter((x) => x.m?.ekip_id === e.id).sort(sira);
             return (
-              <section key={e.id} aria-label={baslik(e.ad)} className="rounded-3xl bg-yuz shadow-kabarik">
+              <section key={e.id} aria-label={baslik(e.ad)} className="rounded-2xl bg-yuz shadow-kabarik">
                 <h2 className="flex items-center gap-2.5 px-5 py-3"><span aria-hidden className="grid size-9 place-items-center rounded-xl bg-navy text-white"><Users className="size-[18px]" /></span><span className="min-w-0 flex-1 truncate font-semibold">{baslik(e.ad)}</span><span className="sayi t-yan">{I.length} iş</span></h2>
                 <ol className="border-t border-background">
                   {I.map((x, i) => (
@@ -116,5 +116,5 @@ async function Icerik({ sp }: { sp: Sorgu }) {
 }
 
 export default function Montaj({ searchParams }: { searchParams: Sorgu }) {
-  return <Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-3xl bg-yuz" />}><Icerik sp={searchParams} /></Suspense>;
+  return <Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-2xl bg-yuz" />}><Icerik sp={searchParams} /></Suspense>;
 }

@@ -119,7 +119,7 @@ export function HakedisForm({ hid, sid, no, acik, ilk, urunler, katalog }: { hid
         <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-card/95 backdrop-blur">
           <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-3 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:px-9">
             <p className="flex-1 text-sm text-muted-foreground">
-              <b className="text-lg font-semibold text-foreground sayi">{paraYaz(toplam)}</b>
+              <b className="text-base font-semibold text-foreground sayi">{paraYaz(toplam)}</b>
               <span className="max-sm:hidden"> · KDV hariç{fiyatsiz ? ` · ${fiyatsiz} kalemin fiyatı yok` : ""}{hatali ? ` · ${hatali} satırda hata` : ""}</span>
             </p>
             <Islem gorunum="ikincil" baslik="Bedelsiz Kapat" aciklama={`${no} tutar aranmadan kapanır ve tamamlananlara geçer.`}
@@ -134,7 +134,7 @@ export function HakedisForm({ hid, sid, no, acik, ilk, urunler, katalog }: { hid
           </div>
         </div>
       ) : (
-        <p className="mt-4 text-right text-sm text-muted-foreground">Toplam <b className="ml-2 text-lg font-semibold text-foreground sayi">{paraYaz(toplam)}</b> · KDV hariç</p>
+        <p className="mt-4 text-right text-sm text-muted-foreground">Toplam <b className="ml-2 text-base font-semibold text-foreground sayi">{paraYaz(toplam)}</b> · KDV hariç</p>
       )}
 
       <Dialog open={pencere} onOpenChange={setPencere}>

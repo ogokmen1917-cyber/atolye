@@ -35,16 +35,16 @@ async function Liste({ sp }: { sp: Arama }) {
           <Link key={k} href={k === "bekliyor" ? "/survey" : `/survey?d=${k}`} aria-current={secili === k ? "true" : undefined}
             className={cn("flex h-[68px] min-w-[120px] flex-1 shrink-0 flex-col justify-center rounded-2xl bg-yuz shadow-kabarik-kucuk px-5 hover:bg-accent", secili === k && "bg-navy text-white hover:bg-navy")}>
             <span className={cn("t-yan", secili === k && "text-white/70")}>{SURVEY_AD[k]}</span>
-            <b className="sayi text-[40px] leading-none font-normal tracking-[-0.05em]">{isler.filter((x) => durum(x) === k).length}</b>
+            <b className="sayi text-[28px] leading-none font-normal tracking-[-0.05em]">{isler.filter((x) => durum(x) === k).length}</b>
           </Link>
         ))}
       </nav>
       <ul className="grid gap-2.5">
         {L.map((x) => (
-          <li key={x.siparis_id} className="grid grid-cols-1 overflow-hidden rounded-3xl bg-yuz shadow-kabarik md:grid-cols-[200px_minmax(0,1fr)_auto]">
+          <li key={x.siparis_id} className="grid grid-cols-1 overflow-hidden rounded-2xl bg-yuz shadow-kabarik md:grid-cols-[200px_minmax(0,1fr)_auto]">
             <div className={cn("flex flex-col justify-center gap-1 px-4 py-3", katRenk(x.kategori))}>
               <span className="text-xs text-foreground/70">{x.kategori}</span>
-              <Link href={`/siparis/${x.siparis_id}`} className="sayi text-lg leading-tight font-semibold hover:underline">{x.no}</Link>
+              <Link href={`/siparis/${x.siparis_id}`} className="sayi text-base leading-tight font-semibold hover:underline">{x.no}</Link>
             </div>
             <div className="min-w-0 px-4 py-3">
               <p className="truncate text-base font-semibold">{baslik(x.bayi)}</p>
@@ -71,7 +71,7 @@ async function Liste({ sp }: { sp: Arama }) {
             </div>
           </li>
         ))}
-        {!L.length ? <li className="rounded-3xl bg-yuz shadow-kabarik px-5 py-12 text-center text-sm text-muted-foreground">Bu durumda survey işi yok.</li> : null}
+        {!L.length ? <li className="rounded-2xl bg-yuz shadow-kabarik px-5 py-12 text-center text-sm text-muted-foreground">Bu durumda survey işi yok.</li> : null}
       </ul>
     </>
   );
@@ -84,7 +84,7 @@ export default function Survey({ searchParams }: { searchParams: Arama }) {
         <h1 className="t-sayfa">Survey</h1>
         <p className="mt-1 text-sm text-muted-foreground">Keşif bekleyen işler. Çoğunlukla montajlı işlerde yapılır, gerekmiyorsa atlanır</p>
       </div>
-      <Suspense fallback={<div aria-busy="true" className="h-[60dvh] animate-pulse rounded-3xl bg-yuz" />}>
+      <Suspense fallback={<div aria-busy="true" className="h-[60dvh] animate-pulse rounded-2xl bg-yuz" />}>
         <Liste sp={searchParams} />
       </Suspense>
     </>
