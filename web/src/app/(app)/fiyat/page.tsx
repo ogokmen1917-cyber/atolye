@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { Islem } from "@/components/islem";
-import { SatisSekme } from "@/components/satis-sekme";
 import { fiyatListeAc } from "@/lib/islem";
 import { PARA, kutu, sayidan } from "@/lib/para";
 import { bugunTr } from "@/lib/satis";
@@ -92,7 +91,6 @@ async function Icerik({ sp }: { sp: Arama }) {
 export default function Fiyat({ searchParams }: { searchParams: Arama }) {
   return (
     <>
-      <SatisSekme />
       <div className="mb-6 flex flex-wrap items-baseline gap-3">
         <h1 className="t-sayfa">Fiyat Listeleri</h1>
         <p className="t-yan">Tutarlar KDV hariç, TL. Yürürlükteki liste değişmez; zam yeni listeyle yapılır</p>

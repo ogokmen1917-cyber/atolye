@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { CalendarClock, Check } from "lucide-react";
 import { Islem, type Alan } from "@/components/islem";
-import { SatisSekme } from "@/components/satis-sekme";
 import { surveyAtla, surveyPlanla, surveyTamamla } from "@/lib/islem";
 import { SURVEY_AD, TESLIM_AD, baslik, bugunTr, katRenk, tarih, type Is } from "@/lib/satis";
 import { hepsi } from "@/lib/supabase/hepsi";
@@ -81,7 +80,6 @@ async function Liste({ sp }: { sp: Arama }) {
 export default function Survey({ searchParams }: { searchParams: Arama }) {
   return (
     <>
-      <SatisSekme />
       <div className="mb-5">
         <h1 className="text-5xl font-semibold tracking-tight">Survey</h1>
         <p className="mt-1 text-sm text-muted-foreground">Keşif bekleyen işler. Çoğunlukla montajlı işlerde yapılır, gerekmiyorsa atlanır</p>

@@ -16,13 +16,14 @@ export type Sutun<T> = {
   ayak?: React.ReactNode;
 };
 
-/** Ortak sınıflar; giriş tablosu da bunları kullanır. */
+/** Ortak sınıflar; giriş tablosu da bunları kullanır. Kenar boşluğu ızgaranın kendisindedir; satırlar eksi kenarla
+ * kenara kadar uzar. Boşluk doğrudan alt ızgara satırına verilirse ilk ve son sütun o kadar daralır. */
 export const STIL = {
   kap: "overflow-x-auto rounded-3xl bg-[#FBFAF6] shadow-kabarik",
-  bas: "col-span-full grid grid-cols-subgrid items-center gap-x-3 border-b border-background px-5 py-2.5 t-etiket",
-  grup: "col-span-full border-b border-background px-5 py-2 t-etiket",
-  satir: "relative col-span-full grid grid-cols-subgrid items-center gap-x-3 border-b border-background px-5 py-2 last:border-b-0 min-h-14",
-  ayak: "col-span-full grid grid-cols-subgrid items-center gap-x-3 border-t-2 border-background px-5 py-3 font-medium",
+  bas: "col-span-full grid grid-cols-subgrid items-center gap-x-3 border-b border-background -mx-5 px-5 py-2.5 t-etiket",
+  grup: "col-span-full -mx-5 border-b border-background px-5 py-2 t-etiket",
+  satir: "relative col-span-full grid grid-cols-subgrid items-center gap-x-3 border-b border-background -mx-5 px-5 py-2 last:border-b-0 min-h-14",
+  ayak: "col-span-full grid grid-cols-subgrid items-center gap-x-3 border-t-2 border-background -mx-5 px-5 py-3 font-medium",
   bos: "col-span-full px-5 py-12 text-center t-yan",
 };
 export const hucreSinif = (tip: Tip | undefined) =>
@@ -33,16 +34,18 @@ export const izgara = (S: { en: string }[]) => ({ gridTemplateColumns: S.map((s)
  * Salt okunur tablo. `href` verilirse satırın tamamı o sayfaya gider; hücredeki düğmeler `relative z-10` ile üstte kalır.
  * `grup` verilirse art arda aynı gruptaki satırların üstüne grup adı ve sayısı yazılır.
  */
-export function Tablo<T>({ ad, sutunlar, satirlar, anahtar, href, grup, bos, enAz = 720 }: {
+export function Tablo<T>({ ad, sutunlar, satirlar, anahtar, href, grup, grupSayi, bos, enAz = 720 }: {
   ad: string; sutunlar: Sutun<T>[]; satirlar: T[]; anahtar: (x: T) => string | number;
-  href?: (x: T) => { yol: string; ad: string }; grup?: (x: T) => string; bos: React.ReactNode; enAz?: number;
+  href?: (x: T) => { yol: string; ad: string }; grup?: (x: T) => string;
+  /** Grup başlığındaki sayı; verilmezse tablodaki satır sayısı yazılır. Listenin yalnız başı gösterilirken toplamı yazmak için. */
+  grupSayi?: (grup: string) => React.ReactNode; bos: React.ReactNode; enAz?: number;
 }) {
   const sayim = new Map<string, number>();
   if (grup) for (const x of satirlar) sayim.set(grup(x), (sayim.get(grup(x)) ?? 0) + 1);
   const ayakVar = sutunlar.some((s) => s.ayak != null);
   return (
     <div role="table" aria-label={ad} className={STIL.kap}>
-      <div className="grid" style={{ ...izgara(sutunlar), minWidth: enAz }}>
+      <div className="grid px-5" style={{ ...izgara(sutunlar), minWidth: enAz }}>
         <div role="row" className={STIL.bas}>
           {sutunlar.map((s) => <span key={s.k} role="columnheader" className={cn((s.tip === "sayi" || s.tip === "para") && "text-right")}>{s.ad}</span>)}
         </div>
@@ -52,7 +55,7 @@ export function Tablo<T>({ ad, sutunlar, satirlar, anahtar, href, grup, bos, enA
           const git = href?.(x);
           return (
             <div key={anahtar(x)} className="contents">
-              {baslik ? <div role="row" className={STIL.grup}><span role="cell">{g} · <span className="sayi">{sayim.get(g!)}</span></span></div> : null}
+              {baslik ? <div role="row" className={STIL.grup}><span role="cell">{g} · <span className="sayi">{grupSayi?.(g!) ?? sayim.get(g!)}</span></span></div> : null}
               <div role="row" className={cn(STIL.satir, git && "hover:bg-yuz")}>
                 {git ? <Link href={git.yol} aria-label={git.ad} className="absolute inset-0 outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-inset" /> : null}
                 {sutunlar.map((s) => <span key={s.k} role="cell" className={hucreSinif(s.tip)}>{s.hucre(x)}</span>)}

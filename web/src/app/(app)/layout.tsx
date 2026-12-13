@@ -18,7 +18,7 @@ async function Oturumlu({ children }: { children: React.ReactNode }) {
 function Iskelet() {
   return (
     <>
-      <div className="h-16 border-b-2 border-primary bg-ink" />
+      <div className="px-3 pt-3 pb-2 lg:px-9 lg:pt-5"><div className="mx-auto h-14 max-w-[1368px] animate-pulse rounded-[28px] bg-yuz md:h-[84px]" /></div>
       <div className="mx-auto w-full max-w-[1440px] px-4 py-7 lg:px-9" aria-busy="true">
         <div className="h-9 w-40 animate-pulse rounded-lg bg-border" />
         <div className="mt-6 h-64 animate-pulse rounded-2xl border bg-card" />
@@ -30,9 +30,7 @@ function Iskelet() {
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <p className="bg-ink py-1 text-center text-xs text-primary">
-        Next.js test sürümü · 1.x ile bağlantısı yok
-      </p>
+      <p className="pt-1.5 text-center t-kucuk">Test sürümü · 1.x ile bağlantısı yok</p>
       <Suspense fallback={<Iskelet />}>
         <Oturumlu>{children}</Oturumlu>
       </Suspense>

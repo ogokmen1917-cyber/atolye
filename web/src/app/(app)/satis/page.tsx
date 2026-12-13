@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import { Plus } from "lucide-react";
 import { IsListesi, IsSatiri } from "@/components/is-satiri";
 import { BosDurum, Dugme, Grup, SayfaBasi, Sayfalama, Secim } from "@/components/parca";
-import { SatisSekme } from "@/components/satis-sekme";
 import { SIRALAR, adres, kategoriyeGore, siraOku, sirala } from "@/lib/liste";
 import { ASAMALAR, ASAMA_AD, IS_SUTUN, baslik, katHex, type Is } from "@/lib/satis";
 import { hepsi } from "@/lib/supabase/hepsi";
@@ -38,7 +37,6 @@ async function Liste({ sp }: { sp: Sorgu }) {
       <SayfaBasi baslik="İş Listesi" alt={tamam ? `${tum.length} tamamlanan iş` : `${tum.length} aktif iş`}>
         <Dugme href="/yeni" tur="ana" ikon={Plus}>Yeni Kayıt</Dugme>
       </SayfaBasi>
-      <SatisSekme />
       {p.kayit ? (
         <p role="status" className="mb-4 rounded-xl bg-done-soft px-4 py-3 text-sm text-[#1F6B45]">
           <b className="font-semibold">{p.kayit}</b> taslak olarak kaydedildi.{p.uyari ? ` Not: ${p.uyari}.` : ""}

@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { Pencil, Phone, Plus, Search } from "lucide-react";
 import { Islem } from "@/components/islem";
-import { SatisSekme } from "@/components/satis-sekme";
 import { firmaGuncelle, yetkiliGuncelle } from "@/lib/islem";
 import { baslik } from "@/lib/satis";
 import { hepsi } from "@/lib/supabase/hepsi";
@@ -143,7 +142,6 @@ async function Icerik({ sp }: { sp: Arama }) {
 export default function Musteri({ searchParams }: { searchParams: Arama }) {
   return (
     <>
-      <SatisSekme />
       <div className="mb-5">
         <h1 className="text-5xl font-semibold tracking-tight">Müşteriler</h1>
         <p className="mt-1 text-sm text-muted-foreground">Fatura firmaları, markaları ve istasyonları. Yetkili ve vergi bilgisi buradan güncellenir</p>

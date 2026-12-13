@@ -1,0 +1,31 @@
+// Ana Ekran ve üst bar: özet kutuları, liste grupları, satırdan sipariş sayfasına geçiş, modül menüsü, telefon genişliği.
+const {chromium}=require(process.env.PLAYWRIGHT || 'playwright');const assert=require('assert');
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROME});
+const ses=Buffer.from(JSON.stringify({access_token:'x.eyJzdWIiOiJ1MSIsImV4cCI6NDEwMjQ0NDgwMH0.x',refresh_token:'r',expires_at:4102444800,expires_in:3600,token_type:'bearer',user:{id:'u1',email:'a@b.c'}})).toString('base64url');
+const ac=async(w,h)=>{const ctx=await b.newContext({viewport:{width:w,height:h}});await ctx.addCookies([{name:'sb-localhost-auth-token',value:'base64-'+ses,domain:'localhost',path:'/'}]);const p=await ctx.newPage();p.hatalar=[];p.on('console',m=>{if(m.type()==='error')p.hatalar.push(m.text().slice(0,200))});return p};
+const p=await ac(1440,900);await p.goto('http://localhost:3111/ana',{waitUntil:'networkidle'});
+assert.ok(await p.getByRole('heading',{level:1,name:/^Merhaba, /}).isVisible());
+// kutulardaki sayılar listeyle tutarlı
+const acik=+(await p.getByRole('region',{name:'Açık sipariş'}).locator('.sayi').first().innerText());
+const asamaToplam=(await p.getByRole('region',{name:'Aşama dağılımı'}).locator('li b').allInnerTexts()).reduce((a,x)=>a+ +x,0);
+assert.equal(acik,asamaToplam,'açık sipariş sayısı aşamaların toplamına eşit olmalı');
+const bekleyen=+(await p.getByRole('region',{name:'Senden bekleyen'}).locator('.sayi').first().innerText());
+const altToplam=(await p.getByRole('region',{name:'Senden bekleyen'}).locator('li b').allInnerTexts()).reduce((a,x)=>a+ +x,0);
+assert.equal(bekleyen,altToplam,'senden bekleyen sayısı alt satırların toplamına eşit olmalı');
+const tablo=p.getByRole('table',{name:'Siparişler'});
+assert.match(await tablo.innerText(),new RegExp('Senden Bekleyen · '+bekleyen));
+const satir=await tablo.getByRole('link').count();assert.ok(satir>0&&satir<=10,'liste en çok 10 satır');
+// satır sipariş sayfasına gider
+const ilk=tablo.getByRole('link').first();const ad=await ilk.getAttribute('aria-label');await ilk.click();await p.waitForURL('**/siparis/*');
+assert.ok(ad.includes('sipariş sayfası'));
+// üst bar: açık sekme, modül menüsü
+await p.goto('http://localhost:3111/fiyat',{waitUntil:'networkidle'});
+assert.equal(await p.getByRole('navigation',{name:'Satış ekranları'}).getByRole('link',{name:'Fiyatlar'}).getAttribute('aria-current'),'page');
+await p.getByRole('button',{name:/^Satış/}).click();await p.getByRole('menuitem',{name:'Üretim'}).click();await p.waitForURL('**/uretim');
+assert.equal(await p.getByRole('menu').count(),0,'menü kapanmalı');assert.ok(await p.getByRole('navigation',{name:'Üretim ekranları'}).isVisible());
+// yönetici görünümü hâlâ ulaşılır
+await p.goto('http://localhost:3111/ana',{waitUntil:'networkidle'});await p.getByRole('link',{name:'Yönetici'}).click();await p.waitForURL('**gorunum=yonetici');
+console.log('masaüstü hata',p.hatalar);
+for(const yol of ['/ana','/satis','/hakedis','/fiyat','/uretim']){const t=await ac(390,844);await t.goto('http://localhost:3111'+yol,{waitUntil:'networkidle'});
+ assert.equal(await t.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,yol+' telefonda taşmamalı');assert.deepEqual(t.hatalar,[]);await t.context().close()}
+console.log('GEÇTİ: ana ekran ve üst bar');await b.close()})().catch(e=>{console.error('KALDI',e.message.slice(0,500));process.exit(1)})

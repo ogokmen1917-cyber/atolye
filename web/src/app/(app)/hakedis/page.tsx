@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { Check, Send } from "lucide-react";
 import { Islem } from "@/components/islem";
-import { SatisSekme } from "@/components/satis-sekme";
 import { Tablo, type Sutun } from "@/components/tablo";
 import { hakedisIlerle } from "@/lib/islem";
 import { PARA, paraYaz, sayidan, topla } from "@/lib/para";
@@ -74,7 +73,6 @@ async function Liste({ sp }: { sp: Arama }) {
 export default function Hakedis({ searchParams }: { searchParams: Arama }) {
   return (
     <>
-      <SatisSekme />
       <div className="mb-5">
         <h1 className="text-5xl font-semibold tracking-tight">Hakediş</h1>
         <p className="mt-1 text-sm text-muted-foreground">Montajı ya da kargosu kapanan işler. Kalemleri ve fiyatları düzenle, gönderildi ve ödendi adımlarını işaretle</p>

@@ -66,7 +66,7 @@ export function GirisTablo<T>({ ad, sutunlar, satirlar, anahtar, deger, ilk, deg
   const ayakVar = sutunlar.some((s) => s.ayak != null);
   return (
     <div ref={kap} role="table" aria-label={ad} className={STIL.kap}>
-      <div className="grid" style={{ ...izgara(sutunlar), minWidth: enAz }}>
+      <div className="grid px-5" style={{ ...izgara(sutunlar), minWidth: enAz }}>
         <div role="row" className={STIL.bas}>
           {sutunlar.map((s) => <span key={s.k} role="columnheader" className={cn((s.tip === "sayi" || s.tip === "para") && "text-right")}>{s.ad}</span>)}
         </div>

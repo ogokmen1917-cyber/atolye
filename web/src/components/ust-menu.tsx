@@ -1,65 +1,83 @@
 "use client";
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Boxes, Factory, Home, Layers, LogOut, Truck, Wallet, Wrench } from "lucide-react";
+import { Boxes, ChevronDown, Factory, Home, Layers, List, LogOut, MapPin, Plus, Receipt, Search, Tag, Truck, Users, Wrench, type LucideIcon } from "lucide-react";
 import { cikisYap } from "@/app/giris/actions";
-import { Logo } from "@/components/logo";
 import { cn } from "@/lib/utils";
 
-// Menü işin akış sırasındadır: iş Satış'ta başlar, Üretim, Sevkiyat ve Montaj'dan geçer.
-const MENU = [
-  { href: "/ana", ad: "Ana Sayfa", ikon: Home },
-  { href: "/satis", ad: "Satış", ikon: Wallet },
-  { href: "/uretim", ad: "Üretim", ikon: Factory },
-  { href: "/sevk", ad: "Sevkiyat", ikon: Truck },
-  { href: "/montaj", ad: "Montaj", ikon: Wrench },
-  { href: "/urun", ad: "Ürün Kartları", ikon: Layers },
-  { href: "/depo", ad: "Depo", ikon: Boxes },
+type Sekme = { href: string; ad: string; ikon: LucideIcon; ek?: string[] };
+// Modüller işin akış sırasındadır. Üst bar, içinde bulunulan modülün ekranlarını gösterir.
+const MODUL: { ad: string; kok: string; sekme: Sekme[] }[] = [
+  { ad: "Satış", kok: "/ana", sekme: [
+    { href: "/ana", ad: "Ana Ekran", ikon: Home },
+    { href: "/satis", ad: "Açık", ikon: List, ek: ["/siparis", "/yeni", "/ara"] },
+    { href: "/survey", ad: "Survey", ikon: MapPin },
+    { href: "/hakedis", ad: "Hakediş", ikon: Receipt },
+    { href: "/musteri", ad: "Müşteriler", ikon: Users },
+    { href: "/fiyat", ad: "Fiyatlar", ikon: Tag },
+  ] },
+  { ad: "Üretim", kok: "/uretim", sekme: [{ href: "/uretim", ad: "İşler", ikon: Factory }] },
+  { ad: "Sevkiyat", kok: "/sevk", sekme: [{ href: "/sevk", ad: "Sevkiyat", ikon: Truck }] },
+  { ad: "Montaj", kok: "/montaj", sekme: [{ href: "/montaj", ad: "Montaj", ikon: Wrench }] },
+  { ad: "Ürün Kartları", kok: "/urun", sekme: [{ href: "/urun", ad: "Ürünler", ikon: Layers }] },
+  { ad: "Depo", kok: "/depo", sekme: [{ href: "/depo", ad: "Depo", ikon: Boxes }] },
 ];
-const SATIS = ["/satis", "/yeni", "/siparis", "/survey", "/hakedis", "/musteri"];
 
 export function UstMenu({ ad }: { ad: string }) {
   const yol = usePathname();
-  const bas = ad.split(" ").map((x) => x[0]).join("").slice(0, 2).toLocaleUpperCase("tr");
+  const [acik, setAcik] = useState(false);
   const icinde = (h: string) => yol === h || yol.startsWith(h + "/");
+  const sekmeAcik = (s: Sekme) => icinde(s.href) || !!s.ek?.some(icinde);
+  const modul = MODUL.find((m) => m.sekme.some(sekmeAcik)) ?? MODUL[0];
+  const bas = ad.split(" ").map((x) => x[0]).join("").slice(0, 2).toLocaleUpperCase("tr");
+
   return (
-    <header className="sticky top-0 z-40 border-b-2 border-primary bg-ink text-white">
-      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-4 px-4 max-md:pb-2 md:h-16 md:flex-nowrap lg:px-9">
-        <Link href="/ana" aria-label="AtOlye ana sayfa" className="flex h-12 items-center max-md:flex-1">
-          <Logo className="text-xl" />
-        </Link>
-        <nav aria-label="Ana menü" className="flex flex-1 gap-1 overflow-x-auto [scrollbar-width:none] max-md:order-3 max-md:basis-full">
-          {MENU.map(({ href, ad, ikon: Ikon }) => {
-            const acik = href === "/satis" ? SATIS.some(icinde) : icinde(href);
+    <header className="sticky top-0 z-40 bg-background/85 px-3 pt-3 pb-2 backdrop-blur lg:px-9 lg:pt-5">
+      <div className="mx-auto flex max-w-[1368px] flex-wrap items-center gap-x-4 rounded-[28px] bg-yuz px-4 shadow-kabarik max-md:pb-2 md:h-[84px] md:flex-nowrap lg:px-6">
+        <div className="relative flex h-14 items-center gap-2.5 max-md:flex-1">
+          <Link href="/ana" aria-label="AtOlye ana ekran" className="text-xl font-semibold tracking-tight">AtOlye</Link>
+          <i aria-hidden className="h-5 w-px bg-input" />
+          <button type="button" aria-haspopup="menu" aria-expanded={acik} onClick={() => setAcik(!acik)} onKeyDown={(e) => { if (e.key === "Escape") setAcik(false); }}
+            className="flex h-9 items-center gap-1 rounded-xl px-1.5 text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-navy">
+            {modul.ad} <ChevronDown className="size-4" aria-hidden />
+          </button>
+          {acik ? (
+            <div role="menu" aria-label="Modüller" className="absolute top-12 left-16 z-50 grid w-48 gap-0.5 rounded-2xl bg-card p-1.5 shadow-kabarik">
+              {MODUL.map((m) => (
+                <Link key={m.kok} role="menuitem" href={m.kok} onClick={() => setAcik(false)} aria-current={m === modul ? "true" : undefined}
+                  className={cn("flex h-10 items-center rounded-xl px-3 text-sm font-medium hover:bg-yuz", m === modul && "bg-navy-soft text-[#1F2A44]")}>{m.ad}</Link>
+              ))}
+            </div>
+          ) : null}
+        </div>
+        <nav aria-label={`${modul.ad} ekranları`} className="flex flex-1 gap-0.5 overflow-x-auto [scrollbar-width:none] max-md:order-3 max-md:basis-full">
+          {modul.sekme.map((s) => {
+            const secili = sekmeAcik(s);
             return (
-              <Link
-                key={href}
-                href={href}
-                aria-current={acik ? "page" : undefined}
-                className={cn(
-                  "flex h-10 shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-medium text-white/75 hover:text-white max-md:px-2.5",
-                  acik && "bg-primary/20 text-white",
-                )}
-              >
-                <Ikon className={cn("size-[18px]", acik && "text-primary")} aria-hidden />
-                {ad}
+              <Link key={s.href} href={s.href} aria-current={secili ? "page" : undefined}
+                className={cn("flex h-16 w-[86px] shrink-0 flex-col items-center justify-center gap-1 rounded-2xl text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-navy max-md:w-[76px]", secili && "text-[#1F2A44]")}>
+                <span className={cn("grid size-9 place-items-center rounded-xl bg-navy-soft text-navy", secili && "bg-navy text-white shadow-[4px_4px_10px_rgb(43_58_99/0.35)]")}><s.ikon className="size-5" aria-hidden /></span>
+                {s.ad}
               </Link>
             );
           })}
         </nav>
-        <form action={cikisYap} className="flex items-center gap-2">
-          <span className="grid size-9 place-items-center rounded-full bg-primary text-sm font-semibold" title={ad}>
-            {bas}
-          </span>
-          <button
-            type="submit"
-            aria-label="Çıkış yap"
-            title="Çıkış Yap"
-            className="grid size-9 place-items-center rounded-lg text-white/70 hover:bg-white/10 hover:text-white"
-          >
-            <LogOut className="size-[18px]" aria-hidden />
-          </button>
-        </form>
+        <div className="flex items-center gap-2.5">
+          <form action="/ara" role="search" className="relative max-lg:hidden">
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <input name="q" aria-label="Sipariş ya da istasyon ara" placeholder="Sipariş, İstasyon Ara" autoComplete="off"
+              className="h-10 w-56 rounded-[20px] bg-yuz pr-3 pl-9 text-sm shadow-gomuk outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-navy" />
+          </form>
+          <Link href="/ara" aria-label="Ara" className="grid size-10 place-items-center rounded-[20px] bg-yuz text-muted-foreground shadow-gomuk lg:hidden"><Search className="size-[18px]" aria-hidden /></Link>
+          <Link href="/yeni" className="flex h-10 items-center gap-2 rounded-[20px] bg-primary px-4 text-sm font-medium text-white shadow-[5px_5px_14px_rgb(255_85_26/0.35)] hover:bg-primary/90 max-sm:px-3">
+            <Plus className="size-4" aria-hidden /><span className="max-sm:sr-only">Yeni Kayıt</span>
+          </Link>
+          <form action={cikisYap} className="flex items-center gap-1">
+            <span className="grid size-10 max-sm:hidden place-items-center rounded-full bg-navy-soft text-sm font-semibold text-[#1F2A44]" title={ad}>{bas}</span>
+            <button type="submit" aria-label="Çıkış yap" title="Çıkış Yap" className="grid size-10 place-items-center rounded-full text-muted-foreground hover:bg-navy-soft hover:text-foreground"><LogOut className="size-[18px]" aria-hidden /></button>
+          </form>
+        </div>
       </div>
     </header>
   );
