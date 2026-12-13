@@ -133,7 +133,7 @@ export function FiyatForm({ liste, urunler, ilk, karsi, duzenler, onaylar, bugun
           {CIP.map(([k, ad]) => (
             <button key={k} type="button" aria-pressed={suzgec === k} onClick={() => { setSuzgec(k); setSayfa(0); }}
               className={cn("inline-flex h-9 items-center gap-1.5 rounded-[18px] bg-yuz px-3.5 text-sm font-medium text-muted-foreground shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy", suzgec === k && "bg-navy text-white shadow-none")}>
-              {ad} <span className="sayi text-[13px] opacity-80">{sayim[k]}</span>
+              {ad} <span className="sayi opacity-80">{sayim[k]}</span>
             </button>
           ))}
         </div>

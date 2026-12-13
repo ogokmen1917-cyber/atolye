@@ -1,13 +1,12 @@
 import { Suspense } from "react";
-import { Plus } from "lucide-react";
 import { IsListesi, IsSatiri } from "@/components/is-satiri";
-import { BosDurum, Dugme, Grup, SayfaBasi, Sayfalama, Secim } from "@/components/parca";
+import { BosDurum, Grup, SayfaBasi, Sayfalama, Secim } from "@/components/parca";
 import { SIRALAR, adres, kategoriyeGore, siraOku, sirala } from "@/lib/liste";
 import { ASAMALAR, ASAMA_AD, IS_SUTUN, baslik, katHex, type Is } from "@/lib/satis";
 import { hepsi } from "@/lib/supabase/hepsi";
 import { sunucuSb } from "@/lib/supabase/server";
 
-export const metadata = { title: "İş Listesi · AtOlye 2.0" };
+export const metadata = { title: "Açık Siparişler · AtOlye 2.0" };
 type Sorgu = Promise<{ kayit?: string; uyari?: string; durum?: string; asama?: string; kat?: string; sor?: string; sira?: string; grup?: string; sayfa?: string }>;
 const GRUP_SINIR = 6;
 const SAYFA = 20;
@@ -34,9 +33,7 @@ async function Liste({ sp }: { sp: Sorgu }) {
 
   return (
     <>
-      <SayfaBasi baslik="İş Listesi" alt={tamam ? `${tum.length} tamamlanan iş` : `${tum.length} aktif iş`}>
-        <Dugme href="/yeni" tur="ana" ikon={Plus}>Yeni Kayıt</Dugme>
-      </SayfaBasi>
+      <SayfaBasi baslik={tamam ? "Kapalı Siparişler" : "Açık Siparişler"} alt={tamam ? `${tum.length} tamamlanan iş` : `${tum.length} aktif iş`} />
       {p.kayit ? (
         <p role="status" className="mb-4 rounded-xl bg-done-soft px-4 py-3 text-sm text-[#1F6B45]">
           <b className="font-semibold">{p.kayit}</b> taslak olarak kaydedildi.{p.uyari ? ` Not: ${p.uyari}.` : ""}
@@ -81,7 +78,7 @@ async function Liste({ sp }: { sp: Sorgu }) {
 
 export default function Satis({ searchParams }: { searchParams: Sorgu }) {
   return (
-    <Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-2xl border bg-card" />}>
+    <Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-3xl bg-yuz" />}>
       <Liste sp={searchParams} />
     </Suspense>
   );

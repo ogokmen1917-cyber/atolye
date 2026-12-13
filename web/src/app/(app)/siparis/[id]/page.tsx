@@ -26,16 +26,16 @@ const OLAY: Record<string, string> = {
 };
 const DOSYA_TIP: Record<string, string> = { cizim: "Üretim Çizimi", onay_belgesi: "Müşteri Onay Belgesi", diger: "Diğer" };
 const kalemDurum = (z: Kalem): [string, string] =>
-  z.tur === "hizmet" ? ["Hizmet", "border bg-card text-muted-foreground"]
-    : z.teslim > 0 ? ["Teslim Edildi", "bg-done text-white"]
+  z.tur === "hizmet" ? ["Hizmet", "bg-tile text-muted-foreground"]
+    : z.teslim > 0 ? ["Teslim Edildi", "bg-done-soft text-done"]
     : z.sevk > 0 ? ["Sevk Edildi", "bg-done-soft text-done"]
-    : z.hazir > 0 && z.hazir >= (z.parca_toplam ?? 0) ? ["Hazır", "bg-warn-soft text-foreground"]
-    : z.uretimde > 0 || z.hazir > 0 ? ["Üretimde", "bg-ink text-white"]
-    : ["Bekliyor", "border bg-card text-muted-foreground"];
+    : z.hazir > 0 && z.hazir >= (z.parca_toplam ?? 0) ? ["Hazır", "bg-navy-soft text-[#1F2A44]"]
+    : z.uretimde > 0 || z.hazir > 0 ? ["Üretimde", "bg-done-soft text-done"]
+    : ["Bekliyor", "bg-tile text-muted-foreground"];
 
 function Kart({ baslik: b, yan, children, id, className }: { baslik: string; yan?: React.ReactNode; children: React.ReactNode; id?: string; className?: string }) {
   return (
-    <section id={id} className={cn("scroll-mt-24 rounded-2xl border bg-card", className)}>
+    <section id={id} className={cn("scroll-mt-24 rounded-3xl bg-yuz shadow-kabarik", className)}>
       <header className="flex min-h-14 flex-wrap items-center justify-between gap-2 px-5 py-2.5">
         <h2 className="text-base font-semibold">{b}</h2>
         <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">{yan}</div>
@@ -162,18 +162,18 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
 
   return (
     <>
-      <Link href="/satis" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ChevronLeft className="size-4" aria-hidden /> İş Listesi</Link>
+      <Link href="/satis" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ChevronLeft className="size-4" aria-hidden /> Açık Siparişler</Link>
       {yeni ? (
-        <p role="status" className="mt-3 rounded-xl border border-done/30 bg-done-soft px-4 py-3 text-sm text-done">
+        <p role="status" className="mt-3 rounded-2xl bg-done-soft px-4 py-3 text-sm text-done">
           <b className="font-semibold">{x.no}</b> taslak olarak kaydedildi.{uyari ? ` Not: ${uyari}.` : ""} Sıradaki adım üstteki turuncu düğmede.
         </p>
       ) : null}
 
-      <div className="mt-3 overflow-hidden rounded-2xl border bg-card">
+      <div className="mt-3 overflow-hidden rounded-3xl bg-yuz shadow-kabarik">
         <div className={cn("flex flex-wrap items-end justify-between gap-4 px-5 py-5 md:px-7", katRenk(x.kategori))}>
           <div className="min-w-0">
             <p className="text-sm text-foreground/70">{[x.kategori, TESLIM_AD[x.teslim ?? ""], baslik(x.musteri)].filter(Boolean).join(" · ")}</p>
-            <h1 className="mt-1 text-3xl leading-tight font-semibold tracking-tight md:text-4xl">{x.no}</h1>
+            <h1 className="sayi mt-1 t-sayfa">{x.no}</h1>
             <p className="mt-1 text-lg font-medium">{baslik(x.bayi)}{x.il ? <span className="font-normal text-foreground/70"> · {baslik(x.il)}</span> : null}</p>
           </div>
           <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:[&>button]:flex-1">{islemler}</div>
@@ -186,29 +186,29 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
             ["Termin", x.termin ? tarih(x.termin, true) : null],
           ].map(([ad, v]) => (
             <div key={ad} className="px-5 py-3.5">
-              <dt className="text-xs text-muted-foreground">{ad}</dt>
+              <dt className="t-yan">{ad}</dt>
               <dd className="mt-0.5 text-sm font-semibold">{v ?? <span className="font-normal text-muted-foreground">{ad === "Sorumlu" ? "atanmadı" : "girilmedi"}</span>}
-                {ad === "Termin" && x.termin ? <span className={cn("ml-2 inline-flex h-6 items-center rounded-full px-2.5 align-middle text-xs font-medium", HAP[a])}>{sure}</span> : null}
+                {ad === "Termin" && x.termin ? <span className={cn("ml-2 inline-flex h-7 items-center rounded-[14px] px-2.5 align-middle text-sm font-medium whitespace-nowrap", HAP[a])}>{sure}</span> : null}
               </dd>
             </div>
           ))}
           <div className="px-5 py-3.5 max-md:col-span-2">
-            <dt className="text-xs text-muted-foreground">Engel</dt>
+            <dt className="t-yan">Engel</dt>
             <dd className={cn("mt-0.5 text-sm font-semibold", a === "gecikti" ? "text-late" : !en && "text-done")}>{en ?? "Yok"}</dd>
           </div>
         </dl>
       </div>
 
-      <ol aria-label="Sipariş aşamaları" className="mt-4 grid grid-cols-3 gap-px overflow-hidden rounded-2xl border bg-border md:grid-cols-6">
+      <ol aria-label="Sipariş aşamaları" className="mt-4 grid grid-cols-3 gap-2 md:grid-cols-6">
         {adimlar.map(([ad, alt], i) => (
-          <li key={ad} aria-current={i === sira ? "step" : undefined} className={cn("bg-card px-4 py-3", i === sira && "bg-ink text-white")}>
+          <li key={ad} aria-current={i === sira ? "step" : undefined} className={cn("rounded-2xl bg-yuz px-4 py-3 shadow-gomuk", i === sira && "bg-navy text-white shadow-none")}>
             <span className="flex items-center gap-2 text-sm font-semibold">
-              <span className={cn("grid size-5 shrink-0 place-items-center rounded-full border text-[11px]", i < sira && "border-done bg-done text-white", i === sira && "border-primary bg-primary text-white")}>
+              <span className={cn("sayi grid size-5 shrink-0 place-items-center rounded-full border text-xs", i < sira && "border-done bg-done text-white", i === sira && "border-primary bg-primary text-white")}>
                 {i < sira ? <Check className="size-3" aria-hidden /> : i + 1}
               </span>
               {ad}
             </span>
-            <span className={cn("mt-1 block text-xs text-muted-foreground", i === sira && "text-white/70")}>{alt}</span>
+            <span className={cn("mt-1 block t-yan", i === sira && "text-white/70")}>{alt}</span>
           </li>
         ))}
       </ol>
@@ -226,15 +226,15 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
                 const [etiket, renk] = kalemDurum(z), top = z.parca_toplam ?? 0, biten = z.hazir + z.sevk + z.teslim;
                 return (
                   <li key={z.kalem_id} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 px-5 py-3 text-sm md:grid-cols-[88px_minmax(0,1fr)_96px_140px_120px]">
-                    <span className="font-medium text-primary max-md:order-1">{z.kod}</span>
-                    <span className="min-w-0 max-md:order-3 max-md:col-span-2 max-md:font-medium">{baslik(z.ad)}{z.su_an_bolum ? <span className="block text-xs text-muted-foreground">Şu an: {baslik(z.su_an_bolum)}</span> : null}</span>
+                    <span className="sayi font-medium text-primary max-md:order-1">{z.kod}</span>
+                    <span className="min-w-0 max-md:order-3 max-md:col-span-2 max-md:font-medium">{baslik(z.ad)}{z.su_an_bolum ? <span className="block t-yan">Şu an: {baslik(z.su_an_bolum)}</span> : null}</span>
                     <span className="text-muted-foreground max-md:order-4">{z.miktar} {baslik(z.birim)}</span>
                     <span className="max-md:order-5 max-md:justify-self-end">
                       {z.tur !== "hizmet" && top > 0 ? (
-                        <span className="flex items-center gap-2 text-xs text-muted-foreground"><span className="h-1.5 w-20 overflow-hidden rounded-full bg-border" role="img" aria-label={`${biten} / ${top} parça hazır`}><span className="block h-full bg-done" style={{ width: `${Math.min(100, (100 * biten) / top)}%` }} /></span>{biten}/{top}</span>
+                        <span className="flex items-center gap-2 t-yan"><span className="h-1.5 w-20 overflow-hidden rounded-full bg-border" role="img" aria-label={`${biten} / ${top} parça hazır`}><span className="block h-full bg-done" style={{ width: `${Math.min(100, (100 * biten) / top)}%` }} /></span>{biten}/{top}</span>
                       ) : null}
                     </span>
-                    <span className={cn("inline-flex h-6 items-center justify-self-end rounded-full px-2.5 text-xs font-medium max-md:order-2", renk)}>{etiket}</span>
+                    <span className={cn("inline-flex h-7 items-center justify-self-end rounded-[14px] px-2.5 text-sm font-medium whitespace-nowrap max-md:order-2", renk)}>{etiket}</span>
                   </li>
                 );
               })}
@@ -247,8 +247,8 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
               {belgeler.map((d) => (
                 <li key={d.id} className="flex items-center gap-3 px-5 py-2.5 text-sm">
                   <FileText className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                  <span className="min-w-0 flex-1"><span className="block truncate font-medium">{dosyaAdi(d.yol)}</span><span className="text-xs text-muted-foreground">{DOSYA_TIP[d.tip] ?? baslik(d.tip)}{d.surum ? ` · v${d.surum}` : ""}{d.at ? ` · ${tarih(d.at)}` : ""}</span></span>
-                  {imza.get(d.yol) ? <a href={imza.get(d.yol)} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center rounded-lg border px-3 text-sm font-medium hover:bg-accent">Aç</a> : <span className="text-xs text-muted-foreground">açılamıyor</span>}
+                  <span className="min-w-0 flex-1"><span className="block truncate font-medium">{dosyaAdi(d.yol)}</span><span className="t-yan">{DOSYA_TIP[d.tip] ?? baslik(d.tip)}{d.surum ? ` · v${d.surum}` : ""}{d.at ? ` · ${tarih(d.at)}` : ""}</span></span>
+                  {imza.get(d.yol) ? <a href={imza.get(d.yol)} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center rounded-[18px] bg-navy-soft px-3 text-[#1F2A44] text-sm font-medium hover:bg-accent">Aç</a> : <span className="t-yan">açılamıyor</span>}
                 </li>
               ))}
               {!belgeler.length ? <li className="px-5 py-8 text-center text-sm text-muted-foreground">Henüz dosya yok. Çizimi ya da müşteri onay belgesini buradan yükle.</li> : null}
@@ -260,7 +260,7 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
               <ul className="grid grid-cols-3 gap-2 border-t p-4 sm:grid-cols-4 md:grid-cols-6">
                 {fotolar.map((f) => (
                   <li key={f.yol}>
-                    <a href={imza.get(f.yol)} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-lg border bg-tile" title={`${f.grup} · ${dosyaAdi(f.yol)}`}>
+                    <a href={imza.get(f.yol)} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-xl bg-yuz shadow-gomuk" title={`${f.grup} · ${dosyaAdi(f.yol)}`}>
                       {/* eslint-disable-next-line @next/next/no-img-element -- imzalı, kısa ömürlü depo adresi */}
                       <img src={imza.get(f.yol + ".th.jpg") ?? imza.get(f.yol)} alt={`${f.grup} fotoğrafı: ${dosyaAdi(f.yol)}`} loading="lazy" className="aspect-square w-full object-cover" />
                     </a>
@@ -281,21 +281,21 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
                 const bek = f.durum === "bekliyor", onayli = f.durum === "onay";
                 const once = belgeler.find((d) => d.tip === "cizim" && d.surum === f.eski_surum), sonra = belgeler.find((d) => d.tip === "cizim" && d.surum === f.eski_surum + 1);
                 return (
-                  <li key={f.id} className={cn("rounded-xl border", bek && "border-warn")}>
+                  <li key={f.id} className={cn("overflow-hidden rounded-2xl bg-card", bek && "ring-2 ring-primary/40")}>
                     <div className="flex flex-wrap items-start justify-between gap-2 px-4 py-3">
-                      <p className="min-w-0 text-sm"><b className="font-semibold text-primary">{f.kalem?.urun?.kod}</b> <span className="font-medium">{baslik(f.kalem?.urun?.ad ?? "")}</span>
-                        <span className="block text-xs text-muted-foreground">{[kisi.get(f.acan_id ?? 0) ? `${kisi.get(f.acan_id ?? 0)} açtı` : null, tarih(f.acildi_at), f.karar_at ? `karar ${tarih(f.karar_at)}${kisi.get(f.karar_veren ?? 0) ? ` · ${kisi.get(f.karar_veren ?? 0)}` : ""}` : null].filter(Boolean).join(" · ")}</span></p>
-                      <span className={cn("inline-flex h-6 items-center rounded-full px-2.5 text-xs font-medium", bek ? "bg-warn text-foreground" : onayli ? "bg-done text-white" : "bg-late text-white")}>{bek ? "Karar Bekliyor" : onayli ? "Onaylandı" : "Reddedildi"}</span>
+                      <p className="min-w-0 text-sm"><b className="sayi font-semibold text-primary">{f.kalem?.urun?.kod}</b> <span className="font-medium">{baslik(f.kalem?.urun?.ad ?? "")}</span>
+                        <span className="block t-yan">{[kisi.get(f.acan_id ?? 0) ? `${kisi.get(f.acan_id ?? 0)} açtı` : null, tarih(f.acildi_at), f.karar_at ? `karar ${tarih(f.karar_at)}${kisi.get(f.karar_veren ?? 0) ? ` · ${kisi.get(f.karar_veren ?? 0)}` : ""}` : null].filter(Boolean).join(" · ")}</span></p>
+                      <span className={cn("inline-flex h-7 items-center rounded-[14px] px-2.5 text-sm font-medium whitespace-nowrap", bek ? "bg-[#FFE9E0] text-[#B93A0C]" : onayli ? "bg-done text-white" : "bg-late text-white")}>{bek ? "Karar Bekliyor" : onayli ? "Onaylandı" : "Reddedildi"}</span>
                     </div>
-                    <p className="px-4 pb-3 text-sm"><span className="block text-xs text-muted-foreground">Ne Değişti</span>{f.aciklama}</p>
+                    <p className="px-4 pb-3 text-sm"><span className="block t-yan">Ne Değişti</span>{f.aciklama}</p>
                     <div className="grid grid-cols-2 gap-2 px-4 pb-3">
                       {[["Önce", f.eski_surum, once], ["Sonra", f.eski_surum + 1, sonra] as const].map(([ad, v, d]) => (
                         d && imza.get((d as Dosya).yol) ? (
-                          <a key={ad as string} href={imza.get((d as Dosya).yol)} target="_blank" rel="noopener noreferrer" className="rounded-lg border bg-tile px-3 py-2.5 text-sm hover:bg-accent">
-                            <span className="block text-xs text-muted-foreground">{ad as string} · v{v as number}</span><span className="block truncate font-medium">{dosyaAdi((d as Dosya).yol)}</span>
+                          <a key={ad as string} href={imza.get((d as Dosya).yol)} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-yuz shadow-gomuk px-3 py-2.5 text-sm hover:bg-accent">
+                            <span className="block t-yan">{ad as string} · v{v as number}</span><span className="block truncate font-medium">{dosyaAdi((d as Dosya).yol)}</span>
                           </a>
                         ) : (
-                          <p key={ad as string} className="rounded-lg border border-dashed px-3 py-2.5 text-sm text-muted-foreground"><span className="block text-xs">{ad as string} · v{v as number}</span>{ad === "Önce" ? "çizim dosyası yok" : "yeni çizim yüklenmedi"}</p>
+                          <p key={ad as string} className="rounded-xl bg-yuz shadow-gomuk px-3 py-2.5 text-sm text-muted-foreground"><span className="block text-xs">{ad as string} · v{v as number}</span>{ad === "Önce" ? "çizim dosyası yok" : "yeni çizim yüklenmedi"}</p>
                         )
                       ))}
                     </div>
@@ -318,7 +318,7 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
               {olaylar.map((o, i) => (
                 <li key={i} className="flex gap-3 px-5 py-2.5 text-sm">
                   <span className="mt-1.5 size-2 shrink-0 rounded-full bg-primary" aria-hidden />
-                  <span><span className="block font-medium">{OLAY[o.tip] ?? baslik(o.tip.replace(/_/g, " "))}</span><span className="text-xs text-muted-foreground">{[kisi.get(o.kisi_id ?? 0), new Date(o.at).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" })].filter(Boolean).join(" · ")}</span></span>
+                  <span><span className="block font-medium">{OLAY[o.tip] ?? baslik(o.tip.replace(/_/g, " "))}</span><span className="t-yan">{[kisi.get(o.kisi_id ?? 0), new Date(o.at).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" })].filter(Boolean).join(" · ")}</span></span>
                 </li>
               ))}
               {!olaylar.length ? <li className="px-5 py-8 text-center text-sm text-muted-foreground">Bu sipariş için henüz hareket kaydı yok.</li> : null}
@@ -340,7 +340,7 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
           <Kart baslik="Fatura Firması">
             <dl>
               <Satir ad="Firma">{baslik(firma?.ad ?? null)}</Satir>
-              {vergiGorur ? (<><Satir ad="Vergi Dairesi">{firma?.vergi_dairesi}</Satir><Satir ad="Vergi No">{firma?.vergi_no}</Satir><Satir ad="Fatura Adresi">{firma?.fatura_adresi}</Satir></>) : <p className="border-t px-5 py-2.5 text-xs text-muted-foreground">Vergi bilgisi yalnız Satış ve Yönetici rolünde görünür.</p>}
+              {vergiGorur ? (<><Satir ad="Vergi Dairesi">{firma?.vergi_dairesi}</Satir><Satir ad="Vergi No">{firma?.vergi_no}</Satir><Satir ad="Fatura Adresi">{firma?.fatura_adresi}</Satir></>) : <p className="border-t px-5 py-2.5 t-yan">Vergi bilgisi yalnız Satış ve Yönetici rolünde görünür.</p>}
             </dl>
           </Kart>
 
@@ -371,7 +371,7 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
 
 export default function SiparisDetay({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Arama }) {
   return (
-    <Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-2xl border bg-card" />}>
+    <Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-3xl bg-yuz" />}>
       <Detay params={params} sp={searchParams} />
     </Suspense>
   );

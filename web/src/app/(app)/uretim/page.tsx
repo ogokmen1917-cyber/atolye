@@ -77,7 +77,7 @@ async function Liste({ sp }: { sp: Sorgu }) {
 
 export default function Uretim({ searchParams }: { searchParams: Sorgu }) {
   return (
-    <Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-2xl border bg-card" />}>
+    <Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-3xl bg-yuz" />}>
       <Liste sp={searchParams} />
     </Suspense>
   );

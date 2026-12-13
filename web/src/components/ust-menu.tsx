@@ -70,7 +70,8 @@ export function UstMenu({ ad }: { ad: string }) {
               className="h-10 w-56 rounded-[20px] bg-yuz pr-3 pl-9 text-sm shadow-gomuk outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-navy" />
           </form>
           <Link href="/ara" aria-label="Ara" className="grid size-10 place-items-center rounded-[20px] bg-yuz text-muted-foreground shadow-gomuk lg:hidden"><Search className="size-[18px]" aria-hidden /></Link>
-          <Link href="/yeni" className="flex h-10 items-center gap-2 rounded-[20px] bg-primary px-4 text-sm font-medium text-white shadow-[5px_5px_14px_rgb(255_85_26/0.35)] hover:bg-primary/90 max-sm:px-3">
+          {/* Ekranda tek turuncu düğme: Yeni Kayıt. Yeni kayıt sayfasının kendisinde gösterilmez. */}
+          <Link href="/yeni" aria-hidden={yol === "/yeni" ? true : undefined} tabIndex={yol === "/yeni" ? -1 : undefined} className={cn("flex h-10 items-center gap-2 rounded-[20px] bg-primary px-4 text-sm font-medium text-white shadow-[5px_5px_14px_rgb(255_85_26/0.35)] hover:bg-primary/90 max-sm:px-3", yol === "/yeni" && "invisible")}>
             <Plus className="size-4" aria-hidden /><span className="max-sm:sr-only">Yeni Kayıt</span>
           </Link>
           <form action={cikisYap} className="flex items-center gap-1">

@@ -119,7 +119,7 @@ export function HakedisForm({ hid, sid, no, acik, ilk, urunler, katalog }: { hid
         <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-card/95 backdrop-blur">
           <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-3 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:px-9">
             <p className="flex-1 text-sm text-muted-foreground">
-              <b className="text-lg font-semibold text-foreground tabular-nums">{paraYaz(toplam)}</b>
+              <b className="text-lg font-semibold text-foreground sayi">{paraYaz(toplam)}</b>
               <span className="max-sm:hidden"> · KDV hariç{fiyatsiz ? ` · ${fiyatsiz} kalemin fiyatı yok` : ""}{hatali ? ` · ${hatali} satırda hata` : ""}</span>
             </p>
             <Islem gorunum="ikincil" baslik="Bedelsiz Kapat" aciklama={`${no} tutar aranmadan kapanır ve tamamlananlara geçer.`}
@@ -134,7 +134,7 @@ export function HakedisForm({ hid, sid, no, acik, ilk, urunler, katalog }: { hid
           </div>
         </div>
       ) : (
-        <p className="mt-4 text-right text-sm text-muted-foreground">Toplam <b className="ml-2 text-lg font-semibold text-foreground tabular-nums">{paraYaz(toplam)}</b> · KDV hariç</p>
+        <p className="mt-4 text-right text-sm text-muted-foreground">Toplam <b className="ml-2 text-lg font-semibold text-foreground sayi">{paraYaz(toplam)}</b> · KDV hariç</p>
       )}
 
       <Dialog open={pencere} onOpenChange={setPencere}>
@@ -156,12 +156,12 @@ export function HakedisForm({ hid, sid, no, acik, ilk, urunler, katalog }: { hid
               <div role="group" aria-label="Ürün türü" className="flex flex-wrap gap-1.5">
                 {TUR.filter(([k]) => !k || listede.some((u) => u.tur === k)).map(([k, ad]) => (
                   <button key={k} type="button" aria-pressed={tur === k} onClick={() => setTur(k)}
-                    className={cn("h-8 rounded-full border bg-card px-3 text-xs font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50", tur === k && "border-ink bg-ink text-white")}>
+                    className={cn("h-9 rounded-[18px] bg-yuz px-3.5 text-sm font-medium text-muted-foreground shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy", tur === k && "bg-navy text-white")}>
                     {ad} <span className={cn("ml-1 text-muted-foreground", tur === k && "text-white/70")}>{k ? listede.filter((u) => u.tur === k).length : listede.length}</span>
                   </button>
                 ))}
               </div>
-              <p aria-live="polite" className="ml-auto text-xs text-muted-foreground">{bulunan.length} ürün</p>
+              <p aria-live="polite" className="ml-auto t-yan">{bulunan.length} ürün</p>
             </div>
           </DialogHeader>
           <ul aria-label="Fiyat listesindeki ürünler" className="min-h-0 flex-1 divide-y overflow-y-auto overscroll-contain">
@@ -169,17 +169,17 @@ export function HakedisForm({ hid, sid, no, acik, ilk, urunler, katalog }: { hid
               const isaretli = secim.includes(u.id);
               return (
                 <li key={u.id}>
-                  <label className={cn("flex min-h-12 cursor-pointer items-center gap-3 px-4 py-2 text-sm hover:bg-tile", isaretli && "bg-accent hover:bg-accent")}>
+                  <label className={cn("flex min-h-12 cursor-pointer items-center gap-3 px-4 py-2 text-sm hover:bg-yuz", isaretli && "bg-accent hover:bg-accent")}>
                     <input type="checkbox" className="size-4 shrink-0 accent-[var(--primary)]" checked={isaretli} onChange={() => setSecim(isaretli ? secim.filter((x) => x !== u.id) : [...secim, u.id])} />
-                    <span className="w-20 shrink-0 font-medium text-primary">{u.kod}</span>
+                    <span className="sayi w-20 shrink-0 font-medium text-primary">{u.kod}</span>
                     <span className="min-w-0 flex-1">{u.ad}</span>
-                    <span className="shrink-0 text-xs text-muted-foreground">{u.birim}</span>
+                    <span className="shrink-0 t-yan">{u.birim}</span>
                   </label>
                 </li>
               );
             })}
             {!bulunan.length ? <li className="px-4 py-10 text-center text-sm text-muted-foreground">Bu aramaya uyan ürün yok. Yazımı kontrol et ya da türü Tümü yap.</li> : null}
-            {bulunan.length > 300 ? <li className="px-4 py-3 text-center text-xs text-muted-foreground">İlk 300 ürün gösteriliyor. Aramayı daralt.</li> : null}
+            {bulunan.length > 300 ? <li className="px-4 py-3 text-center t-yan">İlk 300 ürün gösteriliyor. Aramayı daralt.</li> : null}
           </ul>
           <div className="flex items-center gap-3 border-t p-4">
             <p className="flex-1 text-sm text-muted-foreground"><b className="font-semibold text-foreground">{secim.length}</b> kalem seçildi</p>

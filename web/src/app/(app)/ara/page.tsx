@@ -35,8 +35,8 @@ async function Sonuc({ sp }: { sp: Sorgu }) {
 export default function Ara({ searchParams }: { searchParams: Sorgu }) {
   return (
     <>
-      <h1 className="mb-4 text-[32px] leading-tight font-semibold tracking-tight md:text-[40px]">Ara</h1>
-      <Suspense fallback={<div aria-busy="true" className="h-40 animate-pulse rounded-2xl border bg-card" />}>
+      <h1 className="mb-4 t-sayfa">Ara</h1>
+      <Suspense fallback={<div aria-busy="true" className="h-40 animate-pulse rounded-3xl bg-yuz" />}>
         <Sonuc sp={searchParams} />
       </Suspense>
     </>

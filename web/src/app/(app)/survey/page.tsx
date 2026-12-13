@@ -12,7 +12,7 @@ export const metadata = { title: "Survey · AtOlye 2.0" };
 type Arama = Promise<{ d?: string }>;
 type Satir = Is & { survey_tarih: string | null };
 const SEKME = ["bekliyor", "planlandi", "yapildi", "atlandi"];
-const HAP: Record<string, string> = { bekliyor: "bg-warn text-foreground", planlandi: "bg-ink text-white", yapildi: "bg-done text-white", atlandi: "border bg-card text-muted-foreground" };
+const HAP: Record<string, string> = { bekliyor: "bg-[#FFE9E0] text-[#B93A0C]", planlandi: "bg-navy-soft text-[#1F2A44]", yapildi: "bg-done-soft text-done", atlandi: "bg-tile text-muted-foreground" };
 
 async function Liste({ sp }: { sp: Arama }) {
   const secili = SEKME.includes((await sp).d ?? "") ? (await sp).d! : "bekliyor";
@@ -33,24 +33,24 @@ async function Liste({ sp }: { sp: Arama }) {
       <nav aria-label="Survey durumuna göre süz" className="mb-4 flex gap-2 overflow-x-auto [scrollbar-width:none]">
         {SEKME.map((k) => (
           <Link key={k} href={k === "bekliyor" ? "/survey" : `/survey?d=${k}`} aria-current={secili === k ? "true" : undefined}
-            className={cn("flex h-[68px] min-w-[120px] flex-1 shrink-0 flex-col justify-center rounded-xl border bg-card px-5 hover:bg-accent", secili === k && "border-ink bg-ink text-white hover:bg-ink")}>
-            <span className={cn("text-xs text-muted-foreground", secili === k && "text-white/70")}>{SURVEY_AD[k]}</span>
-            <b className="text-2xl leading-tight font-semibold">{isler.filter((x) => durum(x) === k).length}</b>
+            className={cn("flex h-[68px] min-w-[120px] flex-1 shrink-0 flex-col justify-center rounded-2xl bg-yuz shadow-kabarik-kucuk px-5 hover:bg-accent", secili === k && "bg-navy text-white hover:bg-navy")}>
+            <span className={cn("t-yan", secili === k && "text-white/70")}>{SURVEY_AD[k]}</span>
+            <b className="sayi text-[40px] leading-none font-normal tracking-[-0.05em]">{isler.filter((x) => durum(x) === k).length}</b>
           </Link>
         ))}
       </nav>
       <ul className="grid gap-2.5">
         {L.map((x) => (
-          <li key={x.siparis_id} className="grid grid-cols-1 overflow-hidden rounded-2xl border bg-card md:grid-cols-[200px_minmax(0,1fr)_auto]">
+          <li key={x.siparis_id} className="grid grid-cols-1 overflow-hidden rounded-3xl bg-yuz shadow-kabarik md:grid-cols-[200px_minmax(0,1fr)_auto]">
             <div className={cn("flex flex-col justify-center gap-1 px-4 py-3", katRenk(x.kategori))}>
               <span className="text-xs text-foreground/70">{x.kategori}</span>
-              <Link href={`/siparis/${x.siparis_id}`} className="text-lg leading-tight font-semibold hover:underline">{x.no}</Link>
+              <Link href={`/siparis/${x.siparis_id}`} className="sayi text-lg leading-tight font-semibold hover:underline">{x.no}</Link>
             </div>
             <div className="min-w-0 px-4 py-3">
               <p className="truncate text-base font-semibold">{baslik(x.bayi)}</p>
-              <p className="truncate text-xs text-muted-foreground">{[baslik(x.il), TESLIM_AD[x.teslim ?? ""]].filter(Boolean).join(" · ")}</p>
+              <p className="truncate t-yan">{[baslik(x.il), TESLIM_AD[x.teslim ?? ""]].filter(Boolean).join(" · ")}</p>
               <p className="mt-1.5 flex flex-wrap items-center gap-2 text-sm">
-                <span className={cn("inline-flex h-6 items-center rounded-full px-2.5 text-xs font-medium", HAP[secili])}>{SURVEY_AD[secili]}</span>
+                <span className={cn("inline-flex h-7 items-center rounded-[14px] px-2.5 text-sm font-medium whitespace-nowrap", HAP[secili])}>{SURVEY_AD[secili]}</span>
                 <span className="text-muted-foreground">{x.survey_tarih ? tarih(x.survey_tarih, true) : "tarih verilmedi"}</span>
               </p>
             </div>
@@ -67,11 +67,11 @@ async function Liste({ sp }: { sp: Arama }) {
                   <Islem baslik="Survey Tarihini Değiştir" alanlar={planAlan} islem={surveyPlanla.bind(null, x.siparis_id)}>Tarih</Islem>
                 </>
               ) : null}
-              <Link href={`/siparis/${x.siparis_id}`} className="inline-flex h-10 items-center rounded-lg bg-ink px-4 text-sm font-medium text-white hover:bg-ink/85">Aç</Link>
+              <Link href={`/siparis/${x.siparis_id}`} className="inline-flex h-10 items-center rounded-lg bg-navy px-4 text-sm font-medium text-white hover:bg-navy/85">Aç</Link>
             </div>
           </li>
         ))}
-        {!L.length ? <li className="rounded-2xl border bg-card px-5 py-12 text-center text-sm text-muted-foreground">Bu durumda survey işi yok.</li> : null}
+        {!L.length ? <li className="rounded-3xl bg-yuz shadow-kabarik px-5 py-12 text-center text-sm text-muted-foreground">Bu durumda survey işi yok.</li> : null}
       </ul>
     </>
   );
@@ -81,10 +81,10 @@ export default function Survey({ searchParams }: { searchParams: Arama }) {
   return (
     <>
       <div className="mb-5">
-        <h1 className="text-5xl font-semibold tracking-tight">Survey</h1>
+        <h1 className="t-sayfa">Survey</h1>
         <p className="mt-1 text-sm text-muted-foreground">Keşif bekleyen işler. Çoğunlukla montajlı işlerde yapılır, gerekmiyorsa atlanır</p>
       </div>
-      <Suspense fallback={<div aria-busy="true" className="h-[60dvh] animate-pulse rounded-2xl border bg-card" />}>
+      <Suspense fallback={<div aria-busy="true" className="h-[60dvh] animate-pulse rounded-3xl bg-yuz" />}>
         <Liste sp={searchParams} />
       </Suspense>
     </>

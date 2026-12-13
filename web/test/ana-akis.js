@@ -26,6 +26,13 @@ assert.equal(await p.getByRole('menu').count(),0,'menü kapanmalı');assert.ok(a
 // yönetici görünümü hâlâ ulaşılır
 await p.goto('http://localhost:3111/ana',{waitUntil:'networkidle'});await p.getByRole('link',{name:'Yönetici'}).click();await p.waitForURL('**gorunum=yonetici');
 console.log('masaüstü hata',p.hatalar);
-for(const yol of ['/ana','/satis','/hakedis','/fiyat','/uretim']){const t=await ac(390,844);await t.goto('http://localhost:3111'+yol,{waitUntil:'networkidle'});
+// Satış ekranlarının hepsi aynı yazı setini kullanır: 12, 14, 16, 18, 28 ve büyük rakamlar için 40, 56.
+const SET=[12,14,16,18,20,28,40,56]; // 20 yalnız logo
+for(const yol of ['/ana','/satis','/siparis/3','/survey','/hakedis','/hakedis/6','/musteri','/yeni','/ara?q=petrol','/fiyat']){await p.goto('http://localhost:3111'+yol,{waitUntil:'networkidle'});
+ const boy=await p.evaluate(()=>[...new Set([...document.querySelectorAll('header *, main *')].filter(e=>[...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim())).map(e=>parseFloat(getComputedStyle(e).fontSize)))]);
+ const dis=boy.filter(b=>!SET.includes(b));assert.deepEqual(dis,[],yol+' set dışı yazı boyu: '+dis);
+ const aile=await p.evaluate(()=>[...new Set([...document.querySelectorAll('header *, main *')].filter(e=>[...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim())).map(e=>getComputedStyle(e).fontFamily.split(',')[0].replace(/"/g,'')))]);
+ assert.deepEqual(aile.filter(a=>!['Outfit Variable','Geist Mono Variable'].includes(a)),[],yol+' set dışı font');}
+for(const yol of ['/ana','/satis','/siparis/3','/survey','/hakedis','/musteri','/yeni','/fiyat','/uretim']){const t=await ac(390,844);await t.goto('http://localhost:3111'+yol,{waitUntil:'networkidle'});
  assert.equal(await t.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,yol+' telefonda taşmamalı');assert.deepEqual(t.hatalar,[]);await t.context().close()}
 console.log('GEÇTİ: ana ekran ve üst bar');await b.close()})().catch(e=>{console.error('KALDI',e.message.slice(0,500));process.exit(1)})

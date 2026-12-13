@@ -21,7 +21,7 @@ function Iskelet() {
       <div className="px-3 pt-3 pb-2 lg:px-9 lg:pt-5"><div className="mx-auto h-14 max-w-[1368px] animate-pulse rounded-[28px] bg-yuz md:h-[84px]" /></div>
       <div className="mx-auto w-full max-w-[1440px] px-4 py-7 lg:px-9" aria-busy="true">
         <div className="h-9 w-40 animate-pulse rounded-lg bg-border" />
-        <div className="mt-6 h-64 animate-pulse rounded-2xl border bg-card" />
+        <div className="mt-6 h-64 animate-pulse rounded-3xl bg-yuz" />
       </div>
     </>
   );

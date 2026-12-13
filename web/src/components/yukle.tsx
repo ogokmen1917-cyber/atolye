@@ -67,13 +67,13 @@ export function Yukle({ sid, tip, children, className, kabul }: { sid: number; t
     <span className="inline-flex flex-wrap items-center gap-2">
       {!tip ? (
         <select aria-label="Dosya türü" value={tur} onChange={(e) => setTur(e.target.value)} disabled={!!durum}
-          className="h-10 rounded-lg border border-input bg-card px-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/40">
+          className="h-10 rounded-xl bg-yuz px-3 text-sm shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy">
           {TURLER.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
       ) : null}
       <input ref={giris} type="file" multiple hidden accept={kabul} onChange={(e) => yukle(e.target.files)} />
       <button type="button" disabled={!!durum} onClick={() => giris.current?.click()} aria-live="polite"
-        className={cn("inline-flex h-10 items-center gap-2 rounded-lg border bg-card px-4 text-sm font-medium hover:bg-accent disabled:opacity-60 [&_svg]:size-4", className)}>
+        className={cn("inline-flex h-10 items-center gap-2 rounded-[20px] bg-navy-soft px-4 text-sm font-medium text-[#1F2A44] shadow-kabarik-kucuk hover:bg-navy-soft/80 disabled:opacity-60 [&_svg]:size-4", className)}>
         {durum || children}
       </button>
     </span>

@@ -91,7 +91,7 @@ export function durum(x: Is): { ton: "mavi" | "yesil" | "sari" | "lila" | "turun
     default: return { ton: "gri", ad: ASAMA_AD[x.asama] ?? x.asama };
   }
 }
-export const HAP = { gecikti: "bg-late text-white", yakin: "bg-warn text-foreground", normal: "border bg-card text-muted-foreground", kapanis: "bg-done text-white" };
+export const HAP = { gecikti: "bg-late-soft text-late", yakin: "bg-[#FFE9E0] text-[#B93A0C]", normal: "bg-tile text-muted-foreground", kapanis: "bg-done-soft text-done" };
 export const dosyaAdi = (yol: string) => yol.split("/").pop()!.replace(/^\d+-(?:[a-z0-9]{4}-)?/, "");
 export const resimMi = (yol: string) => /\.(jpe?g|png|gif|webp)$/i.test(yol);
 

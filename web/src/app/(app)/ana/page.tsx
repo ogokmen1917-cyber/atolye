@@ -24,9 +24,9 @@ function Konu({ ikon, ton, baslik: b, alt, kim, etiket, href }: { ikon: LucideIc
       <Yuvarlak ikon={ikon} ton={ton} />
       <div className="min-w-0">
         <Link href={href} className="block font-medium after:absolute after:inset-0">{b}</Link>
-        <span className="block text-[12.5px] text-muted-foreground">{alt}</span>
+        <span className="block t-yan">{alt}</span>
       </div>
-      <span className="text-[12.5px] text-muted-foreground max-md:hidden">{kim}</span>
+      <span className="t-yan max-md:hidden">{kim}</span>
       <span className="max-md:hidden"><Etiket ton={etiket.ton}>{etiket.ad}</Etiket></span>
       <ChevronRight aria-hidden className="size-5 text-muted-foreground" />
     </li>
@@ -85,8 +85,8 @@ async function YoneticiGorunumu({ ad, sb }: { ad: string; sb: Sb }) {
         </div>
         <aside className="grid min-w-0 grid-cols-1 gap-3.5">
           <Kutu baslik="Kategoriye Göre Aktif İş">
-            <ul className="divide-y text-[13.5px]">{kategori.map(([k, n]) => (
-              <li key={k}><Link href={`/satis?kat=${encodeURIComponent(k)}&grup=yok`} className="flex justify-between py-2 hover:underline"><span className="text-muted-foreground">{k}</span><b className="font-semibold tabular-nums">{n}</b></Link></li>
+            <ul className="divide-y text-sm">{kategori.map(([k, n]) => (
+              <li key={k}><Link href={`/satis?kat=${encodeURIComponent(k)}&grup=yok`} className="flex justify-between py-2 hover:underline"><span className="text-muted-foreground">{k}</span><b className="font-semibold sayi">{n}</b></Link></li>
             ))}</ul>
           </Kutu>
         </aside>
@@ -104,7 +104,7 @@ async function Icerik({ sp }: { sp: Arama }) {
 
 export default function AnaSayfa({ searchParams }: { searchParams: Arama }) {
   return (
-    <Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-2xl border bg-card" />}>
+    <Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-3xl bg-yuz" />}>
       <Icerik sp={searchParams} />
     </Suspense>
   );

@@ -111,7 +111,7 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler, onerilenN
         </Link>
         <div className="mt-2 mb-6 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-3xl font-semibold tracking-tight">Yeni Kayıt</h1>
+            <h1 className="t-sayfa">Yeni Kayıt</h1>
             <p className="mt-1 text-sm text-muted-foreground">Sipariş no elle girilir, kayıt taslak olarak açılır</p>
           </div>
           <Button type="button" variant="outline" className="h-10 bg-card px-4" disabled title="Yakında">
@@ -120,7 +120,7 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler, onerilenN
         </div>
 
         {durum.hata ? <p role="alert" className="mb-4 rounded-xl border border-late/30 bg-late-soft px-4 py-3 text-sm text-late">{durum.hata}</p> : null}
-        <div className="rounded-2xl border bg-card">
+        <div className="rounded-3xl bg-yuz shadow-kabarik">
           <Bolum baslik="Sipariş" aciklama="Taslak için zorunlu alanlar: sipariş no, marka ve istasyon.">
             <div className="grid gap-5 sm:grid-cols-2">
               <Alan id="no" name="no" etiket="Sipariş No" value={no} onChange={(e) => setNo(e.target.value)} hata={hata.no} className="[&_input]:font-semibold [&_input]:text-primary" />
@@ -152,7 +152,7 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler, onerilenN
                 <div className="flex flex-wrap gap-2">
                   {markalar.map((m) => (
                     <button key={m.id} type="button" aria-pressed={marka === m.id} onClick={() => { setMarka(m.id); setIst(null); }}
-                      className={cn("h-10 rounded-lg border bg-card px-4 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50", marka === m.id && "border-ink bg-ink text-white")}>
+                      className={cn("h-10 rounded-[20px] bg-yuz px-4 text-sm font-medium text-muted-foreground shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy", marka === m.id && "bg-navy text-white")}>
                       {m.ad}
                     </button>
                   ))}
@@ -181,7 +181,7 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler, onerilenN
             <div role="radiogroup" aria-label="Teslim şekli" className="grid gap-3 sm:grid-cols-3">
               {TESLIM.map((t) => (
                 <button key={t.k} type="button" role="radio" aria-checked={teslim === t.k} onClick={() => setTeslim(t.k)}
-                  className={cn("rounded-xl border bg-card p-4 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50", teslim === t.k && "border-done bg-done-soft ring-1 ring-done")}>
+                  className={cn("rounded-2xl bg-yuz shadow-kabarik-kucuk p-4 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50", teslim === t.k && "border-done bg-done-soft ring-1 ring-done")}>
                   <span className="flex items-center gap-2 text-sm font-semibold">
                     <span className={cn("grid size-4 place-items-center rounded-full border border-input", teslim === t.k && "border-done")}>
                       {teslim === t.k ? <span className="size-2 rounded-full bg-done" /> : null}
@@ -208,10 +208,10 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler, onerilenN
               </Button>
             </div>
             <h3 className="mt-6 text-sm font-semibold">Siparişe Eklenenler</h3>
-            <ul className="mt-2 divide-y rounded-xl border">
+            <ul className="mt-2 divide-y divide-background overflow-hidden rounded-2xl bg-card">
               {secili.map((u) => (
                 <li key={u.id} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 px-4 py-3 text-sm md:grid-cols-[90px_1fr_60px_110px_auto]">
-                  <span className="font-medium text-primary">{u.kod}</span>
+                  <span className="sayi font-medium text-primary">{u.kod}</span>
                   <span className="col-span-2 min-w-0 md:col-span-1 md:truncate max-md:order-3 max-md:font-medium">{u.ad}</span>
                   <span className="text-muted-foreground max-md:order-4">{u.birim}</span>
                   <Input type="number" min={0} aria-label={u.ad + " adedi"} value={kalem[u.id]} onChange={(e) => setKalem({ ...kalem, [u.id]: +e.target.value })} className="h-10 w-24 justify-self-end bg-card text-right text-base max-md:order-5 md:text-sm" />
@@ -227,7 +227,7 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler, onerilenN
         <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-card/95 backdrop-blur">
           <div className="mx-auto flex max-w-[1440px] items-center gap-3 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:px-9">
             <p className="flex-1 text-sm text-muted-foreground"><b className="font-semibold text-foreground">{secili.length} Kalem</b><span className="max-sm:hidden"> · Taslak, onaylanana kadar üretime düşmez</span></p>
-            <Link href="/satis" className="inline-flex h-11 items-center rounded-lg border bg-card px-4 text-sm font-medium hover:bg-muted">Vazgeç</Link>
+            <Link href="/satis" className="inline-flex h-10 items-center rounded-[20px] bg-navy-soft px-4 text-sm font-medium text-[#1F2A44] shadow-kabarik-kucuk hover:bg-navy-soft/80">Vazgeç</Link>
             <Button type="submit" disabled={bekliyor} className="h-11 px-5">{bekliyor ? "Kaydediliyor…" : "Taslağı Kaydet"}</Button>
           </div>
         </div>
@@ -246,12 +246,12 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler, onerilenN
               <div role="group" aria-label="Ürün türü" className="flex flex-wrap gap-1.5">
                 {TUR.filter(([k]) => !k || listede.some((u) => u.tur === k)).map(([k, ad]) => (
                   <button key={k} type="button" aria-pressed={tur === k} onClick={() => setTur(k)}
-                    className={cn("h-8 rounded-full border bg-card px-3 text-xs font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50", tur === k && "border-ink bg-ink text-white")}>
+                    className={cn("h-9 rounded-[18px] bg-yuz px-3.5 text-sm font-medium text-muted-foreground shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy", tur === k && "bg-navy text-white")}>
                     {ad} <span className={cn("ml-1 text-muted-foreground", tur === k && "text-white/70")}>{k ? listede.filter((u) => u.tur === k).length : listede.length}</span>
                   </button>
                 ))}
               </div>
-              <p aria-live="polite" className="ml-auto text-xs text-muted-foreground">{bulunan.length} ürün{q || tur ? " bulundu" : ""}</p>
+              <p aria-live="polite" className="ml-auto t-yan">{bulunan.length} ürün{q || tur ? " bulundu" : ""}</p>
             </div>
           </DialogHeader>
           <ul aria-label="Fiyat listesindeki ürünler" className="min-h-0 flex-1 divide-y overflow-y-auto overscroll-contain">
@@ -259,12 +259,12 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler, onerilenN
               const ekli = u.id in kalem, isaretli = secim.includes(u.id);
               return (
                 <li key={u.id}>
-                  <label className={cn("flex min-h-12 cursor-pointer items-center gap-3 px-4 py-2 text-sm hover:bg-tile", isaretli && "bg-accent hover:bg-accent", ekli && "cursor-default opacity-60 hover:bg-transparent")}>
+                  <label className={cn("flex min-h-12 cursor-pointer items-center gap-3 px-4 py-2 text-sm hover:bg-yuz", isaretli && "bg-accent hover:bg-accent", ekli && "cursor-default opacity-60 hover:bg-transparent")}>
                     <input type="checkbox" className="size-4 shrink-0 accent-[var(--primary)]" disabled={ekli} checked={ekli || isaretli}
                       onChange={() => setSecim(isaretli ? secim.filter((x) => x !== u.id) : [...secim, u.id])} />
-                    <span className="w-20 shrink-0 font-medium text-primary">{u.kod}</span>
+                    <span className="sayi w-20 shrink-0 font-medium text-primary">{u.kod}</span>
                     <span className="min-w-0 flex-1">{u.ad}</span>
-                    <span className="shrink-0 text-xs text-muted-foreground">{ekli ? "Siparişte" : u.birim}</span>
+                    <span className="shrink-0 t-yan">{ekli ? "Siparişte" : u.birim}</span>
                   </label>
                 </li>
               );

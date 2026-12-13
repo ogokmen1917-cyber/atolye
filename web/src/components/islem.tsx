@@ -22,15 +22,15 @@ export type Alan = {
 };
 
 const GORUNUM = {
-  birincil: "bg-primary text-primary-foreground hover:bg-primary/85",
-  koyu: "bg-ink text-white hover:bg-ink/85",
+  birincil: "bg-navy text-white shadow-[5px_5px_14px_rgb(43_58_99/0.35)] hover:bg-navy/85",
+  koyu: "bg-navy text-white shadow-[5px_5px_14px_rgb(43_58_99/0.35)] hover:bg-navy/85",
   yesil: "bg-done text-white hover:bg-done/85",
-  ikincil: "border bg-card hover:bg-accent",
-  ikon: "size-[38px] rounded-full bg-[#FFE3D6] px-0 text-[#C2410C] hover:bg-[#FFD3BF] [&_svg]:size-[19px]",
+  ikincil: "bg-navy-soft text-[#1F2A44] shadow-kabarik-kucuk hover:bg-navy-soft/80",
+  ikon: "size-9 rounded-xl bg-[#FFE9E0] px-0 text-[#B93A0C] hover:bg-[#FFD9C9] [&_svg]:size-[18px]",
   hayalet: "text-done hover:bg-done-soft",
-  tehlike: "border border-late/40 bg-card text-late hover:bg-late-soft",
+  tehlike: "bg-late-soft text-late shadow-kabarik-kucuk hover:bg-late-soft/80",
 };
-const KUTU = "w-full rounded-lg border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40 md:text-sm";
+const KUTU = "w-full rounded-xl bg-yuz px-3 text-base shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy md:text-sm";
 
 function Olcu({ k }: { k: string }) {
   const [r, setR] = useState([{ alan: "", g: "", y: "" }]);
@@ -80,7 +80,7 @@ function UrunAra({ k, katalog }: { k: string; katalog?: string | null }) {
               <li key={u.id}><button type="button" className="flex w-full gap-3 px-3 py-2 text-left text-sm hover:bg-accent" onClick={() => setSec(u)}><b className="w-20 shrink-0 font-medium text-primary">{u.kod}</b><span className="min-w-0 flex-1">{u.ad}</span></button></li>
             ))}
           </ul>
-          {q.trim().length >= 2 && !L.length ? <p className="text-xs text-muted-foreground">Uyan ürün yok.</p> : null}
+          {q.trim().length >= 2 && !L.length ? <p className="t-yan">Uyan ürün yok.</p> : null}
         </>
       )}
     </div>
@@ -116,7 +116,7 @@ export function Islem({ children, baslik, aciklama, alanlar = [], onay = "Kaydet
   return (
     <>
       <button type="button" onClick={() => { setNo(crypto.randomUUID()); setHata(""); setAcik(true); }}
-        className={cn("inline-flex shrink-0 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&_svg]:size-4", buyuk ? "h-12 px-5" : "h-10", GORUNUM[gorunum], className)}>
+        className={cn("inline-flex shrink-0 items-center justify-center gap-2 rounded-[20px] px-4 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-navy [&_svg]:size-4", buyuk ? "h-12 px-5" : "h-10", GORUNUM[gorunum], className)}>
         {children}
       </button>
       <Dialog open={acik} onOpenChange={setAcik}>
@@ -126,7 +126,7 @@ export function Islem({ children, baslik, aciklama, alanlar = [], onay = "Kaydet
               <DialogTitle>{baslik}</DialogTitle>
               {aciklama ? <DialogDescription>{aciklama}</DialogDescription> : null}
             </DialogHeader>
-            {hata ? <p role="alert" className="rounded-lg bg-late-soft px-3 py-2 text-sm text-late">{hata}</p> : null}
+            {hata ? <p role="alert" className="rounded-xl bg-late-soft px-3 py-2 text-sm text-late">{hata}</p> : null}
             {alanlar.map((a) => (
               <div key={a.k} className="grid gap-2">
                 <Label htmlFor={"i-" + a.k}>{a.etiket}{a.zorunlu ? "" : a.tip === "olcu" || a.tip === "urun" ? "" : " (İsteğe Bağlı)"}</Label>
@@ -146,8 +146,8 @@ export function Islem({ children, baslik, aciklama, alanlar = [], onay = "Kaydet
               </div>
             ))}
             <DialogFooter>
-              <Button type="button" variant="outline" className="h-11 px-4" onClick={() => setAcik(false)}>Vazgeç</Button>
-              <Button type="submit" disabled={bekliyor} className="h-11 px-5">{bekliyor ? "Kaydediliyor…" : onay}</Button>
+              <Button type="button" variant="outline" className="h-10 px-4" onClick={() => setAcik(false)}>Vazgeç</Button>
+              <Button type="submit" disabled={bekliyor} className="h-10 px-5">{bekliyor ? "Kaydediliyor…" : onay}</Button>
             </DialogFooter>
           </form>
         </DialogContent>

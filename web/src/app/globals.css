@@ -153,8 +153,6 @@
   }
   body {
     @apply bg-background text-foreground;
-    background-image: radial-gradient(#D9D5CA 1px, transparent 1px);
-    background-size: 22px 22px;
   }
   html {
     @apply font-sans;

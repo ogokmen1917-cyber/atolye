@@ -40,7 +40,7 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
       </Link>
       <div className="mt-2 mb-5 flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-3xl font-semibold tracking-tight"><Link href={`/siparis/${sid}`} className="text-primary hover:underline">{x.no}</Link> · {kisaAd(x.bayi)}</h1>
+          <h1 className="t-sayfa"><Link href={`/siparis/${sid}`} className="sayi text-primary hover:underline">{x.no}</Link> · {kisaAd(x.bayi)}</h1>
           <p className="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             {[x.kategori, baslik(x.il), TESLIM_AD[x.teslim ?? ""]].filter(Boolean).join(" · ")}
             <Etiket ton={h.durum === "odendi" ? "yesil" : h.durum === "gonderildi" ? "mavi" : "turuncu"}>{h.bedelsiz ? BEDELSIZ[h.bedelsiz] : HAKEDIS_AD[h.durum]}</Etiket>
@@ -56,7 +56,7 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
 
 export default function HakedisKalemleri({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-2xl border bg-card" />}>
+    <Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-3xl bg-yuz" />}>
       <Icerik params={params} />
     </Suspense>
   );
