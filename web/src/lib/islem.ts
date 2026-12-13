@@ -22,6 +22,12 @@ const HATA: Record<string, string> = {
   "Gönderilmiş hakediş değiştirilemez": "Bu hakediş gönderilmiş, artık değiştirilemez.",
   "Sipariş kalemi silinmez; hakedişten çıkarın": "Sipariş kalemi silinmez; hakedişten çıkar.",
   "Açıklama yazılmalı": "Açıklama yazman gerekli.",
+  "Bu müşteri ve katalog için açık bir taslak var; önce onu bitirin ya da silin": "Bu müşteri ve katalogda açık bir taslak var. Önce onu bitir ya da sil.",
+  "Başlangıç tarihi yürürlükteki listenin başlangıcından sonra olmalı": "Başlangıç tarihi, yürürlükteki listenin başlangıcından sonra olmalı.",
+  "Boş liste yürürlüğe alınamaz": "Listede fiyat yok. Önce fiyat gir ve kaydet.",
+  "Yürürlüğe girmiş listenin fiyatı değiştirilemez; yeni liste açın": "Yürürlükteki listenin fiyatı değişmez. Zam Listesi Aç ile yeni liste aç.",
+  "Fiyat en çok 2 ondalık basamak olabilir": "Fiyat en çok 2 ondalık basamak olabilir.",
+  "Ürün bu listenin kataloğunda değil": "Ürün bu listenin kataloğunda değil.",
 };
 const cevir = (e: { message?: string } | null) => HATA[e?.message ?? ""] ?? (e?.message ? `İşlem yapılamadı: ${e.message}` : "İşlem yapılamadı.");
 const uuid = (v: string | undefined) => (/^[0-9a-f-]{36}$/i.test(v ?? "") ? v! : crypto.randomUUID());
@@ -202,4 +208,26 @@ export async function dosyaKaydet(sid: number, tip: string, yollar: string[]): P
   }
   revalidatePath("/", "layout");
   return { mesaj: `${yollar.length} dosya yüklendi` };
+}
+
+export type FiyatSatir = { urun_id: number; birim_fiyat: number | null };
+/** Taslak fiyat listesi açar. `kaynak` verilirse o listenin fiyatları kopyalanır (zam listesi). */
+export async function fiyatListeAc(kaynak: { id: number; musteri: number; katalog: string } | null, f: Form): Promise<Sonuc> {
+  const musteri = kaynak?.musteri ?? +f.musteri, katalog = kaynak?.katalog ?? bos(f.katalog);
+  if (!musteri || !katalog) return { hata: "Müşteri ve kataloğu seç." };
+  if (!bos(f.ad)) return { hata: "Liste adını yaz." };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(f.bas ?? "")) return { hata: "Başlangıç tarihini seç." };
+  return rpc("fiyat_liste_ac", { p_musteri: musteri, p_katalog: katalog, p_ad: f.ad.trim(), p_bas: f.bas, p_kaynak: kaynak?.id ?? null }, f, kaynak ? "Zam listesi açıldı, fiyatlar kopyalandı" : "Taslak liste açıldı");
+}
+/** Taslak listeye fiyat yazar. birim_fiyat boşsa ürün listeden çıkar. */
+export async function fiyatKaydet(lid: number, satirlar: FiyatSatir[], islem: string): Promise<Sonuc> {
+  if (!satirlar.length) return { hata: "Değişiklik yok." };
+  if (satirlar.some((x) => x.birim_fiyat != null && (!Number.isFinite(x.birim_fiyat) || x.birim_fiyat < 0))) return { hata: "Fiyat sıfır ya da daha büyük bir sayı olmalı." };
+  return rpc("fiyat_satir_kaydet", { p_liste: lid, p_satirlar: satirlar }, { islem }, `${satirlar.length} fiyat kaydedildi`);
+}
+export async function fiyatYururluk(lid: number, f: Form): Promise<Sonuc> {
+  return rpc("fiyat_liste_yururluge_al", { p_liste: lid }, f, "Liste yürürlüğe girdi. Yeni hakedişler bu fiyatları kullanır");
+}
+export async function fiyatSil(lid: number, f: Form): Promise<Sonuc> {
+  return rpc("fiyat_liste_sil", { p_liste: lid }, f, "Taslak silindi");
 }

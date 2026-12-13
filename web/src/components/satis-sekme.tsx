@@ -8,6 +8,7 @@ const SEKME = [
   { href: "/survey", ad: "Survey" },
   { href: "/hakedis", ad: "Hakediş" },
   { href: "/musteri", ad: "Müşteri ve İstasyonlar" },
+  { href: "/fiyat", ad: "Fiyat Listeleri" },
 ];
 
 /** Satış modülünün alt menüsü. */
