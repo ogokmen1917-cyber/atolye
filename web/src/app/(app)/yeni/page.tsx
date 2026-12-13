@@ -18,7 +18,8 @@ async function Form() {
     hepsi<{ id: number; kod: string; ad: string; katalog: string | null; birim: string | null; tur: string | null }>((s) => s.from("urun").select("id,kod,ad,katalog,birim,tur").eq("aktif", true).order("id"), sb),
     hepsi<{ no: string | null }>((s) => s.from("siparis").select("no").order("id"), sb),
   ]);
-  const mx = Math.max(0, ...son.map((x) => parseInt(String(x.no ?? "").replace(/\D/g, "")) || 0));
+  // Yalnız "SIP-15582" biçimindeki numaralar sayılır; birleşik numarada ("SIP-15426/SIP-15582") her parça ayrı okunur.
+  const mx = Math.max(0, ...son.flatMap((x) => String(x.no ?? "").split("/").map((p) => +(/^\s*SIP-(\d{1,7})\s*$/i.exec(p)?.[1] ?? 0))));
   const musteriler: Musteri[] = M.map((m) => ({ id: m.id, ad: baslik(m.ad), ust: m.ust_musteri_id, vd: m.vergi_dairesi ?? "", vn: m.vergi_no ?? "", fa: m.fatura_adresi ?? "" }));
   // İl ve ilçe veritabanındaki haliyle gelir: kayıtta geri yazıldığı için biçimi değiştirilmez.
   const istasyonlar: Istasyon[] = B.filter((b) => b.musteri_id).map((b) => ({ id: b.id, ad: baslik(b.ad), musteri: b.musteri_id!, il: b.il ?? "", ilce: b.ilce ?? "", adres: b.adres ?? "", yetkili: b.yetkili ?? "", telefon: b.telefon ?? "" }));

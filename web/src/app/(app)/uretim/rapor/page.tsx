@@ -60,7 +60,7 @@ async function Icerik() {
   ];
   const BOLUM: [string, string, Satir[], string][] = [
     ["İç Termini Geçenler", "En eski en üstte", geciken, "Geciken sipariş yok."],
-    ["Bu Hafta Termini Olanlar", `${tarih(bugun)} – ${tarih(pazar)}`, hafta, "Bu hafta termini olan sipariş yok."],
+    ["Bu Hafta Termini Olanlar", bugun === pazar ? `bugün, ${tarih(bugun)}` : `${tarih(bugun)} – ${tarih(pazar)}`, hafta, "Bu hafta termini olan sipariş yok."],
     ["Son 7 Günde Gelenler", "Müşteri onayı yeni kaydedilenler", yeni, "Son 7 günde yeni sipariş gelmedi."],
     ["Devam Edenler", "İç termini gelecek haftadan sonra olanlar", kalan, "Başka sipariş yok."],
   ];

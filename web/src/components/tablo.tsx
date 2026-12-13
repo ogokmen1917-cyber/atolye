@@ -29,7 +29,12 @@ export const STIL = {
   bos: "col-span-full px-5 py-10 text-center t-yan",
 };
 export const hucreSinif = (tip: Tip | undefined) =>
-  cn("min-w-0", (tip === "sayi" || tip === "para") && "sayi text-right whitespace-nowrap", tip === "sip" && "sayi font-semibold whitespace-nowrap text-primary");
+  cn("min-w-0", (tip === "sayi" || tip === "para") && "sayi text-right whitespace-nowrap", tip === "sip" && "sayi font-semibold leading-tight text-primary");
+/** Sipariş numarası. Birleşik numara ("SIP-15426/SIP-15582") dar sütunda bölü işaretinden alt satıra geçer; komşu sütunun üstüne binmez. */
+export function SipNo({ no }: { no: string }) {
+  const P = no.split("/");
+  return <span className="[overflow-wrap:anywhere]" title={no}>{P.map((x, i) => <span key={i} className="whitespace-nowrap">{x}{i < P.length - 1 ? <>/<wbr /></> : null}</span>)}</span>;
+}
 export const izgara = (S: { en: string }[]) => ({ gridTemplateColumns: S.map((s) => s.en).join(" ") });
 
 /**
@@ -60,7 +65,7 @@ export function Tablo<T>({ ad, sutunlar, satirlar, anahtar, href, grup, grupSayi
               {baslik ? <div role="row" className={STIL.grup}><span role="cell">{g} · <span className="sayi">{grupSayi?.(g!) ?? sayim.get(g!)}</span></span></div> : null}
               <div role="row" className={cn(STIL.satir, git && "hover:bg-yuz")}>
                 {git ? <Link href={git.yol} aria-label={git.ad} className="absolute inset-0 outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-inset" /> : null}
-                {sutunlar.map((s) => <span key={s.k} role="cell" className={hucreSinif(s.tip)}>{s.hucre(x)}</span>)}
+                {sutunlar.map((s) => { const v = s.hucre(x); return <span key={s.k} role="cell" className={hucreSinif(s.tip)}>{s.tip === "sip" && typeof v === "string" ? <SipNo no={v} /> : v}</span>; })}
               </div>
             </div>
           );

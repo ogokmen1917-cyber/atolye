@@ -17,6 +17,7 @@ import { DOSYA_TIP, dosyaAdi } from "@/lib/uretim";
 import { hepsi } from "@/lib/supabase/hepsi";
 import { benKimim, sunucuSb } from "@/lib/supabase/server";
 import { uretimKalemleri } from "@/lib/uretim";
+import { SipNo } from "@/components/tablo";
 import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Üretim · AtOlye 2.0" };
@@ -217,10 +218,10 @@ async function Icerik({ sp }: { sp: Sorgu }) {
                 const zemin = ac ? "bg-[#E8EFFA]" : n % 2 ? "bg-[#F5F7FA]" : "";
                 return (
                   <Fragment key={x.siparis_id}>
-                    {grupBasi ? <tr><th scope="rowgroup" colSpan={sutunSayi} className="h-[30px] border-t border-[#141B2D] px-3 text-left font-bold tracking-[0.04em] text-[#141B2D]">{kat}<span className="ml-2 font-normal tracking-normal text-muted-foreground"><span className="sayi">{ayni.length}</span> sipariş{ayni.some(gec) ? <> · <span className="sayi">{ayni.filter(gec).length}</span> gecikti</> : null}</span></th></tr> : null}
+                    {grupBasi ? <tr><th scope="rowgroup" colSpan={sutunSayi} className="h-[30px] border-t border-[#141B2D] px-3 text-left font-semibold text-[#141B2D]">{kat}<span className="ml-2 font-normal tracking-normal text-muted-foreground"><span className="sayi">{ayni.length}</span> sipariş{ayni.some(gec) ? <> · <span className="sayi">{ayni.filter(gec).length}</span> gecikti</> : null}</span></th></tr> : null}
                     <tr id={`s${x.siparis_id}`} className={cn("scroll-mt-28", zemin)}>
                       <td className={cn(HUCRE, "px-0 text-center")}><Link href={href} scroll={false} aria-expanded={ac} aria-label={`${kisaAd(x.bayi)} ${x.no}, kalemleri ${ac ? "kapat" : "aç"}`} className="inline-grid size-7 place-items-center rounded-lg text-navy outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy">{ac ? <ChevronDown className="size-4" aria-hidden /> : <ChevronRight className="size-4" aria-hidden />}</Link></td>
-                      <td className={cn(HUCRE, "sayi font-medium text-primary")}><Link href={href} scroll={false} tabIndex={-1} aria-hidden>{x.no}</Link></td>
+                      <td className={cn(HUCRE, "sayi font-medium text-primary")}><Link href={href} scroll={false} tabIndex={-1} aria-hidden><SipNo no={x.no} /></Link></td>
                       <td className={cn(HUCRE, "truncate")} title={baslik(x.bayi)}><span className="flex min-w-0 items-center gap-2"><KatIkon kat={x.kategori} kucuk /><b className="truncate font-semibold">{kisaAd(x.bayi)}</b>{x.il ? <span className="shrink-0 text-muted-foreground">{baslik(x.il)}</span> : null}{dosyaSayi.get(x.siparis_id) ? <span className="ml-auto flex shrink-0 items-center gap-0.5 text-navy" title={`${dosyaSayi.get(x.siparis_id)} dosya`}><Paperclip className="size-3.5" aria-hidden /><span className="sayi">{dosyaSayi.get(x.siparis_id)}</span><span className="sr-only"> dosya</span></span> : null}</span></td>
                       <td className={cn(HUCRE, "sayi text-right")}>{kalemSayisi.get(x.siparis_id) ?? 0}</td>
                       {bolumler.map((b, i) => <td key={b.id} className={cn(HUCRE, "px-0 text-center", i === 0 && "border-l border-l-[#D5DEE9]", yogun.has(b.id) && "bg-navy/[0.07]")}><Nokta y={yeri(x.siparis_id, b.id)} gec={gecik} ad={baslik(b.ad)} /></td>)}

@@ -102,7 +102,7 @@ async function Icerik({ sp }: { sp: Arama }) {
               <span aria-hidden className={cn("grid size-11 shrink-0 place-items-center rounded-2xl font-semibold", on ? "bg-navy text-white" : "bg-navy-soft text-[#1F2A44]")}>{baslik(g.f.ad).slice(0, 2)}</span>
               <span className="min-w-0 leading-tight">
                 <b className="block truncate font-semibold">{baslik(g.f.ad.split(" ").slice(0, 3).join(" "))}</b>
-                <span className="t-kucuk"><span className="sayi">{g.I.length}</span> istasyon · <span className="sayi">{g.acik}</span> açık iş{g.geciken ? <span className="text-late"> · <span className="sayi">{g.geciken}</span> gecikti</span> : null}</span>
+                <span className="block t-kucuk"><span className="sayi">{g.I.length}</span> istasyon · <span className="sayi">{g.acik}</span> açık iş</span>{g.geciken ? <span className="block t-kucuk text-late"><span className="sayi">{g.geciken}</span> işin termini geçti</span> : null}
               </span>
             </Link>
           );

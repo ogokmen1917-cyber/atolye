@@ -36,7 +36,7 @@ for(const yol of ['/ana','/satis','/siparis/3','/survey','/hakedis','/hakedis/6'
  const boy=await p.evaluate(()=>[...new Set([...document.querySelectorAll('header *, main *')].filter(e=>[...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim())).map(e=>parseFloat(getComputedStyle(e).fontSize)))]);
  const dis=boy.filter(b=>!SET.includes(b));assert.deepEqual(dis,[],yol+' set dışı yazı boyu: '+dis);
  const aile=await p.evaluate(()=>[...new Set([...document.querySelectorAll('header *, main *')].filter(e=>[...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim())).map(e=>getComputedStyle(e).fontFamily.split(',')[0].replace(/"/g,'')))]);
- assert.deepEqual(aile.filter(a=>!['Geist Variable','Geist Mono Variable'].includes(a)),[],yol+' set dışı font');}
+ assert.deepEqual(aile.filter(a=>!['Geist Variable'].includes(a)),[],yol+' set dışı font');}
 for(const yol of ['/ana','/satis','/siparis/3','/survey','/hakedis','/musteri','/yeni','/fiyat','/uretim']){const t=await ac(390,844);await t.goto('http://localhost:3111'+yol,{waitUntil:'networkidle'});
  assert.equal(await t.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,yol+' telefonda taşmamalı');assert.deepEqual(t.hatalar,[]);await t.context().close()}
 console.log('GEÇTİ: ana ekran ve üst bar');await b.close()})().catch(e=>{console.error('KALDI',e.message.slice(0,500));process.exit(1)})

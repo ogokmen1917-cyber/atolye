@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BadgeCheck, Banknote, CalendarCheck, ChevronRight, Factory, PackageCheck, Phone, Truck, UserPlus, Wrench, type LucideIcon } from "lucide-react";
 import { Etiket, Ilerleme, Yuvarlak, type Ton } from "@/components/parca";
+import { SipNo } from "@/components/tablo";
 import { cn } from "@/lib/utils";
 import { TESLIM_AD, baslik, bugunTr, durum, kalanGun, katHex, kisaAd, sendenMi, tarih, type Is } from "@/lib/satis";
 
@@ -35,7 +36,7 @@ export function IsSatiri({ is: x, etiket, termin, yer, children }: { is: Is; eti
   return (
     <li className="relative grid min-h-[52px] grid-cols-[6px_minmax(0,1fr)_auto] items-center gap-x-3.5 border-b border-background pr-4 last:border-b-0 hover:bg-yuz md:grid-cols-[6px_112px_minmax(0,1.5fr)_170px_190px_104px_auto] xl:grid-cols-[6px_112px_minmax(0,1.5fr)_170px_190px_104px_minmax(0,1fr)_auto]">
       <i aria-hidden className="self-stretch" style={{ background: katHex(x.kategori) }} />
-      <span className="sayi font-semibold text-primary max-md:hidden">{x.no}</span>
+      <span className="sayi leading-tight font-semibold text-primary max-md:hidden"><SipNo no={x.no} /></span>
       <div className="min-w-0 py-1.5">
         <Link href={`/siparis/${x.siparis_id}`} className="block truncate font-medium after:absolute after:inset-0">
           <span className="sayi font-semibold text-primary md:hidden">{x.no} · </span>

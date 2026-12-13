@@ -40,7 +40,7 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
     ["İç Termin", ic ? <>{tarih(ic, true)}{g !== null ? <span className="ml-2 font-sans text-sm font-normal">{g < 0 ? `${-g} gün gecikti` : g === 0 ? "bugün" : `${g} gün kaldı`}</span> : null}</> : "yok", g !== null && g < 0 ? "text-late" : undefined],
     ["Müşteri Termini", x.termin ? tarih(x.termin, true) : "yok"],
     ["Müşteri Onayı", s?.onay_at ? tarih(s.onay_at.slice(0, 10), true) : "yok"],
-    ["Parça", <>{hazir} / {top} <span className="font-sans text-sm font-normal text-muted-foreground">hazır</span> · {sevk} <span className="font-sans text-sm font-normal text-muted-foreground">sevk edildi</span></>],
+    ["Parça", <span key="p" className="whitespace-nowrap">{hazir} / {top} <span className="text-sm font-normal text-muted-foreground">hazır</span> · {sevk} <span className="text-sm font-normal text-muted-foreground">sevk</span></span>],
     ["Teslim", <span key="t" className="font-sans">{TESLIM[x.teslim ?? ""] ?? "belli değil"}</span>],
     ["Çizimci", <span key="c" className="font-sans">{baslik(s?.cizimci?.ad ?? null) || "atanmadı"}</span>],
   ];

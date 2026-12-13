@@ -6,6 +6,7 @@ import { surveyAtla, surveyPlanla, surveyTamamla } from "@/lib/islem";
 import { SURVEY_AD, TESLIM_AD, baslik, bugunTr, katRenk, tarih, type Is } from "@/lib/satis";
 import { hepsi } from "@/lib/supabase/hepsi";
 import { sunucuSb } from "@/lib/supabase/server";
+import { SipNo } from "@/components/tablo";
 import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Survey · AtOlye 2.0" };
@@ -44,7 +45,7 @@ async function Liste({ sp }: { sp: Arama }) {
           <li key={x.siparis_id} className="grid grid-cols-1 overflow-hidden rounded-2xl bg-yuz shadow-kabarik md:grid-cols-[200px_minmax(0,1fr)_auto]">
             <div className={cn("flex flex-col justify-center gap-1 px-4 py-3", katRenk(x.kategori))}>
               <span className="text-xs text-foreground/70">{x.kategori}</span>
-              <Link href={`/siparis/${x.siparis_id}`} className="sayi text-base leading-tight font-semibold hover:underline">{x.no}</Link>
+              <Link href={`/siparis/${x.siparis_id}`} className="sayi text-base leading-tight font-semibold hover:underline"><SipNo no={x.no} /></Link>
             </div>
             <div className="min-w-0 px-4 py-3">
               <p className="truncate text-base font-semibold">{baslik(x.bayi)}</p>

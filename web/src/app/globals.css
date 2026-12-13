@@ -17,7 +17,7 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
-  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --font-mono: var(--font-sans);
   --color-yuz: var(--yuz);
   --color-navy: var(--navy);
   --color-navy-soft: var(--navy-soft);
@@ -164,8 +164,8 @@
 @utility t-etiket { font-size: 14px; line-height: 1.5; font-weight: 500; color: var(--muted-foreground); }
 @utility t-yan { font-size: 14px; line-height: 1.5; color: var(--muted-foreground); }
 @utility t-kucuk { font-size: 12px; line-height: 1.4; color: var(--muted-foreground); }
-/* Sayı, para, tarih ve SIP numarası: eş aralıklı, haneler alt alta gelir. */
-@utility sayi { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+/* Sayı, para, tarih ve SIP numarası: aynı yazı tipi, yalnız rakamlar eş genişlikte; haneler alt alta gelir. */
+@utility sayi { font-variant-numeric: tabular-nums; }
 
 /* İşin şu an olduğu bölümü gösteren noktanın halesi: yavaşça nefes alır. Ekrandaki tek hareket budur. Renk --hale-renk ile verilir. */
 @keyframes hale { 0%, 100% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--hale-renk, #3D6CC4) 24%, transparent); } 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--hale-renk, #3D6CC4) 9%, transparent); } }
