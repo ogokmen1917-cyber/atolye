@@ -175,7 +175,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
                 {ac ? <ChevronUp className="size-5 text-muted-foreground" aria-hidden /> : <ChevronDown className="size-5 text-muted-foreground" aria-hidden />}
               </Link>
               {ac ? (
-                <div className="border-t border-background bg-[#F6F4EE]">
+                <div className="border-t border-background bg-[#F3F8FC]">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-5 py-2.5 t-yan">
                     <Link href={`/uretim/is/${x.siparis_id}`} className="flex h-8 items-center gap-1.5 rounded-2xl bg-card px-3 font-medium text-[#1F2A44] shadow-kabarik-kucuk outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy"><FileText className="size-4 text-navy" aria-hidden />İş Kartı</Link>
                     <span>{S?.data?.onay_at ? <>Onay <span className="sayi">{tarih(String(S.data.onay_at).slice(0, 10))}</span> · </> : null}İç termin <span className="sayi">{tarih(t) ?? "yok"}</span> · Müşteri termini <span className="sayi">{tarih(x.termin) ?? "yok"}</span></span>

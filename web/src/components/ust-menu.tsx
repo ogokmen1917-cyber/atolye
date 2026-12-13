@@ -66,7 +66,7 @@ export function UstMenu({ ad }: { ad: string }) {
             return (
               <Link key={s.href} href={s.href} aria-current={secili ? "page" : undefined}
                 className={cn("flex h-12 w-[70px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-navy", secili && "text-[#1F2A44]")}>
-                <span className={cn("grid h-[26px] w-[30px] place-items-center rounded-[10px] bg-navy-soft text-navy", secili && "bg-navy text-white shadow-[4px_4px_10px_rgb(43_58_99/0.35)]")}><s.ikon className="size-4" aria-hidden /></span>
+                <span className={cn("grid h-[26px] w-[30px] place-items-center rounded-[10px] bg-navy-soft text-navy", secili && "bg-navy text-white shadow-[4px_4px_10px_rgb(61_108_196/0.35)]")}><s.ikon className="size-4" aria-hidden /></span>
                 {s.ad}
               </Link>
             );

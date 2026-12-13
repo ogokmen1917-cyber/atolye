@@ -21,9 +21,9 @@
   --color-yuz: var(--yuz);
   --color-navy: var(--navy);
   --color-navy-soft: var(--navy-soft);
-  --shadow-kabarik: 10px 10px 24px rgb(150 141 122 / 0.3), -8px -8px 20px rgb(255 255 255 / 0.85);
-  --shadow-kabarik-kucuk: 5px 5px 12px rgb(150 141 122 / 0.3), -4px -4px 10px rgb(255 255 255 / 0.9);
-  --shadow-gomuk: inset 3px 3px 7px rgb(150 141 122 / 0.28), inset -3px -3px 7px rgb(255 255 255 / 0.9);
+  --shadow-kabarik: 10px 10px 24px rgb(110 140 180 / 0.3), -8px -8px 20px rgb(255 255 255 / 0.85);
+  --shadow-kabarik-kucuk: 5px 5px 12px rgb(110 140 180 / 0.3), -4px -4px 10px rgb(255 255 255 / 0.9);
+  --shadow-gomuk: inset 3px 3px 7px rgb(110 140 180 / 0.26), inset -3px -3px 7px rgb(255 255 255 / 0.9);
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -64,24 +64,24 @@
 }
 
 :root {
-  /* AtOlye 2.0 teması: krem zemin, beyaz satır, yeşil "yürüyor", turuncu "senden bekliyor" */
-  --background: #ECE9E1;
+  /* AtOlye 2.0 teması: açık mavi zemin, beyaz satır, yeşil "yürüyor", turuncu "senden bekliyor" */
+  --background: #DCEAF7;
   --foreground: #111214;
-  --card: #F7F5EF;
+  --card: #FFFFFF;
   --card-foreground: #111214;
   --popover: #FFFFFF;
   --popover-foreground: #111214;
   --primary: #FF551A;
   --primary-foreground: #FFFFFF;
-  --secondary: #F7F5EF;
+  --secondary: #F3F8FC;
   --secondary-foreground: #111214;
-  --muted: #F7F5EF;
-  --muted-foreground: #5D6058;
+  --muted: #F3F8FC;
+  --muted-foreground: #55606E;
   --accent: #FFE9E0;
   --accent-foreground: #111214;
   --destructive: #B42318;
-  --border: #D9D5CA;
-  --input: #C9C4B7;
+  --border: #CDDBEA;
+  --input: #BFD0E4;
   --ring: #FF551A;
   --chart-1: #FF551A;
   --chart-2: #1F7A55;
@@ -98,7 +98,7 @@
   --sidebar-border: #2A2C30;
   --sidebar-ring: #FF551A;
   --ink: #111214;
-  --tile: #F7F5EF;
+  --tile: #F3F8FC;
   --row: #FFFFFF;
   --done: #1F7A55;
   --done-soft: #DDE8DA;
@@ -107,10 +107,10 @@
   --late: #B42318;
   --late-soft: #FBE9E7;
   --font-sans: "Outfit Variable", Arial, sans-serif;
-  /* Ortak set (Aralık 2026): yumuşak yüzey, lacivert yardımcı renk. Turuncu yalnız birincil düğme ve SIP numarası. */
-  --yuz: #F1EEE7;
-  --navy: #2B3A63;
-  --navy-soft: #DCE2EE;
+  /* Ortak set (Aralık 2026): yumuşak yüzey, canlı mavi yardımcı renk (değişken adı navy olarak kaldı). Turuncu yalnız birincil düğme ve SIP numarası. */
+  --yuz: #EAF2FA;
+  --navy: #3D6CC4;
+  --navy-soft: #CFE0F5;
 }
 
 .dark {

@@ -37,7 +37,7 @@ export function UretimKalemleri({ kalemler, bolum, no, yonetir }: { kalemler: UK
   return (
     <div role="table" aria-label={`${no} üretim kalemleri`} className="overflow-x-auto">
       <div className="lg:min-w-[980px]">
-        <div role="row" className="grid grid-cols-[92px_minmax(0,1fr)_96px_minmax(200px,auto)_190px_196px] items-center gap-x-4 bg-[#F6F4EE] px-5 py-1.5 t-etiket max-lg:hidden">
+        <div role="row" className="grid grid-cols-[92px_minmax(0,1fr)_96px_minmax(200px,auto)_190px_196px] items-center gap-x-4 bg-[#F3F8FC] px-5 py-1.5 t-etiket max-lg:hidden">
           <span role="columnheader">Kod</span><span role="columnheader">Ürün</span><span role="columnheader">Miktar</span><span role="columnheader">Rota</span><span role="columnheader">Şu An</span><span role="columnheader" className="sr-only">İşlem</span>
         </div>
         {kalemler.map((k) => {
