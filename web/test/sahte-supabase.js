@@ -115,6 +115,7 @@ Object.assign(D, {
   urun_rota: [{ urun_id: 100, sira: 1, bolum_id: 1, plan_dk: 30 }, { urun_id: 100, sira: 2, bolum_id: 5, plan_dk: null }, { urun_id: 100, sira: 3, bolum_id: 10, plan_dk: 15 }],
   rota_sablon: [{ ad: "İstasyon mobilyası", rota: "MB>AH>YP", sira: 1 }, { ad: "Folyo/baskı", rota: "FB", sira: 2 }],
   stok_hareket: [], montaj_masraf: [],
+  gorev: [{ id: 1, siparis_id: 1, tip: "arama", baslik: "Kızılay yetkilisini ara", tarih: "2026-12-16", yapildi: false, atanan_id: 2, atanan: { ad: "ŞEYMA" } }],
 });
 D.malzeme_durum = [
   { malzeme_id: 1, kod: "SAC-2", ad: "2 mm DKP Sac", grup: "hammadde", birim: "plaka", eldeki: 52, min_stok: 20, kritik: false, aktif: true, yolda_veya_talep: 0 },

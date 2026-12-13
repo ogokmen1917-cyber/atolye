@@ -501,3 +501,61 @@ export async function malzemeIslem(malzeme: number, tip: "giris" | "cikis" | "sa
   if (m.tip === "bos" || (tip !== "sayim" && m.v <= 0n)) return { hata: "Miktarı yaz." };
   return rpc("malzeme_islem", { p_malzeme: malzeme, p_tip: tip, p_miktar: sayiya(m.v, MIKTAR), p_siparis: null, p_aciklama: bos(f.aciklama), p_satin: null }, f, tip === "giris" ? "Giriş kaydedildi" : tip === "cikis" ? "Çıkış kaydedildi" : "Sayım kaydedildi");
 }
+
+// ───────── Takvim
+
+export type TakvimTip = "survey" | "montaj" | "ic" | "gorev";
+const gunMu = (v: string | undefined): v is string => !!v && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
+/**
+ * Takvimde bir işin tarihini değiştirir ya da tarihi olmayan işe tarih verir. `ref` sipariş numarasıdır; görevde görevin kendisi.
+ * Müşteri termini buradan değişmez. Kimin neyi değiştirebileceğini veritabanı denetler.
+ */
+export async function takvimTasi(tip: TakvimTip, ref: number, f: Form): Promise<Sonuc> {
+  if (!gunMu(f.gun)) return { hata: "Tarih seç." };
+  const sb = await sunucuSb();
+  if (tip === "ic") {
+    if (!bos(f.neden)) return { hata: "İç termin neden değişiyor, yaz." };
+    return rpc("ic_termin_degistir", { p_siparis: ref, p_tarih: f.gun, p_neden: f.neden.trim() }, f, "İç termin değişti");
+  }
+  if (tip === "survey") {
+    // Günü değişen surveyin saati ve ekibi korunur; ilk kez planlanıyorsa saat 09:00 yazılır.
+    const { data } = await sb.from("survey").select("tarih,ekip_id").eq("siparis_id", ref).maybeSingle();
+    const eski = data as { tarih: string | null; ekip_id: number | null } | null;
+    const saat = /^\d{2}:\d{2}$/.test(f.saat ?? "") ? f.saat : eski?.tarih ? new Date(eski.tarih).toLocaleTimeString("sv-SE", { timeZone: "Europe/Istanbul", hour: "2-digit", minute: "2-digit" }) : "09:00";
+    return rpc("survey_planla", { p_siparis: ref, p_tarih: `${f.gun}T${saat}:00+03:00`, p_ekip: eski?.ekip_id ?? null }, f, "Survey planlandı");
+  }
+  const { data, error } = tip === "montaj"
+    ? await sb.from("montaj_isi").update({ randevu: f.gun }).eq("siparis_id", ref).neq("durum", "kapandi").select("id")
+    : await sb.from("gorev").update({ tarih: f.gun }).eq("id", ref).select("id");
+  if (error) return { hata: cevir(error) };
+  if (!data?.length) return { hata: tip === "montaj" ? "Montaj randevusunu yalnız yönetici ve montaj sorumlusu değiştirir; iş kapanmış da olabilir." : "Görevi yalnız yönetici ve satış değiştirir." };
+  revalidatePath("/", "layout");
+  return { mesaj: tip === "montaj" ? "Montaj randevusu kaydedildi" : "Görev taşındı" };
+}
+
+const GOREV_TIP = ["arama", "survey", "montaj", "termin", "diger"];
+export async function gorevEkle(f: Form): Promise<Sonuc> {
+  if (!bos(f.baslik)) return { hata: "Görevi yaz." };
+  if (!gunMu(f.gun)) return { hata: "Tarih seç." };
+  const sb = await sunucuSb();
+  let siparis: number | null = null;
+  if (bos(f.no)) {
+    const no = f.no.trim().toLocaleUpperCase("tr").replace(/^(\d)/, "SIP-$1");
+    const { data } = await sb.from("siparis").select("id").eq("no", no).maybeSingle();
+    if (!data) return { hata: `${no} numaralı sipariş bulunamadı.` };
+    siparis = (data as { id: number }).id;
+  }
+  const { data, error } = await sb.from("gorev").insert({ baslik: f.baslik.trim().slice(0, 120), tarih: f.gun, tip: GOREV_TIP.includes(f.tip) ? f.tip : "diger", atanan_id: +f.kisi || null, siparis_id: siparis }).select("id");
+  if (error) return { hata: cevir(error) };
+  if (!data?.length) return { hata: "Görevi yalnız yönetici ve satış ekler." };
+  revalidatePath("/", "layout");
+  return { mesaj: "Görev eklendi" };
+}
+export async function gorevBitir(id: number, _f: Form): Promise<Sonuc> { // eslint-disable-line @typescript-eslint/no-unused-vars
+  const sb = await sunucuSb();
+  const { data, error } = await sb.from("gorev").update({ yapildi: true }).eq("id", id).select("id");
+  if (error) return { hata: cevir(error) };
+  if (!data?.length) return { hata: "Görevi yalnız yönetici ve satış kapatır." };
+  revalidatePath("/", "layout");
+  return { mesaj: "Görev tamamlandı" };
+}

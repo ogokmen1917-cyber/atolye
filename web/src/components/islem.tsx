@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 export type Alan = {
   k: string;
   etiket: string;
-  tip?: "text" | "tel" | "date" | "datetime-local" | "number" | "textarea" | "select" | "olcu" | "urun";
+  tip?: "text" | "tel" | "date" | "time" | "datetime-local" | "number" | "textarea" | "select" | "olcu" | "urun";
   secenek?: [string, string][];
   zorunlu?: boolean;
   ilk?: string;

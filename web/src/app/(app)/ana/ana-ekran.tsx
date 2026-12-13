@@ -113,7 +113,7 @@ export async function AnaEkran({ ad, yonetici, sb }: { ad: string; yonetici: boo
           </ul>
         </section>
         <section aria-label="Bu hafta terminler" className={cn(KART, "min-w-0")}>
-          <h2 className="mb-2 flex items-center gap-1.5 text-sm font-semibold"><CalendarDays className="size-4 text-navy" aria-hidden />Bu Hafta Terminler<span className="ml-auto t-kucuk font-normal whitespace-nowrap"><span className="sayi">{tarih(hafta[0])} – {tarih(hafta[6])}</span> · <span className="sayi">{tum.filter((x) => x.termin && hafta.includes(x.termin.slice(0, 10))).length}</span> iş</span></h2>
+          <h2 className="mb-2 flex items-center gap-1.5 text-sm font-semibold"><CalendarDays className="size-4 text-navy" aria-hidden /><Link href="/takvim?g=hafta" className="outline-none hover:underline focus-visible:ring-2 focus-visible:ring-navy">Bu Hafta Terminler</Link><span className="ml-auto t-kucuk font-normal whitespace-nowrap"><span className="sayi">{tarih(hafta[0])} – {tarih(hafta[6])}</span> · <span className="sayi">{tum.filter((x) => x.termin && hafta.includes(x.termin.slice(0, 10))).length}</span> iş</span></h2>
           <div className="overflow-x-auto">
             <ol className="grid min-w-[620px] grid-cols-7 gap-1.5">
               {hafta.map((g, i) => { const L = tum.filter((x) => x.termin?.slice(0, 10) === g); return (

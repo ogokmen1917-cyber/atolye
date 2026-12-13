@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Boxes, CalendarClock, ChartColumn, ChartLine, Gauge, PackageOpen, QrCode, ChevronDown, CircleCheck, Factory, Home, Layers, List, LogOut, MapPin, Package, Plus, Receipt, Search, Tag, Truck, Users, Wrench, type LucideIcon } from "lucide-react";
+import { Boxes, CalendarClock, CalendarDays, ChartColumn, ChartLine, Gauge, PackageOpen, QrCode, ChevronDown, CircleCheck, Factory, Home, Layers, List, LogOut, MapPin, Package, Plus, Receipt, Search, Tag, Truck, Users, Wrench, type LucideIcon } from "lucide-react";
 import { cikisYap } from "@/app/giris/actions";
 import { Palet, paletAc } from "@/components/palet";
 import { cn } from "@/lib/utils";
@@ -27,6 +27,7 @@ const MODUL: { ad: string; kok: string; sekme: Sekme[] }[] = [
   ] },
   { ad: "Sevkiyat", kok: "/sevk", sekme: [{ href: "/sevk", ad: "Sevkiyat", ikon: Truck }] },
   { ad: "Montaj", kok: "/montaj", sekme: [{ href: "/montaj", ad: "Montaj", ikon: Wrench }] },
+  { ad: "Takvim", kok: "/takvim", sekme: [{ href: "/takvim", ad: "Takvim", ikon: CalendarDays }] },
   { ad: "Ürün Kartları", kok: "/urun", sekme: [{ href: "/urun", ad: "Ürünler", ikon: Layers }] },
   { ad: "Depo", kok: "/depo", sekme: [{ href: "/depo", ad: "Depo", ikon: Boxes }] },
   { ad: "Raporlar", kok: "/rapor/satis", sekme: [
