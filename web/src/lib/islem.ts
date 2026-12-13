@@ -287,3 +287,25 @@ export async function adimMiktarGeriAl(adimlar: AdimPay[], f: Form): Promise<Son
   revalidatePath("/", "layout");
   return { mesaj: `${yaz(m, MIKTAR)} geri alındı` };
 }
+
+/** Ek Kalem penceresinden gelen birden çok ürün. Önce hepsi doğrulanır, sonra sırayla eklenir; her ürünün kendi işlem numarası vardır. */
+export async function ekKalemler(sid: number, onayli: boolean, kalemler: { urun: number; miktar: string }[], neden: string, islem: string): Promise<Sonuc> {
+  if (!kalemler.length) return { hata: "Ürün seç." };
+  if (onayli && !bos(neden)) return { hata: "Neden yazman gerekli." };
+  const K: { urun: number; miktar: number }[] = [];
+  for (const k of kalemler) {
+    const m = oku(k.miktar, MIKTAR);
+    if (m.tip === "hata") return { hata: m.neden };
+    if (m.tip === "bos" || m.v <= 0n) return { hata: "Her ürünün miktarı sıfırdan büyük olmalı." };
+    K.push({ urun: k.urun, miktar: sayiya(m.v, MIKTAR) });
+  }
+  const kok = uuid(islem);
+  let eklenen = 0, eksik = 0;
+  for (const k of K) {
+    const r = await ekKalem(sid, onayli, { urun: String(k.urun), miktar: String(k.miktar), neden, islem: altIslem(kok, k.urun) });
+    if (r.hata) return { hata: eklenen ? `${eklenen} kalem eklendi, kalanı eklenemedi. ${r.hata}` : r.hata };
+    eklenen++;
+    if (/eksik/.test(r.mesaj ?? "")) eksik++;
+  }
+  return { mesaj: `${eklenen} kalem eklendi${eksik ? `. ${eksik} üründe stok eksiği var` : ""}` };
+}

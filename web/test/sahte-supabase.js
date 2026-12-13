@@ -95,6 +95,7 @@ Object.assign(D, {
     { adim_id: 505, bolum_id: 6, hedef: 1, biten: 0, yapilabilir: 0 },
   ],
   malzeme_durum: [], malzeme_ihtiyac: [],
+  kalem: [{ id: 31, siparis_id: 3 }, { id: 32, siparis_id: 3 }, { id: 33, siparis_id: 3 }, { id: 41, siparis_id: 1 }],
 });
 // SAHTE=gercek: 142 işlik gerçek ölçekli veriyle çalışır (test/gercek-olcek.js).
 if (process.env.SAHTE === "gercek") { const G = require("./gercek-olcek.js"); D.satis_liste = G.satis_liste; D.siparis = G.siparis; D.olay = G.aktarim; D.hakedis = []; D.survey = []; D.fark_karti = []; D.siparis_acik_bolum = G.siparis_acik_bolum || []; D.siparis_ic_termin = G.siparis_ic_termin || []; }

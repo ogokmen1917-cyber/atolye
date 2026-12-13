@@ -4,7 +4,7 @@ import { Etiket, Ilerleme, Yuvarlak, type Ton } from "@/components/parca";
 import { cn } from "@/lib/utils";
 import { TESLIM_AD, baslik, bugunTr, durum, kalanGun, katHex, kisaAd, sendenMi, tarih, type Is } from "@/lib/satis";
 
-const IKON: Record<string, LucideIcon> = { survey: CalendarCheck, onay: BadgeCheck, uretim: Factory, sevk: Truck, montaj: Wrench, kargo: PackageCheck, hakedis: Banknote };
+export const ASAMA_IKON: Record<string, LucideIcon> = { survey: CalendarCheck, onay: BadgeCheck, uretim: Factory, sevk: Truck, montaj: Wrench, kargo: PackageCheck, hakedis: Banknote };
 
 export function IsListesi({ children }: { children: React.ReactNode }) {
   return <ul className="overflow-hidden rounded-3xl bg-[#FBFAF6] shadow-kabarik">{children}</ul>;
@@ -18,7 +18,7 @@ export function IsListesi({ children }: { children: React.ReactNode }) {
  */
 export type SatirTermin = { gun: string | null; gecikti: boolean; ipucu: string };
 /** İşin şu an nerede olduğu, durum etiketinin söylemediği kadarıyla: üretimde bölüm, montajda ekip ve randevu, kargoda takip no. */
-function nerede(x: Is, yer?: string): string | null {
+export function nerede(x: Is, yer?: string): string | null {
   if (x.asama === "uretim") return yer ?? null;
   if (x.asama === "montaj" && x.montaj_ekip) return [baslik(x.montaj_ekip), tarih(x.montaj_randevu)].filter(Boolean).join(" · ");
   if (x.asama === "kargo" && x.kargo_no) return x.kargo_no;
@@ -31,7 +31,7 @@ export function IsSatiri({ is: x, etiket, termin, yer, children }: { is: Is; eti
   const kalan = x.asama === "hakedis" ? null : kalanGun(gun, bugunTr());
   const gecikti = termin ? termin.gecikti : kalan !== null && kalan < 0;
   const yerde = nerede(x, yer);
-  const Ikon = senden ? (IKON[x.asama] ?? ChevronRight) : x.asama === "montaj" && !x.montaj_ekip ? UserPlus : ChevronRight;
+  const Ikon = senden ? (ASAMA_IKON[x.asama] ?? ChevronRight) : x.asama === "montaj" && !x.montaj_ekip ? UserPlus : ChevronRight;
   return (
     <li className="relative grid min-h-[52px] grid-cols-[6px_minmax(0,1fr)_auto] items-center gap-x-3.5 border-b border-background pr-4 last:border-b-0 hover:bg-yuz md:grid-cols-[6px_112px_minmax(0,1.5fr)_170px_190px_104px_auto] xl:grid-cols-[6px_112px_minmax(0,1.5fr)_170px_190px_104px_minmax(0,1fr)_auto]">
       <i aria-hidden className="self-stretch" style={{ background: katHex(x.kategori) }} />

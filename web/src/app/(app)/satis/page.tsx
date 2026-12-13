@@ -1,26 +1,37 @@
 import { Suspense } from "react";
-import { IsListesi, IsSatiri } from "@/components/is-satiri";
-import { ArrowUpDown, Funnel, Layers } from "lucide-react";
-import { Acilir, AcilirSecenek, BosDurum, Grup, SayfaBasi, Sayfalama, Secim, SuzgecEtiketi, SuzgecGrubu } from "@/components/parca";
-import { SIRALAR, adres, kategoriyeGore, siraOku, sirala } from "@/lib/liste";
-import { ASAMALAR, ASAMA_AD, IS_SUTUN, baslik, katHex, type Is } from "@/lib/satis";
+import Link from "next/link";
+import { ChevronRight, Funnel, Paperclip } from "lucide-react";
+import { ASAMA_IKON, nerede } from "@/components/is-satiri";
+import { Acilir, Etiket, KatIkon, SayfaBasi, Sayfalama, SiraBasligi, SuzgecEtiketi, SuzgecGrubu } from "@/components/parca";
+import { Tablo, type Sutun } from "@/components/tablo";
+import { adres } from "@/lib/liste";
+import { ASAMALAR, ASAMA_AD, IS_SUTUN, baslik, bugunTr, durum, kalanGun, kisaAd, tarih, type Is } from "@/lib/satis";
 import { hepsi } from "@/lib/supabase/hepsi";
 import { sunucuSb } from "@/lib/supabase/server";
+import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Açık Siparişler · AtOlye 2.0" };
-type Sorgu = Promise<{ kayit?: string; uyari?: string; durum?: string; asama?: string; kat?: string; sor?: string; sira?: string; grup?: string; sayfa?: string }>;
-const GRUP_SINIR = 6;
+type Sorgu = Promise<{ kayit?: string; uyari?: string; durum?: string; asama?: string; kat?: string; sor?: string; sira?: string; yon?: string; sayfa?: string }>;
 const SAYFA = 20;
+/** Tablodaki bir satır: iş, yanında sipariş tarihi, kalem ve doküman sayısı. */
+type Satir = Is & { tarih: string | null; aciklama: string | null; kalem: number; dokuman: number; yer?: string };
+const SIRA = {
+  termin: (x: Satir) => x.termin ?? "9999", no: (x: Satir) => x.no, ad: (x: Satir) => kisaAd(x.bayi), il: (x: Satir) => x.il ?? "",
+  tarih: (x: Satir) => x.tarih ?? "", kalem: (x: Satir) => String(x.kalem).padStart(6, "0"),
+} as const;
+type SiraK = keyof typeof SIRA;
 
 // Sunucuda hazırlanır: veri, kullanıcının kendi oturumuyla (RLS altında) okunur.
 async function Liste({ sp }: { sp: Sorgu }) {
   const p = await sp;
   const sb = await sunucuSb();
   const tamam = p.durum === "tamam";
-  const [tum, S, B] = await Promise.all([
+  const [isler, S, B, K, D] = await Promise.all([
     hepsi<Is>((s) => (tamam ? s.from("satis_liste").select(IS_SUTUN).eq("asama", "tamam") : s.from("satis_liste").select(IS_SUTUN).not("asama", "in", "(tamam,iptal)")).order("siparis_id"), sb),
-    hepsi<{ id: number; sorumlu: { ad: string } | null }>((s) => s.from("siparis").select("id,sorumlu:kisi!siparis_sorumlu_id_fkey(ad)").not("sorumlu_id", "is", null).order("id"), sb),
+    hepsi<{ id: number; siparis_tarihi: string | null; olusturma: string | null; aciklama?: string | null; sorumlu: { ad: string } | null }>((s) => s.from("siparis").select("id,siparis_tarihi,olusturma,sorumlu:kisi!siparis_sorumlu_id_fkey(ad)").order("id"), sb),
     hepsi<{ siparis_id: number; ad: string; adim: number }>((s) => s.from("siparis_acik_bolum").select("siparis_id,ad,adim").order("siparis_id").order("bolum_id"), sb),
+    hepsi<{ id: number; siparis_id: number }>((s) => s.from("kalem").select("id,siparis_id").order("id"), sb),
+    hepsi<{ id: number; siparis_id: number }>((s) => s.from("dosya").select("id,siparis_id").order("id"), sb),
   ]);
   // Üretimdeki işin en çok açık adımı olan bölümü; başka bölümler de varsa sayısı eklenir.
   const yer = new Map<number, string>();
@@ -28,32 +39,45 @@ async function Liste({ sp }: { sp: Sorgu }) {
     const ilk = [...L].sort((a, b) => b.adim - a.adim)[0];
     yer.set(sid, baslik(ilk.ad) + (L.length > 1 ? ` +${L.length - 1}` : ""));
   }
+  const say = (L: { siparis_id: number }[]) => { const m = new Map<number, number>(); for (const x of L) m.set(x.siparis_id, (m.get(x.siparis_id) ?? 0) + 1); return m; };
+  const kalem = say(K), dokuman = say(D), sip = new Map(S.map((x) => [x.id, x]));
+  const tum: Satir[] = isler.map((x) => { const s = sip.get(x.siparis_id); return { ...x, tarih: s?.siparis_tarihi ?? s?.olusturma?.slice(0, 10) ?? null, aciklama: s?.aciklama ?? null, kalem: kalem.get(x.siparis_id) ?? 0, dokuman: dokuman.get(x.siparis_id) ?? 0, yer: yer.get(x.siparis_id) }; });
+
   const kategoriler = [...new Set(tum.map((x) => x.kategori ?? "Diğer"))].sort((a, b) => a.localeCompare(b, "tr"));
   // Sorumlu süzgeci: "-" atanmamış işleri gösterir. Kimseye iş atanmadıysa süzgeç hiç görünmez.
-  const sorumlu = new Map(S.map((x) => [x.id, x.sorumlu?.ad ?? ""]));
-  const kimde = (x: Is) => sorumlu.get(x.siparis_id) ?? "";
+  const kimde = (x: Is) => sip.get(x.siparis_id)?.sorumlu?.ad ?? "";
   const kisiler = [...new Set(tum.map(kimde).filter(Boolean))].sort((a, b) => a.localeCompare(b, "tr"));
-  const sira = siraOku(p.sira);
-  const duz = p.grup === "yok" || !!p.kat || !!p.sor || !!p.asama;
+  const sira: SiraK = p.sira && p.sira in SIRA ? (p.sira as SiraK) : "termin";
+  const azalan = p.yon === "azalan";
   const kat = tum.filter((x) => (!p.kat || (x.kategori ?? "Diğer") === p.kat) && (!p.sor || (p.sor === "-" ? !kimde(x) : kimde(x) === p.sor)));
-  const L = sirala(p.asama ? kat.filter((x) => x.asama === p.asama) : kat, sira);
-  const git = (d: Record<string, string | undefined>) => adres("/satis", { durum: p.durum, asama: p.asama, kat: p.kat, sor: p.sor, sira: p.sira, grup: p.grup, ...d, sayfa: d.sayfa });
+  const L = (p.asama ? kat.filter((x) => x.asama === p.asama) : kat).sort((a, b) => SIRA[sira](a).localeCompare(SIRA[sira](b), "tr", { numeric: true }) * (azalan ? -1 : 1) || a.siparis_id - b.siparis_id);
+  const git = (d: Record<string, string | undefined>) => adres("/satis", { durum: p.durum, asama: p.asama, kat: p.kat, sor: p.sor, sira: p.sira, yon: p.yon, ...d, sayfa: d.sayfa });
   const sayfa = Math.max(1, +(p.sayfa ?? 1) || 1);
+  const bugun = bugunTr();
+  const bas = (k: SiraK, ad: string) => <SiraBasligi href={git({ sira: k === "termin" && sira === k && !azalan ? undefined : k, yon: sira === k && !azalan ? "azalan" : undefined })} yon={sira === k ? (azalan ? "azalan" : "artan") : null}>{ad}</SiraBasligi>;
+
+  const sutunlar: Sutun<Satir>[] = [
+    { k: "kat", ad: "Kategori", bas: <span className="sr-only">Kategori</span>, en: "32px", hucre: (x) => <KatIkon kat={x.kategori} /> },
+    { k: "no", ad: "Sip No", bas: bas("no", "Sip No"), en: "104px", tip: "sip", hucre: (x) => x.no },
+    { k: "ad", ad: "Sipariş Adı", bas: bas("ad", "Sipariş Adı"), en: "minmax(200px,1.4fr)", hucre: (x) => <span className="block truncate font-medium" title={baslik(x.bayi)}>{kisaAd(x.bayi)}</span> },
+    { k: "il", ad: "İl", bas: bas("il", "İl"), en: "112px", hucre: (x) => <span className="block truncate text-sm">{baslik(x.il) || "—"}</span> },
+    { k: "kalem", ad: "Adet", bas: bas("kalem", "Adet"), en: "92px", hucre: (x) => <span className="text-sm whitespace-nowrap"><span className="sayi font-medium">{x.kalem}</span> kalem</span> },
+    { k: "dok", ad: "Doküman", en: "84px", hucre: (x) => x.dokuman ? <span className="inline-flex items-center gap-1 text-sm"><Paperclip className="size-4 text-navy" aria-hidden /><span className="sayi">{x.dokuman}</span></span> : <span className="t-yan">Yok</span> },
+    { k: "tarih", ad: "Sip. Tarihi", bas: bas("tarih", "Sip. Tarihi"), en: "104px", hucre: (x) => <span className="sayi text-sm">{tarih(x.tarih) ?? "—"}</span> },
+    { k: "termin", ad: "Termin", bas: bas("termin", "Termin"), en: "124px", hucre: (x) => {
+      const g = x.asama === "hakedis" || tamam ? null : kalanGun(x.termin, bugun);
+      return x.termin ? <span className="whitespace-nowrap"><span className={cn("sayi text-sm font-medium", g !== null && g < 0 && "text-late")}>{tarih(x.termin)}</span>{g !== null ? <span className={cn("block t-kucuk", g < 0 ? "text-late" : g <= 3 ? "text-[#B93A0C]" : "text-muted-foreground")}>{g < 0 ? `${-g} gün gecikti` : g === 0 ? "bugün" : `${g} gün`}</span> : null}</span> : <span className="t-yan">Yok</span>;
+    } },
+    { k: "durum", ad: "Güncel Durum", en: "minmax(190px,1fr)", hucre: (x) => { const e = durum(x), n = nerede(x, x.yer); return <span className="flex min-w-0 items-center gap-2"><Etiket ton={e.ton}>{e.ad}</Etiket>{n ? <span className="truncate t-yan" title={n}>{n}</span> : x.asama === "uretim" || x.asama === "sevk" ? <span className="sayi t-yan">{x.parca_hazir ?? 0}/{x.parca_toplam ?? 0}</span> : null}</span>; } },
+    { k: "ok", ad: "", en: "20px", hucre: () => <ChevronRight className="size-5 text-muted-foreground" aria-hidden /> },
+  ];
 
   return (
     <>
-      <SayfaBasi baslik={tamam ? "Kapalı Siparişler" : "Açık Siparişler"} alt={tamam ? `${tum.length} tamamlanan iş` : `${tum.length} aktif iş`}>
-        <Acilir ikon={ArrowUpDown} etiket="Sıra" deger={SIRALAR.find(([k]) => k === sira)?.[1].replace(" Göre", "")}>
-          {SIRALAR.map(([k, ad]) => <AcilirSecenek key={k} href={git({ sira: k === "termin" ? undefined : k })} secili={sira === k}>{ad}</AcilirSecenek>)}
-        </Acilir>
-        <Acilir ikon={Layers} etiket="Grup" deger={duz ? "Yok" : "Kategori"}>
-          <AcilirSecenek href={git({ grup: undefined, kat: undefined })} secili={!duz}>Kategoriye Göre</AcilirSecenek>
-          <AcilirSecenek href={git({ grup: "yok", kat: undefined })} secili={duz && !p.kat}>Gruplama Yok</AcilirSecenek>
-        </Acilir>
+      <SayfaBasi baslik={tamam ? "Kapalı Siparişler" : "Açık Siparişler"} alt={tamam ? `${tum.length} tamamlanan iş` : `${tum.length} aktif iş${L.length !== tum.length ? ` · ${L.length} gösteriliyor` : ""}`}>
         <Acilir ikon={Funnel} etiket="Süzgeç" sayi={(p.sor ? 1 : 0) + (p.kat ? 1 : 0) + (tamam ? 1 : 0)} genis>
           <SuzgecGrubu ad="Durum" secenek={[{ href: git({ durum: undefined, asama: undefined }), ad: "Devam Eden", secili: !tamam }, { href: git({ durum: "tamam", asama: undefined }), ad: "Tamamlanan", secili: tamam }]} />
           {kisiler.length ? <SuzgecGrubu ad="Sorumlu" secenek={[{ href: git({ sor: undefined }), ad: "Herkes", secili: !p.sor }, ...kisiler.map((k) => ({ href: git({ sor: k }), ad: baslik(k), secili: p.sor === k })), { href: git({ sor: "-" }), ad: "Atanmamış", secili: p.sor === "-" }]} /> : null}
-          <SuzgecGrubu ad="Kategori" secenek={[{ href: git({ kat: undefined }), ad: "Tümü", secili: !p.kat }, ...kategoriler.map((k) => ({ href: git({ kat: k }), ad: k.replace("OPET ", ""), secili: p.kat === k }))]} />
         </Acilir>
       </SayfaBasi>
       {p.kayit ? (
@@ -62,29 +86,37 @@ async function Liste({ sp }: { sp: Sorgu }) {
         </p>
       ) : null}
 
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        {!tamam ? <Secim etiket="Aşama" secenek={[{ href: git({ asama: undefined }), ad: `Tümü ${kat.length}`, secili: !p.asama }, ...ASAMALAR.map(([k, ad]) => ({ href: git({ asama: k }), ad: `${ad} ${kat.filter((x) => x.asama === k).length}`, secili: p.asama === k }))]} /> : null}
+      {!tamam ? (
+        <nav aria-label="Aşama" className="mb-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
+          {[["", "Tümü"] as [string, string], ...ASAMALAR].map(([k, ad]) => {
+            const n = k ? kat.filter((x) => x.asama === k).length : kat.length, secili = (p.asama ?? "") === k, Ikon = ASAMA_IKON[k];
+            return (
+              <Link key={k} href={git({ asama: k || undefined })} aria-current={secili ? "true" : undefined}
+                className={cn("flex h-10 shrink-0 items-center gap-2 rounded-[20px] pr-1.5 pl-3.5 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-navy", secili ? "bg-navy text-white shadow-kabarik-kucuk" : "bg-yuz text-foreground shadow-kabarik-kucuk hover:bg-navy-soft", !n && !secili && "text-muted-foreground")}>
+                {Ikon ? <Ikon className={cn("size-4", secili ? "text-white" : "text-navy")} aria-hidden /> : null}{ad}
+                <span className={cn("sayi grid h-7 min-w-7 place-items-center rounded-full px-1.5 text-sm", secili ? "bg-white/20" : n ? "bg-navy-soft text-[#1F2A44]" : "bg-background")}>{n}</span>
+              </Link>
+            );
+          })}
+        </nav>
+      ) : null}
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <div role="group" aria-label="Kategori" className="flex flex-wrap items-center gap-1.5">
+          {kategoriler.map((k) => (
+            <Link key={k} href={git({ kat: p.kat === k ? undefined : k })} aria-current={p.kat === k ? "true" : undefined}
+              className={cn("flex h-8 items-center gap-1.5 rounded-2xl py-1 pr-3 pl-1 text-sm whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-navy", p.kat === k ? "bg-navy-soft font-medium text-[#1F2A44]" : "text-muted-foreground hover:bg-yuz")}>
+              <KatIkon kat={k} kucuk />{k} <span className="sayi">{tum.filter((x) => (x.kategori ?? "Diğer") === k).length}</span>
+            </Link>
+          ))}
+        </div>
         {tamam ? <SuzgecEtiketi href={git({ durum: undefined })}>Tamamlanan</SuzgecEtiketi> : null}
         {p.sor ? <SuzgecEtiketi href={git({ sor: undefined })}>Sorumlu: {p.sor === "-" ? "Atanmamış" : baslik(p.sor)}</SuzgecEtiketi> : null}
-        {p.kat ? <SuzgecEtiketi href={git({ kat: undefined })}>{p.kat}</SuzgecEtiketi> : null}
       </div>
 
-      {!L.length ? (
-        <BosDurum baslik={p.asama ? `${ASAMA_AD[p.asama] ?? p.asama} aşamasında iş yok` : tamam ? "Tamamlanan iş yok" : "Aktif iş yok"}>{tamam ? "Hakedişi kapanan işler burada birikir." : "Başka bir aşama seç ya da Yeni Kayıt ile iş aç."}</BosDurum>
-      ) : duz ? (
-        <>
-          <Grup renk={p.kat ? katHex(p.kat) : "#D9D5CA"} ad={p.kat ?? "Tüm İşler"} sayi={`${L.length} iş`} hepsi={p.kat ? { href: git({ kat: undefined, grup: undefined }), ad: "Tüm Kategoriler" } : undefined}>
-            <IsListesi>{L.slice((sayfa - 1) * SAYFA, sayfa * SAYFA).map((x) => <IsSatiri key={x.siparis_id} is={x} yer={yer.get(x.siparis_id)} />)}</IsListesi>
-          </Grup>
-          <Sayfalama sayfa={sayfa} toplam={L.length} boy={SAYFA} git={(n) => git({ sayfa: String(n) })} />
-        </>
-      ) : (
-        kategoriyeGore(L).map(([k, isler]) => (
-          <Grup key={k} renk={katHex(k)} ad={k} sayi={`${isler.length} iş`} hepsi={isler.length > GRUP_SINIR ? { href: git({ kat: k }), ad: `${isler.length - GRUP_SINIR} İş Daha` } : undefined}>
-            <IsListesi>{isler.slice(0, GRUP_SINIR).map((x) => <IsSatiri key={x.siparis_id} is={x} yer={yer.get(x.siparis_id)} />)}</IsListesi>
-          </Grup>
-        ))
-      )}
+      <Tablo ad={tamam ? "Kapalı siparişler" : "Açık siparişler"} sutunlar={sutunlar} satirlar={L.slice((sayfa - 1) * SAYFA, sayfa * SAYFA)} anahtar={(x) => x.siparis_id} enAz={1120}
+        href={(x) => ({ yol: `/siparis/${x.siparis_id}`, ad: `${x.no} ${kisaAd(x.bayi)} sipariş sayfası` })}
+        bos={p.asama ? `${ASAMA_AD[p.asama] ?? p.asama} aşamasında iş yok. Başka bir aşama seç.` : tamam ? "Tamamlanan iş yok. Hakedişi kapanan işler burada birikir." : "Aktif iş yok. Yeni Kayıt ile iş aç."} />
+      <Sayfalama sayfa={sayfa} toplam={L.length} boy={SAYFA} git={(n) => git({ sayfa: String(n) })} />
     </>
   );
 }

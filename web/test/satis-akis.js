@@ -17,12 +17,23 @@ const KOK = "http://localhost:3111";
   const kaydet = async (ad) => { await pencere().getByRole("button", { name: ad, exact: true }).click(); await p.waitForTimeout(1300); };
 
   // İş listesi ve süzgeçler
-  await git("/satis?grup=yok", "main ul > li");
-  const satir = () => p.locator("main ul > li").count();
+  const SATIR = "main [role=table] a";
+  await git("/satis", SATIR);
+  const satir = () => p.locator(SATIR).count();
   assert.equal(await satir(), 9, "aktif işlerin hepsi listelenmeli");
-  await git("/satis?asama=hakedis", "main ul > li"); assert.equal(await satir(), 2, "aşama süzgeci");
-  await git("/satis?sor=%C5%9EEYMA", "main ul > li"); assert.equal(await satir(), 3, "sorumlu süzgeci");
-  await git("/satis?sor=-", "main ul > li"); assert.equal(await satir(), 5, "atanmamış süzgeci");
+  await git("/satis?asama=hakedis", SATIR); assert.equal(await satir(), 2, "aşama süzgeci");
+  await git("/satis?sor=%C5%9EEYMA", SATIR); assert.equal(await satir(), 3, "sorumlu süzgeci");
+  // tablo başlıkları, kalem ve doküman sayısı, başlıktan sıralama
+  await git("/satis", SATIR);
+  const T = p.getByRole("table", { name: "Açık siparişler" });
+  assert.deepEqual((await T.getByRole("columnheader").allInnerTexts()).map((t) => t.trim()).filter(Boolean), ["Kategori", "Sip No", "Sipariş Adı", "İl", "Adet", "Doküman", "Sip. Tarihi", "Termin", "Güncel Durum"]);
+  const s3 = T.getByRole("row").filter({ hasText: "SIP-15834" }); assert.match(await s3.innerText(), /3 kalem/); assert.match(await s3.innerText(), /\n2\n|\s2\s/);
+  await T.getByRole("link", { name: "Sip No" }).click(); await p.waitForURL("**sira=no**"); await p.waitForTimeout(600);
+  const nolar = (await T.locator("[role=row] > [role=cell]:nth-child(3)").allInnerTexts()); assert.deepEqual(nolar, [...nolar].sort((a, b) => a.localeCompare(b, "tr", { numeric: true })), "Sip No artan sıralı");
+  await T.getByRole("link", { name: "Sip No" }).click(); await p.waitForURL("**yon=azalan**");
+  assert.ok(await p.getByRole("navigation", { name: "Aşama" }).getByRole("link", { name: /Hakediş 2/ }).isVisible());
+  assert.ok(await T.getByRole("img", { name: "OPET Market" }).first().isVisible());
+  await git("/satis?sor=-", SATIR); assert.equal(await satir(), 5, "atanmamış süzgeci");
 
   // Üretimdeki sipariş: detay bölümleri
   await git("/siparis/3");

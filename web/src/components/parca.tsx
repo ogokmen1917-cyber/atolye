@@ -1,6 +1,7 @@
 // Parça sayfası: bütün ekranlar bu parçalardan kurulur. Yeni bir görünüm gerekiyorsa önce buraya eklenir.
 import Link from "next/link";
-import { ChevronDown, Search, X, type LucideIcon } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, Fuel, Package, Plug, Search, Store, X, type LucideIcon } from "lucide-react";
+import { katRenk } from "@/lib/satis";
 import { cn } from "@/lib/utils";
 
 /** Sayfa başlığı. Arama üst bardadır; buraya yalnız sayfanın kendi düğmeleri gelir. */
@@ -204,5 +205,24 @@ export function Sayfalama({ sayfa, toplam, boy, git }: { sayfa: number; toplam: 
         {sayfa * boy < toplam ? <Dugme href={git(sayfa + 1)}>Sonraki</Dugme> : null}
       </span>
     </nav>
+  );
+}
+
+const KAT_IKON: Record<string, LucideIcon> = { "OPET Kurumsal Kimlik": Fuel, "OPET Market": Store, Siemens: Plug };
+/** Kategori piktogramı: her listede aynı ikon ve aynı renk. Adı ipucunda ve ekran okuyucuda okunur. */
+export function KatIkon({ kat, kucuk }: { kat: string | null; kucuk?: boolean }) {
+  const Ikon = KAT_IKON[kat ?? ""] ?? Package;
+  return (
+    <span role="img" aria-label={kat ?? "Diğer"} title={kat ?? "Diğer"} className={cn("grid shrink-0 place-items-center text-[#1F2A44]", kucuk ? "size-6 rounded-lg" : "size-8 rounded-[10px]", katRenk(kat))}>
+      <Ikon className={kucuk ? "size-3.5" : "size-[17px]"} aria-hidden />
+    </span>
+  );
+}
+/** Sıralanabilir sütun başlığı. Seçiliyken yönü gösterir; tekrar tıklanınca yön döner. */
+export function SiraBasligi({ href, yon, children }: { href: string; yon: "artan" | "azalan" | null; children: React.ReactNode }) {
+  return (
+    <Link href={href} aria-sort={yon === "artan" ? "ascending" : yon === "azalan" ? "descending" : undefined} className={cn("inline-flex items-center gap-1 hover:text-foreground", yon && "text-foreground")}>
+      {children}{yon === "artan" ? <ArrowUp className="size-3.5" aria-hidden /> : yon === "azalan" ? <ArrowDown className="size-3.5" aria-hidden /> : <ArrowUpDown className="size-3.5 opacity-40" aria-hidden />}
+    </Link>
   );
 }

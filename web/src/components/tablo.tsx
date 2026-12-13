@@ -7,6 +7,8 @@ export type Tip = "metin" | "sip" | "sayi" | "para";
 export type Sutun<T> = {
   k: string;
   ad: string;
+  /** Başlık hücresinde `ad` yerine gösterilecek içerik (sıralama bağlantısı gibi). */
+  bas?: React.ReactNode;
   /** Sütun genişliği, grid ölçüsüyle: "120px", "minmax(0,1fr)". */
   en: string;
   /** sayi ve para sağa yaslanır ve eş aralıklı yazılır; sip turuncu sipariş numarasıdır. */
@@ -22,7 +24,7 @@ export const STIL = {
   kap: "overflow-x-auto rounded-3xl bg-[#FBFAF6] shadow-kabarik",
   bas: "col-span-full grid grid-cols-subgrid items-center gap-x-3 border-b border-background -mx-5 px-5 py-2.5 t-etiket",
   grup: "col-span-full -mx-5 border-b border-background px-5 py-2 t-etiket",
-  satir: "relative col-span-full grid grid-cols-subgrid items-center gap-x-3 border-b border-background -mx-5 px-5 py-2 last:border-b-0 min-h-14",
+  satir: "relative col-span-full grid grid-cols-subgrid items-center gap-x-3 border-b border-background -mx-5 px-5 py-1.5 last:border-b-0 min-h-12",
   ayak: "col-span-full grid grid-cols-subgrid items-center gap-x-3 border-t-2 border-background -mx-5 px-5 py-3 font-medium",
   bos: "col-span-full px-5 py-12 text-center t-yan",
 };
@@ -47,7 +49,7 @@ export function Tablo<T>({ ad, sutunlar, satirlar, anahtar, href, grup, grupSayi
     <div role="table" aria-label={ad} className={STIL.kap}>
       <div className="grid px-5" style={{ ...izgara(sutunlar), minWidth: enAz }}>
         <div role="row" className={STIL.bas}>
-          {sutunlar.map((s) => <span key={s.k} role="columnheader" className={cn((s.tip === "sayi" || s.tip === "para") && "text-right")}>{s.ad}</span>)}
+          {sutunlar.map((s) => <span key={s.k} role="columnheader" className={cn((s.tip === "sayi" || s.tip === "para") && "text-right")}>{s.bas ?? s.ad}</span>)}
         </div>
         {satirlar.map((x, i) => {
           const g = grup?.(x);

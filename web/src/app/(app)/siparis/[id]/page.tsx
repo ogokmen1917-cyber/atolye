@@ -4,9 +4,12 @@ import { notFound } from "next/navigation";
 import { CalendarClock, Check, ChevronLeft, FileText, ImagePlus, PackageCheck, Pencil, Phone, Plus, Send, Upload, UserRoundPen } from "lucide-react";
 import { Islem, type Alan } from "@/components/islem";
 import { Yukle } from "@/components/yukle";
-import { cizimciAta, ekKalem, farkAc, farkKarar, hakedisIlerle, kargoKapat, musteriOnayKaydet, siparisOnayla, surveyAtla, surveyPlanla, surveyTamamla, yetkiliGuncelle } from "@/lib/islem";
+import type { Urun } from "@/components/urun-sec";
+import { EkKalem } from "./ek-kalem";
+import { cizimciAta, farkAc, farkKarar, hakedisIlerle, kargoKapat, musteriOnayKaydet, siparisOnayla, surveyAtla, surveyPlanla, surveyTamamla, yetkiliGuncelle } from "@/lib/islem";
 import { ADIM_SIRA, ASAMA_AD, HAKEDIS_AD, HAP, SURVEY_AD, TESLIM_AD, aciliyet, baslik, bugunTr, dosyaAdi, engel, kalanGun, katRenk, siradaki, tarih, type Is } from "@/lib/satis";
 import { KOVA } from "@/lib/supabase/config";
+import { hepsi } from "@/lib/supabase/hepsi";
 import { benKimim, sunucuSb } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 
@@ -109,6 +112,9 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
   const sira = ADIM_SIRA[x.asama] ?? -1;
   const vergiGorur = ben?.rol === "satis" || ben?.rol === "yonetici";
   const acik = x.durum === "taslak" || x.durum === "onayli";
+  // Ek Kalem penceresi için fiyat listeleri; yalnız kalem eklenebilen siparişte okunur.
+  const urunler: Urun[] = acik ? (await hepsi<{ id: number; kod: string; ad: string; katalog: string | null; birim: string | null; tur: string | null }>((q) => q.from("urun").select("id,kod,ad,katalog,birim,tur").eq("aktif", true).order("id"), sb))
+    .map((u) => ({ id: u.id, kod: u.kod, ad: u.ad, katalog: u.katalog ?? "Diğer", birim: u.birim ?? "adet", tur: u.tur ?? "" })) : [];
   const montajli = x.teslim === "montajli";
   const sd = survey?.durum ?? (x.asama === "survey" ? "bekliyor" : null);
   const bugunSaat = `${bugun}T09:00`;
@@ -217,9 +223,7 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
         <div className="grid min-w-0 gap-4">
           <Kart baslik="Kalemler" yan={<>
             <span>{kalemler.length} kalem</span>
-            {acik ? <Islem gorunum="hayalet" baslik="Ek Kalem Ekle" aciklama={x.durum === "onayli" ? "Sipariş onaylı: eklenen ürün için üretim parçaları ve rota adımları hemen oluşur. Neden sipariş geçmişine yazılır." : "Sipariş taslak: ürün kalem listesine eklenir."}
-              alanlar={[{ k: "urun", etiket: "Ürün", tip: "urun", zorunlu: true, katalog: x.kategori }, { k: "miktar", etiket: "Miktar", tip: "number", zorunlu: true, ilk: "1" }, ...(x.durum === "onayli" ? [{ k: "neden", etiket: "Neden", tip: "textarea", zorunlu: true, ipucu: "ör. Müşteri ek tabela istedi" } as Alan] : [])]}
-              onay="Ekle" islem={ekKalem.bind(null, id, x.durum === "onayli")}><Plus aria-hidden /> Ek Kalem</Islem> : null}
+            {acik ? <EkKalem siparis={id} onayli={x.durum === "onayli"} katalog={x.kategori} urunler={urunler} ekli={urunler.filter((u) => kalemler.some((k) => k.kod === u.kod)).map((u) => u.id)} /> : null}
           </>}>
             <ul className="divide-y border-t">
               {kalemler.map((z) => {
