@@ -26,8 +26,8 @@ const KOK = "http://localhost:3111";
   // tablo başlıkları, kalem ve doküman sayısı, başlıktan sıralama
   await git("/satis", SATIR);
   const T = p.getByRole("table", { name: "Açık siparişler" });
-  assert.deepEqual((await T.getByRole("columnheader").allInnerTexts()).map((t) => t.trim()).filter(Boolean), ["Kategori", "Sip No", "Sipariş Adı", "İl", "Adet", "Doküman", "Sip. Tarihi", "Termin", "Güncel Durum"]);
-  const s3 = T.getByRole("row").filter({ hasText: "SIP-15834" }); assert.match(await s3.innerText(), /3 kalem/); assert.match(await s3.innerText(), /\n2\n|\s2\s/);
+  assert.deepEqual((await T.getByRole("columnheader").allInnerTexts()).map((t) => t.trim()).filter(Boolean), ["Kategori", "Sip No", "Bayi", "Kalem", "Aşama", "Sorumlu", "Termin", "Durum"]);
+  const s3 = T.getByRole("row").filter({ hasText: "SIP-15834" }); assert.match(await s3.innerText(), /\n3\nÜretim\n/); assert.match(await s3.innerText(), /\nOG\n/);
   await T.getByRole("link", { name: "Sip No" }).click(); await p.waitForURL("**sira=no**"); await p.waitForTimeout(600);
   const nolar = (await T.locator("[role=row] > [role=cell]:nth-child(3)").allInnerTexts()); assert.deepEqual(nolar, [...nolar].sort((a, b) => a.localeCompare(b, "tr", { numeric: true })), "Sip No artan sıralı");
   await T.getByRole("link", { name: "Sip No" }).click(); await p.waitForURL("**yon=azalan**");

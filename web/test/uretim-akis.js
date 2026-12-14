@@ -54,7 +54,7 @@ assert.equal(await p.getByRole('navigation',{name:'Bölüm'}).getByRole('link').
 await it.getByRole('button',{name:/KANOPİ ALIN KAPLAMA/}).last().click();await d.getByRole('textbox').fill('1,25');await d.getByRole('button',{name:'Bildir'}).click();await d.waitFor({state:'hidden'});
 L=await log();assert.deepEqual([L.at(-1).p_adim,L.at(-1).p_miktar],[503,1.25]);
 assert.equal(await it.getByRole('link',{name:/iş kartı/}).first().getAttribute('href'),'/uretim/is/3');
-await p.goto(U+'/uretim/rapor',{waitUntil:'networkidle'});assert.match(await p.getByRole('region',{name:'İç Termini Geçenler'}).innerText(),/Kartal/i);assert.match(await p.getByRole('table',{name:'Bölümler'}).innerText(),/Bu Hafta Biten/);
+await p.goto(U+'/uretim/rapor',{waitUntil:'networkidle'});assert.match(await p.getByRole('region',{name:'Bu Hafta Bitmesi Gerekenler'}).innerText(),/Kartal/i);assert.match(await p.getByRole('region',{name:'Bölümler'}).innerText(),/açık adım/);
 console.log('masaüstü hata',p.hatalar);assert.deepEqual(p.hatalar,[]);
 const YOL=['/uretim','/uretim?ac=3','/uretim?g=bolum','/uretim/bolum/0','/uretim/is/3','/uretim/rapor'];
 const SET=[12,14,16,18,20,28];

@@ -72,7 +72,9 @@ export const SURVEY_AD: Record<string, string> = { bekliyor: "Bekliyor", planlan
 // Kategori renkleri: durum renkleriyle (kırmızı, sarı, yeşil) karışmasın diye mavi, lila ve kum.
 const KAT: Record<string, string> = { "OPET Kurumsal Kimlik": "#9FB6CC", "OPET Market": "#BBAED6", Siemens: "#D4BE88" };
 export const katHex = (k: string | null) => KAT[k ?? ""] ?? "#D9D5CA";
-export const katRenk = (k: string | null) => ({ "OPET Kurumsal Kimlik": "bg-[#CFE0F7]", "OPET Market": "bg-[#DCD5F5]", Siemens: "bg-[#F0E4C8]" })[k ?? ""] ?? "bg-[#E3E5E0]";
+export const katRenk = (k: string | null) => ({ "OPET Kurumsal Kimlik": "bg-[#E3EAF1]", "OPET Market": "bg-[#ECE8F5]", Siemens: "bg-[#F4EDDC]" })[k ?? ""] ?? "bg-[#ECEBE6]";
+/** Aşama renkleri: kategori kartındaki dağılım çubuğu için. Akış sırasıyla açıktan koyuya; kargo ve hakediş ayrı ton. */
+export const ASAMA_RENK: Record<string, string> = { survey: "#D5D9DE", onay: "#AEB7C1", uretim: "#3B4856", sevk: "#BFDCCB", montaj: "#2E7D5B", kargo: "#E0B44A", hakedis: "#9FB6CC" };
 
 /** Bu iş şu an Satış'tan adım bekliyor mu? */
 export const sendenMi = (x: Is) => x.asama === "onay" || x.asama === "kargo" || (x.asama === "survey" && x.survey_durum !== "planlandi") || (x.asama === "hakedis" && x.hakedis_durum !== "gonderildi");

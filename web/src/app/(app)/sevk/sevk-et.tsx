@@ -2,7 +2,7 @@
 // Sevk Et: sevke hazır parçalar kalem kalem listelenir, hepsi işaretli gelir. Parçalı sevkte gitmeyecekler işaretten çıkarılır.
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Truck } from "lucide-react";
+import { Truck, QrCode } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -41,7 +41,7 @@ export function SevkEt({ siparis, no, ad }: { siparis: number; no: string; ad: s
   return (
     <>
       <button type="button" onClick={ac} className="relative z-10 inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[18px] bg-navy px-3.5 text-sm font-medium whitespace-nowrap text-white shadow-[0_2px_6px_rgb(45_40_30/0.18)] outline-none hover:bg-navy/85 focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 [&_svg]:size-4">
-        <Truck aria-hidden />Sevk Et<span className="sr-only">: {no} {ad}</span>
+        <QrCode aria-hidden />Yükle<span className="sr-only"> · Sevk Et: {no} {ad}</span>
       </button>
       <Dialog open={acik} onOpenChange={setAcik}>
         <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col sm:max-w-xl">
