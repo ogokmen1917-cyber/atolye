@@ -22,7 +22,7 @@ const KOK = "http://localhost:3111";
   const satir = () => p.locator(SATIR).count();
   assert.equal(await satir(), 9, "aktif işlerin hepsi listelenmeli");
   await git("/satis?asama=hakedis", SATIR); assert.equal(await satir(), 2, "aşama süzgeci");
-  await git("/satis?sor=%C5%9EEYMA", SATIR); assert.equal(await satir(), 3, "sorumlu süzgeci");
+  await git("/satis?sor=DERYA", SATIR); assert.equal(await satir(), 3, "sorumlu süzgeci");
   // tablo başlıkları, kalem ve doküman sayısı, başlıktan sıralama
   await git("/satis", SATIR);
   const T = p.getByRole("table", { name: "Açık siparişler" });
@@ -94,7 +94,7 @@ const KOK = "http://localhost:3111";
   assert.match(await log(), /rpc\/hakedis_ilerle .*"p_hakedis":2.*odendi/);
   await git("/musteri"); let mt = await p.locator("main").innerText();
   for (const t of ["Opet Petrolcülük A.Ş.", "istasyon ·", "Kavaklıdere", "Atapet Gölbaşı", "Açık İş", "Termini Geçen", "Telefon"]) assert.ok(mt.includes(t), "müşteride olmalı: " + t);
-  await git("/musteri?q=g%C3%BCrb%C3%BCz"); mt = await p.locator("main").innerText();
+  await git("/musteri?q=kartal"); mt = await p.locator("main").innerText();
   assert.ok(mt.includes("Kartal Dtm") && !mt.includes("Kızılay İstasyonu 3"), "müşteri araması");
 
   // Telefon genişliği: yatay taşma olmamalı

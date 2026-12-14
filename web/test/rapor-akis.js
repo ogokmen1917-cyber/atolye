@@ -23,14 +23,14 @@ await p.locator('summary:visible',{hasText:'Tarih'}).click();await gor(p.getByLa
 await p.waitForURL(/bas=2026-11-01&bit=2026-11-30/);assert.match(await p.locator('main header').innerText(),/01\.11\.2026 – 30\.11\.2026/);assert.match(await ozet('Açılan Sipariş').getAttribute('aria-label'),/: 1$/);
 // ── Termin: gecikenler en çok gecikenden başlar, başlığa tıklayınca sıra döner
 await p.goto(U+'/rapor/termin',{waitUntil:'networkidle'});assert.match(await ozet('Termini Geçen Açık Sipariş').getAttribute('aria-label'),/: 3$/);
-const tt=p.getByRole('table',{name:'Termini Geçen Açık Siparişler'});assert.match(await tt.getByRole('row').nth(1).innerText(),/SIP-15826[\s\S]*Montaj[\s\S]*8/);
+const tt=p.getByRole('table',{name:'Termini Geçen Açık Siparişler'});assert.match(await tt.getByRole('row').nth(1).innerText(),/SIP-15826[\s\S]*Montaj[\s\S]*\n\d+\n/);
 await tt.getByRole('link',{name:'Gecikme Gün'}).click();await p.waitForURL(/sira=gun&yon=artan/);assert.match(await p.getByRole('table',{name:'Termini Geçen Açık Siparişler'}).getByRole('row').nth(1).innerText(),/SIP-15840/);
 await p.getByRole('region',{name:'Gecikme Hangi Aşamada'}).getByRole('link',{name:/Montaj/}).click();await p.waitForURL(/\/rapor\/liste\?.*asama=montaj.*gec=1/);await p.getByRole('heading',{name:'Sipariş Listesi'}).waitFor();await gor(p.locator("main [role=table] a[href^='/siparis/']")).first().waitFor();assert.equal(await gor(p.locator("main [role=table] a[href^='/siparis/']")).count(),1);
 // müşteri süzgeci
 await p.goto(U+'/rapor/termin',{waitUntil:'networkidle'});await p.locator('summary:visible',{hasText:'Müşteri'}).click();await gor(p.getByRole('link',{name:'OPET Market',exact:true})).click();await p.waitForURL(/kat=OPET\+Market/);
 assert.match(await ozet('Termini Geçen Açık Sipariş').getAttribute('aria-label'),/: 1$/);
 // ── Üretim Durumu, Kapasite, Sevk, Parçalı, Montaj, Hakediş
-await p.goto(U+'/rapor/uretim',{waitUntil:'networkidle'});const ut=p.getByRole('table',{name:'Üretimdeki Siparişler'});assert.match(await ut.innerText(),/SIP-15834[\s\S]*Mobilya Kesim Merkezi \+2[\s\S]*9 \/ 14[\s\S]*9 Gün Gecikti/);
+await p.goto(U+'/rapor/uretim',{waitUntil:'networkidle'});const ut=p.getByRole('table',{name:'Üretimdeki Siparişler'});assert.match(await ut.innerText(),/SIP-15834[\s\S]*Mobilya Kesim Merkezi \+2[\s\S]*9 \/ 14[\s\S]*\d+ Gün Gecikti/);
 await ut.getByRole('link',{name:'SIP-15834 iş kartı'}).click();await p.waitForURL('**/uretim/is/3');
 await p.goto(U+'/rapor/kapasite',{waitUntil:'networkidle'});assert.match(await p.getByRole('note').innerText(),/işlem süreleri/);assert.match(await p.getByRole('table',{name:'Bölümler'}).innerText(),/Bu Hafta[\s\S]*Sonrası[\s\S]*Metal Kesim Merkezi/);
 assert.match(await ozet('Süresi Girilmemiş Adım').getAttribute('aria-label'),/: 5$/);

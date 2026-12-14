@@ -8,7 +8,7 @@ const p=await ac(1440,900);await p.goto(U+'/uretim',{waitUntil:'networkidle'});
 const nav=p.getByRole('navigation',{name:'Görünüm'});assert.equal(await nav.getByRole('link',{name:'Siparişe Göre'}).getAttribute('aria-current'),'page');
 const T=p.getByRole('table',{name:'Üretimdeki siparişler'});const kart=p.locator('#s3');await kart.waitFor();assert.match(await kart.innerText(),/SIP-15834[\s\S]*Kartal DTM Merkez AVM[\s\S]*İstanbul/i);assert.match(await kart.innerText(),/9 \/ 14/);
 // her bölüm bir sütun: iş Mobilya Kesim, Ahşap ve Yarı Montaj'da bekliyor; iç termin geçtiği için kırmızı
-assert.match(await kart.innerText(),/Mobilya Kesim Merkezi: 4 adım burada, gecikmiş[\s\S]*Ahşap Tezgahları: 2 adım burada, gecikmiş[\s\S]*Yarı Montaj ve Paketleme: 1 adım burada, gecikmiş/);assert.match(await kart.innerText(),/4 Ara[\s\S]*9 gün gecikti/);
+assert.match(await kart.innerText(),/Mobilya Kesim Merkezi: 4 adım burada, gecikmiş[\s\S]*Ahşap Tezgahları: 2 adım burada, gecikmiş[\s\S]*Yarı Montaj ve Paketleme: 1 adım burada, gecikmiş/);{const g=Math.round((Date.UTC(...new Date().toLocaleDateString("en-CA",{timeZone:"Europe/Istanbul"}).split("-").map((x,i)=>i===1?x-1:+x))-Date.UTC(2026,11,4))/864e5);assert.match(await kart.innerText(),new RegExp("4 Ara[\\s\\S]*"+g+" gün gecikti"));}
 assert.match(await T.getByRole('columnheader',{name:/Metal Kesim/}).innerText(),/MK\s*4/,'başlıkta bölümün açık adım sayısı');
 assert.match(await T.getByRole('rowheader').first().innerText(),/Siemens\s*1 sipariş · 1 gecikti/);
 assert.equal(await T.getByRole('cell',{name:'TEŞHİR STANDI',exact:true}).count(),0,'satır kapalıyken kalemler yüklenmez');
