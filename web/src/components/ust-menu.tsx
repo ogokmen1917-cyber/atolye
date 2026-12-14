@@ -6,10 +6,11 @@ import { Boxes, CalendarClock, CalendarDays, ChartColumn, ChartLine, Gauge, Pack
 import { cikisYap } from "@/app/giris/actions";
 import { Palet, paletAc } from "@/components/palet";
 import { cn } from "@/lib/utils";
+import { acilisEkrani, ekranGorur } from "@/lib/rol-menu";
 
 type Sekme = { href: string; ad: string; ikon: LucideIcon; ek?: string[]; tam?: boolean };
 // Modüller işin akış sırasındadır. Üst bar, içinde bulunulan modülün ekranlarını gösterir.
-const MODUL: { ad: string; kok: string; sekme: Sekme[] }[] = [
+const TUM_MODUL: { ad: string; kok: string; sekme: Sekme[] }[] = [
   { ad: "Satış", kok: "/ana", sekme: [
     { href: "/ana", ad: "Ana Ekran", ikon: Home },
     { href: "/satis", ad: "Açık", ikon: List, ek: ["/siparis", "/yeni", "/ara"] },
@@ -42,10 +43,17 @@ const MODUL: { ad: string; kok: string; sekme: Sekme[] }[] = [
   ] },
 ];
 
-// Komut paletindeki ekran listesi: modül › ekran.
-const EKRANLAR = MODUL.flatMap((m) => m.sekme.map((s) => ({ ad: m.sekme.length > 1 || m.ad !== s.ad ? `${m.ad} › ${s.ad}` : m.ad, href: s.href })));
+// Rolün göremediği sekmeler ve sekmesi kalmayan modüller menüden çıkar.
+function rolMenusu(rol: string) {
+  return TUM_MODUL.map((m) => ({ ...m, sekme: m.sekme.filter((s) => ekranGorur(rol, s.href)) }))
+    .filter((m) => m.sekme.length > 0)
+    .map((m) => ({ ...m, kok: m.sekme[0].href }));
+}
 
-export function UstMenu({ ad }: { ad: string }) {
+export function UstMenu({ ad, rol }: { ad: string; rol: string }) {
+  const MODUL = rolMenusu(rol);
+  // Komut paletindeki ekran listesi: modül › ekran.
+  const EKRANLAR = MODUL.flatMap((m) => m.sekme.map((s) => ({ ad: m.sekme.length > 1 || m.ad !== s.ad ? `${m.ad} › ${s.ad}` : m.ad, href: s.href })));
   const yol = usePathname();
   const [acik, setAcik] = useState(false);
   const icinde = (h: string) => yol === h || yol.startsWith(h + "/");
@@ -57,7 +65,7 @@ export function UstMenu({ ad }: { ad: string }) {
     <header className="sticky top-0 z-40 bg-background/85 print:hidden px-3 pt-2.5 pb-2 backdrop-blur lg:px-9 lg:pt-3">
       <div className="mx-auto flex max-w-[1180px] flex-wrap items-center gap-x-3 rounded-[20px] bg-yuz px-3.5 shadow-kabarik max-md:pb-2 md:h-[60px] md:flex-nowrap lg:px-4">
         <div className="relative flex h-12 items-center gap-2 max-md:flex-1">
-          <Link href="/ana" aria-label="AtOlye ana ekran" className="text-base font-semibold tracking-tight">AtOlye</Link>
+          <Link href={acilisEkrani(rol)} aria-label="AtOlye ana ekran" className="text-base font-semibold tracking-tight">AtOlye</Link>
           <i aria-hidden className="h-5 w-px bg-input" />
           <button type="button" aria-haspopup="menu" aria-expanded={acik} onClick={() => setAcik(!acik)} onKeyDown={(e) => { if (e.key === "Escape") setAcik(false); }}
             className="flex h-9 items-center gap-1 rounded-xl px-1.5 text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-navy">
@@ -72,8 +80,8 @@ export function UstMenu({ ad }: { ad: string }) {
             </div>
           ) : null}
         </div>
-        {/* Ekranda tek turuncu düğme: Yeni Kayıt. Yalnız Satış modülünde durur; yeni kayıt sayfasının kendisinde gösterilmez. */}
-        {modul.ad === "Satış" ? <Link href="/yeni" aria-hidden={yol === "/yeni" ? true : undefined} tabIndex={yol === "/yeni" ? -1 : undefined} className={cn("flex h-9 items-center gap-1.5 rounded-[18px] bg-primary px-3.5 text-sm font-medium text-white shadow-[5px_5px_14px_rgb(255_85_26/0.35)] hover:bg-primary/90 max-sm:px-3", yol === "/yeni" && "invisible")}>
+        {/* Ekranda tek turuncu düğme: Yeni Kayıt. Yalnız Satış modülünde ve sipariş açabilen rollerde (yönetici, satış) durur; yeni kayıt sayfasının kendisinde gösterilmez. */}
+        {modul.ad === "Satış" && (rol === "yonetici" || rol === "satis") ? <Link href="/yeni" aria-hidden={yol === "/yeni" ? true : undefined} tabIndex={yol === "/yeni" ? -1 : undefined} className={cn("flex h-9 items-center gap-1.5 rounded-[18px] bg-primary px-3.5 text-sm font-medium text-white shadow-[5px_5px_14px_rgb(255_85_26/0.35)] hover:bg-primary/90 max-sm:px-3", yol === "/yeni" && "invisible")}>
           <Plus className="size-4" aria-hidden /><span className="max-sm:sr-only">Yeni Kayıt</span>
         </Link> : null}
         <nav aria-label={`${modul.ad} ekranları`} className="flex flex-1 gap-0.5 overflow-x-auto [scrollbar-width:none] max-md:order-3 max-md:basis-full">
