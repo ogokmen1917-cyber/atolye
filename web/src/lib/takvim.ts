@@ -1,11 +1,11 @@
-// Takvimin verisi: terminler, iç terminler, surveyler, montaj randevuları ve görevler tek listede.
+// Takvimin verisi: terminler, iç terminler, surveyler, sevk günleri, montaj randevuları ve görevler tek listede.
 // Her kayıt bir güne düşen bir "olay"dır; tarihi olmayan işler ayrı listelenir. Yalnız okur.
 import { gunFark, pazartesi } from "@/lib/rapor";
 import { IS_SUTUN, baslik, bugunTr, kisaAd, type Is } from "@/lib/satis";
 import { hepsi } from "@/lib/supabase/hepsi";
 import type { sunucuSb } from "@/lib/supabase/server";
 
-export const TIPLER = [["termin", "Termin"], ["ic", "İç Termin"], ["survey", "Survey"], ["montaj", "Montaj"], ["gorev", "Görev"]] as const;
+export const TIPLER = [["termin", "Termin"], ["ic", "İç Termin"], ["survey", "Survey"], ["sevk", "Sevk"], ["montaj", "Montaj"], ["gorev", "Görev"]] as const;
 export type Tip = (typeof TIPLER)[number][0];
 export type Olay = {
   k: string; tip: Tip; gun: string; /** Sipariş; görevde görevin kendisi (taşıma ve bitirme için). */ ref: number; sid: number | null; no: string; ad: string; kat: string | null;
@@ -13,7 +13,7 @@ export type Olay = {
 };
 export type Tarihsiz = { k: string; tip: "survey" | "montaj"; ref: number; no: string; ad: string; il: string; kat: string | null; tasinir: boolean };
 export type Gorunum = "ay" | "hafta" | "ajanda";
-export type TakvimVeri = { bugun: string; olaylar: Olay[]; tarihsiz: Tarihsiz[]; kategoriler: string[]; kisiler: string[]; kisi: { id: number; ad: string }[]; yazar: Record<"survey" | "montaj" | "ic" | "gorev", boolean> };
+export type TakvimVeri = { bugun: string; olaylar: Olay[]; tarihsiz: Tarihsiz[]; kategoriler: string[]; kisiler: string[]; kisi: { id: number; ad: string }[]; yazar: Record<"survey" | "sevk" | "montaj" | "ic" | "gorev", boolean> };
 
 const gun = (d: string, n: number) => new Date(Date.parse(d) + n * 86400000).toISOString().slice(0, 10);
 export const gunEkle = gun;
@@ -40,15 +40,17 @@ const KAPALI = new Set(["hakedis", "tamam", "iptal"]);
 
 export async function takvimVeri(sb: Sb, rol: string | undefined, f: { kat?: string; sor?: string }): Promise<TakvimVeri> {
   const bugun = bugunTr();
-  const [L, SP, IC, G, K] = await Promise.all([
+  const [L, SP, IC, G, K, SV] = await Promise.all([
     hepsi<Is & { survey_tarih: string | null }>((s) => s.from("satis_liste").select(`${IS_SUTUN},survey_tarih`).not("asama", "in", "(tamam,iptal)").order("siparis_id"), sb),
     hepsi<{ id: number; sorumlu: { ad: string } | null }>((s) => s.from("siparis").select("id,sorumlu:kisi!siparis_sorumlu_id_fkey(ad)").order("id"), sb),
     hepsi<{ siparis_id: number; ic_termin: string }>((s) => s.from("siparis_ic_termin").select("siparis_id,ic_termin").order("siparis_id"), sb),
     hepsi<Gorev>((s) => s.from("gorev").select("id,siparis_id,tip,baslik,tarih,yapildi,atanan:kisi!gorev_atanan_id_fkey(ad)").order("id"), sb),
     sb.from("kisi").select("id,ad").eq("aktif", true).order("ad"),
+    hepsi<{ siparis_id: number; sevk_plan: string }>((s) => s.from("montaj_isi").select("siparis_id,sevk_plan").not("sevk_plan", "is", null).neq("durum", "kapandi").order("siparis_id"), sb),
   ]);
+  const sevkGunu = new Map(SV.map((m) => [m.siparis_id, m.sevk_plan]));
   const sor = new Map(SP.map((s) => [s.id, s.sorumlu?.ad ?? ""])), ic = new Map(IC.map((t) => [t.siparis_id, t.ic_termin]));
-  const yazar = { survey: rol === "yonetici" || rol === "satis", montaj: rol === "yonetici" || rol === "montaj", ic: rol === "yonetici" || rol === "uretim_mudur", gorev: rol === "yonetici" || rol === "satis" };
+  const yazar = { survey: rol === "yonetici" || rol === "satis", sevk: rol === "yonetici" || rol === "sevkiyat" || rol === "montaj", montaj: rol === "yonetici" || rol === "montaj", ic: rol === "yonetici" || rol === "uretim_mudur", gorev: rol === "yonetici" || rol === "satis" };
   const uyar = (x: Is) => (!f.kat || (x.kategori ?? "Diğer") === f.kat) && (!f.sor || (f.sor === "-" ? !sor.get(x.siparis_id) : sor.get(x.siparis_id) === f.sor));
   const O = L.filter(uyar), no = new Map(L.map((x) => [x.siparis_id, x]));
   const olaylar: Olay[] = [], tarihsiz: Tarihsiz[] = [];
@@ -67,6 +69,8 @@ export async function takvimVeri(sb: Sb, rol: string | undefined, f: { kat?: str
         ekle(x, "survey", g, ["Survey", saat, il].filter(Boolean).join(" · "), yazar.survey, saat);
       } else tarihsiz.push({ k: `survey-${x.siparis_id}`, tip: "survey", ref: x.siparis_id, no: x.no, ad: kisaAd(x.bayi), il, kat: x.kategori, tasinir: yazar.survey });
     }
+    const sv = sevkGunu.get(x.siparis_id);
+    if (sv && (x.parca_sevk ?? 0) < (x.parca_toplam ?? 0)) ekle(x, "sevk", sv, ["Sevk", x.montaj_ekip ? baslik(x.montaj_ekip) : "ekip atanmadı", `${x.parca_hazir ?? 0} / ${x.parca_toplam ?? 0} hazır`].join(" · "), yazar.sevk);
     if (x.teslim === "montajli" && x.montaj_randevu) ekle(x, "montaj", x.montaj_randevu, ["Montaj", x.montaj_ekip ? baslik(x.montaj_ekip) : "ekip atanmadı", il].filter(Boolean).join(" · "), yazar.montaj);
     else if (x.asama === "montaj") tarihsiz.push({ k: `montaj-${x.siparis_id}`, tip: "montaj", ref: x.siparis_id, no: x.no, ad: kisaAd(x.bayi), il, kat: x.kategori, tasinir: yazar.montaj });
   }
@@ -75,7 +79,7 @@ export async function takvimVeri(sb: Sb, rol: string | undefined, f: { kat?: str
     if ((f.kat && (!x || (x.kategori ?? "Diğer") !== f.kat)) || (f.sor && (f.sor === "-" ? !!kim : kim !== f.sor))) continue;
     olaylar.push({ k: `gorev-${g.id}`, tip: "gorev", gun: g.tarih, ref: g.id, sid: g.siparis_id, no: x?.no ?? "", ad: g.baslik, kat: x?.kategori ?? null, alt: ["Görev", kim ? baslik(kim) : "kimseye atanmadı"].join(" · "), gec: !g.yapildi && g.tarih < bugun, bitti: g.yapildi, tasinir: yazar.gorev && !g.yapildi, href: g.siparis_id ? `/siparis/${g.siparis_id}` : null, tel: null, saat: null });
   }
-  const SIRA: Record<Tip, number> = { survey: 0, montaj: 1, termin: 2, ic: 3, gorev: 4 };
+  const SIRA: Record<Tip, number> = { survey: 0, sevk: 1, montaj: 2, termin: 3, ic: 4, gorev: 5 };
   olaylar.sort((a, b) => a.gun.localeCompare(b.gun) || (a.saat ?? "99").localeCompare(b.saat ?? "99") || SIRA[a.tip] - SIRA[b.tip] || a.no.localeCompare(b.no));
   const tr = (a: string, b: string) => a.localeCompare(b, "tr");
   return {

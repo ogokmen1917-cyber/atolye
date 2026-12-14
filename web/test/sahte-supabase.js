@@ -4,7 +4,7 @@ const log = [];
 const is = (o) => ({ durum: "onayli", bayi_id: 10, musteri: "OPET PETROLCÜLÜK A.Ş.", onay_kayitli: true, survey_gerekli: true, yetkili: "ALİ VELİ", telefon: "0532 000 00 00", ...o });
 const D = {
   kisi: [{ id: 1, auth_id: "u1", ad: "OSMAN G", rol: "yonetici", aktif: true }, { id: 2, ad: "DERYA", rol: "satis", aktif: true }, { id: 3, ad: "KEMAL ARSLAN", rol: "cizim", aktif: true }],
-  ekip: [{ id: 1, ad: "EKİP 1" }, { id: 2, ad: "EKİP 2" }],
+  ekip: [{ id: 1, ad: "EKİP 1", il: "ANKARA" }, { id: 2, ad: "EKİP 2", il: null }],
   musteri: [
     { id: 1, ad: "OPET PETROLCÜLÜK A.Ş.", aktif: true, ust_musteri_id: null, vergi_dairesi: "Kavaklıdere", vergi_no: "123", fatura_adresi: "Söğütözü" },
     { id: 2, ad: "ATAPET", aktif: true, ust_musteri_id: 1 },
@@ -106,8 +106,8 @@ Object.assign(D, {
   kalem: [{ id: 31, siparis_id: 3 }, { id: 32, siparis_id: 3 }, { id: 33, siparis_id: 3 }, { id: 41, siparis_id: 1 }],
   // Sevkiyat, Montaj, Ürün Kartları, Depo
   montaj_isi: [
-    { id: 1, siparis_id: 1, ekip_id: 1, randevu: "2026-12-04", sahada_bas: null, arac: null, durum: "bekliyor", ekip: { ad: "EKİP 1" } },
-    { id: 3, siparis_id: 3, ekip_id: null, randevu: null, sahada_bas: null, arac: null, durum: "bekliyor", ekip: null },
+    { id: 1, siparis_id: 1, ekip_id: 1, randevu: "2026-12-04", plan_bitis: "2026-12-05", sevk_plan: "2026-12-03", sahada_bas: null, arac: null, durum: "bekliyor", ekip: { ad: "EKİP 1" } },
+    { id: 3, siparis_id: 3, ekip_id: null, randevu: null, plan_bitis: null, sevk_plan: null, sahada_bas: null, arac: null, durum: "bekliyor", ekip: null },
   ],
   sevk: [{ id: 1, at: "2026-12-10T09:30:00+03:00", siparis_id: 1, arac: "Kamyonet", plaka: "06 ABC 123", kisi: { ad: "BURAK" }, sevk_parca: [{ parca_id: 1 }, { parca_id: 2 }] }],
   depo_bekleyen: [{ parca_id: 101, siparis_id: 3, siparis_no: "SIP-15834", kod: "SM0101", ad: "TEŞHİR STANDI" }, { parca_id: 102, siparis_id: 3, siparis_no: "SIP-15834", kod: "SM0101", ad: "TEŞHİR STANDI" }, { parca_id: 201, siparis_id: 3, siparis_no: "SIP-15834", kod: "SM0102", ad: "DUVAR PANELİ" }],
@@ -165,6 +165,15 @@ http.createServer((q, r) => {
     if (yol.includes("/rpc/kisi_id")) return yaz(200, 1);
     if (yol.endsWith("/rpc/rol")) return yaz(200, AYAR.rol);
     if (yol.endsWith("/rpc/yetkili")) return yaz(200, AYAR.rol !== "usta");
+    // Plan hücresi: gerçek fonksiyon gibi kaydı değiştirir, böylece sayfa yenilenince yeni değer görünür.
+    if (yol.endsWith("/rpc/plan_yaz")) {
+      if (!["yonetici", "sevkiyat", "montaj"].includes(AYAR.rol)) return yaz(400, { message: "Yetki yok" });
+      const a = JSON.parse(body || "{}"), d = (a.p_deger ?? "").trim() || null;
+      if (a.p_alan === "proje_turu" || a.p_alan === "aciklama") { const x = D.siparis.find((y) => y.id === a.p_siparis); if (!x) return yaz(400, { message: "Sipariş bulunamadı" }); x[a.p_alan] = d; return yaz(200, { ok: true }); }
+      const mj = D.montaj_isi.find((y) => y.siparis_id === a.p_siparis); if (!mj) return yaz(400, { message: "Montaj kaydı yok" });
+      if (a.p_alan === "ekip") { mj.ekip_id = d ? +d : null; mj.ekip = d ? { ad: D.ekip.find((e) => e.id === +d)?.ad } : null; } else mj[a.p_alan] = d;
+      return yaz(200, { ok: true });
+    }
     if (yol.includes("/rpc/")) return body.includes("HATA") ? yaz(400, { message: "Yetki yok" }) : yaz(200, {});
     if (m === "POST" && tb === "siparis") return body.includes("DUP") ? yaz(409, { code: "23505", message: "dup" }) : yaz(200, { id: 3 });
     if (m === "POST" && tb === "musteri") return yaz(200, { id: 77 });

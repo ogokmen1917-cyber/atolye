@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Boxes, CalendarClock, CalendarDays, ChartColumn, ChartLine, Gauge, PackageOpen, QrCode, ChevronDown, CircleCheck, Factory, Home, Layers, List, LogOut, MapPin, Package, Plus, Receipt, Search, Tag, Truck, Users, Wrench, type LucideIcon } from "lucide-react";
+import { Boxes, CalendarClock, CalendarDays, CalendarRange, ChartColumn, ChartLine, Gauge, PackageOpen, QrCode, ChevronDown, CircleCheck, Factory, Home, Layers, List, LogOut, MapPin, Package, Plus, Receipt, Search, Tag, Truck, Users, Wrench, type LucideIcon } from "lucide-react";
 import { cikisYap } from "@/app/giris/actions";
 import { Palet, paletAc } from "@/components/palet";
 import { KontrastDugmesi } from "@/components/kontrast";
@@ -27,7 +27,7 @@ const TUM_MODUL: { ad: string; kok: string; sekme: Sekme[] }[] = [
     { href: "/uretim/rapor", ad: "Rapor", ikon: ChartColumn },
     { href: "/oku", ad: "QR Oku", ikon: QrCode },
   ] },
-  { ad: "Sevkiyat", kok: "/sevk", sekme: [{ href: "/sevk", ad: "Sevkiyat", ikon: Truck }] },
+  { ad: "Sevkiyat", kok: "/sevk", sekme: [{ href: "/sevk/plan", ad: "Plan", ikon: CalendarRange }, { href: "/sevk", ad: "Sevkiyat", ikon: Truck, tam: true }] },
   { ad: "Montaj", kok: "/montaj", sekme: [{ href: "/montaj", ad: "Montaj", ikon: Wrench }] },
   { ad: "Takvim", kok: "/takvim", sekme: [{ href: "/takvim", ad: "Takvim", ikon: CalendarDays }] },
   { ad: "Ürün Kartları", kok: "/urun", sekme: [{ href: "/urun", ad: "Ürünler", ikon: Layers }] },

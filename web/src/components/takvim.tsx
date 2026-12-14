@@ -14,7 +14,7 @@ import { katHex } from "@/lib/satis";
 import type { Olay, Tarihsiz, Tip } from "@/lib/takvim";
 import { cn } from "@/lib/utils";
 
-const TIP_AD: Record<Tip, string> = { termin: "müşteri termini", ic: "iç termini", survey: "surveyi", montaj: "montaj randevusu", gorev: "görevi" };
+const TIP_AD: Record<Tip, string> = { termin: "müşteri termini", ic: "iç termini", survey: "surveyi", sevk: "sevk günü", montaj: "montaj randevusu", gorev: "görevi" };
 const VERI = "application/x-atolye-olay";
 type Tasinan = { tip: TakvimTip; ref: number; ad: string; gun: string | null; saat: string | null };
 export type Hucre = { gun: string; disAy: boolean; bugun: boolean; secili: boolean; href: string; olaylar: Olay[] };

@@ -28,6 +28,11 @@ const HATA: Record<string, string> = {
   "Sevk edilmemiş parça var": "Sevk edilmemiş parça var. Montaj, bütün parçalar gittikten sonra kapanır.",
   "Sevk edilmemiş hazır ürün var": "Stoktan gidecek ürün henüz sevk edilmemiş.",
   "Teslim alan adı gerekli": "Teslim alan kişinin adını yaz.",
+  "Montaj kaydı yok": "Bu siparişin montaj kaydı yok.",
+  "Montaj kapanmış": "Montaj kapanmış; plan değiştirilemez.",
+  "Montaj bitişi başlangıçtan önce olamaz": "Montaj bitişi başlangıç gününden önce olamaz.",
+  "Ekip bulunamadı": "Ekip bulunamadı.",
+  "Metin çok uzun": "Metin çok uzun (en çok 500 karakter).",
   "Bu katalogda açık bir taslak liste var; önce o silinmeli ya da yürürlüğe alınmalı": "Bu katalogda eski düzenden kalma bir taslak liste var. Yöneticiye haber ver.",
   "Parça üretimde değil": "Bu parça üretimde değil.",
   "Çizim değişti, onay bekleniyor": "Çizim değişti. Fark kartı onaylanmadan bu adım ilerlemez.",
@@ -393,6 +398,31 @@ export async function sevkEt(sid: number, parcalar: number[], stok: Record<numbe
   return rpc("sevk_olustur", { p_siparis: sid, p_parcalar: parcalar, p_hazir: hazir }, { islem }, `${parcalar.length + Object.keys(hazir).length} kalem sevk edildi`);
 }
 
+// ───────── Sevk ve Montaj Planı
+
+const PLAN_ALAN = ["proje_turu", "aciklama", "ekip", "sevk_plan", "randevu", "plan_bitis"] as const;
+export type PlanAlan = (typeof PLAN_ALAN)[number];
+/** Plan tablosunda tek hücre. Boş değer alanı temizler. Yetki ve tutarlılık kontrolü veritabanı fonksiyonundadır. */
+export async function planYaz(sid: number, alan: PlanAlan, deger: string, islem: string): Promise<Sonuc> {
+  if (!PLAN_ALAN.includes(alan)) return { hata: "Alan tanımsız." };
+  const d = deger.trim();
+  if ((alan === "sevk_plan" || alan === "randevu" || alan === "plan_bitis") && d && !/^\d{4}-\d{2}-\d{2}$/.test(d)) return { hata: "Tarihi gün.ay.yıl olarak seç." };
+  if (alan === "ekip" && d && !/^\d+$/.test(d)) return { hata: "Ekip seç." };
+  return rpc("plan_yaz", { p_siparis: sid, p_alan: alan, p_deger: d }, { islem }, "Kaydedildi");
+}
+/** Excel'den yapıştırılan satırları sırayla yazar; ilk hatada durur ve kaçıncı satırda kaldığını söyler. */
+export async function planAktar(L: { sid: number; alan: PlanAlan; deger: string; islem: string }[]): Promise<Sonuc> {
+  if (!L.length) return { hata: "Aktarılacak değişiklik yok." };
+  if (L.length > 600) return { hata: "Tek seferde en çok 100 satır aktarılır." };
+  let n = 0;
+  for (const x of L) {
+    const r = await planYaz(x.sid, x.alan, x.deger, x.islem);
+    if (r.hata) return { hata: `${n} değişiklik yazıldı, sonra durdu: ${r.hata}` };
+    n++;
+  }
+  return { mesaj: `${n} değişiklik yazıldı` };
+}
+
 // ───────── Montaj
 
 /** Montaj ekibini ve randevu gününü yazar. */
@@ -504,7 +534,7 @@ export async function malzemeIslem(malzeme: number, tip: "giris" | "cikis" | "sa
 
 // ───────── Takvim
 
-export type TakvimTip = "survey" | "montaj" | "ic" | "gorev";
+export type TakvimTip = "survey" | "sevk" | "montaj" | "ic" | "gorev";
 const gunMu = (v: string | undefined): v is string => !!v && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
 /**
  * Takvimde bir işin tarihini değiştirir ya da tarihi olmayan işe tarih verir. `ref` sipariş numarasıdır; görevde görevin kendisi.
@@ -517,6 +547,7 @@ export async function takvimTasi(tip: TakvimTip, ref: number, f: Form): Promise<
     if (!bos(f.neden)) return { hata: "İç termin neden değişiyor, yaz." };
     return rpc("ic_termin_degistir", { p_siparis: ref, p_tarih: f.gun, p_neden: f.neden.trim() }, f, "İç termin değişti");
   }
+  if (tip === "sevk") return planYaz(ref, "sevk_plan", f.gun, f.islem ?? crypto.randomUUID());
   if (tip === "survey") {
     // Günü değişen surveyin saati ve ekibi korunur; ilk kez planlanıyorsa saat 09:00 yazılır.
     const { data } = await sb.from("survey").select("tarih,ekip_id").eq("siparis_id", ref).maybeSingle();

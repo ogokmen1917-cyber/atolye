@@ -25,3 +25,8 @@ test("açılış ekranları rolün işine göre", () => {
   assert.equal(acilisEkrani("sevkiyat"), "/sevk");
   assert.equal(acilisEkrani(undefined), "/ana");
 });
+
+test("Sevk ve Montaj Planı: planı yazan ve izleyen roller görür, usta ve saha görmez", () => {
+  for (const r of ["yonetici", "sevkiyat", "montaj", "satis", "uretim_mudur"]) assert.equal(ekranGorur(r, "/sevk/plan"), true, r);
+  for (const r of ["usta", "saha", "cizim"]) assert.equal(ekranGorur(r, "/sevk/plan"), false, r);
+});

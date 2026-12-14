@@ -1,4 +1,4 @@
-// Takvim: terminler, iç terminler, surveyler, montaj randevuları ve görevler tek yerde. Ay, Hafta ve Ajanda görünümü.
+// Takvim: terminler, iç terminler, surveyler, sevk günleri, montaj randevuları ve görevler tek yerde. Ay, Hafta ve Ajanda görünümü.
 // Gün seçilince sağda o günün işleri açılır; taşınabilir işin tarihi sürükleyerek ya da Tarihi Değiştir ile değişir.
 import { Suspense } from "react";
 import Link from "next/link";
@@ -90,7 +90,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   return (
     <>
       <header className="mb-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-        <div className="min-w-0"><h1 className="t-sayfa">Takvim</h1><p className="t-yan">Terminler, iç terminler, surveyler, montaj randevuları ve görevler tek yerde<span className="max-md:hidden"> · sürükleyerek tarih değiştir</span></p></div>
+        <div className="min-w-0"><h1 className="t-sayfa">Takvim</h1><p className="t-yan">Terminler, iç terminler, surveyler, sevk günleri, montaj randevuları ve görevler tek yerde<span className="max-md:hidden"> · sürükleyerek tarih değiştir</span></p></div>
         <div className="flex flex-wrap items-center gap-2 print:hidden">
           {V.yazar.gorev ? <Islem gorunum="ikincil" className="h-9 rounded-[18px] px-3.5" baslik="Görev Ekle" aciklama="Görev takvimde seçtiğin güne yazılır; atanan kişi kendi takviminde görür." alanlar={gorevAlan} onay="Ekle" islem={gorevEkle}><Plus aria-hidden />Görev Ekle</Islem> : null}
           <YazdirDugme />
