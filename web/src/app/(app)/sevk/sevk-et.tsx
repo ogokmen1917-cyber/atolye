@@ -40,7 +40,7 @@ export function SevkEt({ siparis, no, ad }: { siparis: number; no: string; ad: s
 
   return (
     <>
-      <button type="button" onClick={ac} className="relative z-10 inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[18px] bg-navy px-3.5 text-sm font-medium whitespace-nowrap text-white shadow-[5px_5px_14px_rgb(61_108_196/0.35)] outline-none hover:bg-navy/85 focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 [&_svg]:size-4">
+      <button type="button" onClick={ac} className="relative z-10 inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[18px] bg-navy px-3.5 text-sm font-medium whitespace-nowrap text-white shadow-[0_2px_6px_rgb(45_40_30/0.18)] outline-none hover:bg-navy/85 focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 [&_svg]:size-4">
         <Truck aria-hidden />Sevk Et<span className="sr-only">: {no} {ad}</span>
       </button>
       <Dialog open={acik} onOpenChange={setAcik}>

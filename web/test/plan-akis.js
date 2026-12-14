@@ -42,7 +42,7 @@ await p.getByRole('button',{name:'E-posta İçin Kopyala'}).click();await p.wait
 const pano=await p.evaluate(()=>navigator.clipboard.readText());assert.match(pano,/^Sevk ve Montaj Planı · [\s\S]*No\tBayi\tİl \/ İlçe\tProje Türü[\s\S]*SIP-15826/);
 // ── Yazı seti ve taşma
 const yazi=await p.evaluate(()=>[...new Set([...document.querySelectorAll('main *')].filter(e=>[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())).map(e=>getComputedStyle(e).fontFamily.split(',')[0].replace(/"/g,'')))]);
-assert.deepEqual(yazi,['Geist Variable']);assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'sayfa yana taşmamalı');
+assert.deepEqual(yazi,['Barlow']);assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'sayfa yana taşmamalı');
 // ── Sevkiyat: plan günü sütunu
 await p.goto(U+'/sevk',{waitUntil:'networkidle'});assert.match(await p.locator('main').innerText(),/Sevk Planı/);
 // ── Takvim: sevk günü türü

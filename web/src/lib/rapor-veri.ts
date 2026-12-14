@@ -90,7 +90,7 @@ async function satis(sb: Sb, T: Taban): Promise<Rapor> {
   const Dl = dilimler(D, L.map((x) => x.tarih!));
   const katSay = [...Map.groupBy(L, (x) => x.kat)].sort((a, b) => b[1].length - a[1].length).map(([k]) => k);
   const seriAd = katSay.length > 4 ? [...katSay.slice(0, 3), "Diğer"] : katSay;
-  const seri = seriAd.map((k, i) => ({ ad: k, renk: k === "Diğer" && katSay.length > 4 ? "#D9D5CA" : ["#D9D5CA", "#9DBDE8", "#B5A8E6", "#D9BF7A"].includes(katHex(k)) ? katHex(k) : ["#9DBDE8", "#B5A8E6", "#D9BF7A", "#A8D5C2"][i % 4], v: Dl.map((d) => say(L, (x) => icinde(x.tarih, d) && (k === "Diğer" && katSay.length > 4 ? !katSay.slice(0, 3).includes(x.kat) : x.kat === k))) }));
+  const seri = seriAd.map((k, i) => ({ ad: k, renk: k === "Diğer" && katSay.length > 4 ? "#D9D5CA" : ["#D9D5CA", "#9FB6CC", "#BBAED6", "#D4BE88"].includes(katHex(k)) ? katHex(k) : ["#9FB6CC", "#BBAED6", "#D4BE88", "#A8D5C2"][i % 4], v: Dl.map((d) => say(L, (x) => icinde(x.tarih, d) && (k === "Diğer" && katSay.length > 4 ? !katSay.slice(0, 3).includes(x.kat) : x.kat === k))) }));
   const ilG = [...Map.groupBy(L, (x) => x.il ?? "İl Yok")].sort((a, b) => b[1].length - a[1].length);
   const ilSatir = ilG.slice(0, 5).map(([il, K]) => ({ ad: baslik(il), v: K.length, yan: fiyat ? kisaPara(topla(K.map((x) => x.para))).join(" ") : undefined, href: il === "İl Yok" ? undefined : liste(f, "satis", { il }) }));
   if (ilG.length > 5) ilSatir.push({ ad: `Diğer ${ilG.length - 5} İl`, v: ilG.slice(5).reduce((a, [, K]) => a + K.length, 0), yan: fiyat ? kisaPara(topla(ilG.slice(5).flatMap(([, K]) => K.map((x) => x.para)))).join(" ") : undefined, href: undefined });
@@ -247,7 +247,7 @@ function sevk(T: Taban): Rapor {
       { ikon: "onay", ad: "Hazır, Sevk Bekleyen Parça", deger: String(bekleyen), ton: bekleyen ? "turuncu" : undefined, alt: "şu an depoda" },
     ],
     grafik: [
-      { tip: "sutun", ad: Dl.length && gunFark(Dl[0].bas, Dl[0].bit) < 10 ? "Haftalara Göre Sevk Edilen Parça" : "Aylara Göre Sevk Edilen Parça", etiket: Dl.map((d) => d.ad), seri: [{ ad: "Parça", renk: "#9DBDE8", v: Dl.map((d) => V.filter((v) => icinde(trGun(v.at), d)).reduce((a, v) => a + parca(v), 0)) }] },
+      { tip: "sutun", ad: Dl.length && gunFark(Dl[0].bas, Dl[0].bit) < 10 ? "Haftalara Göre Sevk Edilen Parça" : "Aylara Göre Sevk Edilen Parça", etiket: Dl.map((d) => d.ad), seri: [{ ad: "Parça", renk: "#9FB6CC", v: Dl.map((d) => V.filter((v) => icinde(trGun(v.at), d)).reduce((a, v) => a + parca(v), 0)) }] },
       { tip: "yatay", ad: "İllere Göre Sevk", yan: "sevk · parça", satir: [...Map.groupBy(V, (v) => sip.get(v.siparis_id)!.il ?? "İl Yok")].map(([il, K]) => ({ ad: baslik(il), v: K.length, yan: `${K.reduce((a, v) => a + parca(v), 0)} parça`, href: il === "İl Yok" ? undefined : `/rapor/sevk?${new URLSearchParams({ ...(f.donem ? { donem: f.donem } : {}), il })}` })).sort((a, b) => b.v - a.v).slice(0, 6) },
     ],
     tabloAd: "Sevkler", tabloAlt: "satıra tıklayınca sipariş sayfası açılır", satirlar, sira: ["tarih", "azalan"], bos: "Bu dönemde sevk yok.",

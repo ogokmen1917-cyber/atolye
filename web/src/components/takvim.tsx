@@ -23,7 +23,7 @@ const tut = (e: React.DragEvent, t: Tasinan) => { e.dataTransfer.setData(VERI, J
 
 function Cip({ o }: { o: Olay }) {
   const Ikon = TIP_IKON[o.tip];
-  const sinif = cn("flex h-[22px] min-w-0 items-center gap-1 rounded-md border-l-[3px] bg-[#F3F8FC] pr-1.5 pl-1 text-xs whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-navy",
+  const sinif = cn("flex h-[22px] min-w-0 items-center gap-1 rounded-md border-l-[3px] bg-[#F7F6F2] pr-1.5 pl-1 text-xs whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-navy",
     o.gec && "bg-late-soft text-late", o.bitti && "text-muted-foreground line-through", o.tasinir && "cursor-grab active:cursor-grabbing");
   const ic = <><Ikon className={cn("size-3 shrink-0", o.gec ? "text-late" : "text-navy")} aria-hidden />{o.no && o.tip !== "gorev" ? <b className="sayi font-medium">{o.no.replace(/^SIP-/, "")}</b> : null}<span className="truncate">{o.ad}</span></>;
   const ortak = { className: sinif, style: { borderLeftColor: katHex(o.kat) }, title: `${o.no ? o.no + " " : ""}${o.ad} · ${o.alt}${o.tasinir ? " · sürükleyerek taşı" : ""}`, draggable: o.tasinir, onDragStart: o.tasinir ? (e: React.DragEvent) => tut(e, { tip: o.tip as TakvimTip, ref: o.ref, ad: `${o.no ? o.no + " " : ""}${o.ad}`, gun: o.gun, saat: o.saat }) : undefined };

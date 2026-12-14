@@ -18,7 +18,7 @@ export function Tik({ islem, ad, buyuk }: { islem: (f: Record<string, string>) =
         toast.success(r.mesaj ?? "Bitti");
         router.refresh();
       })}
-      className={cn("grid shrink-0 place-items-center rounded-full bg-navy text-white shadow-[5px_5px_14px_rgb(61_108_196/0.35)] outline-none hover:bg-navy/85 focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:opacity-60", buyuk ? "h-12 flex-1 rounded-2xl" : "size-10")}>
+      className={cn("grid shrink-0 place-items-center rounded-full bg-navy text-white shadow-[0_2px_6px_rgb(45_40_30/0.18)] outline-none hover:bg-navy/85 focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:opacity-60", buyuk ? "h-12 flex-1 rounded-2xl" : "size-10")}>
       <Check className="size-5" strokeWidth={2.6} aria-hidden />
     </button>
   );

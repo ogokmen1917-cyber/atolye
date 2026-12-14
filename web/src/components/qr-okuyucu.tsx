@@ -64,7 +64,7 @@ export function QrOkuyucu() {
   const acik = durum === "aciliyor" || durum === "okuyor";
   return (
     <div className="grid gap-3">
-      <div className="relative mx-auto aspect-[4/3] w-full max-w-[560px] overflow-hidden rounded-2xl bg-[#1F2A44] shadow-kabarik">
+      <div className="relative mx-auto aspect-[4/3] w-full max-w-[560px] overflow-hidden rounded-2xl bg-[#2A2A26] shadow-kabarik">
         <video ref={video} muted playsInline aria-label="Kamera görüntüsü" className={acik ? "size-full object-cover" : "hidden"} />
         {acik ? <span aria-hidden className="pointer-events-none absolute inset-[18%] rounded-2xl border-2 border-white/80" /> : (
           <div className="grid size-full place-items-center p-6 text-center text-white">

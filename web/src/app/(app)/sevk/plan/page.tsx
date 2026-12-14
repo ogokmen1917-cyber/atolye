@@ -22,9 +22,9 @@ import { cn } from "@/lib/utils";
 export const metadata = { title: "Sevk ve Montaj Planı · AtOlye 2.0" };
 type Sorgu = Promise<{ g?: string; ekip?: string; q?: string; sayfa?: string }>;
 const SAYFA = 20;
-const KOYU = "flex h-8 shrink-0 items-center gap-1.5 rounded-2xl px-2.5 text-sm font-medium whitespace-nowrap text-[#E6ECF5] outline-none hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white";
-const HUCRE = "h-9 border-t border-[#E3E9F0] px-2";
-const TON: Record<string, string> = { yesil: "bg-done-soft text-[#14633A]", mavi: "bg-navy-soft text-[#1F2A44]", sari: "bg-[#FFF0C9] text-[#8A5A00]", lila: "bg-[#ECE7FB] text-[#4B3A8C]", turuncu: "bg-[#FFE9E0] text-[#B93A0C]", kirmizi: "bg-late-soft text-late", gri: "bg-tile text-muted-foreground" };
+const KOYU = "flex h-8 shrink-0 items-center gap-1.5 rounded-2xl px-2.5 text-sm font-medium whitespace-nowrap text-foreground outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy";
+const HUCRE = "h-9 border-t border-[#ECE9E3] px-2";
+const TON: Record<string, string> = { yesil: "bg-done-soft text-[#14633A]", mavi: "bg-navy-soft text-[#2A2A26]", sari: "bg-[#FFF0C9] text-[#8A5A00]", lila: "bg-[#ECE7FB] text-[#4B3A8C]", turuncu: "bg-[#FFE9E0] text-[#B93A0C]", kirmizi: "bg-late-soft text-late", gri: "bg-tile text-muted-foreground" };
 const GORUNUM = [["bu", "Bu Hafta"], ["gelecek", "Gelecek Hafta"], ["tum", "Tümü"]] as const;
 const gunAd = (g: string) => new Date(g + "T00:00:00Z").toLocaleDateString("tr-TR", { day: "numeric", month: "long", weekday: "long", timeZone: "UTC" });
 const aralik = (a: string | null, b: string | null) => !a ? "" : !b || a === b ? tarih(a)! : `${tarih(a)} – ${tarih(b)}`;
@@ -98,17 +98,17 @@ async function Icerik({ sp }: { sp: Sorgu }) {
     <YalnizMasaustu ad="Sevk ve Montaj Planı" yerine={[{ href: "/montaj", ad: "Montaj" }, { href: "/takvim", ad: "Takvim" }]}>
       <header className="mb-3"><h1 className="t-sayfa">Sevk ve Montaj Planı</h1><p className="t-yan">Ekibin Excel tablosu, aynı sütunlarla · {donem}</p></header>
       <div className="rounded-xl bg-card shadow-kabarik-kucuk">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 rounded-t-xl bg-[#141B2D] px-2.5 py-2 print:hidden">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 rounded-t-xl bg-tile px-2.5 py-2 print:hidden">
           <form action="/sevk/plan" role="search" className="relative w-52">
             {p.g ? <input type="hidden" name="g" value={p.g} /> : null}{p.ekip ? <input type="hidden" name="ekip" value={p.ekip} /> : null}
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#C9D4E6]" aria-hidden />
-            <input name="q" defaultValue={p.q ?? ""} aria-label="Planda ara" placeholder="Bayi, No ya da İl" className="h-8 w-full rounded-2xl bg-white/12 pr-3 pl-9 text-sm text-white outline-none placeholder:text-[#C9D4E6] focus-visible:ring-2 focus-visible:ring-white" />
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <input name="q" defaultValue={p.q ?? ""} aria-label="Planda ara" placeholder="Bayi, No ya da İl" className="h-8 w-full rounded-2xl bg-card shadow-gomuk pr-3 pl-9 text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-navy" />
           </form>
-          <nav aria-label="Dönem" className="flex rounded-2xl bg-white/10 p-0.5">
-            {GORUNUM.map(([k, ad]) => <Link key={k} href={git({ g: k === "bu" ? undefined : k, sayfa: undefined })} aria-current={g === k ? "page" : undefined} className={cn("flex h-7 items-center rounded-[14px] px-3 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-white", g === k ? "bg-white text-[#141B2D]" : "text-[#C9D4E6] hover:text-white")}>{ad}</Link>)}
+          <nav aria-label="Dönem" className="flex rounded-2xl bg-card p-0.5 shadow-gomuk">
+            {GORUNUM.map(([k, ad]) => <Link key={k} href={git({ g: k === "bu" ? undefined : k, sayfa: undefined })} aria-current={g === k ? "page" : undefined} className={cn("flex h-7 items-center rounded-[14px] px-3 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-navy", g === k ? "bg-navy text-white" : "text-muted-foreground hover:text-foreground")}>{ad}</Link>)}
           </nav>
           <details name="arac" className="group relative">
-            <summary className={cn(KOYU, "cursor-pointer list-none [&::-webkit-details-marker]:hidden", ekipSec !== null && "bg-[#9DBDE8]/25")}><Users className="size-4 text-[#9DBDE8]" aria-hidden /><span className="font-normal text-[#9FB0C8]">Ekip</span>{ekipAd}<ChevronDown className="size-3.5 transition-transform group-open:rotate-180" aria-hidden /></summary>
+            <summary className={cn(KOYU, "cursor-pointer list-none [&::-webkit-details-marker]:hidden", ekipSec !== null && "bg-navy-soft")}><Users className="size-4 text-navy" aria-hidden /><span className="font-normal text-muted-foreground">Ekip</span>{ekipAd}<ChevronDown className="size-3.5 transition-transform group-open:rotate-180" aria-hidden /></summary>
             <div className="absolute top-10 left-0 z-30 grid w-56 gap-0.5 rounded-2xl bg-card p-1.5 shadow-kabarik">
               <AcilirSecenek href={git({ ekip: undefined, sayfa: undefined })} secili={ekipSec === null}>Tümü</AcilirSecenek>
               <AcilirSecenek href={git({ ekip: "yok", sayfa: undefined })} secili={ekipSec === "yok"}>Ekip Atanmamış</AcilirSecenek>
@@ -122,7 +122,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
             <PlanEposta konu={`Sevk ve Montaj Planı · ${donem}`} gruplar={eposta} />
           </span>
         </div>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-b border-[#141B2D] px-3.5 py-2 t-kucuk">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-b border-border px-3.5 py-2 t-kucuk">
           <span><b className="sayi mr-1 text-sm font-medium text-foreground">{haftaIci.length}</b>sipariş {g === "gelecek" ? "gelecek hafta" : "bu hafta"} planlı</span>
           <span><b className="sayi mr-1 text-sm font-medium text-foreground">{ekipSay}</b>ekip yolda</span>
           <span><b className={cn("sayi mr-1 text-sm font-medium", eksikli ? "text-[#B93A0C]" : "text-foreground")}>{eksikli}</b>planlı siparişin eksik parçası var, atölyede öne alındı</span>
@@ -133,7 +133,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
           <table aria-label="Sevk ve montaj planı" className="w-full min-w-[1140px] table-fixed border-collapse text-xs">
             <colgroup><col className="w-[88px]" /><col className="w-[178px]" /><col className="w-[92px]" /><col className="w-[100px]" /><col /><col className="w-[128px]" /><col className="w-[104px]" /><col className="w-[196px]" /><col className="w-[148px]" /></colgroup>
             <thead>
-              <tr className="bg-[#141B2D] text-left text-white [&>th]:h-10 [&>th]:px-2 [&>th]:font-semibold">
+              <tr className="bg-tile text-left text-muted-foreground [&>th]:h-10 [&>th]:px-2 [&>th]:font-semibold">
                 <th scope="col">No</th><th scope="col">Bayi · İl / İlçe</th><th scope="col">Proje Türü</th><th scope="col">Durum</th><th scope="col">Açıklama</th><th scope="col">Ekip</th><th scope="col">Sevk Tarihi</th><th scope="col">Montaj (Başlama – Bitiş)</th><th scope="col">Hazır Parça</th>
               </tr>
             </thead>
@@ -144,7 +144,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
                 return (
                   <Fragment key={x.sid}>
                     {grupBasi ? (
-                      <tr><th scope="rowgroup" colSpan={9} className={cn("h-[30px] border-t border-[#141B2D] px-2 text-left text-xs font-semibold", gr.ton === "gec" ? "text-late" : "text-[#141B2D]")}>
+                      <tr><th scope="rowgroup" colSpan={9} className={cn("h-[30px] border-t border-border px-2 text-left text-xs font-semibold", gr.ton === "gec" ? "text-late" : "text-foreground")}>
                         {gr.ton === "gec" ? <TriangleAlert className="mr-1.5 inline size-3.5 -translate-y-px" aria-hidden /> : <Truck className="mr-1.5 inline size-3.5 -translate-y-px text-navy" aria-hidden />}{gr.baslik}<span className="ml-2 font-normal text-muted-foreground">{gr.alt}</span>
                       </th></tr>
                     ) : null}
@@ -164,7 +164,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
                         </span>
                       ) : <span className="sayi">{aralik(x.randevu, x.bitis) || "—"}</span>}</td>
                       <td className={cn(HUCRE, "py-1")}>
-                        <span className="relative block h-5 overflow-hidden rounded-[3px] bg-[#E9EEF4]"><i aria-hidden className={cn("absolute inset-y-0 left-0 block", oran >= 1 ? "bg-[#BFE6CC]" : "bg-[#BCD2F0]")} style={{ width: `${oran * 100}%` }} /><b className="sayi relative block px-1.5 leading-5 font-medium">{x.hazir} / {x.toplam}</b></span>
+                        <span className="relative block h-5 overflow-hidden rounded-[3px] bg-[#ECEAE4]"><i aria-hidden className={cn("absolute inset-y-0 left-0 block", oran >= 1 ? "bg-[#BFDCCB]" : "bg-[#C9CFD6]")} style={{ width: `${oran * 100}%` }} /><b className="sayi relative block px-1.5 leading-5 font-medium">{x.hazir} / {x.toplam}</b></span>
                         {x.eksik && x.sevk ? <span className="mt-1 flex items-center gap-1 rounded-[4px] bg-[#FFF3E8] px-1 text-[#B93A0C]" title={`${x.eksik.adet} parça henüz hazır değil (en çok ${x.eksik.yer}). Sevk günü verildiği için Usta Ekranı'nda en üste çıkar.`}><TriangleAlert className="size-3 shrink-0" aria-hidden /><span className="truncate"><span className="sayi">{x.eksik.adet}</span> parça öne alındı</span></span> : null}
                       </td>
                     </tr>

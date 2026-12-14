@@ -129,7 +129,7 @@ export async function SiparisListesi({ sp, kapali }: { sp: Sorgu; kapali?: boole
               <Link key={k} href={git({ asama: k || undefined })} aria-current={secili ? "true" : undefined}
                 className={cn("flex h-10 shrink-0 items-center gap-2 rounded-[20px] pr-1.5 pl-3.5 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-navy", secili ? "bg-navy text-white shadow-kabarik-kucuk" : "bg-yuz text-foreground shadow-kabarik-kucuk hover:bg-navy-soft", !n && !secili && "text-muted-foreground")}>
                 {Ikon ? <Ikon className={cn("size-4", secili ? "text-white" : "text-navy")} aria-hidden /> : null}{ad}
-                <span className={cn("sayi grid h-7 min-w-7 place-items-center rounded-full px-1.5 text-sm", secili ? "bg-white/20" : n ? "bg-navy-soft text-[#1F2A44]" : "bg-background")}>{n}</span>
+                <span className={cn("sayi grid h-7 min-w-7 place-items-center rounded-full px-1.5 text-sm", secili ? "bg-white/20" : n ? "bg-navy-soft text-[#2A2A26]" : "bg-background")}>{n}</span>
               </Link>
             );
           })}
@@ -139,7 +139,7 @@ export async function SiparisListesi({ sp, kapali }: { sp: Sorgu; kapali?: boole
         <div role="group" aria-label="Kategori" className="flex flex-wrap items-center gap-1.5">
           {kategoriler.map((k) => (
             <Link key={k} href={git({ kat: p.kat === k ? undefined : k })} aria-current={p.kat === k ? "true" : undefined}
-              className={cn("flex h-8 items-center gap-1.5 rounded-2xl py-1 pr-3 pl-1 text-sm whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-navy", p.kat === k ? "bg-navy-soft font-medium text-[#1F2A44]" : "text-muted-foreground hover:bg-yuz")}>
+              className={cn("flex h-8 items-center gap-1.5 rounded-2xl py-1 pr-3 pl-1 text-sm whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-navy", p.kat === k ? "bg-navy-soft font-medium text-[#2A2A26]" : "text-muted-foreground hover:bg-yuz")}>
               <KatIkon kat={k} kucuk />{k} <span className="sayi">{tum.filter((x) => (x.kategori ?? "Diğer") === k).length}</span>
             </Link>
           ))}

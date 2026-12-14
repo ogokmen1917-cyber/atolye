@@ -11,10 +11,10 @@ const kac = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 
 export function PlanEposta({ konu, gruplar }: { konu: string; gruplar: EpostaGrup[] }) {
   const kopyala = async () => {
-    const h = "border:1px solid #D5DEE9;padding:4px 8px;font:12px Arial,sans-serif;text-align:left;vertical-align:top";
+    const h = "border:1px solid #E5E2DB;padding:4px 8px;font:12px Arial,sans-serif;text-align:left;vertical-align:top";
     const html = `<p style="font:14px Arial,sans-serif"><b>${kac(konu)}</b></p><table style="border-collapse:collapse">`
-      + `<tr>${SUTUN.map((s) => `<th style="${h};background:#141B2D;color:#fff">${s}</th>`).join("")}</tr>`
-      + gruplar.map((g) => `<tr><td colspan="${SUTUN.length}" style="${h};background:#EAF2FA;font-weight:bold">${kac(g.baslik)}</td></tr>`
+      + `<tr>${SUTUN.map((s) => `<th style="${h};background:#3B4856;color:#fff">${s}</th>`).join("")}</tr>`
+      + gruplar.map((g) => `<tr><td colspan="${SUTUN.length}" style="${h};background:#FAF9F6;font-weight:bold">${kac(g.baslik)}</td></tr>`
         + g.satirlar.map((r) => `<tr>${r.map((c, i) => `<td style="${h}${i === 0 ? ";color:#E8501A;font-weight:bold" : ""}">${kac(c)}</td>`).join("")}</tr>`).join("")).join("")
       + "</table>";
     const duz = [konu, "", SUTUN.join("\t"), ...gruplar.flatMap((g) => [g.baslik, ...g.satirlar.map((r) => r.join("\t"))])].join("\n");
@@ -28,7 +28,7 @@ export function PlanEposta({ konu, gruplar }: { konu: string; gruplar: EpostaGru
   };
   return (
     <button type="button" onClick={kopyala} disabled={!gruplar.length}
-      className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-2xl bg-white px-3 text-sm font-semibold whitespace-nowrap text-[#141B2D] outline-none hover:bg-[#E6ECF5] focus-visible:ring-2 focus-visible:ring-[#9DBDE8] disabled:opacity-50">
+      className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-2xl bg-white px-3 text-sm font-semibold whitespace-nowrap text-foreground outline-none hover:bg-navy/90 focus-visible:ring-2 focus-visible:ring-navy disabled:opacity-50">
       <Mail className="size-4" aria-hidden />E-posta İçin Kopyala
     </button>
   );

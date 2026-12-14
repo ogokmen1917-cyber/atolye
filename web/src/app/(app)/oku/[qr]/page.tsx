@@ -82,8 +82,8 @@ async function Icerik({ params }: { params: Promise<{ qr: string }> }) {
         ) : su ? <p className="rounded-2xl bg-yuz px-5 py-4 t-yan shadow-gomuk">{su.durum === "onay_bekliyor" ? "Çizim değişti; fark kartı onaylanmadan bu parça ilerlemez." : "Önceki bölüm bitmeden bu bölümde bildirim yapılamaz."}</p>
           : <p className="flex items-center gap-2 rounded-2xl bg-done-soft px-5 py-4 font-medium text-[#14633A]"><Check className="size-5" strokeWidth={2.6} aria-hidden />{DURUM[p.durum] ?? "Hazır"}</p>}
         <div className="flex flex-wrap gap-2">
-          <Link href="/oku" className="flex h-11 flex-1 items-center justify-center gap-2 rounded-[22px] bg-navy-soft px-4 text-sm font-medium text-[#1F2A44] shadow-kabarik-kucuk"><QrCode className="size-[18px]" aria-hidden />Başka Parça Okut</Link>
-          {x ? <Link href={`/uretim/is/${x.siparis_id}`} className="flex h-11 flex-1 items-center justify-center gap-2 rounded-[22px] bg-navy-soft px-4 text-sm font-medium text-[#1F2A44] shadow-kabarik-kucuk"><ClipboardList className="size-[18px]" aria-hidden />İş Kartı</Link> : null}
+          <Link href="/oku" className="flex h-11 flex-1 items-center justify-center gap-2 rounded-[22px] bg-navy-soft px-4 text-sm font-medium text-[#2A2A26] shadow-kabarik-kucuk"><QrCode className="size-[18px]" aria-hidden />Başka Parça Okut</Link>
+          {x ? <Link href={`/uretim/is/${x.siparis_id}`} className="flex h-11 flex-1 items-center justify-center gap-2 rounded-[22px] bg-navy-soft px-4 text-sm font-medium text-[#2A2A26] shadow-kabarik-kucuk"><ClipboardList className="size-[18px]" aria-hidden />İş Kartı</Link> : null}
         </div>
       </section>
     </div>

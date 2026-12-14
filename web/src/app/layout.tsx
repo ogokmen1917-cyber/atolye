@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import "@fontsource-variable/geist";
+import "@fontsource/barlow/400.css";
+import "@fontsource/barlow/500.css";
+import "@fontsource/barlow/600.css";
 import "./globals.css";
 import { Toaster } from "sonner";
 import { TEMA_BETIGI } from "@/lib/tema";

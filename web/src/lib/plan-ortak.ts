@@ -58,6 +58,6 @@ export function yapistirOku(metin: string): Yapisan[] {
   return out;
 }
 
-const RENK = ["#3D6CC4", "#8C6BD8", "#1F8A5B", "#C2701A", "#C23B6B", "#2B8C9A", "#6B7A1F", "#7A4B2B"];
+const RENK = ["#3B4856", "#8C6BD8", "#1F8A5B", "#C2701A", "#C23B6B", "#2B8C9A", "#6B7A1F", "#7A4B2B"];
 /** Ekibe sabit renk: aynı ekip her ekranda aynı renkte görünür. */
 export const ekipRengi = (id: number) => RENK[(Math.abs(id) - 1) % RENK.length];

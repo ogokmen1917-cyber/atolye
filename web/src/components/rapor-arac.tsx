@@ -26,7 +26,7 @@ function xHucre(s: Sut, v: Hucre, kalin: boolean): XHucre {
 
 /** Dökümün tamamını (yalnız ekrandaki sayfayı değil) .xlsx olarak indirir. Dosya tarayıcıda üretilir. */
 /** Koyu araç çubuğundaki düğme görünümü. */
-const KOYU = "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-2xl px-2.5 text-sm font-medium whitespace-nowrap text-[#E6ECF5] outline-none hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white disabled:opacity-50";
+const KOYU = "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-2xl px-2.5 text-sm font-medium whitespace-nowrap text-foreground outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy disabled:opacity-50";
 export function ExcelDugme({ ad, sutunlar, satirlar, toplam, koyu }: { ad: string; sutunlar: Sut[]; satirlar: Sat[]; toplam?: Record<string, Hucre>; koyu?: boolean }) {
   const [bekliyor, baslat] = useTransition();
   return (
@@ -43,13 +43,13 @@ export function ExcelDugme({ ad, sutunlar, satirlar, toplam, koyu }: { ad: strin
           toast.error("Excel dosyası oluşturulamadı. Tekrar dene.");
         }
       })}>
-      <Sheet className={koyu ? "size-4 text-[#9DBDE8]" : "size-4 text-navy"} aria-hidden />{koyu ? "Excel" : <>Excel&apos;e Aktar</>}
+      <Sheet className={koyu ? "size-4 text-navy" : "size-4 text-navy"} aria-hidden />{koyu ? "Excel" : <>Excel&apos;e Aktar</>}
     </button>
   );
 }
 
 export function YazdirDugme({ koyu }: { koyu?: boolean }) {
-  return <button type="button" className={koyu ? KOYU : DUGME} onClick={() => window.print()}><Printer className={koyu ? "size-4 text-[#9DBDE8]" : "size-4 text-navy"} aria-hidden />Yazdır</button>;
+  return <button type="button" className={koyu ? KOYU : DUGME} onClick={() => window.print()}><Printer className={koyu ? "size-4 text-navy" : "size-4 text-navy"} aria-hidden />Yazdır</button>;
 }
 
 type Gorunum = { ad: string; yol: string };

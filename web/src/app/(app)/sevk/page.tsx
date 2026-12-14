@@ -50,7 +50,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
         {sekmeler.map(([k, ad, n, Ikon]) => (
           <Link key={k} href={git({ g: k === "bekleyen" ? undefined : k })} aria-current={g === k ? "true" : undefined} className={cn(HAP, n === null && "pr-3.5", g === k ? "bg-navy text-white shadow-kabarik-kucuk" : "bg-yuz shadow-kabarik-kucuk hover:bg-navy-soft")}>
             <Ikon className={cn("size-4", g === k ? "text-white" : "text-navy")} aria-hidden />{ad}
-            {n !== null ? <span className={cn("sayi grid h-7 min-w-7 place-items-center rounded-full px-1.5", g === k ? "bg-white/20" : "bg-navy-soft text-[#1F2A44]")}>{n}</span> : null}
+            {n !== null ? <span className={cn("sayi grid h-7 min-w-7 place-items-center rounded-full px-1.5", g === k ? "bg-white/20" : "bg-navy-soft text-[#2A2A26]")}>{n}</span> : null}
           </Link>
         ))}
       </nav>

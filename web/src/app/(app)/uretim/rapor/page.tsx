@@ -51,7 +51,7 @@ async function Icerik() {
     { k: "yer", ad: "Bekleyen Bölümler ve Adım Sayısı", en: "minmax(260px,2fr)", hucre: (x) => <span className="block text-sm leading-snug">{x.yer || <span className="text-muted-foreground">Yapılabilir adım yok</span>}</span> },
   ];
   const bSutun: Sutun<BSatir>[] = [
-    { k: "kod", ad: "", en: "40px", hucre: (x) => <span className="sayi grid h-7 min-w-9 place-items-center rounded-lg bg-navy-soft text-xs font-medium text-[#1F2A44]">{x.kod}</span> },
+    { k: "kod", ad: "", en: "40px", hucre: (x) => <span className="sayi grid h-7 min-w-9 place-items-center rounded-lg bg-navy-soft text-xs font-medium text-[#2A2A26]">{x.kod}</span> },
     { k: "ad", ad: "Bölüm", en: "minmax(180px,1fr)", ayak: "Toplam", hucre: (x) => <span className="block truncate font-medium">{baslik(x.ad)}</span> },
     { k: "sip", ad: "Bekleyen Sipariş", en: "140px", tip: "sayi", hucre: (x) => x.siparis },
     { k: "acik", ad: "Açık Adım", en: "110px", tip: "sayi", ayak: t("acik"), hucre: (x) => x.acik },

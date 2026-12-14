@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 export type Urun = { id: number; kod: string; ad: string; birim: string | null };
 type Suzgec = "tumu" | "fiyatsiz" | "degisen" | "hatali";
 const SAYFA = 20;
-const IKI = "h-10 rounded-[20px] border-0 bg-navy-soft px-4 text-[#1F2A44] shadow-kabarik-kucuk hover:bg-navy-soft/80";
+const IKI = "h-10 rounded-[20px] border-0 bg-navy-soft px-4 text-[#2A2A26] shadow-kabarik-kucuk hover:bg-navy-soft/80";
 
 export function FiyatForm({ musteri, katalog, urunler, ilk, duzenler }: { musteri: number | null; katalog: string; urunler: Urun[]; ilk: Record<number, string>; duzenler: boolean }) {
   const router = useRouter();

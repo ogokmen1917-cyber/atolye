@@ -49,7 +49,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
     { k: "tur", ad: "Tür", en: "110px", hucre: (u) => <span className="text-sm">{TUR_AD[u.tur] ?? u.tur}</span> },
     { k: "birim", ad: "Birim", en: "64px", hucre: (u) => <span className="t-yan">{BIRIM.find(([k]) => k === u.birim)?.[1] ?? u.birim}</span> },
     { k: "rota", ad: "Rota", en: "minmax(220px,1.2fr)", hucre: (u) => u.rota.length
-      ? <span className="flex flex-wrap items-center gap-y-1">{u.rota.map((b, i) => <span key={i} className="flex items-center">{i ? <i aria-hidden className="h-px w-1.5 bg-input" /> : null}<span className="sayi grid h-6 min-w-9 place-items-center rounded-lg bg-navy-soft px-1.5 text-xs font-medium text-[#1F2A44]">{b}</span></span>)}</span>
+      ? <span className="flex flex-wrap items-center gap-y-1">{u.rota.map((b, i) => <span key={i} className="flex items-center">{i ? <i aria-hidden className="h-px w-1.5 bg-input" /> : null}<span className="sayi grid h-6 min-w-9 place-items-center rounded-lg bg-navy-soft px-1.5 text-xs font-medium text-[#2A2A26]">{b}</span></span>)}</span>
       : u.tur === "uretim" ? <span className="inline-flex items-center gap-1 text-sm text-late"><TriangleAlert className="size-3.5" aria-hidden />Rota yok, üretime düşmez</span> : <span className="t-yan">Üretime girmez</span> },
     { k: "sure", ad: "Süre (dk)", en: "92px", tip: "sayi", hucre: (u) => u.toplam_sure_dk ? Number(u.toplam_sure_dk).toLocaleString("tr-TR") : <span className="text-muted-foreground">—</span> },
     { k: "ok", ad: "", en: "20px", hucre: () => <ChevronRight className="size-5 text-muted-foreground" aria-hidden /> },
@@ -83,7 +83,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
         </div>
         <div role="group" aria-label="Göster" className="ml-auto flex flex-wrap gap-1.5">
           <Link href={git({ goster: p.goster === "rotasiz" ? undefined : "rotasiz" })} aria-pressed={p.goster === "rotasiz"} className={cn(HAP, p.goster === "rotasiz" && "bg-late-soft text-late shadow-none")}><TriangleAlert className="size-4" aria-hidden />Rotası Olmayanlar</Link>
-          <Link href={git({ goster: p.goster === "pasif" ? undefined : "pasif" })} aria-pressed={p.goster === "pasif"} className={cn(HAP, p.goster === "pasif" && "bg-navy-soft text-[#1F2A44] shadow-none")}>Kullanımdan Kalkanlar</Link>
+          <Link href={git({ goster: p.goster === "pasif" ? undefined : "pasif" })} aria-pressed={p.goster === "pasif"} className={cn(HAP, p.goster === "pasif" && "bg-navy-soft text-[#2A2A26] shadow-none")}>Kullanımdan Kalkanlar</Link>
         </div>
       </div>
       <Tablo ad="Ürün kartları" sutunlar={sutunlar} satirlar={L.slice((sayfa - 1) * SAYFA, sayfa * SAYFA)} anahtar={(u) => u.id} enAz={1040} href={(u) => ({ yol: `/urun/${u.id}`, ad: `${u.kod} ${u.ad} ürün kartı` })} bos={q || p.tur || p.goster ? "Bu süzgece uyan ürün yok." : "Bu katalogda ürün yok."} />

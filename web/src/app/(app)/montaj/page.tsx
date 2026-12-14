@@ -75,7 +75,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
       <nav aria-label="Görünüm" className="mb-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
         {sekmeler.map(([k, ad, n]) => (
           <Link key={k} href={git({ g: k === "ekipsiz" ? undefined : k })} aria-current={g === k ? "true" : undefined} className={cn(HAP, g === k ? "bg-navy text-white shadow-kabarik-kucuk" : "bg-yuz shadow-kabarik-kucuk hover:bg-navy-soft")}>
-            {ad}<span className={cn("sayi grid h-7 min-w-7 place-items-center rounded-full px-1.5", g === k ? "bg-white/20" : "bg-navy-soft text-[#1F2A44]")}>{n}</span>
+            {ad}<span className={cn("sayi grid h-7 min-w-7 place-items-center rounded-full px-1.5", g === k ? "bg-white/20" : "bg-navy-soft text-[#2A2A26]")}>{n}</span>
           </Link>
         ))}
         <Link href={git({ g: "ekip" })} aria-current={g === "ekip" ? "true" : undefined} className={cn(HAP, "pr-3.5", g === "ekip" ? "bg-navy text-white shadow-kabarik-kucuk" : "bg-yuz shadow-kabarik-kucuk hover:bg-navy-soft")}><Users className={cn("size-4", g === "ekip" ? "text-white" : "text-navy")} aria-hidden />Ekiplere Göre</Link>

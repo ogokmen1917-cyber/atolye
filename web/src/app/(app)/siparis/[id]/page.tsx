@@ -32,7 +32,7 @@ const kalemDurum = (z: Kalem): [string, string] =>
   z.tur === "hizmet" ? ["Hizmet", "bg-tile text-muted-foreground"]
     : z.teslim > 0 ? ["Teslim Edildi", "bg-done-soft text-done"]
     : z.sevk > 0 ? ["Sevk Edildi", "bg-done-soft text-done"]
-    : z.hazir > 0 && z.hazir >= (z.parca_toplam ?? 0) ? ["Hazır", "bg-navy-soft text-[#1F2A44]"]
+    : z.hazir > 0 && z.hazir >= (z.parca_toplam ?? 0) ? ["Hazır", "bg-navy-soft text-[#2A2A26]"]
     : z.uretimde > 0 || z.hazir > 0 ? ["Üretimde", "bg-done-soft text-done"]
     : ["Bekliyor", "bg-tile text-muted-foreground"];
 
@@ -252,7 +252,7 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
                 <li key={d.id} className="flex items-center gap-3 px-5 py-2.5 text-sm">
                   <FileText className="size-4 shrink-0 text-muted-foreground" aria-hidden />
                   <span className="min-w-0 flex-1"><span className="block truncate font-medium">{dosyaAdi(d.yol)}</span><span className="t-yan">{DOSYA_TIP[d.tip] ?? baslik(d.tip)}{d.surum ? ` · v${d.surum}` : ""}{d.at ? ` · ${tarih(d.at)}` : ""}</span></span>
-                  {imza.get(d.yol) ? <a href={imza.get(d.yol)} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center rounded-[18px] bg-navy-soft px-3 text-[#1F2A44] text-sm font-medium hover:bg-accent">Aç</a> : <span className="t-yan">açılamıyor</span>}
+                  {imza.get(d.yol) ? <a href={imza.get(d.yol)} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center rounded-[18px] bg-navy-soft px-3 text-[#2A2A26] text-sm font-medium hover:bg-accent">Aç</a> : <span className="t-yan">açılamıyor</span>}
                 </li>
               ))}
               {!belgeler.length ? <li className="px-5 py-8 text-center text-sm text-muted-foreground">Henüz dosya yok. Çizimi ya da müşteri onay belgesini buradan yükle.</li> : null}

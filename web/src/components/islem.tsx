@@ -22,10 +22,10 @@ export type Alan = {
 };
 
 const GORUNUM = {
-  birincil: "bg-navy text-white shadow-[5px_5px_14px_rgb(61_108_196/0.35)] hover:bg-navy/85",
-  koyu: "bg-navy text-white shadow-[5px_5px_14px_rgb(61_108_196/0.35)] hover:bg-navy/85",
+  birincil: "bg-navy text-white shadow-[0_2px_6px_rgb(45_40_30/0.18)] hover:bg-navy/85",
+  koyu: "bg-navy text-white shadow-[0_2px_6px_rgb(45_40_30/0.18)] hover:bg-navy/85",
   yesil: "bg-done text-white hover:bg-done/85",
-  ikincil: "bg-navy-soft text-[#1F2A44] shadow-kabarik-kucuk hover:bg-navy-soft/80",
+  ikincil: "bg-navy-soft text-[#2A2A26] shadow-kabarik-kucuk hover:bg-navy-soft/80",
   ikon: "size-9 rounded-xl bg-[#FFE9E0] px-0 text-[#B93A0C] hover:bg-[#FFD9C9] [&_svg]:size-[18px]",
   hayalet: "text-done hover:bg-done-soft",
   tehlike: "bg-late-soft text-late shadow-kabarik-kucuk hover:bg-late-soft/80",

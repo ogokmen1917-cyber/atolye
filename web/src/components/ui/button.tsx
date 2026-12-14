@@ -10,7 +10,7 @@ const buttonVariants = cva(
         // Sayfanın ana işlemi laciverttir; turuncu yalnız üst bardaki Yeni Kayıt ve SIP numarasıdır.
         default: "bg-navy text-white hover:bg-navy/85",
         outline:
-          "bg-navy-soft text-[#1F2A44] shadow-kabarik-kucuk hover:bg-navy-soft/80",
+          "bg-navy-soft text-[#2A2A26] shadow-kabarik-kucuk hover:bg-navy-soft/80",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         ghost:

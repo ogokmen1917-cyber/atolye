@@ -23,7 +23,7 @@ export type Sutun<T> = {
 export const STIL = {
   kap: "overflow-x-auto rounded-2xl bg-[#FFFFFF] text-sm shadow-kabarik-kucuk",
   bas: "col-span-full grid grid-cols-subgrid items-center gap-x-3 border-b border-background -mx-5 px-5 py-1.5 t-kucuk font-medium",
-  grup: "col-span-full -mx-5 border-b border-background bg-[#F3F8FC] px-5 py-1 t-kucuk font-medium",
+  grup: "col-span-full -mx-5 border-b border-background bg-[#F7F6F2] px-5 py-1 t-kucuk font-medium",
   satir: "relative col-span-full grid grid-cols-subgrid items-center gap-x-3 border-b border-background -mx-5 px-5 py-1 last:border-b-0 min-h-10",
   ayak: "col-span-full grid grid-cols-subgrid items-center gap-x-3 border-t-2 border-background -mx-5 px-5 py-2 font-medium",
   bos: "col-span-full px-5 py-10 text-center t-yan",

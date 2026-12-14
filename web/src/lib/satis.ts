@@ -70,7 +70,7 @@ export const HAKEDIS_AD: Record<string, string> = { hazirlanacak: "Hazırlanacak
 export const SURVEY_AD: Record<string, string> = { bekliyor: "Bekliyor", planlandi: "Planlandı", yapildi: "Yapıldı", atlandi: "Atlandı" };
 
 // Kategori renkleri: durum renkleriyle (kırmızı, sarı, yeşil) karışmasın diye mavi, lila ve kum.
-const KAT: Record<string, string> = { "OPET Kurumsal Kimlik": "#9DBDE8", "OPET Market": "#B5A8E6", Siemens: "#D9BF7A" };
+const KAT: Record<string, string> = { "OPET Kurumsal Kimlik": "#9FB6CC", "OPET Market": "#BBAED6", Siemens: "#D4BE88" };
 export const katHex = (k: string | null) => KAT[k ?? ""] ?? "#D9D5CA";
 export const katRenk = (k: string | null) => ({ "OPET Kurumsal Kimlik": "bg-[#CFE0F7]", "OPET Market": "bg-[#DCD5F5]", Siemens: "bg-[#F0E4C8]" })[k ?? ""] ?? "bg-[#E3E5E0]";
 

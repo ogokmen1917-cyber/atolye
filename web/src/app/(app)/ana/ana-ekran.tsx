@@ -134,7 +134,7 @@ export async function AnaEkran({ ad, yonetici, sb }: { ad: string; yonetici: boo
         <ul aria-label="Kategori renkleri" className="ml-auto flex flex-wrap gap-x-3 gap-y-1 t-kucuk max-md:hidden">
           {["OPET Kurumsal Kimlik", "OPET Market", "Siemens"].map((k) => <li key={k} className="flex items-center gap-1.5"><KatIkon kat={k} kucuk />{k.replace("OPET ", "")}</li>)}
         </ul>
-        <Link href="/satis" className="flex h-8 items-center rounded-2xl bg-navy-soft px-3 text-xs font-medium text-[#1F2A44] shadow-kabarik-kucuk hover:bg-navy-soft/80">Tüm Açık Siparişler</Link>
+        <Link href="/satis" className="flex h-8 items-center rounded-2xl bg-navy-soft px-3 text-xs font-medium text-[#2A2A26] shadow-kabarik-kucuk hover:bg-navy-soft/80">Tüm Açık Siparişler</Link>
       </div>
       <Tablo ad="Siparişler" sutunlar={sutunlar} satirlar={liste} anahtar={(x) => x.siparis_id} enAz={1100} grup={(x) => x.grup} grupSayi={(g) => grupToplam[g]}
         href={(x) => ({ yol: `/siparis/${x.siparis_id}`, ad: `${x.no} ${kisaAd(x.bayi)} sipariş sayfası` })} bos="Açık sipariş yok. Yeni Kayıt ile ilk işi aç." />

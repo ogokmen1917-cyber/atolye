@@ -49,7 +49,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
         {sekmeler.map(([k, ad, n, Ikon]) => (
           <Link key={k} href={adres("/depo", { g: k })} aria-current={g === k ? "true" : undefined} className={cn(HAP, n !== null && "pr-1.5", g === k ? "bg-navy text-white shadow-kabarik-kucuk" : "bg-yuz shadow-kabarik-kucuk hover:bg-navy-soft")}>
             <Ikon className={cn("size-4", g === k ? "text-white" : "text-navy")} aria-hidden />{ad}
-            {n !== null ? <span className={cn("sayi grid h-7 min-w-7 place-items-center rounded-full px-1.5", g === k ? "bg-white/20" : "bg-navy-soft text-[#1F2A44]")}>{n}</span> : null}
+            {n !== null ? <span className={cn("sayi grid h-7 min-w-7 place-items-center rounded-full px-1.5", g === k ? "bg-white/20" : "bg-navy-soft text-[#2A2A26]")}>{n}</span> : null}
           </Link>
         ))}
       </nav>
@@ -75,7 +75,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
     const sut: Sutun<Hareket>[] = [
       { k: "at", ad: "Tarih", en: "150px", hucre: (x) => <span className="sayi text-sm">{new Date(x.at).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" })}</span> },
       { k: "malzeme", ad: "Malzeme", en: "minmax(220px,1.4fr)", hucre: (x) => <span className="block truncate"><span className="sayi mr-2 text-sm font-medium">{x.malzeme?.kod}</span>{x.malzeme?.ad}</span> },
-      { k: "tip", ad: "İşlem", en: "90px", hucre: (x) => <span className={cn("inline-flex h-7 items-center rounded-[14px] px-2.5 text-sm font-medium", x.tip === "giris" ? "bg-done-soft text-[#14633A]" : x.tip === "cikis" ? "bg-[#FFE9E0] text-[#B93A0C]" : "bg-navy-soft text-[#1F2A44]")}>{TIP[x.tip] ?? x.tip}</span> },
+      { k: "tip", ad: "İşlem", en: "90px", hucre: (x) => <span className={cn("inline-flex h-7 items-center rounded-[14px] px-2.5 text-sm font-medium", x.tip === "giris" ? "bg-done-soft text-[#14633A]" : x.tip === "cikis" ? "bg-[#FFE9E0] text-[#B93A0C]" : "bg-navy-soft text-[#2A2A26]")}>{TIP[x.tip] ?? x.tip}</span> },
       { k: "miktar", ad: "Miktar", en: "120px", tip: "sayi", hucre: (x) => <>{m(x.miktar)} <span className="font-sans text-sm text-muted-foreground">{x.malzeme?.birim}</span></> },
       { k: "sonra", ad: "Sonra Eldeki", en: "120px", tip: "sayi", hucre: (x) => (x.sonra == null ? "—" : m(x.sonra)) },
       { k: "kisi", ad: "Kişi", en: "minmax(120px,1fr)", hucre: (x) => <span className="block truncate text-sm">{baslik(x.kisi?.ad ?? null) || "—"}</span> },

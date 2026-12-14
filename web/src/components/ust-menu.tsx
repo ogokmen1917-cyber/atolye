@@ -12,9 +12,9 @@ import { acilisEkrani, ekranGorur } from "@/lib/rol-menu";
 type Sekme = { href: string; ad: string; ikon: LucideIcon; ek?: string[]; tam?: boolean };
 // Modüller işin akış sırasındadır. Üst bar, içinde bulunulan modülün ekranlarını gösterir.
 const TUM_MODUL: { ad: string; kok: string; sekme: Sekme[] }[] = [
-  { ad: "Satış", kok: "/ana", sekme: [
-    { href: "/ana", ad: "Ana Ekran", ikon: Home },
-    { href: "/satis", ad: "Açık", ikon: List, ek: ["/siparis", "/yeni", "/ara"] },
+  { ad: "Ana Ekran", kok: "/ana", sekme: [{ href: "/ana", ad: "Ana Ekran", ikon: Home }] },
+  { ad: "Satış", kok: "/satis", sekme: [
+    { href: "/satis", ad: "Açık Siparişler", ikon: List, ek: ["/siparis", "/yeni", "/ara"] },
     { href: "/survey", ad: "Survey", ikon: MapPin },
     { href: "/kargo", ad: "Kargo", ikon: Package },
     { href: "/hakedis", ad: "Hakediş", ikon: Receipt },
@@ -76,13 +76,13 @@ export function UstMenu({ ad, rol }: { ad: string; rol: string }) {
             <div role="menu" aria-label="Modüller" className="absolute top-12 left-16 z-50 grid w-48 gap-0.5 rounded-2xl bg-card p-1.5 shadow-kabarik">
               {MODUL.map((m) => (
                 <Link key={m.kok} role="menuitem" href={m.kok} onClick={() => setAcik(false)} aria-current={m === modul ? "true" : undefined}
-                  className={cn("flex h-10 items-center rounded-xl px-3 text-sm font-medium hover:bg-yuz", m === modul && "bg-navy-soft text-[#1F2A44]")}>{m.ad}</Link>
+                  className={cn("flex h-10 items-center rounded-xl px-3 text-sm font-medium hover:bg-yuz", m === modul && "bg-navy-soft text-[#2A2A26]")}>{m.ad}</Link>
               ))}
             </div>
           ) : null}
         </div>
         {/* Ekranda tek turuncu düğme: Yeni Kayıt. Yalnız Satış modülünde ve sipariş açabilen rollerde (yönetici, satış) durur; yeni kayıt sayfasının kendisinde gösterilmez. */}
-        {modul.ad === "Satış" && (rol === "yonetici" || rol === "satis") ? <Link href="/yeni" aria-hidden={yol === "/yeni" ? true : undefined} tabIndex={yol === "/yeni" ? -1 : undefined} className={cn("flex h-9 items-center gap-1.5 rounded-[18px] bg-primary px-3.5 text-sm font-medium text-white shadow-[5px_5px_14px_rgb(255_85_26/0.35)] hover:bg-primary/90 max-sm:px-3", yol === "/yeni" && "invisible")}>
+        {modul.ad === "Satış" && (rol === "yonetici" || rol === "satis") ? <Link href="/yeni" aria-hidden={yol === "/yeni" ? true : undefined} tabIndex={yol === "/yeni" ? -1 : undefined} className={cn("flex h-9 items-center gap-1.5 rounded-[18px] bg-primary px-3.5 text-sm font-medium text-white shadow-[0_2px_8px_rgb(232_80_26/0.28)] hover:bg-primary/90 max-sm:px-3", yol === "/yeni" && "invisible")}>
           <Plus className="size-4" aria-hidden /><span className="max-sm:sr-only">Yeni Kayıt</span>
         </Link> : null}
         {/* Sekmeler tek satıra sığmazsa (1280 px altı) ikinci satıra iner; hiçbir sekme gizli kalmaz. Geniş arama kutusu yalnız 1536 px ve üstünde, altında simge. */}
@@ -91,8 +91,8 @@ export function UstMenu({ ad, rol }: { ad: string; rol: string }) {
             const secili = sekmeAcik(s);
             return (
               <Link key={s.href} href={s.href} aria-current={secili ? "page" : undefined}
-                className={cn("flex h-12 min-w-[66px] shrink-0 flex-col px-1.5 items-center justify-center gap-0.5 rounded-xl text-xs font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-navy", secili && "text-[#1F2A44]")}>
-                <span className={cn("grid h-[26px] w-[30px] place-items-center rounded-[10px] bg-navy-soft text-navy", secili && "bg-navy text-white shadow-[4px_4px_10px_rgb(61_108_196/0.35)]")}><s.ikon className="size-4" aria-hidden /></span>
+                className={cn("flex h-12 min-w-[66px] shrink-0 flex-col px-1.5 items-center justify-center gap-0.5 rounded-xl text-xs font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-navy", secili && "text-[#2A2A26]")}>
+                <span className={cn("grid h-[26px] w-[30px] place-items-center rounded-[10px] bg-navy-soft text-navy", secili && "bg-navy text-white shadow-[0_2px_6px_rgb(45_40_30/0.18)]")}><s.ikon className="size-4" aria-hidden /></span>
                 {s.ad}
               </Link>
             );
@@ -109,7 +109,7 @@ export function UstMenu({ ad, rol }: { ad: string; rol: string }) {
           <Link href="/ara" onClick={(e) => { e.preventDefault(); paletAc(); }} aria-label="Ara ya da komut yaz" aria-keyshortcuts="Control+K" className="grid size-10 place-items-center rounded-[20px] bg-yuz text-muted-foreground shadow-gomuk 2xl:hidden"><Search className="size-[18px]" aria-hidden /></Link>
           <KontrastDugmesi />
           <form action={cikisYap} className="flex items-center gap-1">
-            <span className="grid size-9 max-sm:hidden place-items-center rounded-full bg-navy-soft text-xs font-semibold text-[#1F2A44]" title={ad}>{bas}</span>
+            <span className="grid size-9 max-sm:hidden place-items-center rounded-full bg-navy-soft text-xs font-semibold text-[#2A2A26]" title={ad}>{bas}</span>
             <button type="submit" aria-label="Çıkış yap" title="Çıkış Yap" className="grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-navy-soft hover:text-foreground"><LogOut className="size-[18px]" aria-hidden /></button>
           </form>
         </div>

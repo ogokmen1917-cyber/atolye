@@ -50,7 +50,7 @@ function Icerik({ urunler, ilk, katalogDegisir, ekli, onay, sec, kapat }: { urun
         {katalogDegisir && kataloglar.length > 1 ? (
           <div role="group" aria-label="Fiyat listesi" className="flex gap-1.5 overflow-x-auto [scrollbar-width:none]">
             {kataloglar.map((k) => (
-              <button key={k} type="button" aria-pressed={katalog === k} onClick={() => { setKatalog(k); setTur(""); }} className={cn(HAP, "pl-1.5", katalog === k && "bg-navy-soft text-[#1F2A44] shadow-none")}>
+              <button key={k} type="button" aria-pressed={katalog === k} onClick={() => { setKatalog(k); setTur(""); }} className={cn(HAP, "pl-1.5", katalog === k && "bg-navy-soft text-[#2A2A26] shadow-none")}>
                 <KatIkon kat={k} kucuk />{k} <span className="sayi">{urunler.filter((u) => u.katalog === k).length}</span>
               </button>
             ))}

@@ -32,9 +32,9 @@ export function Arama({ ilk, buyuk, className }: { ilk?: string; buyuk?: boolean
 }
 
 const DUGME = {
-  ana: "bg-primary text-white shadow-[5px_5px_14px_rgb(255_85_26/0.35)] hover:bg-primary/90",
+  ana: "bg-primary text-white shadow-[0_2px_8px_rgb(232_80_26/0.28)] hover:bg-primary/90",
   yesil: "bg-done text-white hover:bg-done/90",
-  cerceve: "bg-navy-soft text-[#1F2A44] shadow-kabarik-kucuk hover:bg-navy-soft/80",
+  cerceve: "bg-navy-soft text-[#2A2A26] shadow-kabarik-kucuk hover:bg-navy-soft/80",
   secili: "bg-navy text-white",
 };
 /** Ekranda tek "ana" (turuncu) düğme olur. */
@@ -55,7 +55,7 @@ export function Dugme({ href, tur = "cerceve", ikon: Ikon, children, className }
 export function Acilir({ ikon: Ikon, etiket, deger, sayi, genis, children }: { ikon: LucideIcon; etiket: string; deger?: string; sayi?: number; genis?: boolean; children: React.ReactNode }) {
   return (
     <details name="arac" className="group relative">
-      <summary className={cn("flex h-9 cursor-pointer list-none items-center gap-1.5 rounded-[18px] bg-yuz px-3 text-sm font-medium whitespace-nowrap text-muted-foreground shadow-kabarik-kucuk outline-none focus-visible:ring-2 focus-visible:ring-navy group-open:shadow-gomuk [&::-webkit-details-marker]:hidden", sayi ? "bg-navy-soft text-[#1F2A44]" : null)}>
+      <summary className={cn("flex h-9 cursor-pointer list-none items-center gap-1.5 rounded-[18px] bg-yuz px-3 text-sm font-medium whitespace-nowrap text-muted-foreground shadow-kabarik-kucuk outline-none focus-visible:ring-2 focus-visible:ring-navy group-open:shadow-gomuk [&::-webkit-details-marker]:hidden", sayi ? "bg-navy-soft text-[#2A2A26]" : null)}>
         <Ikon className="size-4 text-navy" aria-hidden />{etiket}
         {deger ? <span className="text-foreground">{deger}</span> : null}
         {sayi ? <span className="sayi grid h-5 min-w-5 place-items-center rounded-full bg-navy px-1 text-xs text-white">{sayi}</span> : <ChevronDown className="size-3.5 transition-transform group-open:rotate-180" aria-hidden />}
@@ -66,7 +66,7 @@ export function Acilir({ ikon: Ikon, etiket, deger, sayi, genis, children }: { i
 }
 /** Açılır listedeki tek seçenek. */
 export function AcilirSecenek({ href, secili, children }: { href: string; secili: boolean; children: React.ReactNode }) {
-  return <Link href={href} aria-current={secili ? "true" : undefined} className={cn("flex h-9 items-center rounded-xl px-3 text-sm font-medium hover:bg-yuz", secili && "bg-navy-soft text-[#1F2A44]")}>{children}</Link>;
+  return <Link href={href} aria-current={secili ? "true" : undefined} className={cn("flex h-9 items-center rounded-xl px-3 text-sm font-medium hover:bg-yuz", secili && "bg-navy-soft text-[#2A2A26]")}>{children}</Link>;
 }
 /** Süzgeç penceresinde bir başlık altında yan yana seçenekler. */
 export function SuzgecGrubu({ ad, secenek }: { ad: string; secenek: { href: string; ad: string; secili: boolean }[] }) {
@@ -81,7 +81,7 @@ export function SuzgecGrubu({ ad, secenek }: { ad: string; secenek: { href: stri
 }
 /** Açık bir süzgeci gösterir; çarpı o süzgeci kaldırır. */
 export function SuzgecEtiketi({ href, children }: { href: string; children: React.ReactNode }) {
-  return <Link href={href} className="flex h-8 items-center gap-1.5 rounded-2xl bg-navy-soft pr-2 pl-3 text-sm text-[#1F2A44] hover:bg-navy-soft/80"><span>{children}</span><X className="size-3.5" aria-label="Süzgeci kaldır" /></Link>;
+  return <Link href={href} className="flex h-8 items-center gap-1.5 rounded-2xl bg-navy-soft pr-2 pl-3 text-sm text-[#2A2A26] hover:bg-navy-soft/80"><span>{children}</span><X className="size-3.5" aria-label="Süzgeci kaldır" /></Link>;
 }
 
 /** Yan yana seçenekler (sırala, grupla, süz). Seçili olan lacivert. */
@@ -103,10 +103,10 @@ export function Secim({ etiket, secenek }: { etiket: string; secenek: { href: st
 
 export type Ton = "mavi" | "yesil" | "sari" | "lila" | "turuncu" | "kirmizi" | "gri";
 const TON: Record<Ton, [string, string]> = {
-  mavi: ["bg-navy-soft text-[#1F2A44]", "bg-navy"],
+  mavi: ["bg-navy-soft text-[#2A2A26]", "bg-navy"],
   yesil: ["bg-done-soft text-done", "bg-done"],
-  sari: ["bg-navy-soft text-[#1F2A44]", "bg-navy"],
-  lila: ["bg-navy-soft text-[#1F2A44]", "bg-navy"],
+  sari: ["bg-navy-soft text-[#2A2A26]", "bg-navy"],
+  lila: ["bg-navy-soft text-[#2A2A26]", "bg-navy"],
   turuncu: ["bg-[#FFE9E0] text-[#B93A0C]", "bg-primary"],
   kirmizi: ["bg-late-soft text-late", "bg-late"],
   gri: ["bg-tile text-muted-foreground", "bg-[#8A8C84]"],
@@ -213,7 +213,7 @@ const KAT_IKON: Record<string, LucideIcon> = { "OPET Kurumsal Kimlik": Fuel, "OP
 export function KatIkon({ kat, kucuk }: { kat: string | null; kucuk?: boolean }) {
   const Ikon = KAT_IKON[kat ?? ""] ?? Package;
   return (
-    <span role="img" aria-label={kat ?? "Diğer"} title={kat ?? "Diğer"} className={cn("grid shrink-0 place-items-center text-[#1F2A44]", kucuk ? "size-6 rounded-lg" : "size-8 rounded-[10px]", katRenk(kat))}>
+    <span role="img" aria-label={kat ?? "Diğer"} title={kat ?? "Diğer"} className={cn("grid shrink-0 place-items-center text-[#2A2A26]", kucuk ? "size-6 rounded-lg" : "size-8 rounded-[10px]", katRenk(kat))}>
       <Ikon className={kucuk ? "size-3.5" : "size-[17px]"} aria-hidden />
     </span>
   );
