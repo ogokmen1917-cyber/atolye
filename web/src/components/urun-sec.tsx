@@ -1,6 +1,7 @@
 "use client";
 // Ürün seçme penceresi. Ürün seçilen her yerde aynı pencere açılır: Yeni Kayıt, Ek Kalem.
 // Fiyat listesi (kategori) üstte seçilir, tür ve arama listeyi daraltır, birden çok ürün işaretlenir.
+// İşaretlenen satırın yanında miktar kutusu açılır; miktar pencereyi kapatmadan girilir (boş bırakılırsa 1).
 import { useState } from "react";
 import { Search } from "lucide-react";
 import { KatIkon } from "@/components/parca";
@@ -18,7 +19,7 @@ const HAP = "flex h-9 shrink-0 items-center gap-1.5 rounded-[18px] bg-yuz px-3 t
  * verilmezse sipariş tek listeye bağlıdır ve yalnız o liste görünür. `ekli` zaten siparişte olan ürünlerdir.
  */
 export function UrunSec({ acik, kapat, urunler, katalog: ilk, katalogDegisir, ekli = [], onay = "Siparişe Ekle", sec }: {
-  acik: boolean; kapat: () => void; urunler: Urun[]; katalog: string | null; katalogDegisir?: boolean; ekli?: number[]; onay?: string; sec: (U: Urun[]) => void;
+  acik: boolean; kapat: () => void; urunler: Urun[]; katalog: string | null; katalogDegisir?: boolean; ekli?: number[]; onay?: string; sec: (U: Urun[], miktar: Record<number, string>) => void;
 }) {
   return (
     <Dialog open={acik} onOpenChange={(a) => { if (!a) kapat(); }}>
@@ -30,12 +31,14 @@ export function UrunSec({ acik, kapat, urunler, katalog: ilk, katalogDegisir, ek
 }
 
 // Pencere her açılışta yeniden kurulur: arama, tür ve işaretler sıfırdan başlar.
-function Icerik({ urunler, ilk, katalogDegisir, ekli, onay, sec, kapat }: { urunler: Urun[]; ilk: string | null; katalogDegisir?: boolean; ekli: number[]; onay: string; sec: (U: Urun[]) => void; kapat: () => void }) {
+function Icerik({ urunler, ilk, katalogDegisir, ekli, onay, sec, kapat }: { urunler: Urun[]; ilk: string | null; katalogDegisir?: boolean; ekli: number[]; onay: string; sec: (U: Urun[], miktar: Record<number, string>) => void; kapat: () => void }) {
   const kataloglar = [...new Set(urunler.map((u) => u.katalog))];
   const [katalog, setKatalog] = useState(ilk && kataloglar.includes(ilk) ? ilk : kataloglar[0] ?? null);
   const [ara, setAra] = useState("");
   const [tur, setTur] = useState("");
-  const [secim, setSecim] = useState<number[]>([]);
+  // Seçilen ürün → girilen miktar (metin; virgüllü ondalık olabilir).
+  const [miktar, setMiktar] = useState<Record<number, string>>({});
+  const secim = Object.keys(miktar).map(Number);
   const q = ara.trim().toLocaleLowerCase("tr");
   const listede = urunler.filter((u) => u.katalog === katalog);
   const bulunan = listede.filter((u) => (!tur || u.tur === tur) && (!q || (u.kod + " " + u.ad).toLocaleLowerCase("tr").includes(q)));
@@ -72,14 +75,21 @@ function Icerik({ urunler, ilk, katalogDegisir, ekli, onay, sec, kapat }: { urun
         {bulunan.map((u) => {
           const var_ = ekli.includes(u.id), isaretli = secim.includes(u.id);
           return (
-            <li key={u.id}>
-              <label className={cn("flex min-h-11 cursor-pointer items-center gap-3 px-4 py-1.5 text-sm hover:bg-yuz", isaretli && "bg-accent hover:bg-accent", var_ && "cursor-default opacity-60 hover:bg-transparent")}>
+            <li key={u.id} className={cn("flex items-center pr-4 hover:bg-yuz", isaretli && "bg-accent hover:bg-accent", var_ && "opacity-60 hover:bg-transparent")}>
+              <label className={cn("flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-3 py-1.5 pl-4 text-sm", var_ && "cursor-default")}>
                 <input type="checkbox" className="size-4 shrink-0 accent-[var(--navy)]" disabled={var_} checked={var_ || isaretli}
-                  onChange={() => setSecim(isaretli ? secim.filter((x) => x !== u.id) : [...secim, u.id])} />
-                <span className="sayi w-20 shrink-0 font-medium text-primary">{u.kod}</span>
+                  onChange={() => { const m = { ...miktar }; if (isaretli) delete m[u.id]; else m[u.id] = "1"; setMiktar(m); }} />
+                <span className="sayi w-32 shrink-0 truncate font-medium text-primary" title={u.kod}>{u.kod}</span>
                 <span className="min-w-0 flex-1">{u.ad}</span>
-                <span className="shrink-0 t-yan">{var_ ? "Siparişte" : u.birim}</span>
+                {isaretli ? null : <span className="shrink-0 t-yan">{var_ ? "Siparişte" : u.birim}</span>}
               </label>
+              {isaretli ? (
+                <span className="flex shrink-0 items-center gap-1.5 pl-2 text-sm">
+                  <Input aria-label={`${u.ad} miktarı`} inputMode="decimal" value={miktar[u.id]} onFocus={(e) => e.currentTarget.select()}
+                    onChange={(e) => setMiktar({ ...miktar, [u.id]: e.target.value.replace(/[^0-9.,]/g, "") })} className="sayi h-9 w-20 bg-card text-right" />
+                  <span className="w-10 t-yan">{u.birim}</span>
+                </span>
+              ) : null}
             </li>
           );
         })}
@@ -88,7 +98,7 @@ function Icerik({ urunler, ilk, katalogDegisir, ekli, onay, sec, kapat }: { urun
       <div className="flex items-center gap-3 border-t p-4">
         <p className="flex-1 text-sm text-muted-foreground"><b className="sayi font-semibold text-foreground">{secim.length}</b> ürün seçildi</p>
         <Button type="button" variant="outline" className="h-11 px-4" onClick={kapat}>Vazgeç</Button>
-        <Button type="button" className="h-11 px-5" disabled={!secim.length} onClick={() => sec(urunler.filter((u) => secim.includes(u.id)))}>{onay}</Button>
+        <Button type="button" className="h-11 px-5" disabled={!secim.length} onClick={() => sec(urunler.filter((u) => secim.includes(u.id)), miktar)}>{onay}</Button>
       </div>
     </>
   );

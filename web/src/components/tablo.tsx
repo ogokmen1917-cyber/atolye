@@ -30,10 +30,10 @@ export const STIL = {
 };
 export const hucreSinif = (tip: Tip | undefined) =>
   cn("min-w-0", (tip === "sayi" || tip === "para") && "sayi text-right whitespace-nowrap", tip === "sip" && "sayi font-semibold leading-tight text-primary");
-/** Sipariş numarası. Birleşik numara ("SIP-15426/SIP-15582") dar sütunda bölü işaretinden alt satıra geçer; komşu sütunun üstüne binmez. */
+/** Sipariş numarası ya da ürün kodu. Yalnız bölü işaretinden alt satıra geçer; numara ortasından kırılmaz. Birleşik numara ("SIP-15426/SIP-15582") dar sütunda bölü işaretinden alt satıra geçer; komşu sütunun üstüne binmez. */
 export function SipNo({ no }: { no: string }) {
   const P = no.split("/");
-  return <span className="[overflow-wrap:anywhere]" title={no}>{P.map((x, i) => <span key={i} className="whitespace-nowrap">{x}{i < P.length - 1 ? <>/<wbr /></> : null}</span>)}</span>;
+  return <span title={no}>{P.map((x, i) => <span key={i} className="whitespace-nowrap">{x}{i < P.length - 1 ? <>/<wbr /></> : null}</span>)}</span>;
 }
 export const izgara = (S: { en: string }[]) => ({ gridTemplateColumns: S.map((s) => s.en).join(" ") });
 

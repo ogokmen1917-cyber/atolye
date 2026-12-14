@@ -52,7 +52,7 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
                   <span className="block truncate text-xs">{kisaAd(x.bayi)}{x.il ? ` · ${baslik(x.il)}` : ""}</span>
                   <span className="sayi mt-1 block text-sm font-medium">{k?.kod}</span>
                   <span className="line-clamp-2 block text-xs">{baslik(k?.ad ?? "")}</span>
-                  <span className="sayi mt-1 block text-xs">Parça {p.no} / {adet.get(p.kalem_id)}</span>
+                  <span className="sayi mt-1 block text-xs">Parça {p.no} / {adet.get(p.kalem_id)} · <b className="font-semibold">P{p.id}</b></span>
                 </span>
               </li>
             );

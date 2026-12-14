@@ -55,7 +55,7 @@ export function FiyatForm({ musteri, katalog, urunler, ilk, duzenler }: { muster
   }
 
   const sutunlar: GirisSutun<Urun>[] = [
-    { k: "kod", ad: "Kod", en: "104px", tip: "sip", hucre: (u) => u.kod },
+    { k: "kod", ad: "Kod", en: "136px", tip: "sip", hucre: (u) => u.kod },
     { k: "urun", ad: "Ürün", en: "minmax(240px,1fr)", hucre: (u) => <span className="block truncate" title={u.ad}>{u.ad}</span> },
     { k: "birim", ad: "Birim", en: "64px", hucre: (u) => <span className="t-yan">{u.birim}</span> },
     { k: "fiyat", ad: "Birim Fiyat (TL)", en: "170px", tip: "para", giris: { tur: "para", etiket: (u) => `${u.kod} ${u.ad} fiyatı`, yer: "Fiyat" } },

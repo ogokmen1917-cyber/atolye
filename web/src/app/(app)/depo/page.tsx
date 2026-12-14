@@ -27,7 +27,6 @@ const TIP: Record<string, string> = { giris: "Giriş", cikis: "Çıkış", sayim
 async function Icerik({ sp }: { sp: Sorgu }) {
   const p = await sp;
   const [ben, sb] = await Promise.all([benKimim(), sunucuSb()]);
-  const g = p.g === "urun" || p.g === "hareket" ? p.g : "malzeme";
   const yazar = ["yonetici", "uretim_mudur", "sevkiyat"].includes(ben?.rol ?? "");
   const git = (d: Record<string, string | undefined>) => adres("/depo", { g: p.g, goster: p.goster, ...d, sayfa: d.sayfa });
   const sayfa = Math.max(1, +(p.sayfa ?? 1) || 1);
@@ -35,6 +34,8 @@ async function Icerik({ sp }: { sp: Sorgu }) {
     hepsi<Malzeme>((s) => s.from("malzeme_durum").select("malzeme_id,kod,ad,grup,birim,eldeki,min_stok,kritik,yolda_veya_talep").eq("aktif", true).order("kod"), sb),
     hepsi<Bekleyen>((s) => s.from("depo_bekleyen").select("parca_id,siparis_id,siparis_no,kod,ad").order("siparis_id").order("parca_id"), sb),
   ]);
+  // Sekme seçilmediyse dolu olan açılır: malzeme kartı yoksa sevk bekleyen ürünler.
+  const g = p.g === "urun" || p.g === "hareket" || p.g === "malzeme" ? p.g : !M.length && BK.length ? "urun" : "malzeme";
   const kritik = M.filter((x) => x.kritik).length;
   const sekmeler: [string, string, number | null, typeof Package][] = [["malzeme", "Malzeme", M.length, Warehouse], ["urun", "Sevk Bekleyen Ürün", BK.length, Package], ["hareket", "Son Hareketler", null, ClipboardCheck]];
   const ust = (
@@ -46,7 +47,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
       </SayfaBasi>
       <nav aria-label="Görünüm" className="mb-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
         {sekmeler.map(([k, ad, n, Ikon]) => (
-          <Link key={k} href={adres("/depo", { g: k === "malzeme" ? undefined : k })} aria-current={g === k ? "true" : undefined} className={cn(HAP, n !== null && "pr-1.5", g === k ? "bg-navy text-white shadow-kabarik-kucuk" : "bg-yuz shadow-kabarik-kucuk hover:bg-navy-soft")}>
+          <Link key={k} href={adres("/depo", { g: k })} aria-current={g === k ? "true" : undefined} className={cn(HAP, n !== null && "pr-1.5", g === k ? "bg-navy text-white shadow-kabarik-kucuk" : "bg-yuz shadow-kabarik-kucuk hover:bg-navy-soft")}>
             <Ikon className={cn("size-4", g === k ? "text-white" : "text-navy")} aria-hidden />{ad}
             {n !== null ? <span className={cn("sayi grid h-7 min-w-7 place-items-center rounded-full px-1.5", g === k ? "bg-white/20" : "bg-navy-soft text-[#1F2A44]")}>{n}</span> : null}
           </Link>

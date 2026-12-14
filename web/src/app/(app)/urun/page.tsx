@@ -44,7 +44,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const git = (d: Record<string, string | undefined>) => adres("/urun", { k: p.k, q: p.q, tur: p.tur, goster: p.goster, ...d, sayfa: d.sayfa });
   const sayfa = Math.max(1, +(p.sayfa ?? 1) || 1);
   const sutunlar: Sutun<Satir>[] = [
-    { k: "kod", ad: "Kod", en: "104px", tip: "sip", hucre: (u) => u.kod },
+    { k: "kod", ad: "Kod", en: "136px", tip: "sip", hucre: (u) => u.kod },
     { k: "ad", ad: "Ürün", en: "minmax(260px,1.6fr)", hucre: (u) => <><span className="block truncate" title={u.ad}>{u.ad}</span>{q || u.olcu ? <span className="block truncate t-kucuk">{[q ? u.katalog ?? "Diğer" : null, u.olcu].filter(Boolean).join(" · ")}</span> : null}</> },
     { k: "tur", ad: "Tür", en: "110px", hucre: (u) => <span className="text-sm">{TUR_AD[u.tur] ?? u.tur}</span> },
     { k: "birim", ad: "Birim", en: "64px", hucre: (u) => <span className="t-yan">{BIRIM.find(([k]) => k === u.birim)?.[1] ?? u.birim}</span> },

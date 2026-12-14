@@ -6,6 +6,7 @@ import { Acilir, Etiket, KatIkon, SayfaBasi, Sayfalama, SiraBasligi, SuzgecEtike
 import { Tablo, type Sutun } from "@/components/tablo";
 import { adres } from "@/lib/liste";
 import { ASAMALAR, ASAMA_AD, IS_SUTUN, baslik, bugunTr, durum, kalanGun, kisaAd, tarih, type Is } from "@/lib/satis";
+import { PARA, paraYaz, sayidan } from "@/lib/para";
 import { hepsi } from "@/lib/supabase/hepsi";
 import { sunucuSb } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
@@ -14,6 +15,8 @@ export type Sorgu = Promise<{ kayit?: string; uyari?: string; q?: string; il?: s
 const SAYFA = 20;
 /** Tablodaki bir satır: iş, yanında sipariş tarihi, kalem ve doküman sayısı. */
 type Satir = Is & { tarih: string | null; kalem: number; dokuman: number; yer?: string };
+/** Kapalı siparişte gösterilenler: hakedişin kapanışı, faturası ve müşterinin garanti süresi. */
+type Kapanis = { siparis_id: number; tutar: number | null; fatura_no: string | null; gonderildi_at: string | null; odendi_at: string | null };
 const TESLIM_AD: Record<string, string> = { montajli: "Montajlı", kargo: "Kargo", fabrika: "Fabrika Teslim" };
 const SIRA = {
   termin: (x: Satir) => x.termin ?? "9999", no: (x: Satir) => x.no, ad: (x: Satir) => kisaAd(x.bayi), il: (x: Satir) => x.il ?? "",
@@ -28,13 +31,18 @@ export async function SiparisListesi({ sp, kapali }: { sp: Sorgu; kapali?: boole
   const taban = kapali ? "/kapali" : "/satis";
   const sb = await sunucuSb();
   const tamam = !!kapali;
-  const [isler, S, B, K, D] = await Promise.all([
+  const [isler, S, B, K, D, H] = await Promise.all([
     hepsi<Is>((s) => (tamam ? s.from("satis_liste").select(IS_SUTUN).eq("asama", "tamam") : s.from("satis_liste").select(IS_SUTUN).not("asama", "in", "(tamam,iptal)")).order("siparis_id"), sb),
-    hepsi<{ id: number; siparis_tarihi: string | null; olusturma: string | null; sorumlu: { ad: string } | null }>((s) => s.from("siparis").select("id,siparis_tarihi,olusturma,sorumlu:kisi!siparis_sorumlu_id_fkey(ad)").order("id"), sb),
+    hepsi<{ id: number; siparis_tarihi: string | null; olusturma: string | null; sorumlu: { ad: string } | null; musteri: { garanti_yil: number | null } | null }>((s) => s.from("siparis").select("id,siparis_tarihi,olusturma,sorumlu:kisi!siparis_sorumlu_id_fkey(ad),musteri:musteri!siparis_fatura_musteri_id_fkey(garanti_yil)").order("id"), sb),
     hepsi<{ siparis_id: number; ad: string; adim: number }>((s) => s.from("siparis_acik_bolum").select("siparis_id,ad,adim").order("siparis_id").order("bolum_id"), sb),
     hepsi<{ id: number; siparis_id: number }>((s) => s.from("kalem").select("id,siparis_id").order("id"), sb),
     hepsi<{ id: number; siparis_id: number }>((s) => s.from("dosya").select("id,siparis_id").order("id"), sb),
+    // Hakediş yalnız yönetici ve satışa açık; diğer rollerde boş döner ve sütunlar "—" gösterir.
+    tamam ? hepsi<Kapanis>((s) => s.from("hakedis").select("siparis_id,tutar,fatura_no,gonderildi_at,odendi_at").order("id"), sb) : Promise.resolve([] as Kapanis[]),
   ]);
+  const hk = new Map(H.map((h) => [h.siparis_id, h]));
+  /** Kapanış: hakedişin ödendiği gün, yoksa gönderildiği gün. */
+  const kapanis = (sid: number) => { const h = hk.get(sid); return (h?.odendi_at ?? h?.gonderildi_at)?.slice(0, 10) ?? null; };
   // Üretimdeki işin en çok açık adımı olan bölümü; başka bölümler de varsa sayısı eklenir.
   const yer = new Map<number, string>();
   for (const [sid, L] of Map.groupBy(B, (b) => b.siparis_id)) {
@@ -77,6 +85,15 @@ export async function SiparisListesi({ sp, kapali }: { sp: Sorgu; kapali?: boole
     { k: "durum", ad: "Güncel Durum", en: "minmax(190px,auto)", hucre: (x) => { const e = durum(x), n = nerede(x, x.yer); return <span className="flex min-w-0 items-center gap-2"><Etiket ton={e.ton}>{e.ad}</Etiket>{n ? <span className="truncate t-yan" title={n}>{n}</span> : x.asama === "uretim" || x.asama === "sevk" ? <span className="sayi t-yan">{x.parca_hazir ?? 0}/{x.parca_toplam ?? 0}</span> : null}</span>; } },
     { k: "ok", ad: "", en: "20px", hucre: () => <ChevronRight className="size-5 text-muted-foreground" aria-hidden /> },
   ];
+  if (tamam) {
+    const garanti = (x: Satir) => { const y = sip.get(x.siparis_id)?.musteri?.garanti_yil, k = kapanis(x.siparis_id); if (!y || !k) return null; const d = new Date(k + "T00:00:00Z"); d.setUTCFullYear(d.getUTCFullYear() + y); return { y, bitis: d.toISOString().slice(0, 10) }; };
+    const yeni: Sutun<Satir>[] = [
+      { k: "kapanis", ad: "Kapanış", en: "104px", hucre: (x) => <span className="sayi text-sm">{tarih(kapanis(x.siparis_id)) ?? "—"}</span> },
+      { k: "fatura", ad: "Fatura", en: "minmax(150px,auto)", hucre: (x) => { const h = hk.get(x.siparis_id); const t = sayidan(h?.tutar, PARA); return h ? <span className="block min-w-0"><span className="block truncate text-sm">{h.fatura_no || "No girilmedi"}</span>{t ? <span className="sayi block t-kucuk">{paraYaz(t)}</span> : null}</span> : <span className="t-yan">—</span>; } },
+      { k: "garanti", ad: "Garanti", en: "124px", hucre: (x) => { const g = garanti(x); if (!g) return <span className="t-yan">—</span>; const bitti = g.bitis < bugun; return <span className="whitespace-nowrap"><span className={cn("sayi text-sm", bitti && "text-muted-foreground")}>{tarih(g.bitis)}</span><span className="block t-kucuk">{bitti ? "bitti" : `${g.y} yıl`}</span></span>; } },
+    ];
+    sutunlar.splice(sutunlar.findIndex((c) => c.k === "termin"), 2, ...yeni);
+  }
 
   return (
     <>

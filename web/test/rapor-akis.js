@@ -66,7 +66,9 @@ assert.match(await son(/rpc\/adim_miktar_bildir/),/"p_adim":1051,"p_miktar":1/);
 await p.goto(U+'/oku/00000000-0000-4000-8000-000000000101',{waitUntil:'networkidle'});await p.getByText('Hazır · Sevk Bekliyor').first().waitFor();assert.equal(await p.getByRole('button',{name:/bitti/}).count(),0);
 await p.goto(U+'/oku/00000000-0000-4000-8000-999999999999',{waitUntil:'networkidle'});await p.getByText('Parça bulunamadı').waitFor();
 await p.goto(U+'/oku/abc',{waitUntil:'networkidle'});await p.getByText('Bu kod bir parça etiketi değil').waitFor();
-await p.goto(U+'/oku',{waitUntil:'networkidle'});await p.getByLabel(/Etiketin Altındaki Kod/).fill('kod: 00000000-0000-4000-8000-000000000301');await p.getByRole('button',{name:'Aç',exact:true}).click();await p.waitForURL('**/oku/00000000-0000-4000-8000-000000000301');await p.getByRole('heading',{name:'Kasa Bankosu'}).waitFor();
+await p.goto(U+'/oku',{waitUntil:'networkidle'});await p.getByLabel(/Etiketteki Kısa Kod/).fill('kod: 00000000-0000-4000-8000-000000000301');await p.getByRole('button',{name:'Aç',exact:true}).click();await p.waitForURL('**/oku/00000000-0000-4000-8000-000000000301');await p.getByRole('heading',{name:'Kasa Bankosu'}).waitFor();
+await p.goto(U+'/oku',{waitUntil:'networkidle'});await p.getByLabel(/Etiketteki Kısa Kod/).fill(' p301 ');await p.getByRole('button',{name:'Aç',exact:true}).click();await p.waitForURL('**/oku/00000000-0000-4000-8000-000000000301');await p.getByRole('heading',{name:'Kasa Bankosu'}).waitFor();
+await p.goto(U+'/oku',{waitUntil:'networkidle'});await p.getByLabel(/Etiketteki Kısa Kod/).fill('P999999');await p.getByRole('button',{name:'Aç',exact:true}).click();await p.getByRole('alert').filter({hasText:'Bu koda ait parça bulunamadı'}).waitFor();
 await p.goto(U+'/uretim/is/3',{waitUntil:'networkidle'});await p.getByRole('link',{name:'QR Etiketleri'}).click();await p.waitForURL('**/uretim/is/3/etiket');
 const et=p.getByRole('list',{name:'Etiketler'}).getByRole('listitem');await et.first().waitFor();assert.equal(await et.count(),15);assert.match(await et.first().innerText(),/SIP-15834[\s\S]*SM0101[\s\S]*Parça 1 \/ 6/);assert.equal(await et.first().locator('svg').count(),1);
 // ── Canlı güncelleme: başka biri işlem yapınca ekran kendiliğinden yenilenir
@@ -83,5 +85,5 @@ for(const yol of YOL){await p.goto(U+yol,{waitUntil:'networkidle'});await p.wait
 for(const yol of YOL){const t=await ac(390,844);await t.goto(U+yol,{waitUntil:'networkidle'});await t.waitForTimeout(300);
  assert.equal(await t.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,yol+' telefonda taşmamalı');assert.deepEqual(t.hatalar,[]);await t.screenshot({path:'/tmp/rt'+yol.replace(/\W+/g,'_').slice(0,40)+'.jpg',type:'jpeg',quality:70});await t.context().close()}
 // telefonda palet
-const t=await ac(390,844);await t.goto(U+'/ana',{waitUntil:'networkidle'});await t.getByRole('link',{name:'Ara',exact:true}).click();await t.getByRole('dialog',{name:'Komut paleti'}).waitFor();assert.equal(await t.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+const t=await ac(390,844);await t.goto(U+'/ana',{waitUntil:'networkidle'});await t.getByRole('link',{name:'Ara ya da komut yaz'}).click();await t.getByRole('dialog',{name:'Komut paleti'}).waitFor();assert.equal(await t.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
 console.log('GEÇTİ: raporlar, palet, QR, canlı güncelleme');await b.close()})().catch(e=>{console.error('KALDI',e.message.slice(0,900));process.exit(1)})

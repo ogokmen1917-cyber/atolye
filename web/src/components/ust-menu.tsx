@@ -64,8 +64,8 @@ export function UstMenu({ ad, rol }: { ad: string; rol: string }) {
 
   return (
     <header className="sticky top-0 z-40 bg-background/85 print:hidden px-3 pt-2.5 pb-2 backdrop-blur lg:px-9 lg:pt-3">
-      <div className="mx-auto flex max-w-[1180px] flex-wrap items-center gap-x-3 rounded-[20px] bg-yuz px-3.5 shadow-kabarik max-md:pb-2 md:h-[60px] md:flex-nowrap lg:px-4">
-        <div className="relative flex h-12 items-center gap-2 max-md:flex-1">
+      <div className="mx-auto flex max-w-[1180px] flex-wrap items-center gap-x-3 rounded-[20px] bg-yuz px-3.5 shadow-kabarik max-xl:pb-2 xl:h-[60px] xl:flex-nowrap lg:px-4">
+        <div className="relative flex h-12 items-center gap-2 max-xl:flex-1">
           <Link href={acilisEkrani(rol)} aria-label="AtOlye ana ekran" className="text-base font-semibold tracking-tight">AtOlye</Link>
           <i aria-hidden className="h-5 w-px bg-input" />
           <button type="button" aria-haspopup="menu" aria-expanded={acik} onClick={() => setAcik(!acik)} onKeyDown={(e) => { if (e.key === "Escape") setAcik(false); }}
@@ -85,12 +85,13 @@ export function UstMenu({ ad, rol }: { ad: string; rol: string }) {
         {modul.ad === "Satış" && (rol === "yonetici" || rol === "satis") ? <Link href="/yeni" aria-hidden={yol === "/yeni" ? true : undefined} tabIndex={yol === "/yeni" ? -1 : undefined} className={cn("flex h-9 items-center gap-1.5 rounded-[18px] bg-primary px-3.5 text-sm font-medium text-white shadow-[5px_5px_14px_rgb(255_85_26/0.35)] hover:bg-primary/90 max-sm:px-3", yol === "/yeni" && "invisible")}>
           <Plus className="size-4" aria-hidden /><span className="max-sm:sr-only">Yeni Kayıt</span>
         </Link> : null}
-        <nav aria-label={`${modul.ad} ekranları`} className="flex flex-1 gap-0.5 overflow-x-auto [scrollbar-width:none] max-md:order-3 max-md:basis-full">
+        {/* Sekmeler tek satıra sığmazsa (1280 px altı) ikinci satıra iner; hiçbir sekme gizli kalmaz. Geniş arama kutusu yalnız 1536 px ve üstünde, altında simge. */}
+        <nav aria-label={`${modul.ad} ekranları`} className="flex flex-1 gap-0.5 overflow-x-auto [scrollbar-width:none] max-xl:order-3 max-xl:basis-full">
           {modul.sekme.map((s) => {
             const secili = sekmeAcik(s);
             return (
               <Link key={s.href} href={s.href} aria-current={secili ? "page" : undefined}
-                className={cn("flex h-12 min-w-[70px] shrink-0 flex-col px-1.5 items-center justify-center gap-0.5 rounded-xl text-xs font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-navy", secili && "text-[#1F2A44]")}>
+                className={cn("flex h-12 min-w-[66px] shrink-0 flex-col px-1.5 items-center justify-center gap-0.5 rounded-xl text-xs font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-navy", secili && "text-[#1F2A44]")}>
                 <span className={cn("grid h-[26px] w-[30px] place-items-center rounded-[10px] bg-navy-soft text-navy", secili && "bg-navy text-white shadow-[4px_4px_10px_rgb(61_108_196/0.35)]")}><s.ikon className="size-4" aria-hidden /></span>
                 {s.ad}
               </Link>
@@ -100,12 +101,12 @@ export function UstMenu({ ad, rol }: { ad: string; rol: string }) {
         <div className="flex items-center gap-2.5">
           {/* Arama kutusu komut paletini açar (Ctrl K). Betik çalışmıyorsa bağlantı arama sayfasına gider. */}
           <Link href="/ara" onClick={(e) => { e.preventDefault(); paletAc(); }} aria-label="Ara ya da komut yaz" aria-keyshortcuts="Control+K"
-            className="relative flex h-9 w-52 items-center rounded-[18px] bg-yuz pr-2 pl-9 text-sm text-muted-foreground shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy max-lg:hidden">
+            className="relative flex h-9 w-44 items-center rounded-[18px] bg-yuz pr-2 pl-9 text-sm text-muted-foreground shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy max-2xl:hidden">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" aria-hidden />
             <span className="flex-1 truncate">Sipariş Ara</span>
             <kbd className="sayi rounded-md bg-card px-1.5 py-0.5 text-xs">Ctrl K</kbd>
           </Link>
-          <Link href="/ara" onClick={(e) => { e.preventDefault(); paletAc(); }} aria-label="Ara" className="grid size-10 place-items-center rounded-[20px] bg-yuz text-muted-foreground shadow-gomuk lg:hidden"><Search className="size-[18px]" aria-hidden /></Link>
+          <Link href="/ara" onClick={(e) => { e.preventDefault(); paletAc(); }} aria-label="Ara ya da komut yaz" aria-keyshortcuts="Control+K" className="grid size-10 place-items-center rounded-[20px] bg-yuz text-muted-foreground shadow-gomuk 2xl:hidden"><Search className="size-[18px]" aria-hidden /></Link>
           <KontrastDugmesi />
           <form action={cikisYap} className="flex items-center gap-1">
             <span className="grid size-9 max-sm:hidden place-items-center rounded-full bg-navy-soft text-xs font-semibold text-[#1F2A44]" title={ad}>{bas}</span>

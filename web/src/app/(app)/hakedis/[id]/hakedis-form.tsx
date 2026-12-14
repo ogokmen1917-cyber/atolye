@@ -57,7 +57,7 @@ export function HakedisForm({ hid, sid, no, acik, ilk, urunler, katalog }: { hid
   });
 
   const sutunlar: GirisSutun<Satir>[] = [
-    { k: "kod", ad: "Kod", en: "110px", tip: "sip", hucre: (x) => x.kod },
+    { k: "kod", ad: "Kod", en: "136px", tip: "sip", hucre: (x) => x.kod },
     { k: "urun", ad: "Ürün", en: "minmax(220px,1fr)", ayak: "Toplam · KDV Hariç", hucre: (x) => (
       <>
         <p className={cn("truncate font-medium", !x.dahil && "text-muted-foreground line-through")}>{x.ad}</p>

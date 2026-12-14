@@ -3,7 +3,7 @@
 // ("bu ay ankara geciken") rapor süzülmüş açılır. Sipariş dizini palet ilk açıldığında bir kez okunur.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChartLine, CornerDownLeft, FileText, LayoutGrid, Plus, QrCode, Search, type LucideIcon } from "lucide-react";
+import { ChartLine, CornerDownLeft, FileText, LayoutGrid, Package, Plus, QrCode, Search, type LucideIcon } from "lucide-react";
 import { paletVeri, type PaletVeri } from "@/lib/palet";
 import { sade, sozOku } from "@/lib/rapor-soz";
 import { cn } from "@/lib/utils";
@@ -54,6 +54,13 @@ export function Palet({ ekranlar }: { ekranlar: PaletEkran[] }) {
     }
     if (rapor && !soz!.guclu) out.push(rapor);
     out.push(...sabit.filter((s) => sade(`${s.ad} ${s.alt ?? ""}`).includes(a)).slice(0, 5));
+    // Ürün kartları ekranlardan sonra gelir: önce kodu yazılanla başlayanlar, sonra adında geçenler (en az 3 harf).
+    if (veri && a.length >= 3) {
+      const b = a.replace(/ /g, "");
+      const kod = veri.urun.filter((u) => sade(u.kod).replace(/ /g, "").startsWith(b));
+      const ad = veri.urun.filter((u) => !kod.includes(u) && sade(u.ad).includes(a));
+      for (const u of [...kod, ...ad].slice(0, 4)) out.push({ k: "u" + u.id, grup: "Ürün Kartları", ad: u.ad.toLocaleLowerCase("tr").replace(/(^|[\s/,(-])\S/g, (c) => c.toLocaleUpperCase("tr")), alt: [u.kod, u.katalog].filter(Boolean).join(" · "), href: `/urun/${u.id}`, ikon: Package });
+    }
     out.push({ k: "ara", grup: "Arama", ad: `"${q.trim()}" için bütün kayıtlarda ara`, href: `/ara?q=${encodeURIComponent(q.trim())}`, ikon: Search });
     return out;
   }, [q, veri, ekranlar]);
@@ -75,7 +82,7 @@ export function Palet({ ekranlar }: { ekranlar: PaletEkran[] }) {
         <div className="flex items-center gap-3 border-b border-background px-4">
           <Search className="size-[18px] shrink-0 text-navy" aria-hidden />
           <input ref={kutu} value={q} onChange={(e) => { setQ(e.target.value); setSec(0); }} role="combobox" aria-expanded="true" aria-controls="palet-liste" aria-activedescendant={L[secili] ? `palet-${secili}` : undefined} aria-label="Sipariş, istasyon, ekran ya da rapor ara"
-            placeholder="Sipariş, istasyon, ekran ya da “bu ay ankara geciken”" autoComplete="off" spellCheck={false} className="h-14 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground" />
+            placeholder="Sipariş, istasyon, ürün kodu, ekran ya da “bu ay ankara geciken”" autoComplete="off" spellCheck={false} className="h-14 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground" />
           <kbd className="sayi rounded-md bg-yuz px-1.5 py-0.5 text-xs text-muted-foreground shadow-gomuk max-sm:hidden">Esc</kbd>
         </div>
         <ul id="palet-liste" role="listbox" aria-label="Sonuçlar" className="max-h-[52dvh] overflow-y-auto p-1.5">

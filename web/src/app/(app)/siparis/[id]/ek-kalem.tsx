@@ -39,7 +39,7 @@ export function EkKalem({ siparis, onayli, katalog, urunler, ekli }: { siparis: 
         <Plus aria-hidden /> Ek Kalem
       </button>
       <UrunSec acik={adim === "sec"} kapat={() => setAdim(null)} urunler={urunler} katalog={katalog} katalogDegisir ekli={ekli} onay="Devam"
-        sec={(U) => { setSecilen(U); setAdet(Object.fromEntries(U.map((u) => [u.id, "1"]))); setAdim("adet"); }} />
+        sec={(U, m) => { setSecilen(U); setAdet(Object.fromEntries(U.map((u) => [u.id, m[u.id] || "1"]))); setAdim("adet"); }} />
       <Dialog open={adim === "adet"} onOpenChange={(a) => { if (!a) setAdim(null); }}>
         <DialogContent className="sm:max-w-xl">
           <form onSubmit={(e) => { e.preventDefault(); gonder(); }} className="grid gap-4">

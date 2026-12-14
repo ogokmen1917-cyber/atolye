@@ -50,7 +50,7 @@ function Sutunlu({ g }: { g: Extract<Grafik, { tip: "sutun" }> }) {
             {g.etiket.map((e, i) => (
               <div key={e + i} className="flex h-full min-w-0 flex-col justify-end gap-px">
                 <span className="sayi mb-0.5 text-center text-xs font-medium">{toplam[i] || ""}</span>
-                {[...g.seri].reverse().map((s) => (s.v[i] ? <i key={s.ad} className="block rounded-[3px]" style={{ height: `${(s.v[i] / enCok) * 124}px`, background: s.renk }} /> : null))}
+                {[...g.seri].reverse().map((s) => (s.v[i] ? <i key={s.ad} className="block rounded-[3px]" style={{ height: `${Math.max(4, (s.v[i] / enCok) * 124)}px`, background: s.renk }} /> : null))}
               </div>
             ))}
           </div>

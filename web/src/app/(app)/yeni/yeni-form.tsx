@@ -36,12 +36,12 @@ function Bolum({ baslik, aciklama, children }: { baslik: string; aciklama: strin
   );
 }
 
-function Alan({ id, etiket, hata, className, ...p }: { id: string; etiket: string; hata?: string } & React.ComponentProps<typeof Input>) {
+function Alan({ id, etiket, hata, not, className, ...p }: { id: string; etiket: string; hata?: string; not?: string } & React.ComponentProps<typeof Input>) {
   return (
     <div className={cn("grid content-start gap-2", className)}>
       <Label htmlFor={id}>{etiket}</Label>
       <Input id={id} aria-invalid={!!hata} aria-describedby={hata ? id + "-h" : undefined} className="h-11 bg-card text-base md:text-sm" {...p} />
-      {hata ? <p id={id + "-h"} className="text-xs text-late">{hata}</p> : null}
+      {hata ? <p id={id + "-h"} className="text-xs text-late">{hata}</p> : not ? <p id={id + "-n"} aria-live="polite" className="sayi text-xs text-muted-foreground">{not}</p> : null}
     </div>
   );
 }
@@ -65,6 +65,14 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler, onerilenN
   const [katalog, setKatalog] = useState<string | null>(kataloglar[0] ?? null);
   const [urunAcik, setUrunAcik] = useState(false);
   const [kalem, setKalem] = useState<Record<number, number>>({});
+  const [tg, setTg] = useState("21");
+  // Termin, sipariş onaylandığı günden sayılır (takvim günü). Bugün onaylanırsa düşeceği tarih gösterilir.
+  const terminNot = useMemo(() => {
+    const g = Math.trunc(+tg);
+    if (!g || g < 1 || g > 999) return undefined;
+    const d = new Date(bugun + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + g);
+    return "Bugün onaylanırsa " + d.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric", weekday: "long", timeZone: "UTC" });
+  }, [tg, bugun]);
 
   const f = firmalar.find((m) => String(m.id) === firma);
   // Seçili firmanın kendisi ve alt markaları önce gelir; marka fatura firmasından bağımsız da seçilebilir.
@@ -73,6 +81,15 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler, onerilenN
   const istListe = marka ? istasyonlar.filter((i) => i.musteri === marka) : [];
   const secIst = istasyonlar.find((i) => String(i.id) === ist);
   const secMarka = musteriler.find((m) => m.id === marka);
+  /** Marka seçimi. Fatura firması boşsa markanın üst firması seçilir; fiyat listesi o firmanın adıyla başlıyorsa ona geçilir. Elle yapılan seçim ezilmez. */
+  const kok = (m: Musteri) => (m.ust ? musteriler.find((x) => x.id === m.ust) ?? m : m);
+  const markaSec = (m: Musteri) => {
+    setMarka(m.id); setIst(null);
+    const k = kok(m);
+    if (!firma && firmalar.some((x) => x.id === k.id)) setFirma(String(k.id));
+    const ad = k.ad.split(/\s+/)[0].toLocaleLowerCase("tr");
+    if (!katalog?.toLocaleLowerCase("tr").startsWith(ad)) { const uy = kataloglar.find((x) => x.toLocaleLowerCase("tr").startsWith(ad)); if (uy) setKatalog(uy); }
+  };
   const secili = urunler.filter((u) => u.id in kalem);
   const hata = durum.alan ?? {};
 
@@ -118,7 +135,7 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler, onerilenN
             <div className="grid gap-5 sm:grid-cols-2">
               <Alan id="no" name="no" etiket="Sipariş No" value={no} onChange={(e) => setNo(e.target.value)} hata={hata.no} className="[&_input]:font-semibold [&_input]:text-primary" />
               <Alan id="tem" etiket="Müşteri Temsilcisi" value={temsilci} readOnly className="[&_input]:bg-tile" />
-              <Alan id="tg" name="tg" etiket="Termin (Gün)" type="number" min={1} defaultValue={21} hata={hata.tg} />
+              <Alan id="tg" name="tg" etiket="Termin (Gün)" type="number" min={1} value={tg} onChange={(e) => setTg(e.target.value)} hata={hata.tg} not={terminNot} />
               <Alan id="tarih" name="tarih" etiket="Sipariş Tarihi" type="date" defaultValue={bugun} />
             </div>
           </Bolum>
@@ -144,7 +161,7 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler, onerilenN
                 <legend className="mb-2 text-sm font-medium">Marka</legend>
                 <div className="flex flex-wrap gap-2">
                   {markalar.map((m) => (
-                    <button key={m.id} type="button" aria-pressed={marka === m.id} onClick={() => { setMarka(m.id); setIst(null); }}
+                    <button key={m.id} type="button" aria-pressed={marka === m.id} onClick={() => markaSec(m)}
                       className={cn("h-10 rounded-[20px] bg-yuz px-4 text-sm font-medium text-muted-foreground shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy", marka === m.id && "bg-navy text-white")}>
                       {m.ad}
                     </button>
@@ -227,7 +244,7 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler, onerilenN
       </form>
 
       <UrunSec acik={urunAcik} kapat={() => setUrunAcik(false)} urunler={urunler} katalog={katalog} ekli={Object.keys(kalem).map(Number)}
-        sec={(U) => { setKalem({ ...kalem, ...Object.fromEntries(U.map((u) => [u.id, 1])) }); setUrunAcik(false); }} />
+        sec={(U, m) => { setKalem({ ...kalem, ...Object.fromEntries(U.map((u) => { const v = +String(m[u.id] ?? "").replace(",", "."); return [u.id, v > 0 ? v : 1]; })) }); setUrunAcik(false); }} />
 
       <Dialog open={pencere !== null} onOpenChange={(a) => { if (!a) setPencere(null); }}>
         <DialogContent>
