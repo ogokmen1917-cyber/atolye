@@ -19,3 +19,5 @@ node test/hakedis-akis.js      # Hakediş kalemleri
 - `qr-kamera.js`: tarayıcıya sahte kamera olarak gerçek bir etiket görüntüsü verilir (ffmpeg gerekir); ekran kodu okuyup parça sayfasını açar.
 - `soz.test.ts`: "bu ay ankara geciken" gibi cümlelerin rapora çevrilmesi (`node --test test/soz.test.ts`).
 - `takvim-akis.js`: takvimin ay, hafta ve ajanda görünümü; gün seçme; sürükleyerek tarih değiştirme (montaj, iç termin, survey); tarihi olmayana tarih verme; görev ekleme, taşıma, bitirme; yetkisiz kullanıcı; telefon.
+- `plan-akis.js`: Sevk ve Montaj Planı; hücreye yazma (proje türü, açıklama, ekip, sevk ve montaj günleri), Excel'den yapıştırma önizlemesi ve aktarım, e-posta için kopyalama, salt okuma rolü, Sevkiyat ve Takvim'e yansıma, telefon notu.
+- `plan.test.ts` (birim): yapıştırılan tarih biçimleri, hafta aralığı, Excel satırlarının okunması.
