@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "@fontsource-variable/geist";
 import "./globals.css";
 import { Toaster } from "sonner";
+import { TEMA_BETIGI } from "@/lib/tema";
 
 export const metadata: Metadata = {
   title: "AtOlye 2.0",
@@ -10,7 +11,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="tr" className="h-full antialiased">
+    <html lang="tr" className="h-full antialiased" suppressHydrationWarning>
+      <head>
+        {/* Yüksek kontrast seçimi boyamadan önce uygulanır. */}
+        <script dangerouslySetInnerHTML={{ __html: TEMA_BETIGI }} />
+      </head>
       <body className="flex min-h-full flex-col">
         {children}
         <Toaster position="top-center" richColors closeButton />

@@ -171,3 +171,48 @@
 @keyframes hale { 0%, 100% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--hale-renk, #3D6CC4) 24%, transparent); } 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--hale-renk, #3D6CC4) 9%, transparent); } }
 @utility hale { box-shadow: 0 0 0 4px color-mix(in srgb, var(--hale-renk, #3D6CC4) 20%, transparent); animation: hale 2.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .hale { animation: none; } }
+
+/* Yüksek kontrast (kullanıcı menüden açar, bu cihazda saklanır). Beyaz zemin, siyah yazı, 2 px siyah kenar,
+   koyu lacivert seçim; kutular 44 px, düğmeler 48 px. Varsayılan tema yukarıdaki :root'tur, değişmez. */
+.kontrast {
+  --background: #FFFFFF;
+  --foreground: #000000;
+  --card: #FFFFFF;
+  --card-foreground: #000000;
+  --popover: #FFFFFF;
+  --popover-foreground: #000000;
+  --secondary: #FFFFFF;
+  --secondary-foreground: #000000;
+  --muted: #F2F4F7;
+  --muted-foreground: #1F2933;
+  --border: #000000;
+  --input: #000000;
+  --yuz: #FFFFFF;
+  --tile: #FFFFFF;
+  --navy: #123A8C;
+  --navy-soft: #DCE6F7;
+  --done: #0B5A3A;
+  --done-soft: #D4EBDF;
+  --late: #9B1C10;
+  --late-soft: #FBE1DD;
+  --destructive: #9B1C10;
+  --warn-soft: #FBEFB8;
+  --ring: #123A8C;
+  --primary: #B83A0E; /* turuncu koyulaşır: beyaz yazıyla okunur */
+  --radius: 0.625rem;
+}
+/* Kabarık/gömük gölgeler yerine net siyah kenar. */
+.kontrast .shadow-kabarik,
+.kontrast .shadow-kabarik-kucuk { box-shadow: 0 0 0 2px #000 !important; }
+.kontrast .shadow-gomuk { box-shadow: inset 0 0 0 2px #000 !important; }
+.kontrast .border { border-width: 2px; }
+/* Dokunma alanı: kutular en az 44 px, düğmeler en az 48 px. */
+.kontrast [data-slot="input"],
+.kontrast [data-slot="select-trigger"],
+.kontrast textarea { min-height: 44px; border: 2px solid #000; border-radius: 10px; }
+.kontrast [data-slot="button"] { min-height: 48px; border-radius: 10px; }
+.kontrast [data-slot="tabs-trigger"] { min-height: 44px; }
+/* Gecikme rozetleri dolu kırmızı, beyaz yazı. */
+.kontrast .bg-late-soft.text-late { background: #9B1C10; color: #FFFFFF; }
+.kontrast a:focus-visible,
+.kontrast button:focus-visible { outline: 3px solid #123A8C; outline-offset: 2px; }

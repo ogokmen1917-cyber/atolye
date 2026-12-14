@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Boxes, CalendarClock, CalendarDays, ChartColumn, ChartLine, Gauge, PackageOpen, QrCode, ChevronDown, CircleCheck, Factory, Home, Layers, List, LogOut, MapPin, Package, Plus, Receipt, Search, Tag, Truck, Users, Wrench, type LucideIcon } from "lucide-react";
 import { cikisYap } from "@/app/giris/actions";
 import { Palet, paletAc } from "@/components/palet";
+import { KontrastDugmesi } from "@/components/kontrast";
 import { cn } from "@/lib/utils";
 import { acilisEkrani, ekranGorur } from "@/lib/rol-menu";
 
@@ -105,6 +106,7 @@ export function UstMenu({ ad, rol }: { ad: string; rol: string }) {
             <kbd className="sayi rounded-md bg-card px-1.5 py-0.5 text-xs">Ctrl K</kbd>
           </Link>
           <Link href="/ara" onClick={(e) => { e.preventDefault(); paletAc(); }} aria-label="Ara" className="grid size-10 place-items-center rounded-[20px] bg-yuz text-muted-foreground shadow-gomuk lg:hidden"><Search className="size-[18px]" aria-hidden /></Link>
+          <KontrastDugmesi />
           <form action={cikisYap} className="flex items-center gap-1">
             <span className="grid size-9 max-sm:hidden place-items-center rounded-full bg-navy-soft text-xs font-semibold text-[#1F2A44]" title={ad}>{bas}</span>
             <button type="submit" aria-label="Çıkış yap" title="Çıkış Yap" className="grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-navy-soft hover:text-foreground"><LogOut className="size-[18px]" aria-hidden /></button>
