@@ -6,7 +6,7 @@ const ac=async(w,h)=>{const ctx=await b.newContext({viewport:{width:w,height:h},
 const U='http://localhost:3111';const log=async()=>(await (await fetch('http://localhost:9999/__log')).json()).filter(x=>x.includes('rpc/adim_')).map(x=>JSON.parse(x.slice(x.indexOf('{'))));
 const p=await ac(1440,900);await p.goto(U+'/uretim',{waitUntil:'networkidle'});
 const nav=p.getByRole('navigation',{name:'Görünüm'});assert.equal(await nav.getByRole('link',{name:'Siparişe Göre'}).getAttribute('aria-current'),'page');
-const T=p.getByRole('table',{name:'Üretimdeki siparişler'});const kart=p.locator('#s3');await kart.waitFor();assert.match(await kart.innerText(),/SIP-15834[\s\S]*Gürbüz DTM Cevahir AVM[\s\S]*İstanbul/i);assert.match(await kart.innerText(),/9 \/ 14/);
+const T=p.getByRole('table',{name:'Üretimdeki siparişler'});const kart=p.locator('#s3');await kart.waitFor();assert.match(await kart.innerText(),/SIP-15834[\s\S]*Kartal DTM Merkez AVM[\s\S]*İstanbul/i);assert.match(await kart.innerText(),/9 \/ 14/);
 // her bölüm bir sütun: iş Mobilya Kesim, Ahşap ve Yarı Montaj'da bekliyor; iç termin geçtiği için kırmızı
 assert.match(await kart.innerText(),/Mobilya Kesim Merkezi: 4 adım burada, gecikmiş[\s\S]*Ahşap Tezgahları: 2 adım burada, gecikmiş[\s\S]*Yarı Montaj ve Paketleme: 1 adım burada, gecikmiş/);assert.match(await kart.innerText(),/4 Ara[\s\S]*9 gün gecikti/);
 assert.match(await T.getByRole('columnheader',{name:/Metal Kesim/}).innerText(),/MK\s*4/,'başlıkta bölümün açık adım sayısı');
@@ -31,7 +31,7 @@ await d.getByRole('button',{name:'İlerlet'}).click();await d.waitFor({state:'hi
 L=await log();assert.deepEqual(L.slice(3).map(x=>x.p_adim),[2060,2061,2070,2071,2080,2081]);assert.equal(new Set(L.map(x=>x.p_islem)).size,L.length,'her adımın kendi işlem numarası');
 assert.ok(await satir('TEŞHİR STANDI').getByRole('button',{name:/geri al/}).isVisible());
 // İş Kartı: üretim sayfası, fiyat ve hakediş yok
-await p.getByRole('link',{name:'SIP-15834 iş kartı'}).click();await p.waitForURL('**/uretim/is/3');await p.getByRole('heading',{name:/Gürbüz/i}).waitFor();
+await p.getByRole('link',{name:'SIP-15834 iş kartı'}).click();await p.waitForURL('**/uretim/is/3');await p.getByRole('heading',{name:/Kartal/i}).waitFor();
 const govde=await p.locator('main').innerText();assert.doesNotMatch(govde,/Hakediş|Fatura|₺/);assert.match(govde,/İç Termin/);assert.equal(await p.getByRole('table',{name:/üretim kalemleri/}).getByRole('row').count(),4);
 // usta: geri alma ve elle ilerletme yok
 await fetch('http://localhost:9999/__rol?rol=usta&kisi=1');
@@ -45,7 +45,7 @@ await p.getByRole('button',{name:'Müşteriye Göre'}).click();await p.waitForUR
 await p.getByLabel('Sipariş ara').fill('yokboyle');await p.keyboard.press('Enter');await p.getByText('Bu süzgece uyan sipariş yok.').waitFor();
 await p.goto(U+'/uretim',{waitUntil:'networkidle'});const [inen]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'Excel'}).click()]);const xml=require('child_process').execFileSync('unzip',['-p',await inen.path(),'xl/worksheets/sheet1.xml','xl/sharedStrings.xml']).toString();assert.match(xml,/SIP-15834/);assert.match(xml,/Mobilya Kesim Merkezi/);
 // Bölüme Göre
-await p.goto(U+'/uretim?g=bolum',{waitUntil:'networkidle'});const mb=p.getByRole('region',{name:'Mobilya Kesim Merkezi'});await mb.waitFor();assert.match(await mb.innerText(),/Gürbüz/i);assert.match(await mb.innerText(),/4 adım/);
+await p.goto(U+'/uretim?g=bolum',{waitUntil:'networkidle'});const mb=p.getByRole('region',{name:'Mobilya Kesim Merkezi'});await mb.waitFor();assert.match(await mb.innerText(),/Kartal/i);assert.match(await mb.innerText(),/4 adım/);
 assert.match(await p.locator('main').innerText(),/Boş bölümler:.*Folyo ve Baskı/);
 await mb.getByRole('link',{name:/Mobilya Kesim Merkezi/}).click();await p.waitForURL('**/uretim/bolum/1');
 // Usta Ekranı (Metal Kesim): miktar bildirme
@@ -54,7 +54,7 @@ assert.equal(await p.getByRole('navigation',{name:'Bölüm'}).getByRole('link').
 await it.getByRole('button',{name:/KANOPİ ALIN KAPLAMA/}).last().click();await d.getByRole('textbox').fill('1,25');await d.getByRole('button',{name:'Bildir'}).click();await d.waitFor({state:'hidden'});
 L=await log();assert.deepEqual([L.at(-1).p_adim,L.at(-1).p_miktar],[503,1.25]);
 assert.equal(await it.getByRole('link',{name:/iş kartı/}).first().getAttribute('href'),'/uretim/is/3');
-await p.goto(U+'/uretim/rapor',{waitUntil:'networkidle'});assert.match(await p.getByRole('region',{name:'İç Termini Geçenler'}).innerText(),/Gürbüz/i);assert.match(await p.getByRole('table',{name:'Bölümler'}).innerText(),/Bu Hafta Biten/);
+await p.goto(U+'/uretim/rapor',{waitUntil:'networkidle'});assert.match(await p.getByRole('region',{name:'İç Termini Geçenler'}).innerText(),/Kartal/i);assert.match(await p.getByRole('table',{name:'Bölümler'}).innerText(),/Bu Hafta Biten/);
 console.log('masaüstü hata',p.hatalar);assert.deepEqual(p.hatalar,[]);
 const YOL=['/uretim','/uretim?ac=3','/uretim?g=bolum','/uretim/bolum/0','/uretim/is/3','/uretim/rapor'];
 const SET=[12,14,16,18,20,28];

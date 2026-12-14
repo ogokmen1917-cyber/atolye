@@ -55,7 +55,7 @@ await fetch(S+'/__rol?rol=yonetici&kisi=1');
 await p.goto(U+'/ana',{waitUntil:'networkidle'});await p.keyboard.press('Control+k');const pl=p.getByRole('dialog',{name:'Komut paleti'});await pl.waitFor();const kutu=pl.getByRole('combobox');
 await pl.getByText(/\d+ sipariş$/).waitFor();await kutu.fill('bu ay ankara geciken');assert.match(await pl.getByRole('option').first().innerText(),/Termin Raporu · Ankara · Bu Ay/);
 await p.keyboard.press('Enter');await p.waitForURL(/\/rapor\/termin\?il=ANKARA&donem=ay/);assert.equal(await pl.count(),0);
-await p.getByRole('link',{name:'Ara ya da komut yaz'}).click();await pl.waitFor();await kutu.fill('15834');assert.match(await pl.getByRole('option').first().innerText(),/Gürbüz[\s\S]*SIP-15834/);await p.keyboard.press('Enter');await p.waitForURL('**/siparis/3');
+await p.getByRole('link',{name:'Ara ya da komut yaz'}).click();await pl.waitFor();await kutu.fill('15834');assert.match(await pl.getByRole('option').first().innerText(),/Kartal[\s\S]*SIP-15834/);await p.keyboard.press('Enter');await p.waitForURL('**/siparis/3');
 await p.keyboard.press('Control+k');await kutu.fill('fiyat');await p.keyboard.press('ArrowDown');await p.keyboard.press('ArrowUp');assert.match(await pl.getByRole('option',{selected:true}).innerText(),/Satış › Fiyatlar/);await p.keyboard.press('Enter');await p.waitForURL('**/fiyat');
 await p.keyboard.press('Control+k');await kutu.fill('zzqq');assert.match(await pl.getByRole('option').last().innerText(),/"zzqq" için bütün kayıtlarda ara/);await p.keyboard.press('Escape');assert.equal(await pl.count(),0);
 // ── QR: parça sayfası, tek dokunuşla bitti, tanınmayan kod, etiketler

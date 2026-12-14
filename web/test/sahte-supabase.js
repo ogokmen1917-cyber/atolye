@@ -3,17 +3,17 @@ const http = require("http");
 const log = [];
 const is = (o) => ({ durum: "onayli", bayi_id: 10, musteri: "OPET PETROLCÜLÜK A.Ş.", onay_kayitli: true, survey_gerekli: true, yetkili: "ALİ VELİ", telefon: "0532 000 00 00", ...o });
 const D = {
-  kisi: [{ id: 1, auth_id: "u1", ad: "OSMAN G", rol: "yonetici", aktif: true }, { id: 2, ad: "ŞEYMA", rol: "satis", aktif: true }, { id: 3, ad: "MUSTAFA KÜTÜKÇÜ", rol: "cizim", aktif: true }],
+  kisi: [{ id: 1, auth_id: "u1", ad: "OSMAN G", rol: "yonetici", aktif: true }, { id: 2, ad: "DERYA", rol: "satis", aktif: true }, { id: 3, ad: "KEMAL ARSLAN", rol: "cizim", aktif: true }],
   ekip: [{ id: 1, ad: "EKİP 1" }, { id: 2, ad: "EKİP 2" }],
   musteri: [
     { id: 1, ad: "OPET PETROLCÜLÜK A.Ş.", aktif: true, ust_musteri_id: null, vergi_dairesi: "Kavaklıdere", vergi_no: "123", fatura_adresi: "Söğütözü" },
-    { id: 2, ad: "SUNPET", aktif: true, ust_musteri_id: 1 },
+    { id: 2, ad: "ATAPET", aktif: true, ust_musteri_id: 1 },
     { id: 3, ad: "BSH SIEMENS", aktif: true, ust_musteri_id: null },
   ],
   bayi: [
     { id: 10, ad: "KIZILAY İSTASYONU 3", musteri_id: 1, il: "ANKARA", ilce: "ÇANKAYA", adres: "Atatürk Bulvarı 112", yetkili: "Ali Veli", telefon: "0532 000 00 00" },
-    { id: 11, ad: "SUNPET GÖLBAŞI", musteri_id: 2, il: "ANKARA", ilce: "GÖLBAŞI" },
-    { id: 12, ad: "GÜRBÜZ DTM", musteri_id: 3, il: "İSTANBUL" },
+    { id: 11, ad: "ATAPET GÖLBAŞI", musteri_id: 2, il: "ANKARA", ilce: "GÖLBAŞI" },
+    { id: 12, ad: "KARTAL DTM", musteri_id: 3, il: "İSTANBUL" },
   ],
   urun: [
     { id: 100, kod: "OP0003", ad: "SERGİ STANDI 3", katalog: "OPET Market", birim: "adet", tur: "uretim", aktif: true },
@@ -26,20 +26,20 @@ const D = {
     { id: 300, kod: "SM0201", ad: "KASA ÜNİTESİ", katalog: "Siemens", birim: "adet", tur: "uretim", aktif: true },
   ],
   siparis: [
-    { id: 1, no: "SIP-15826", sorumlu_id: 2, cizimci_id: 3, fatura_musteri_id: 1, siparis_tarihi: "2026-11-01", sorumlu: { ad: "ŞEYMA" } },
-    { id: 2, no: "SIP-15831", sorumlu_id: 2, fatura_musteri_id: 1, sorumlu: { ad: "ŞEYMA" } },
+    { id: 1, no: "SIP-15826", sorumlu_id: 2, cizimci_id: 3, fatura_musteri_id: 1, siparis_tarihi: "2026-11-01", sorumlu: { ad: "DERYA" } },
+    { id: 2, no: "SIP-15831", sorumlu_id: 2, fatura_musteri_id: 1, sorumlu: { ad: "DERYA" } },
     { id: 3, no: "SIP-15834", sorumlu_id: 1, cizimci_id: 3, sorumlu: { ad: "OSMAN G" } },
-    { id: 4, no: "SIP-15838" }, { id: 5, no: "SIP-15840" }, { id: 6, no: "SIP-15812", sorumlu_id: 2, sorumlu: { ad: "ŞEYMA" } }, { id: 7, no: "SIP-15843" }, { id: 8, no: "SIP-15800" },
+    { id: 4, no: "SIP-15838" }, { id: 5, no: "SIP-15840" }, { id: 6, no: "SIP-15812", sorumlu_id: 2, sorumlu: { ad: "DERYA" } }, { id: 7, no: "SIP-15843" }, { id: 8, no: "SIP-15800" },
   ],
   satis_liste: [
     is({ siparis_id: 1, no: "SIP-15826", bayi: "KIZILAY İSTASYONU 3", il: "ANKARA", kategori: "OPET Market", teslim: "montajli", asama: "montaj", termin: "2026-12-05", montaj_randevu: "2026-12-04", montaj_ekip: "EKİP 1", parca_toplam: 26, parca_hazir: 26, parca_sevk: 26, sevk_sayisi: 1, survey_durum: "yapildi", survey_tarih: "2026-11-03", onay_at: "2026-11-06" }),
-    is({ siparis_id: 2, no: "SIP-15831", bayi: "SÖĞÜT PETROL İMRAHOR", il: "ANKARA", kategori: "OPET Kurumsal Kimlik", teslim: "montajli", asama: "onay", durum: "taslak", onay_kayitli: false, termin: "2026-12-10", survey_durum: "yapildi" }),
-    is({ siparis_id: 3, no: "SIP-15834", bayi: "GÜRBÜZ DTM CEVAHİR AVM", il: "İSTANBUL", kategori: "Siemens", teslim: "montajli", asama: "uretim", termin: "2026-12-19", parca_toplam: 14, parca_hazir: 9, parca_sevk: 0, bayi_id: 12 }),
-    is({ siparis_id: 4, no: "SIP-15838", bayi: "KASAPOĞLU PETROL MANAVGAT", il: "ANTALYA", kategori: "OPET Market", teslim: "montajli", asama: "survey", durum: "taslak", onay_kayitli: false, termin: "2026-12-24", telefon: null, survey_durum: null }),
+    is({ siparis_id: 2, no: "SIP-15831", bayi: "ÇAM PETROL İMRAHOR", il: "ANKARA", kategori: "OPET Kurumsal Kimlik", teslim: "montajli", asama: "onay", durum: "taslak", onay_kayitli: false, termin: "2026-12-10", survey_durum: "yapildi" }),
+    is({ siparis_id: 3, no: "SIP-15834", bayi: "KARTAL DTM MERKEZ AVM", il: "İSTANBUL", kategori: "Siemens", teslim: "montajli", asama: "uretim", termin: "2026-12-19", parca_toplam: 14, parca_hazir: 9, parca_sevk: 0, bayi_id: 12 }),
+    is({ siparis_id: 4, no: "SIP-15838", bayi: "TOPRAK PETROL MANAVGAT", il: "ANTALYA", kategori: "OPET Market", teslim: "montajli", asama: "survey", durum: "taslak", onay_kayitli: false, termin: "2026-12-24", telefon: null, survey_durum: null }),
     is({ siparis_id: 5, no: "SIP-15840", bayi: "EKMEKÇİLER 2 PETROL", il: "KASTAMONU", kategori: "OPET Kurumsal Kimlik", teslim: "kargo", asama: "kargo", termin: "2026-12-11", kargo_no: null, survey_gerekli: false, parca_toplam: 4, parca_hazir: 4, parca_sevk: 4 }),
-    is({ siparis_id: 6, no: "SIP-15812", bayi: "ALEV PETROL KURUÇEŞME", il: "KOCAELİ", kategori: "OPET Kurumsal Kimlik", teslim: "montajli", asama: "hakedis", durum: "kapandi", termin: "2026-11-28", hakedis_durum: "hazirlanacak" }),
-    is({ siparis_id: 7, no: "SIP-15843", bayi: "YEŞİLOVA PETROL", il: "ANKARA", kategori: "OPET Market", teslim: "fabrika", asama: "sevk", termin: null, yetkili: null, telefon: null, parca_toplam: 8, parca_hazir: 8, parca_sevk: 0 }),
-    is({ siparis_id: 8, no: "SIP-15800", bayi: "SUNPET GÖLBAŞI", il: "ANKARA", kategori: "OPET Market", teslim: "kargo", asama: "hakedis", durum: "kapandi", termin: "2026-11-20", hakedis_durum: "gonderildi", bayi_id: 11 }),
+    is({ siparis_id: 6, no: "SIP-15812", bayi: "DORUK PETROL KURUÇEŞME", il: "KOCAELİ", kategori: "OPET Kurumsal Kimlik", teslim: "montajli", asama: "hakedis", durum: "kapandi", termin: "2026-11-28", hakedis_durum: "hazirlanacak" }),
+    is({ siparis_id: 7, no: "SIP-15843", bayi: "ESENTEPE PETROL", il: "ANKARA", kategori: "OPET Market", teslim: "fabrika", asama: "sevk", termin: null, yetkili: null, telefon: null, parca_toplam: 8, parca_hazir: 8, parca_sevk: 0 }),
+    is({ siparis_id: 8, no: "SIP-15800", bayi: "ATAPET GÖLBAŞI", il: "ANKARA", kategori: "OPET Market", teslim: "kargo", asama: "hakedis", durum: "kapandi", termin: "2026-11-20", hakedis_durum: "gonderildi", bayi_id: 11 }),
     is({ siparis_id: 9, no: "SIP-15850", bayi: "KIZILAY İSTASYONU 3", il: "ANKARA", kategori: "OPET Market", teslim: "montajli", asama: "survey", durum: "taslak", onay_kayitli: false, termin: "2026-12-28", survey_durum: "planlandi", survey_tarih: "2026-12-12" }),
   ],
   kalem_durum: [
@@ -71,17 +71,17 @@ const D = {
     { id: 3, hakedis_id: 1, kalem_id: 63, urun_id: 102, kaynak: "siparis", birim: "adet", miktar: 1, birim_fiyat: 900, dahil: false, aciklama: "Önceki faturada alındı: SIP-15700", urun: { kod: "1826834", ad: "OPET YENİ Hava-su Panosu", tur: "uretim" } },
     { id: 4, hakedis_id: 1, kalem_id: null, urun_id: 103, kaynak: "ek", birim: "km", miktar: 480, birim_fiyat: 33.5, dahil: true, aciklama: null, urun: { kod: "1826914", ad: "OPET Nakliye (tek yön)", tur: "hizmet" } },
   ],
-  kargo: [], musteri_onay: [{ id: 1, siparis_id: 3, onaylayan: "AYŞE GÜRBÜZ", onay_tarihi: "2026-11-21" }],
+  kargo: [], musteri_onay: [{ id: 1, siparis_id: 3, onaylayan: "NAZAN KOÇ", onay_tarihi: "2026-11-21" }],
 };
 
 // Üretim: iki bölüm, üç kalem. Kalem 31 iki parçalı (her biri 1 adet), kalem 32 kısmi miktarlı, kalem 33 önceki bölümü bekliyor.
-const sip3 = { id: 3, no: "SIP-15826", katalog: "OPET Kurumsal Kimlik", bayi: { ad: "ALEV PETROL", il: "ANKARA" } };
+const sip3 = { id: 3, no: "SIP-15826", katalog: "OPET Kurumsal Kimlik", bayi: { ad: "DORUK PETROL", il: "ANKARA" } };
 const klm = (id, kod, ad, birim) => ({ id, birim, siparis_id: 3, urun: { kod, ad }, siparis: sip3 });
 Object.assign(D, {
   bolum: [{ id: 0, kod: "MK", ad: "Metal kesim merkezi" }, { id: 1, kod: "MB", ad: "Mobilya kesim merkezi" }, { id: 5, kod: "AH", ad: "Ahşap tezgahları" }, { id: 6, kod: "FB", ad: "Folyo ve baskı" }, { id: 10, kod: "YP", ad: "Yarı montaj ve paketleme" }],
   bolum_yuk: [{ bolum_id: 0, kod: "MK", acik_adim: 4, suresiz_adim: 4, acik_plan_dk: 0, kapasite_saat_hafta: 0 }, { bolum_id: 6, kod: "FB", acik_adim: 1, suresiz_adim: 1, acik_plan_dk: 0, kapasite_saat_hafta: 0 }],
   bolum_kuyruk: [{ bolum_id: 0, calisan: 0, bekleyen: 0, sirada: 3 }, { bolum_id: 6, calisan: 0, bekleyen: 0, sirada: 0 }],
-  bolum_yetkili: [{ bolum_id: 0, kisi_id: 1, kisi: { ad: "MUHAMMED ENES GÖKTAŞ" } }],
+  bolum_yetkili: [{ bolum_id: 0, kisi_id: 1, kisi: { ad: "SERKAN ÖZ" } }],
   adim: [
     { id: 501, bolum_id: 0, sira: 1, durum: "sirada", biten: 0, parca: { id: 71, no: 1, miktar: 1, kalem: klm(31, "TT-100", "TOTEM GÖVDE SACI", "adet") } },
     { id: 502, bolum_id: 0, sira: 1, durum: "sirada", biten: 0, parca: { id: 72, no: 2, miktar: 1, kalem: klm(31, "TT-100", "TOTEM GÖVDE SACI", "adet") } },
@@ -109,13 +109,13 @@ Object.assign(D, {
     { id: 1, siparis_id: 1, ekip_id: 1, randevu: "2026-12-04", sahada_bas: null, arac: null, durum: "bekliyor", ekip: { ad: "EKİP 1" } },
     { id: 3, siparis_id: 3, ekip_id: null, randevu: null, sahada_bas: null, arac: null, durum: "bekliyor", ekip: null },
   ],
-  sevk: [{ id: 1, at: "2026-12-10T09:30:00+03:00", siparis_id: 1, arac: "Kamyonet", plaka: "06 ABC 123", kisi: { ad: "HASAN" }, sevk_parca: [{ parca_id: 1 }, { parca_id: 2 }] }],
+  sevk: [{ id: 1, at: "2026-12-10T09:30:00+03:00", siparis_id: 1, arac: "Kamyonet", plaka: "06 ABC 123", kisi: { ad: "BURAK" }, sevk_parca: [{ parca_id: 1 }, { parca_id: 2 }] }],
   depo_bekleyen: [{ parca_id: 101, siparis_id: 3, siparis_no: "SIP-15834", kod: "SM0101", ad: "TEŞHİR STANDI" }, { parca_id: 102, siparis_id: 3, siparis_no: "SIP-15834", kod: "SM0101", ad: "TEŞHİR STANDI" }, { parca_id: 201, siparis_id: 3, siparis_no: "SIP-15834", kod: "SM0102", ad: "DUVAR PANELİ" }],
-  malzeme_hareket: [{ id: 1, tip: "giris", miktar: 40, sonra: 52, aciklama: "İrsaliye 1182", at: "2026-12-11T10:00:00+03:00", malzeme: { kod: "SAC-2", ad: "2 mm DKP Sac", birim: "plaka" }, kisi: { ad: "HASAN" } }],
+  malzeme_hareket: [{ id: 1, tip: "giris", miktar: 40, sonra: 52, aciklama: "İrsaliye 1182", at: "2026-12-11T10:00:00+03:00", malzeme: { kod: "SAC-2", ad: "2 mm DKP Sac", birim: "plaka" }, kisi: { ad: "BURAK" } }],
   urun_rota: [{ urun_id: 100, sira: 1, bolum_id: 1, plan_dk: 30 }, { urun_id: 100, sira: 2, bolum_id: 5, plan_dk: null }, { urun_id: 100, sira: 3, bolum_id: 10, plan_dk: 15 }],
   rota_sablon: [{ ad: "İstasyon mobilyası", rota: "MB>AH>YP", sira: 1 }, { ad: "Folyo/baskı", rota: "FB", sira: 2 }],
   stok_hareket: [], montaj_masraf: [],
-  gorev: [{ id: 1, siparis_id: 1, tip: "arama", baslik: "Kızılay yetkilisini ara", tarih: "2026-12-16", yapildi: false, atanan_id: 2, atanan: { ad: "ŞEYMA" } }],
+  gorev: [{ id: 1, siparis_id: 1, tip: "arama", baslik: "Kızılay yetkilisini ara", tarih: "2026-12-16", yapildi: false, atanan_id: 2, atanan: { ad: "DERYA" } }],
 });
 D.malzeme_durum = [
   { malzeme_id: 1, kod: "SAC-2", ad: "2 mm DKP Sac", grup: "hammadde", birim: "plaka", eldeki: 52, min_stok: 20, kritik: false, aktif: true, yolda_veya_talep: 0 },

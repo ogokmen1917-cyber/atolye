@@ -7,7 +7,7 @@ const U='http://localhost:3111';const log=async()=>(await (await fetch('http://l
 const p=await ac(1440,900);const d=p.getByRole('dialog');
 // ── Sevkiyat: üretimi süren işin hazır parçaları da listede; montajlı iş ekipsiz sevk edilmez
 await p.goto(U+'/sevk',{waitUntil:'networkidle'});const st=p.getByRole('table',{name:'Sevk bekleyenler'});await st.waitFor();
-assert.match(await st.innerText(),/Gürbüz/i);assert.match(await st.innerText(),/Yeşilova/i);assert.match(await st.getByRole('row').filter({hasText:'SIP-15834'}).innerText(),/Ekip atanmadı/);
+assert.match(await st.innerText(),/Kartal/i);assert.match(await st.innerText(),/Esentepe/i);assert.match(await st.getByRole('row').filter({hasText:'SIP-15834'}).innerText(),/Ekip atanmadı/);
 await st.getByRole('button',{name:/Sevk Et.*SIP-15834/}).click();await d.getByText(/Montaj ekibi atanmamış/).waitFor();assert.ok(await d.getByRole('button',{name:'Sevk Et'}).isDisabled());await p.keyboard.press('Escape');
 // fabrika teslim iş: kalem kalem işaretli gelir, parçalı sevkte adet düşülür
 await st.getByRole('button',{name:/Sevk Et.*SIP-15843/}).click();await d.getByText('TEŞHİR STANDI').waitFor();
@@ -20,7 +20,7 @@ await kt.getByRole('button',{name:/Kargoyu Kapat/}).click();await d.locator('#i-
 assert.match(await son(/rpc\/kargo_kapat/),/"p_siparis":5,"p_kargo_no":"YK123456"/);
 await p.getByRole('link',{name:/Son Gidenler/}).click();await p.getByRole('table',{name:'Son gidenler'}).waitFor();assert.match(await p.getByRole('table').innerText(),/06 ABC 123/);
 // ── Montaj: ekip bekleyen iş, ekip atama, sahaya çıkarma, ekiplere göre
-await p.goto(U+'/montaj',{waitUntil:'networkidle'});const mt=p.getByRole('table',{name:'Ekip Bekleyen'});await mt.waitFor();assert.match(await mt.innerText(),/Gürbüz/i);
+await p.goto(U+'/montaj',{waitUntil:'networkidle'});const mt=p.getByRole('table',{name:'Ekip Bekleyen'});await mt.waitFor();assert.match(await mt.innerText(),/Kartal/i);
 await mt.getByRole('button',{name:'Ekip Ata'}).click();await d.getByRole('combobox').selectOption('2');await d.locator('#i-randevu').fill('2026-12-22');await d.getByRole('button',{name:'Kaydet'}).click();await d.waitFor({state:'hidden'});
 assert.match(await son(/PATCH montaj_isi/),/"ekip_id":2,"randevu":"2026-12-22"/);
 await p.getByRole('navigation',{name:'Görünüm'}).getByRole('link',{name:/Planlı/}).click();await p.waitForURL('**g=planli');const pt=p.getByRole('table',{name:'Planlı'});await pt.waitFor();

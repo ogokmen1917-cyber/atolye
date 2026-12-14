@@ -38,7 +38,7 @@ const KOK = "http://localhost:3111";
   // Üretimdeki sipariş: detay bölümleri
   await git("/siparis/3");
   const govde = await p.locator("main").innerText();
-  for (const t of ["SIP-15834", "Gürbüz Dtm Cevahir Avm", "Teşhir Standı", "Üretim Çizimi", "Karar Bekliyor", "Ölçü 20 cm uzadı", "Sipariş onaylandı", "Vitrin", "240 × 120 cm", "Ayşe Gürbüz", "Mustafa Kütükçü", "5 parça üretimde"]) assert.ok(govde.includes(t), "detayda olmalı: " + t);
+  for (const t of ["SIP-15834", "Kartal Dtm Merkez Avm", "Teşhir Standı", "Üretim Çizimi", "Karar Bekliyor", "Ölçü 20 cm uzadı", "Sipariş onaylandı", "Vitrin", "240 × 120 cm", "Nazan Koç", "Kemal Arslan", "5 parça üretimde"]) assert.ok(govde.includes(t), "detayda olmalı: " + t);
   assert.equal(await p.locator("main img").count(), 1, "survey fotoğrafı görünmeli");
   // Fark kartı onayı
   await p.getByRole("button", { name: "Onayla", exact: true }).click(); await kaydet("Onayla");
@@ -73,8 +73,8 @@ const KOK = "http://localhost:3111";
   assert.match(await log(), /POST survey_olcu .*"alan":"Cephe".*"genislik_cm":300/); assert.match(await log(), /rpc\/survey_tamamla/);
   await git("/siparis/2"); await p.getByRole("button", { name: "Müşteri Onayını Kaydet" }).click(); await kaydet("Kaydet");
   assert.match(await pencere().getByRole("alert").innerText(), /Onaylayan Kişi gerekli/);
-  await pencere().locator("#i-kim").fill("Mehmet Söğüt"); await kaydet("Kaydet");
-  assert.match(await log(), /rpc\/musteri_onay_kaydet .*Mehmet Söğüt/);
+  await pencere().locator("#i-kim").fill("Okan Demir"); await kaydet("Kaydet");
+  assert.match(await log(), /rpc\/musteri_onay_kaydet .*Okan Demir/);
   assert.ok(await p.getByRole("button", { name: "Çizimci Ata" }).count(), "çizimcisi olmayan montajlı taslakta Çizimci Ata görünmeli");
   await git("/siparis/5"); await p.getByRole("button", { name: "Kargoyu Kapat" }).click(); await pencere().locator("#i-no").fill("HATA-1"); await kaydet("Kargoyu Kapat");
   assert.match(await pencere().getByRole("alert").innerText(), /yetkin yok/, "veritabanı hatası Türkçe gösterilmeli");
@@ -93,9 +93,9 @@ const KOK = "http://localhost:3111";
   await p.getByRole("button", { name: "Ödendi" }).click(); await kaydet("İşaretle");
   assert.match(await log(), /rpc\/hakedis_ilerle .*"p_hakedis":2.*odendi/);
   await git("/musteri"); let mt = await p.locator("main").innerText();
-  for (const t of ["Opet Petrolcülük A.Ş.", "istasyon ·", "Kavaklıdere", "Sunpet Gölbaşı", "Açık İş", "Termini Geçen", "Telefon"]) assert.ok(mt.includes(t), "müşteride olmalı: " + t);
+  for (const t of ["Opet Petrolcülük A.Ş.", "istasyon ·", "Kavaklıdere", "Atapet Gölbaşı", "Açık İş", "Termini Geçen", "Telefon"]) assert.ok(mt.includes(t), "müşteride olmalı: " + t);
   await git("/musteri?q=g%C3%BCrb%C3%BCz"); mt = await p.locator("main").innerText();
-  assert.ok(mt.includes("Gürbüz Dtm") && !mt.includes("Kızılay İstasyonu 3"), "müşteri araması");
+  assert.ok(mt.includes("Kartal Dtm") && !mt.includes("Kızılay İstasyonu 3"), "müşteri araması");
 
   // Telefon genişliği: yatay taşma olmamalı
   await p.setViewportSize({ width: 390, height: 844 });
