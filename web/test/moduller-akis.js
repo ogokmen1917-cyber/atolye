@@ -8,11 +8,15 @@ const p=await ac(1440,900);const d=p.getByRole('dialog');
 // ── Sevkiyat: üretimi süren işin hazır parçaları da listede; montajlı iş ekipsiz sevk edilmez
 await p.goto(U+'/sevk',{waitUntil:'networkidle'});const st=p.getByRole('table',{name:'Sevk bekleyenler'});await st.waitFor();
 assert.match(await st.innerText(),/Kartal/i);assert.match(await st.innerText(),/Esentepe/i);assert.match(await st.getByRole('row').filter({hasText:'SIP-15834'}).innerText(),/Ekip atanmadı/);
-await st.getByRole('button',{name:/Sevk Et.*SIP-15834/}).click();await d.getByText(/Montaj ekibi atanmamış/).waitFor();assert.ok(await d.getByRole('button',{name:'Sevk Et'}).isDisabled());await p.keyboard.press('Escape');
-// fabrika teslim iş: kalem kalem işaretli gelir, parçalı sevkte adet düşülür
-await st.getByRole('button',{name:/Sevk Et.*SIP-15843/}).click();await d.getByText('TEŞHİR STANDI').waitFor();
-assert.match(await d.innerText(),/9 \/ 9 parça yüklenecek/);await d.getByLabel('TEŞHİR STANDI kaç parça gidecek').fill('2');assert.match(await d.innerText(),/7 \/ 9 parça yüklenecek/);
-await d.getByRole('button',{name:'Sevk Et'}).click();await d.waitFor({state:'hidden'});
+assert.equal(await st.getByRole('row').filter({hasText:'SIP-15834'}).getByRole('link',{name:/Yükle/}).count(),0);assert.ok(await st.getByRole('row').filter({hasText:'SIP-15834'}).getByRole('link',{name:/Ekip Ata/}).isVisible());
+await p.goto(U+'/sevk/yukle/3',{waitUntil:'networkidle'});const oz=p.getByRole('region',{name:'Sevkiyat özeti'});assert.match(await oz.innerText(),/Montaj ekibi[\s\S]*Atanmadı/);assert.ok(await oz.getByRole('button',{name:/Onayla ve Sevk Et/}).isDisabled());
+assert.match(await p.getByRole('region',{name:'Bu sevkiyatta gitmeyecekler'}).innerText(),/KASA BANKOSU/);
+// fabrika teslim iş: yükleme ekranı tam sayfa; kalemler işaretli gelir, − ile adet düşer, kalan eksik kalır
+await p.goto(U+'/sevk',{waitUntil:'networkidle'});await st.getByRole('link',{name:/Yükle: SIP-15843/}).click();await p.waitForURL('**/sevk/yukle/7');
+const hz=p.getByRole('region',{name:'Sevke hazır'});await hz.getByText('TEŞHİR STANDI').waitFor();const oz2=p.getByRole('region',{name:'Sevkiyat özeti'});assert.match(await oz2.innerText(),/Gidecek\s*9 parça/);
+await hz.getByRole('button',{name:'TEŞHİR STANDI bir azalt'}).click();await hz.getByRole('button',{name:'TEŞHİR STANDI bir azalt'}).click();
+assert.equal((await hz.getByLabel('TEŞHİR STANDI gidecek adet').innerText()).trim(),'2');assert.match(await oz2.innerText(),/Gidecek\s*7 parça/);assert.match(await oz2.innerText(),/Eksik kalacak\s*2 parça/);assert.match(await hz.innerText(),/2\s*eksik kalır/);
+await oz2.getByRole('button',{name:/Onayla ve Sevk Et/}).click();await p.waitForURL(/\/sevk$/);
 let L=await son(/rpc\/sevk_olustur/);let g=JSON.parse(L.slice(L.indexOf('{')));assert.equal(g.p_siparis,7);assert.equal(g.p_parcalar.length,7);assert.deepEqual(g.p_hazir,{});
 // kargo sekmesi ve son gidenler
 await p.getByRole('link',{name:/Kargoya Verilecek/}).click();await p.waitForURL('**g=kargo');const kt=p.getByRole('table',{name:'Kargoya verilecekler'});await kt.waitFor();
@@ -20,12 +24,14 @@ await kt.getByRole('button',{name:/Kargoyu Kapat/}).click();await d.locator('#i-
 assert.match(await son(/rpc\/kargo_kapat/),/"p_siparis":5,"p_kargo_no":"YK123456"/);
 await p.getByRole('link',{name:/Son Gidenler/}).click();await p.getByRole('table',{name:'Son gidenler'}).waitFor();assert.match(await p.getByRole('table').innerText(),/06 ABC 123/);
 // ── Montaj: ekip bekleyen iş, ekip atama, sahaya çıkarma, ekiplere göre
-await p.goto(U+'/montaj',{waitUntil:'networkidle'});const mt=p.getByRole('table',{name:'Ekip Bekleyen'});await mt.waitFor();assert.match(await mt.innerText(),/Kartal/i);
+await p.goto(U+'/montaj',{waitUntil:'networkidle'});const mt=p.getByRole('region',{name:'Ekip bekleyen işler'});await mt.waitFor();assert.match(await mt.innerText(),/Kartal/i);
+// sürükle bırak: kart ekibin üstüne bırakılınca o ekibe atanır
+await mt.getByRole('listitem').filter({hasText:'SIP-15834'}).dragTo(p.getByRole('article',{name:'Ekip 2'}));await p.waitForTimeout(800);assert.match(await son(/PATCH montaj_isi/),/"ekip_id":2/);
 await mt.getByRole('button',{name:'Ekip Ata'}).click();await d.getByRole('combobox').selectOption('2');await d.locator('#i-randevu').fill('2026-12-22');await d.getByRole('button',{name:'Kaydet'}).click();await d.waitFor({state:'hidden'});
 assert.match(await son(/PATCH montaj_isi/),/"ekip_id":2,"randevu":"2026-12-22"/);
-await p.getByRole('navigation',{name:'Görünüm'}).getByRole('link',{name:/Planlı/}).click();await p.waitForURL('**g=planli');const pt=p.getByRole('table',{name:'Planlı'});await pt.waitFor();
-await pt.getByRole('button',{name:'Sahaya Çıkar'}).click();await d.getByRole('button',{name:'Sahaya Çıkar'}).click();await d.waitFor({state:'hidden'});assert.match(await son(/PATCH montaj_isi/),/"sahada_bas":"20/);
-await p.getByRole('link',{name:'Ekiplere Göre'}).click();await p.getByRole('region',{name:'Ekip 1'}).waitFor();assert.match(await p.getByRole('region',{name:'Ekip 1'}).innerText(),/Kızılay/i);
+const e1=p.getByRole('article',{name:'Ekip 1'});assert.match(await e1.innerText(),/Kızılay/i);
+await e1.getByRole('button',{name:'Sahaya Çıkar'}).click();await d.getByRole('button',{name:'Sahaya Çıkar'}).click();await d.waitFor({state:'hidden'});assert.match(await son(/PATCH montaj_isi/),/"sahada_bas":"20/);
+await p.getByRole('link',{name:'Biten İşler'}).click();await p.waitForURL('**g=biten');await p.getByRole('table',{name:'Biten işler'}).waitFor();
 // ── Ürün Kartları: liste, rota, kart, şablonla rota
 await p.goto(U+'/urun?k=OPET%20Market',{waitUntil:'networkidle'});const ut=p.getByRole('table',{name:'Ürün kartları'});await ut.waitFor();
 assert.match(await ut.getByRole('row').filter({hasText:'OP0003'}).innerText(),/MB[\s\S]*AH[\s\S]*YP/);assert.match(await ut.getByRole('row').filter({hasText:'OP0011'}).innerText(),/Rota yok/);

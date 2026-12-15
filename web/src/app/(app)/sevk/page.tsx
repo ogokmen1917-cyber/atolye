@@ -1,22 +1,21 @@
 // Sevkiyat: sevke hazır parçası olan işler (parçalı sevk dahil), kargoya verilecekler ve gidenler.
 import { Suspense } from "react";
 import Link from "next/link";
-import { CalendarDays, ChevronRight, Clock, History, PackageCheck, Truck, TriangleAlert, type LucideIcon } from "lucide-react";
+import { Box, CalendarDays, ChevronRight, History, PackageCheck, Truck, TriangleAlert, Users, type LucideIcon } from "lucide-react";
 import { Islem } from "@/components/islem";
 import { KatIkon, SayfaBasi, Sayfalama } from "@/components/parca";
 import { Tablo, type Sutun } from "@/components/tablo";
 import { kargoKapat } from "@/lib/islem";
 import { adres } from "@/lib/liste";
 import { IS_SUTUN, baslik, bugunTr, kalanGun, katHex, kisaAd, tarih, type Is } from "@/lib/satis";
-import { ekipRengi, hafta } from "@/lib/plan-ortak";
+import { ekipRengi } from "@/lib/plan-ortak";
 import { hepsi } from "@/lib/supabase/hepsi";
 import { benKimim, sunucuSb } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
-import { SevkEt } from "./sevk-et";
 
 export const metadata = { title: "Sevkiyat · AtOlye 2.0" };
 type Sorgu = Promise<{ g?: string; kat?: string; t?: string; sayfa?: string }>;
-type Satir = Is & { yuk: number; ekip: string | null; ekipId: number | null; randevu: string | null; bitis: string | null; plan: string | null };
+type Satir = Is & { kacinci: number; yuk: number; ekip: string | null; ekipId: number | null; randevu: string | null; bitis: string | null; plan: string | null };
 type Giden = { id: number; at: string; siparis_id: number; arac: string | null; plaka: string | null; kisi: { ad: string } | null; sevk_parca: { parca_id: number }[] };
 const SAYFA = 20;
 const TESLIM: Record<string, string> = { montajli: "Montajlı", kargo: "Kargo", fabrika: "Fabrika Teslim" };
@@ -32,9 +31,12 @@ async function Icerik({ sp }: { sp: Sorgu }) {
     hepsi<{ siparis_id: number; randevu: string | null; plan_bitis: string | null; sevk_plan: string | null; ekip: { id: number; ad: string } | null }>((s) => s.from("montaj_isi").select("siparis_id,randevu,plan_bitis,sevk_plan,ekip(id,ad)").order("siparis_id"), sb),
   ]);
   const montaj = new Map(M.map((m) => [m.siparis_id, m]));
+  // Kaçıncı sevkiyat: işin daha önce kaç sevki var, bu bir fazlası.
+  const SV = await hepsi<{ siparis_id: number }>((s) => s.from("sevk").select("siparis_id").in("siparis_id", tum.map((x) => x.siparis_id)).order("id"), sb);
+  const sevkSay = new Map<number, number>(); for (const x of SV) sevkSay.set(x.siparis_id, (sevkSay.get(x.siparis_id) ?? 0) + 1);
   const bugun = bugunTr();
   const sevkEder = ben?.rol === "sevkiyat" || ben?.rol === "yonetici", kargoKapatir = ben?.rol === "satis" || ben?.rol === "yonetici" || ben?.rol === "sevkiyat";
-  const bekleyen: Satir[] = tum.filter((x) => x.asama !== "kargo").map((x) => { const m = montaj.get(x.siparis_id); return { ...x, yuk: (x.parca_hazir ?? 0) - (x.parca_sevk ?? 0), ekip: m?.ekip?.ad ?? null, ekipId: m?.ekip?.id ?? null, randevu: m?.randevu ?? null, bitis: m?.plan_bitis ?? null, plan: m?.sevk_plan ?? null }; })
+  const bekleyen: Satir[] = tum.filter((x) => x.asama !== "kargo").map((x) => { const m = montaj.get(x.siparis_id); return { ...x, kacinci: (sevkSay.get(x.siparis_id) ?? 0) + 1, yuk: (x.parca_hazir ?? 0) - (x.parca_sevk ?? 0), ekip: m?.ekip?.ad ?? null, ekipId: m?.ekip?.id ?? null, randevu: m?.randevu ?? null, bitis: m?.plan_bitis ?? null, plan: m?.sevk_plan ?? null }; })
     .filter((x) => x.yuk > 0 || x.asama === "sevk").sort((a, b) => (a.plan ?? "9999").localeCompare(b.plan ?? "9999") || (a.termin ?? "9999").localeCompare(b.termin ?? "9999"));
   const kargo = tum.filter((x) => x.asama === "kargo").sort((a, b) => (a.termin ?? "9999").localeCompare(b.termin ?? "9999"));
   const ekipsiz = bekleyen.filter((x) => x.teslim === "montajli" && !x.ekip).length;
@@ -89,8 +91,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   }
 
   // ── Sevk bekleyenler: güne göre gruplu. Günler Sevk ve Montaj Planı'ndan gelir.
-  const [hbas, hson] = hafta(bugun);
-  const yarin = new Date(Date.parse(bugun) + 86400000).toISOString().slice(0, 10);
+    const yarin = new Date(Date.parse(bugun) + 86400000).toISOString().slice(0, 10);
   const gunAd = (d: string) => new Date(d + "T12:00:00Z").toLocaleDateString("tr-TR", { day: "numeric", month: "long", weekday: "long", timeZone: "Europe/Istanbul" });
   /** Satırın grubu ve grubun sırası: önce günü geçenler, sonra gün gün plan, sonra günü verilmemiş hazır işler, en sonda parçalı sevk. */
   const grubu = (x: Satir): [string, string] => {
@@ -102,36 +103,40 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   };
   const T = bekleyen.filter((x) => !p.t || (p.t === "montajli" ? x.teslim === "montajli" : x.teslim !== "montajli"))
     .sort((a, b) => grubu(a)[0].localeCompare(grubu(b)[0]) || (a.termin ?? "9999").localeCompare(b.termin ?? "9999") || a.siparis_id - b.siparis_id);
-  const bugunL = bekleyen.filter((x) => x.plan === bugun), haftaL = bekleyen.filter((x) => x.plan && x.plan >= hbas && x.plan <= hson), gunsuz = bekleyen.filter((x) => !x.plan && x.asama === "sevk");
+  const eksikP = (x: Satir) => Math.max(0, (x.parca_toplam ?? 0) - (x.parca_hazir ?? 0));
+  const bugunL = bekleyen.filter((x) => x.plan === bugun), kismi = bekleyen.filter((x) => x.yuk > 0 && eksikP(x) > 0), gunsuz = bekleyen.filter((x) => !x.plan && x.asama === "sevk");
   const ozet: [string, number, React.ReactNode, LucideIcon, string][] = [
     ["Bugün Yüklenecek", bugunL.length, <><span className="sayi">{bugunL.reduce((a, x) => a + x.yuk, 0)}</span> parça · <span className="sayi">{new Set(bugunL.map((x) => x.ekip).filter(Boolean)).size}</span> ekip</>, Truck, "bg-navy-soft text-navy"],
-    ["Bu Hafta Planlı", haftaL.length, (() => { const n = haftaL.filter((x) => (x.parca_hazir ?? 0) < (x.parca_toplam ?? 0)).length; return n ? <><span className="sayi">{n}</span> işin eksik parçası var</> : "eksik parça yok"; })(), CalendarDays, "bg-done-soft text-done"],
-    ["Hazır, Gün Bekliyor", gunsuz.length, <><span className="sayi">{gunsuz.reduce((a, x) => a + x.yuk, 0)}</span> parça depoda</>, Clock, "bg-[#FFE9E0] text-[#B93A0C]"],
+    ["Kısmi Gidecek", kismi.length, <><span className="sayi">{kismi.reduce((a, x) => a + eksikP(x), 0)}</span> parça sonraki sevkiyata kalır</>, Box, "bg-[#FFE9E0] text-[#B93A0C]"],
+    ["Hazır, Gün Bekliyor", gunsuz.length, <><span className="sayi">{gunsuz.reduce((a, x) => a + x.yuk, 0)}</span> parça depoda</>, CalendarDays, "bg-done-soft text-done"],
     ["Ekip Atanmamış", ekipsiz, "montajlı iş", TriangleAlert, "bg-late-soft text-late"],
   ];
+  const sayiH = (n: number, ad: string, renk: string) => <span className="block text-center leading-tight"><b className={cn("sayi block text-lg font-medium", renk)}>{n}</b><span className="t-kucuk">{ad}</span></span>;
   const sut: Sutun<Satir>[] = [
     { k: "kat", ad: "", en: "4px", hucre: (x) => <i role="img" aria-label={x.kategori ?? "Diğer"} className="absolute inset-y-0 left-0 w-1" style={{ background: katHex(x.kategori) }} /> },
-    { k: "sip", ad: "Sipariş", en: "minmax(240px,1.5fr)", hucre: (x) => <><span className="block truncate font-medium"><span className="sayi font-semibold text-primary">{x.no}</span> · {kisaAd(x.bayi)}</span><span className="block truncate t-yan">{[baslik(x.il), TESLIM[x.teslim ?? ""]].filter(Boolean).join(" · ")}</span></> },
+    { k: "sip", ad: "Sipariş", en: "minmax(240px,1.5fr)", hucre: (x) => <><span className="block truncate font-medium"><span className="sayi font-semibold text-primary">{x.no}</span> · {kisaAd(x.bayi)}</span><span className="block truncate t-yan">{[baslik(x.il), TESLIM[x.teslim ?? ""], `${x.kacinci}. sevkiyat`].filter(Boolean).join(" · ")}</span></> },
     { k: "ekip", ad: "Montaj Ekibi", en: "minmax(150px,1fr)", hucre: (x) => x.teslim !== "montajli" ? <span className="t-yan">Montaj yok</span> : x.ekip
-      ? <span className="flex min-w-0 items-center gap-2 text-sm"><i aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: ekipRengi(x.ekipId ?? 1) }} /><span className="truncate">{baslik(x.ekip)}</span></span>
-      : <Link href="/sevk/plan?g=tum" className="relative z-10 inline-flex h-7 items-center gap-1 rounded-[14px] bg-late-soft px-2.5 text-sm font-medium text-late hover:underline"><TriangleAlert className="size-3.5" aria-hidden />Ekip atanmadı</Link> },
-    { k: "montaj", ad: "Montaj", en: "112px", hucre: (x) => x.randevu ? <span className="sayi text-sm whitespace-nowrap">{tarih(x.randevu)}{x.bitis && x.bitis !== x.randevu ? ` – ${tarih(x.bitis)}` : ""}</span> : <span className="t-yan">—</span> },
-    { k: "termin", ad: "Termin", en: "112px", hucre: terminH },
-    { k: "yuk", ad: "Yük", en: "minmax(220px,1.3fr)", hucre: (x) => { const t = x.parca_toplam ?? 0, h = x.parca_hazir ?? 0, sv = x.parca_sevk ?? 0; return (
-      <span className="block">
-        <span aria-hidden className="flex h-2 overflow-hidden rounded-full bg-[#ECEAE4]"><i className="h-full bg-done" style={{ width: `${t ? (sv / t) * 100 : 0}%` }} /><i className="h-full bg-navy/70" style={{ width: `${t ? ((h - sv) / t) * 100 : 0}%` }} /></span>
-        <span className="mt-1 block text-sm"><b className="sayi font-medium">{x.yuk}</b> parça yüklenecek <span className="t-yan">· <span className="sayi">{sv}</span> gitti · <span className="sayi">{t}</span> toplam</span></span>
+      ? <span className="flex min-w-0 items-center gap-2 text-sm"><i aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: ekipRengi(x.ekipId ?? 1) }} /><span className="min-w-0"><span className="block truncate">{baslik(x.ekip)}</span>{x.randevu ? <span className="block t-kucuk"><span className="sayi">{tarih(x.randevu)}</span> sahada</span> : null}</span></span>
+      : <Link href="/montaj" className="relative z-10 inline-flex h-7 items-center gap-1 rounded-[14px] bg-late-soft px-2.5 text-sm font-medium text-late hover:underline"><TriangleAlert className="size-3.5" aria-hidden />Ekip atanmadı</Link> },
+    { k: "hazir", ad: "Hazır", en: "64px", hucre: (x) => sayiH(x.yuk, "hazır", x.yuk ? "" : "text-muted-foreground") },
+    { k: "eksik", ad: "Eksik", en: "64px", hucre: (x) => sayiH(eksikP(x), "eksik", eksikP(x) ? "text-late" : "text-muted-foreground") },
+    { k: "gitti", ad: "Gitti", en: "64px", hucre: (x) => sayiH(x.parca_sevk ?? 0, "gitti", x.parca_sevk ? "text-done" : "text-muted-foreground") },
+    { k: "yuk", ad: "İlerleme", en: "minmax(150px,1fr)", hucre: (x) => { const t = x.parca_toplam ?? 0, sv = x.parca_sevk ?? 0; return (
+      <span className="block max-w-48">
+        <span aria-hidden className="flex h-2 overflow-hidden rounded-full bg-[#ECEAE4]"><i className="h-full bg-done" style={{ width: `${t ? (sv / t) * 100 : 0}%` }} /><i className="h-full bg-[#8A96A3]" style={{ width: `${t ? (x.yuk / t) * 100 : 0}%` }} /></span>
+        <span className="mt-1 block t-kucuk"><span className="sayi">{sv} / {t}</span> parça gitti</span>
       </span>
     ); } },
-    { k: "islem", ad: "", en: "112px", hucre: (x) => x.yuk > 0 && sevkEder ? <span className="flex justify-end"><SevkEt siparis={x.siparis_id} no={x.no} ad={kisaAd(x.bayi)} /></span>
-      : !x.plan && x.teslim === "montajli" ? <span className="flex justify-end"><Link href="/sevk/plan?g=tum" className="relative z-10 inline-flex h-9 items-center rounded-[18px] bg-card px-3.5 text-sm font-medium text-foreground ring-1 ring-border hover:bg-tile">Plana Ekle</Link></span>
+    { k: "islem", ad: "", en: "124px", hucre: (x) => x.teslim === "montajli" && !x.ekip
+      ? <span className="flex justify-end"><Link href="/montaj" className="relative z-10 inline-flex h-9 w-[118px] items-center justify-center gap-1.5 rounded-[18px] bg-card text-sm font-medium ring-1 ring-border hover:bg-tile"><Users className="size-4" aria-hidden />Ekip Ata<span className="sr-only">: {x.no}</span></Link></span>
+      : x.yuk > 0 && sevkEder ? <span className="flex justify-end"><Link href={`/sevk/yukle/${x.siparis_id}`} aria-label={`Yükle: ${x.no} ${kisaAd(x.bayi)}`} className="relative z-10 inline-flex h-9 w-[118px] items-center justify-center gap-1.5 rounded-[18px] bg-navy text-sm font-medium text-white shadow-[0_2px_6px_rgb(45_40_30/0.18)] hover:bg-navy/85"><Truck className="size-4" aria-hidden />Yükle</Link></span>
       : x.yuk > 0 ? null : <span className="t-kucuk">Hazır parça yok</span> },
   ];
   const sekmeT: [string, string, number][] = [["", "Tümü", bekleyen.length], ["montajli", "Montajlı", bekleyen.filter((x) => x.teslim === "montajli").length], ["diger", "Kargo ve Fabrika Teslim", bekleyen.filter((x) => x.teslim !== "montajli").length]];
   return (
     <>
       {ust}
-      <p className="-mt-1 mb-3 t-yan">Bugün ne yüklenecek, sonra ne var. Günler <Link href="/sevk/plan" className="text-foreground underline-offset-4 hover:underline">Sevk Planı</Link>&apos;ndan gelir.</p>
+      <p className="-mt-1 mb-3 t-yan">Bugün ne yüklenecek, sonra ne var. Yükle&apos;ye bas, yükleme ekranı açılır; eksik kalan parça sonraki sevkiyatta gider. Günler <Link href="/sevk/plan" className="text-foreground underline-offset-4 hover:underline">Sevk Planı</Link>&apos;ndan gelir.</p>
       <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {ozet.map(([ad, n, alt, Ikon, renk]) => (
           <div key={ad} className="flex items-center gap-3.5 rounded-2xl bg-card px-4 py-3.5 shadow-kabarik-kucuk">
@@ -145,11 +150,11 @@ async function Icerik({ sp }: { sp: Sorgu }) {
           <Link key={k} href={git({ t: k || undefined })} aria-current={sec ? "true" : undefined} className={cn(HAP, "h-9 text-sm", sec ? "bg-navy text-white" : "bg-card ring-1 ring-border hover:bg-tile")}>{ad}<span className={cn("sayi grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-xs", sec ? "bg-white/20" : "bg-tile")}>{n}</span></Link>
         ); })}
       </nav>
-      <Tablo ad="Sevk bekleyenler" sutunlar={sut} satirlar={T.slice((sayfa - 1) * 40, sayfa * 40)} anahtar={(x) => x.siparis_id} enAz={1080} href={(x) => ({ yol: `/uretim/is/${x.siparis_id}`, ad: `${x.no} iş kartı` })}
+      <Tablo ad="Sevk bekleyenler" sutunlar={sut} satirlar={T.slice((sayfa - 1) * 40, sayfa * 40)} anahtar={(x) => x.siparis_id} enAz={1040} href={(x) => ({ yol: `/uretim/is/${x.siparis_id}`, ad: `${x.no} iş kartı` })}
         grup={(x) => grubu(x)[1]} grupSayi={(g) => { const L = T.filter((x) => grubu(x)[1] === g); return <>{L.length} sipariş · {L.reduce((a, x) => a + x.yuk, 0)} parça</>; }}
         bos="Sevke hazır parça yok. Üretimde parça hazır oldukça burada görünür." />
       <Sayfalama sayfa={sayfa} toplam={T.length} boy={40} git={(n) => git({ sayfa: String(n) })} />
-      <p className="mt-3 t-yan">Çubukta yeşil giden, koyu yüklenmeyi bekleyen parçadır. Üretimi süren işin hazır parçaları da parçalı sevk edilebilir.</p>
+      <p className="mt-3 t-yan">Çubukta yeşil giden, gri yüklenmeyi bekleyen parçadır. Üretimi süren işin hazır parçaları da kısmi sevk edilebilir.</p>
     </>
   );
 }
