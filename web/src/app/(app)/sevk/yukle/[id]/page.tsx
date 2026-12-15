@@ -23,14 +23,14 @@ async function Icerik({ pr }: { pr: Promise<{ id: string }> }) {
     sevkHazirlik(id),
     sb.from("kalem_durum").select("kalem_id,kod,ad,tur,miktar,bekliyor,uretimde,su_an_bolum").eq("siparis_id", id).order("kalem_id"),
     sb.from("montaj_isi").select("randevu,ekip(ad)").eq("siparis_id", id).maybeSingle(),
-    sb.from("sevk").select("id,at,arac,plaka,sevk_parca(parca_id)").eq("siparis_id", id).order("at"),
+    sb.from("sevk").select("id,at,arac,plaka,sofor,aciklama,sevk_parca(parca_id)").eq("siparis_id", id).order("at"),
   ]);
   const is = S.data as Is | null;
   if (!is) notFound();
   const gitmez: Gitmez[] = ((K.data ?? []) as KD[]).filter((k) => k.tur === "uretim" && (k.bekliyor ?? 0) + (k.uretimde ?? 0) > 0)
     .map((k) => ({ kod: k.kod ?? "", ad: k.ad ?? "Kalem", adet: (k.bekliyor ?? 0) + (k.uretimde ?? 0), yer: k.uretimde ? `üretimde${k.su_an_bolum ? `, ${baslik(k.su_an_bolum)}` : ""}` : "üretime girmedi" }));
-  const onceki: Onceki[] = ((G.data ?? []) as unknown as { id: number; at: string; arac: string | null; plaka: string | null; sevk_parca: { parca_id: number }[] }[])
-    .map((g) => ({ id: g.id, at: g.at, parca: g.sevk_parca.length, arac: [g.arac, g.plaka].filter(Boolean).join(" · ") }));
+  const onceki: Onceki[] = ((G.data ?? []) as unknown as { id: number; at: string; arac: string | null; plaka: string | null; sofor: string | null; aciklama: string | null; sevk_parca: { parca_id: number }[] }[])
+    .map((g) => ({ id: g.id, at: g.at, parca: g.sevk_parca.length, arac: [g.plaka, g.sofor ? baslik(g.sofor) : null, g.arac].filter(Boolean).join(" · "), not: g.aciklama }));
   const m = M.data as unknown as { randevu: string | null; ekip: { ad: string } | null } | null;
   const sevkEder = ben.rol === "sevkiyat" || ben.rol === "yonetici";
 

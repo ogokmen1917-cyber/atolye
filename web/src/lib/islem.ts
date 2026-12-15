@@ -384,7 +384,8 @@ export async function sevkHazirlik(sid: number): Promise<SevkHazirlik> {
   };
 }
 /** Seçilen parçaları ve stoktan giden ürünleri sevk eder. Montajlı iş, ekibi atanmadan sevk edilmez. */
-export async function sevkEt(sid: number, parcalar: number[], stok: Record<number, string>, islem: string): Promise<Sonuc> {
+export type AracBilgi = { plaka?: string; sofor?: string; not?: string };
+export async function sevkEt(sid: number, parcalar: number[], stok: Record<number, string>, islem: string, arac: AracBilgi = {}): Promise<Sonuc> {
   const hazir: Record<number, number> = {};
   for (const [k, v] of Object.entries(stok)) {
     const m = oku(v, MIKTAR);
@@ -395,7 +396,9 @@ export async function sevkEt(sid: number, parcalar: number[], stok: Record<numbe
   const sb = await sunucuSb();
   const [S, M] = await Promise.all([sb.from("siparis").select("teslim").eq("id", sid).maybeSingle(), sb.from("montaj_isi").select("ekip_id").eq("siparis_id", sid).maybeSingle()]);
   if ((S.data as { teslim: string } | null)?.teslim === "montajli" && !(M.data as { ekip_id: number | null } | null)?.ekip_id) return { hata: "Montajlı iş, montaj ekibi atanmadan sevk edilmez. Önce Montaj ekranından ekip ata." };
-  return rpc("sevk_olustur", { p_siparis: sid, p_parcalar: parcalar, p_hazir: hazir }, { islem }, `${parcalar.length + Object.keys(hazir).length} kalem sevk edildi`);
+  // Plaka, şoför ve not isteğe bağlı; boşsa veritabanına boş gider. Plaka büyük harfle, boşluklar tekleştirilir.
+  const temiz = (x: string | undefined, n: number) => (x ?? "").replace(/\s+/g, " ").trim().slice(0, n) || null;
+  return rpc("sevk_olustur", { p_siparis: sid, p_parcalar: parcalar, p_hazir: hazir, p_plaka: temiz(arac.plaka, 20)?.toLocaleUpperCase("tr") ?? null, p_sofor: temiz(arac.sofor, 80), p_not: temiz(arac.not, 500) }, { islem }, `${parcalar.length + Object.keys(hazir).length} kalem sevk edildi`);
 }
 
 // ───────── Sevk ve Montaj Planı

@@ -6,11 +6,11 @@ import { useRouter } from "next/navigation";
 import { Box, Check, Minus, Plus, QrCode, TriangleAlert, Truck, Users } from "lucide-react";
 import { toast } from "sonner";
 import { sevkEt, type SevkHazirlik } from "@/lib/islem";
-import { baslik, tarih } from "@/lib/satis";
+import { tarih } from "@/lib/satis";
 import { cn } from "@/lib/utils";
 
 export type Gitmez = { kod: string; ad: string; adet: number; yer: string };
-export type Onceki = { id: number; at: string; parca: number; arac: string };
+export type Onceki = { id: number; at: string; parca: number; arac: string; not: string | null };
 type P = SevkHazirlik["parcalar"][number];
 
 export function Yukleme({ siparis, no, ad, veri, gitmez, onceki, kacinci, ekip, randevu, montajli, yetki }: {
@@ -22,6 +22,7 @@ export function Yukleme({ siparis, no, ad, veri, gitmez, onceki, kacinci, ekip, 
   const [secili, setSecili] = useState<Set<number>>(() => new Set(veri.parcalar.map((p) => p.id)));
   const [stok, setStok] = useState<Record<number, string>>(() => Object.fromEntries(veri.stok.map((s) => [s.kalem, String(s.ayrilan).replace(".", ",")])));
   const [qr, setQr] = useState("");
+  const [arac, setArac] = useState({ plaka: "", sofor: "", not: "" });
   const [hata, setHata] = useState(veri.hata ?? "");
   const [islem] = useState(() => crypto.randomUUID());
   const [bekliyor, baslat] = useTransition();
@@ -47,7 +48,7 @@ export function Yukleme({ siparis, no, ad, veri, gitmez, onceki, kacinci, ekip, 
   function gonder() {
     setHata("");
     baslat(async () => {
-      const r = await sevkEt(siparis, [...secili], stok, islem);
+      const r = await sevkEt(siparis, [...secili], stok, islem, arac);
       if (r.hata) { setHata(r.hata); return; }
       toast.success(r.mesaj ?? "Sevk edildi"); router.push("/sevk"); router.refresh();
     });
@@ -76,6 +77,14 @@ export function Yukleme({ siparis, no, ad, veri, gitmez, onceki, kacinci, ekip, 
             {randevu && !ekipsiz ? <span className="ml-auto t-kucuk whitespace-nowrap"><span className="sayi">{tarih(randevu)}</span> sahada</span> : null}
           </div>
         ) : null}
+        <div className="mb-2 grid gap-2">
+          <input value={arac.plaka} onChange={(e) => setArac({ ...arac, plaka: e.target.value })} maxLength={20} autoComplete="off" aria-label="Araç plakası" placeholder="Araç plakası (isteğe bağlı)"
+            className="h-10 w-full rounded-xl bg-card px-3 text-base uppercase ring-1 ring-border outline-none placeholder:text-muted-foreground placeholder:normal-case focus-visible:ring-2 focus-visible:ring-navy" />
+          <input value={arac.sofor} onChange={(e) => setArac({ ...arac, sofor: e.target.value })} maxLength={80} aria-label="Şoför" placeholder="Şoför (isteğe bağlı)"
+            className="h-10 w-full rounded-xl bg-card px-3 text-base ring-1 ring-border outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-navy" />
+          <input value={arac.not} onChange={(e) => setArac({ ...arac, not: e.target.value })} maxLength={500} aria-label="Sevk notu" placeholder="Not (isteğe bağlı)"
+            className="h-10 w-full rounded-xl bg-card px-3 text-base ring-1 ring-border outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-navy" />
+        </div>
         <form onSubmit={okut} className="relative">
           <QrCode className="pointer-events-none absolute top-1/2 left-3 size-[18px] -translate-y-1/2 text-navy" aria-hidden />
           <input ref={qrKutu} value={qr} onChange={(e) => setQr(e.target.value)} aria-label="Parça QR kodu" placeholder="Parça QR'ını okut, kendisi işaretlensin"
@@ -151,7 +160,7 @@ export function Yukleme({ siparis, no, ad, veri, gitmez, onceki, kacinci, ekip, 
         {onceki.map((o, i) => (
           <div key={o.id} className="flex items-center gap-2.5 rounded-2xl bg-card px-4 py-3 shadow-kabarik-kucuk">
             <Check className="size-4 text-done" aria-hidden />
-            <span><b className="font-medium">{i + 1}. Sevkiyat</b> <span className="t-yan">· <span className="sayi">{new Date(o.at).toLocaleDateString("tr-TR", { day: "numeric", month: "long", timeZone: "Europe/Istanbul" })}</span> · <span className="sayi">{o.parca}</span> parça{o.arac ? ` · ${baslik(o.arac)}` : ""}</span></span>
+            <span><b className="font-medium">{i + 1}. Sevkiyat</b> <span className="t-yan">· <span className="sayi">{new Date(o.at).toLocaleDateString("tr-TR", { day: "numeric", month: "long", timeZone: "Europe/Istanbul" })}</span> · <span className="sayi">{o.parca}</span> parça{o.arac ? ` · ${o.arac}` : ""}</span>{o.not ? <span className="block t-kucuk">{o.not}</span> : null}</span>
           </div>
         ))}
       </div>

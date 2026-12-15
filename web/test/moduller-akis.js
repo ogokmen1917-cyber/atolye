@@ -16,8 +16,8 @@ await p.goto(U+'/sevk',{waitUntil:'networkidle'});await st.getByRole('link',{nam
 const hz=p.getByRole('region',{name:'Sevke hazır'});await hz.getByText('TEŞHİR STANDI').waitFor();const oz2=p.getByRole('region',{name:'Sevkiyat özeti'});assert.match(await oz2.innerText(),/Gidecek\s*9 parça/);
 await hz.getByRole('button',{name:'TEŞHİR STANDI bir azalt'}).click();await hz.getByRole('button',{name:'TEŞHİR STANDI bir azalt'}).click();
 assert.equal((await hz.getByLabel('TEŞHİR STANDI gidecek adet').innerText()).trim(),'2');assert.match(await oz2.innerText(),/Gidecek\s*7 parça/);assert.match(await oz2.innerText(),/Eksik kalacak\s*2 parça/);assert.match(await hz.innerText(),/2\s*eksik kalır/);
-await oz2.getByRole('button',{name:/Onayla ve Sevk Et/}).click();await p.waitForURL(/\/sevk$/);
-let L=await son(/rpc\/sevk_olustur/);let g=JSON.parse(L.slice(L.indexOf('{')));assert.equal(g.p_siparis,7);assert.equal(g.p_parcalar.length,7);assert.deepEqual(g.p_hazir,{});
+await oz2.getByLabel('Araç plakası').fill('06 abc  123');await oz2.getByLabel('Şoför').fill('Yusuf Kaya');await oz2.getByRole('button',{name:/Onayla ve Sevk Et/}).click();await p.waitForURL(/\/sevk$/);
+let L=await son(/rpc\/sevk_olustur/);let g=JSON.parse(L.slice(L.indexOf('{')));assert.equal(g.p_siparis,7);assert.equal(g.p_parcalar.length,7);assert.deepEqual(g.p_hazir,{});assert.equal(g.p_plaka,'06 ABC 123');assert.equal(g.p_sofor,'Yusuf Kaya');assert.equal(g.p_not,null);
 // kargo sekmesi ve son gidenler
 await p.getByRole('link',{name:/Kargoya Verilecek/}).click();await p.waitForURL('**g=kargo');const kt=p.getByRole('table',{name:'Kargoya verilecekler'});await kt.waitFor();
 await kt.getByRole('button',{name:/Kargoyu Kapat/}).click();await d.locator('#i-no').fill('YK123456');await d.getByRole('button',{name:'Kargoyu Kapat'}).click();await d.waitFor({state:'hidden'});
