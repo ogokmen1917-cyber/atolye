@@ -44,7 +44,7 @@ await p.getByRole('link',{name:'Önceki ay'}).click();await p.getByRole('heading
 await p.getByRole('navigation',{name:'Görünüm'}).getByRole('link',{name:'Hafta'}).click();await p.waitForURL(/g=hafta/);await p.getByRole('heading',{name:/7 Aralık – 13 Aralık 2026|Aralık – \d+ Aralık 2026/}).waitFor();assert.equal(await p.getByRole('list',{name:'Günler'}).getByRole('listitem').count(),7);
 await p.getByRole('navigation',{name:'Görünüm'}).getByRole('link',{name:'Ajanda'}).click();await p.waitForURL(/g=ajanda/);await p.getByRole('heading',{name:/16 Aralık Çarşamba/}).waitFor();assert.match(await p.locator('main').innerText(),/4 Aralık Cuma[\s\S]*10 Aralık Perşembe[\s\S]*24 Aralık Perşembe/);
 // Ana Ekran'dan ve paletten açılır
-await p.goto(U+'/ana',{waitUntil:'networkidle'});await p.getByRole('link',{name:'Bu Hafta Terminler'}).click();await p.waitForURL(/\/takvim\?g=hafta/);
+await p.goto(U+'/ana',{waitUntil:'networkidle'});await p.getByRole('link',{name:'Bu Hafta',exact:true}).click();await p.waitForURL(/\/takvim\?g=hafta/);
 await p.keyboard.press('Control+k');await p.getByRole('dialog',{name:'Komut paleti'}).getByRole('combobox').fill('takvim');await p.keyboard.press('Enter');await p.waitForURL('**/takvim');
 // ── Yetki: usta tarih değiştiremez, görev ekleyemez
 await fetch(S+'/__rol?rol=usta&kisi=1');await p.goto(U+'/takvim?t=2026-12-13&gun=2026-12-16',{waitUntil:'networkidle'});await p.getByRole('heading',{name:'Aralık 2026'}).waitFor();

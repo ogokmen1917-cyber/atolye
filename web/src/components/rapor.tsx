@@ -9,6 +9,8 @@ import { cn } from "@/lib/utils";
 
 const IKON: Record<Ozet["ikon"], LucideIcon> = { satis: ChartLine, para: Receipt, saat: Clock, uyari: TriangleAlert, uretim: Factory, sevk: Truck, kutu: Boxes, montaj: Wrench, kisi: User, takvim: CalendarDays, onay: CircleCheck };
 const RENK = { kirmizi: "text-late", yesil: "text-done", turuncu: "text-primary" };
+/** Simge kutusunun rengi: uyarı kırmızı, para yeşil, saat turuncu, gerisi antrasit. Ana Ekran'daki kutularla aynı. */
+const IKON_RENK: Partial<Record<Ozet["ikon"], string>> = { uyari: "bg-late-soft text-late", para: "bg-done-soft text-done", onay: "bg-done-soft text-done", saat: "bg-[#FFE9E0] text-[#B93A0C]", sevk: "bg-done-soft text-done" };
 
 export function Ozetler({ ozet }: { ozet: Ozet[] }) {
   if (!ozet.length) return null;
@@ -17,9 +19,9 @@ export function Ozetler({ ozet }: { ozet: Ozet[] }) {
       {ozet.map((o) => {
         const Ikon = IKON[o.ikon];
         return (
-          <div key={o.ad} role="group" aria-label={`${o.ad}: ${o.deger}${o.birim ? ` ${o.birim}` : ""}`} className="min-w-0 rounded-2xl bg-yuz px-3.5 py-3 shadow-kabarik-kucuk">
-            <p className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground"><Ikon className="size-4 shrink-0 text-navy" aria-hidden /><span className="truncate">{o.ad}</span></p>
-            <p className={cn("sayi mt-1 text-[28px] leading-[1.15] tracking-[-0.04em]", o.ton && RENK[o.ton])}>{o.deger}{o.birim ? <span className="ml-1 font-sans text-sm tracking-normal text-muted-foreground">{o.birim}</span> : null}</p>
+          <div key={o.ad} role="group" aria-label={`${o.ad}: ${o.deger}${o.birim ? ` ${o.birim}` : ""}`} className="min-w-0 rounded-2xl bg-card px-4 py-3.5 shadow-kabarik-kucuk">
+            <p className="flex items-center gap-2.5 font-medium"><span className={cn("grid size-9 shrink-0 place-items-center rounded-xl", IKON_RENK[o.ikon] ?? "bg-navy-soft text-navy")}><Ikon className="size-[18px]" aria-hidden /></span><span className="truncate">{o.ad}</span></p>
+            <p className={cn("sayi mt-2.5 text-[28px] leading-[1.15]", o.ton && RENK[o.ton])}>{o.deger}{o.birim ? <span className="ml-1 font-sans text-sm tracking-normal text-muted-foreground">{o.birim}</span> : null}</p>
             {o.alt ? <p className="mt-0.5 truncate t-kucuk" title={o.alt}>{o.alt}</p> : null}
           </div>
         );
@@ -30,7 +32,7 @@ export function Ozetler({ ozet }: { ozet: Ozet[] }) {
 
 function Kutu({ ad, yan, children }: { ad: string; yan?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <section aria-label={ad} className="min-w-0 break-inside-avoid rounded-2xl bg-yuz px-3.5 py-3 shadow-kabarik-kucuk">
+    <section aria-label={ad} className="min-w-0 break-inside-avoid rounded-2xl bg-card px-4 py-3.5 shadow-kabarik-kucuk">
       <h2 className="mb-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold">{ad}<span className="ml-auto flex flex-wrap gap-x-3 t-kucuk font-normal">{yan}</span></h2>
       {children}
     </section>
@@ -71,7 +73,7 @@ function Yatay({ g }: { g: Extract<Grafik, { tip: "yatay" }> }) {
             const ic = (
               <>
                 <span className="truncate text-sm">{s.ad}</span>
-                <span aria-hidden className="h-2 overflow-hidden rounded-full shadow-gomuk"><i className="block h-full rounded-full bg-navy" style={{ width: `${Math.max(s.v ? 3 : 0, (s.v / enCok) * 100)}%` }} /></span>
+                <span aria-hidden className="h-2 overflow-hidden rounded-full bg-tile"><i className="block h-full rounded-full bg-[#9FB6CC]" style={{ width: `${Math.max(s.v ? 3 : 0, (s.v / enCok) * 100)}%` }} /></span>
                 <b className="sayi text-right text-sm font-medium">{Number.isInteger(s.v) ? s.v : ""}</b>
                 {s.yan ? <span className="sayi text-right t-kucuk whitespace-nowrap">{s.yan}</span> : <span />}
               </>

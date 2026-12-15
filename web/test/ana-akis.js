@@ -13,9 +13,9 @@ assert.equal(acik,asamaToplam,'açık sipariş sayısı aşamaların toplamına 
 const bekleyen=+(await kart('Senden Bekleyen').locator('b.sayi').first().innerText());
 const altToplam=(await kart('Senden Bekleyen').locator('span b.sayi').allInnerTexts()).reduce((a,x)=>a+ +x,0);
 assert.equal(bekleyen,altToplam,'senden bekleyen sayısı alt satırdaki sayıların toplamına eşit olmalı');
-// kibar düzen: içerik dar orta sütunda, büyük rakam 28, üst bar 60
+// kibar düzen: içerik dar orta sütunda, büyük rakam 28, üst bar 56 (tek satır; alt sekme satırı yalnız çok ekranlı modülde)
 assert.ok((await p.locator('main').boundingBox()).width<=1252);assert.equal(await kart('Geciken').locator('b.sayi').first().evaluate(e=>getComputedStyle(e).fontSize),'28px');
-assert.equal(Math.round((await p.locator('header > div').first().boundingBox()).height),60);
+assert.equal(Math.round((await p.locator('header > div').first().boundingBox()).height),56);
 const tablo=p.getByRole('table',{name:'Siparişler'});
 assert.match(await tablo.innerText(),new RegExp('Senden Bekleyen · '+bekleyen));
 const satir=await tablo.getByRole('link').count();assert.ok(satir>0&&satir<=10,'liste en çok 10 satır');
@@ -25,8 +25,8 @@ assert.ok(ad.includes('sipariş sayfası'));
 // üst bar: açık sekme, modül menüsü
 await p.goto('http://localhost:3111/fiyat',{waitUntil:'networkidle'});
 assert.equal(await p.getByRole('navigation',{name:'Satış ekranları'}).getByRole('link',{name:'Fiyatlar'}).getAttribute('aria-current'),'page');
-await p.getByRole('button',{name:/^Satış/}).click();await p.getByRole('menuitem',{name:'Üretim'}).click();await p.waitForURL('**/uretim');
-assert.equal(await p.getByRole('menu').count(),0,'menü kapanmalı');assert.ok(await p.getByRole('navigation',{name:'Üretim ekranları'}).isVisible());
+await p.getByRole('navigation',{name:'Modüller'}).getByRole('link',{name:'Üretim'}).click();await p.waitForURL('**/uretim');
+assert.ok(await p.getByRole('navigation',{name:'Üretim ekranları'}).isVisible());
 // yönetici görünümü hâlâ ulaşılır
 await p.goto('http://localhost:3111/ana',{waitUntil:'networkidle'});await p.getByRole('link',{name:'Yönetici'}).click();await p.waitForURL('**gorunum=yonetici');
 console.log('masaüstü hata',p.hatalar);
