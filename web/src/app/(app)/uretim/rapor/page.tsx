@@ -76,7 +76,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
     { k: "no", ad: "Sip No", en: "104px", tip: "sip", hucre: (x) => x.no },
     { k: "ad", ad: "Bayi", en: "minmax(200px,1.3fr)", hucre: (x) => <><span className="block truncate font-medium">{kisaAd(x.bayi)}</span><span className="block truncate t-yan">{baslik(x.il) || "İl yok"}</span></> },
     { k: "yer", ad: "Nerede Bekliyor", en: "minmax(200px,1.2fr)", hucre: (x) => <span className="block truncate text-sm" title={x.yer}>{x.yer || <span className="text-muted-foreground">Yapılabilir adım yok</span>}</span> },
-    { k: "ic", ad: "İç Termin", en: "120px", hucre: (x) => { const g = kalanGun(x.ic, bugun); return x.ic ? <span className="whitespace-nowrap"><span className={cn("sayi block text-sm font-medium", g !== null && g < 0 && "text-late")}>{tarih(x.ic)}</span><span className={cn("block t-kucuk", g !== null && g < 0 ? "text-late" : "text-muted-foreground")}>{g === null ? "" : g < 0 ? `${-g} gün gecikti` : g === 0 ? "bugün" : `${g} gün`}</span></span> : <span className="t-yan">Yok</span>; } },
+    { k: "ic", ad: "İç Termin", en: "120px", hucre: (x) => { const g = kalanGun(x.ic, bugun); return x.ic ? <span className="whitespace-nowrap"><span className="sayi block text-sm font-medium">{tarih(x.ic)}</span><span className={cn("block t-kucuk", g !== null && g < 0 ? "text-late" : "text-muted-foreground")}>{g === null ? "" : g < 0 ? `${-g} gün gecikti` : g === 0 ? "bugün" : `${g} gün`}</span></span> : <span className="t-yan">Yok</span>; } },
     { k: "sevk", ad: "Sevk", en: "124px", hucre: (x) => !x.plan ? <Etiket ton="gri">Plan yok</Etiket> : x.plan < bugun ? <Etiket ton="kirmizi">Günü geçti</Etiket> : x.plan === bugun ? <Etiket ton="kirmizi">Sevk bugün</Etiket> : <Etiket ton="sari">Plan {tarih(x.plan)}</Etiket> },
     { k: "hazir", ad: "Hazır", en: "84px", tip: "sayi", hucre: (x) => <>{x.parca_hazir ?? 0} / {x.parca_toplam ?? 0}</> },
   ];
@@ -103,7 +103,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
               {k.yuk.map((y, i) => <i key={y.ad} className={cn("block rounded-t-[5px]", i === 0 ? "bg-late/35" : "bg-[#C9CFD6]")} style={{ height: `${y.n ? Math.max(8, (y.n / ust) * 100) : 4}%` }} title={`${y.ad}: ${y.n}`} />)}
             </span>
             <span aria-hidden className="-mt-1.5 grid grid-cols-5 gap-1.5 text-center text-xs text-muted-foreground">{k.yuk.map((y) => <span key={y.ad} className="truncate">{y.ad}</span>)}</span>
-            <span className="border-t border-[#ECE9E3] pt-2 t-yan">
+            <span className="border-t border-[#E7E4DD] pt-2 t-yan">
               {k.en ? <>En çok geciken: <b className="sayi font-medium text-foreground">{k.en.no}</b> · <span className="sayi">{k.en.gun}</span> gün</> : <>Bu hafta <b className="sayi font-medium text-foreground">{k.bu}</b> adım bitti · geçen hafta <span className="sayi">{k.gecen}</span></>}
             </span>
           </Link>

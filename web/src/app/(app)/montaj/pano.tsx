@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { Camera, CheckCheck, GripVertical, Receipt, Truck, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { Islem, type Alan } from "@/components/islem";
+import { Etiket, type Ton } from "@/components/parca";
 import { montajEkipAta, montajKapat, montajMasraf, montajSahaya } from "@/lib/islem";
 import { cn } from "@/lib/utils";
 
@@ -63,22 +64,22 @@ export function MontajPano({ isler, ekipler, bugun, planlar, kapatir }: { isler:
           {ekipler.map((e) => {
             const I = isler.filter((x) => x.ekipId === e.id).sort((a, b) => (a.sahada ? 0 : 1) - (b.sahada ? 0 : 1) || (a.randevu ?? "9999").localeCompare(b.randevu ?? "9999"));
             const saha = I.find((x) => x.sahada && x.asama === "montaj"), ilk = I.find((x) => !x.sahada);
-            const [durum, renk] = saha ? [`Sahada · ${gunFark(bugun, saha.sahada!) + 1}. gün`, "bg-done-soft text-done"]
-              : ilk?.randevu === bugun ? ["Bugün yola çıkıyor", "bg-[#FFE9E0] text-[#B93A0C]"]
-              : ilk?.randevu && gunFark(ilk.randevu, bugun) === 1 ? ["Yarın yola çıkıyor", "bg-[#FFE9E0] text-[#B93A0C]"]
-              : I.length ? [`Sırada ${I.length} iş`, "bg-navy-soft text-foreground"] : ["Boşta", "bg-tile text-muted-foreground"];
+            const [durum, renk]: [string, Ton] = saha ? [`Sahada · ${gunFark(bugun, saha.sahada!) + 1}. gün`, "yesil"]
+              : ilk?.randevu === bugun ? ["Bugün Yola Çıkıyor", "turuncu"]
+              : ilk?.randevu && gunFark(ilk.randevu, bugun) === 1 ? ["Yarın Yola Çıkıyor", "turuncu"]
+              : I.length ? [`Sırada ${I.length} İş`, "mavi"] : ["Boşta", "gri"];
             return (
               <article key={e.id} aria-label={e.ad} onDragOver={(ev) => { if (surukle !== null) { ev.preventDefault(); setHedef(e.id); } }} onDragLeave={() => setHedef(null)} onDrop={(ev) => { ev.preventDefault(); birak(e); }}
-                className={cn("overflow-hidden rounded-2xl bg-card shadow-kabarik-kucuk transition-shadow", hedef === e.id && "ring-2 ring-navy")}>
+                className={cn("overflow-hidden rounded-2xl bg-card shadow-kabarik-kucuk transition-shadow", hedef === e.id && "ring-[1.5px] ring-navy")}>
                 <header className="flex items-center gap-2.5 px-4 py-3">
                   <span aria-hidden className="grid size-9 place-items-center rounded-xl bg-navy text-xs font-semibold text-white">{e.ad.replace(/^Ekip\s*/i, "E").replace(/^Taşeron\s*/i, "T").slice(0, 3)}</span>
                   <span className="min-w-0"><b className="block truncate font-medium">{e.ad}</b><span className="t-kucuk">{e.il ?? "Merkez"}</span></span>
-                  <span className={cn("ml-auto inline-flex h-7 items-center rounded-[14px] px-2.5 text-sm font-medium whitespace-nowrap", renk)}>{durum}</span>
+                  <span className="ml-auto"><Etiket ton={renk}>{durum}</Etiket></span>
                 </header>
                 <ol>
                   {I.map((x, i) => (
                     <li key={x.sid} draggable={planlar && !x.sahada} onDragStart={() => setSurukle(x.sid)} onDragEnd={() => { setSurukle(null); setHedef(null); }}
-                      className="grid grid-cols-[18px_minmax(0,1fr)_auto] items-center gap-2.5 border-t border-[#ECE9E3] px-4 py-2">
+                      className="grid grid-cols-[18px_minmax(0,1fr)_auto] items-center gap-2.5 border-t border-[#E7E4DD] px-4 py-2">
                       <span className="sayi text-sm text-muted-foreground">{i + 1}</span>
                       <span className="min-w-0"><Link href={`/siparis/${x.sid}`} className="block truncate font-medium hover:underline">{x.ad} <span className="font-normal text-muted-foreground">· {x.il}</span></Link>
                         <span className="block truncate t-yan"><span className="sayi text-primary">{x.no}</span> · {x.sahada ? `sahada ${gunAd(x.sahada)}'den beri` : x.randevu ? `${gunAd(x.randevu)}${x.bitis && x.bitis !== x.randevu ? ` – ${gunAd(x.bitis)}` : ""}` : "gün yok"}{x.asama !== "montaj" ? ` · ${DURUM[x.asama] ?? x.asama}` : ""}</span>
@@ -95,7 +96,7 @@ export function MontajPano({ isler, ekipler, bugun, planlar, kapatir }: { isler:
                       </span>
                     </li>
                   ))}
-                  {!I.length ? <li className="border-t border-[#ECE9E3] bg-[repeating-linear-gradient(135deg,#FAF9F6_0_8px,#F5F3EE_8px_16px)] px-4 py-3.5 text-center t-yan">{planlar ? "İşi buraya sürükle" : "Atanmış iş yok"}</li> : null}
+                  {!I.length ? <li className="border-t border-[#E7E4DD] bg-[repeating-linear-gradient(135deg,#FAF9F7_0_8px,#F5F3EE_8px_16px)] px-4 py-3.5 text-center t-yan">{planlar ? "İşi buraya sürükle" : "Atanmış iş yok"}</li> : null}
                 </ol>
               </article>
             );

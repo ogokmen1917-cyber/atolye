@@ -64,7 +64,7 @@ export function UstMenu({ ad, rol }: { ad: string; rol: string }) {
   // Tek seviye: üst satırda bütün modüller yan yana, modülün birden çok ekranı varsa altında ince bir sekme satırı.
   return (
     <header className="sticky top-0 z-40 bg-background/85 print:hidden px-3 pt-2.5 pb-2 backdrop-blur lg:px-9 lg:pt-3">
-      <div className="mx-auto max-w-[1180px] rounded-[20px] bg-yuz shadow-kabarik">
+      <div className="mx-auto max-w-[1180px] rounded-2xl bg-yuz shadow-kabarik">
         <div className="flex flex-wrap items-center gap-x-3 px-3.5 lg:px-4 xl:h-14 xl:flex-nowrap">
           <Link href={acilisEkrani(rol)} aria-label="AtOlye ana ekran" className="flex h-12 items-center text-base font-semibold tracking-tight max-xl:flex-1">AtOlye</Link>
           <nav aria-label="Modüller" className="-mx-1 flex min-w-0 flex-1 gap-0.5 overflow-x-auto px-1 py-1 [scrollbar-width:none] max-xl:order-3 max-xl:basis-full max-xl:pb-2">
@@ -72,8 +72,8 @@ export function UstMenu({ ad, rol }: { ad: string; rol: string }) {
               const secili = m === modul;
               return (
                 <Link key={m.ad} href={m.kok} aria-current={secili ? "true" : undefined}
-                  className={cn("flex h-9 shrink-0 items-center rounded-[18px] px-3 text-sm font-medium whitespace-nowrap text-muted-foreground outline-none hover:bg-navy-soft hover:text-foreground focus-visible:ring-2 focus-visible:ring-navy",
-                    secili && "bg-navy text-white shadow-[0_2px_6px_rgb(45_40_30/0.18)] hover:bg-navy hover:text-white")}>{m.ad}</Link>
+                  className={cn("flex h-9 shrink-0 items-center rounded-[10px] px-3 text-sm font-medium whitespace-nowrap text-muted-foreground outline-none hover:bg-navy-soft hover:text-foreground focus-visible:ring-2 focus-visible:ring-navy",
+                    secili && "bg-navy text-white shadow-[0_1px_2px_rgb(0_0_0/0.12)] hover:bg-navy hover:text-white")}>{m.ad}</Link>
               );
             })}
           </nav>
@@ -82,13 +82,13 @@ export function UstMenu({ ad, rol }: { ad: string; rol: string }) {
             <Link href="/ara" onClick={(e) => { e.preventDefault(); paletAc(); }} aria-label="Ara ya da komut yaz" aria-keyshortcuts="Control+K" title="Ara (Ctrl K)" className="grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-navy-soft hover:text-foreground"><Search className="size-[18px]" aria-hidden /></Link>
             <KontrastDugmesi />
             <form action={cikisYap} className="flex items-center gap-1">
-              <span className="grid size-9 max-sm:hidden place-items-center rounded-full bg-navy-soft text-xs font-semibold text-[#2A2A26]" title={ad}>{bas}</span>
+              <span className="grid size-9 max-sm:hidden place-items-center rounded-full bg-navy-soft text-xs font-semibold text-[#1C1C1A]" title={ad}>{bas}</span>
               <button type="submit" aria-label="Çıkış yap" title="Çıkış Yap" className="grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-navy-soft hover:text-foreground"><LogOut className="size-[18px]" aria-hidden /></button>
             </form>
           </div>
         </div>
         {modul.sekme.length > 1 || yeniKayit ? (
-          <div className="flex items-center gap-3 border-t border-[#ECE9E3] px-3.5 lg:px-4">
+          <div className="flex items-center gap-3 border-t border-[#E7E4DD] px-3.5 lg:px-4">
             <nav aria-label={`${modul.ad} ekranları`} className="-mx-1 flex min-w-0 flex-1 gap-1 overflow-x-auto px-1 [scrollbar-width:none]">
               {modul.sekme.map((s) => {
                 const secili = sekmeAcik(s);
@@ -102,7 +102,7 @@ export function UstMenu({ ad, rol }: { ad: string; rol: string }) {
               })}
             </nav>
             {/* Ekranda tek turuncu düğme: Yeni Kayıt. Yalnız Satış modülünde, sipariş açabilen rollerde; yeni kayıt sayfasının kendisinde görünmez. */}
-            {yeniKayit ? <Link href="/yeni" aria-hidden={yol === "/yeni" ? true : undefined} tabIndex={yol === "/yeni" ? -1 : undefined} className={cn("flex h-8 shrink-0 items-center gap-1.5 rounded-2xl bg-primary px-3 text-sm font-medium text-white shadow-[0_2px_8px_rgb(232_80_26/0.28)] hover:bg-primary/90", yol === "/yeni" && "invisible")}>
+            {yeniKayit ? <Link href="/yeni" aria-hidden={yol === "/yeni" ? true : undefined} tabIndex={yol === "/yeni" ? -1 : undefined} className={cn("flex h-8 shrink-0 items-center gap-1.5 rounded-[10px] bg-primary px-3 text-sm font-medium text-white shadow-[0_1px_2px_rgb(0_0_0/0.12)] hover:bg-primary/90", yol === "/yeni" && "invisible")}>
               <Plus className="size-4" aria-hidden /><span className="max-sm:sr-only">Yeni Kayıt</span>
             </Link> : null}
           </div>

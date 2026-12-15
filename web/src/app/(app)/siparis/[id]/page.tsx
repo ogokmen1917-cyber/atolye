@@ -7,7 +7,7 @@ import { Yukle } from "@/components/yukle";
 import type { Urun } from "@/components/urun-sec";
 import { EkKalem } from "./ek-kalem";
 import { cizimciAta, farkAc, farkKarar, hakedisIlerle, kargoKapat, musteriOnayKaydet, siparisOnayla, surveyAtla, surveyPlanla, surveyTamamla, yetkiliGuncelle } from "@/lib/islem";
-import { ADIM_SIRA, ASAMA_AD, HAKEDIS_AD, HAP, SURVEY_AD, TESLIM_AD, aciliyet, baslik, bugunTr, dosyaAdi, engel, kalanGun, katRenk, siradaki, tarih, type Is } from "@/lib/satis";
+import { ADIM_SIRA, katHex, ASAMA_AD, HAKEDIS_AD, HAP, SURVEY_AD, TESLIM_AD, aciliyet, baslik, bugunTr, dosyaAdi, engel, kalanGun, siradaki, tarih, type Is } from "@/lib/satis";
 import { KOVA } from "@/lib/supabase/config";
 import { hepsi } from "@/lib/supabase/hepsi";
 import { benKimim, sunucuSb } from "@/lib/supabase/server";
@@ -32,7 +32,7 @@ const kalemDurum = (z: Kalem): [string, string] =>
   z.tur === "hizmet" ? ["Hizmet", "bg-tile text-muted-foreground"]
     : z.teslim > 0 ? ["Teslim Edildi", "bg-done-soft text-done"]
     : z.sevk > 0 ? ["Sevk Edildi", "bg-done-soft text-done"]
-    : z.hazir > 0 && z.hazir >= (z.parca_toplam ?? 0) ? ["Hazır", "bg-navy-soft text-[#2A2A26]"]
+    : z.hazir > 0 && z.hazir >= (z.parca_toplam ?? 0) ? ["Hazır", "bg-navy-soft text-[#1C1C1A]"]
     : z.uretimde > 0 || z.hazir > 0 ? ["Üretimde", "bg-done-soft text-done"]
     : ["Bekliyor", "bg-tile text-muted-foreground"];
 
@@ -176,10 +176,10 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
       ) : null}
 
       <div className="mt-3 overflow-hidden rounded-2xl bg-yuz shadow-kabarik">
-        <div className={cn("flex flex-wrap items-end justify-between gap-4 px-5 py-5 md:px-7", katRenk(x.kategori))}>
+        <div className="flex flex-wrap items-end justify-between gap-4 border-t-[3px] px-5 py-5 md:px-7" style={{ borderTopColor: katHex(x.kategori) }}>
           <div className="min-w-0">
             <p className="text-sm text-foreground/70">{[x.kategori, TESLIM_AD[x.teslim ?? ""], baslik(x.musteri)].filter(Boolean).join(" · ")}</p>
-            <h1 className="sayi mt-1 t-sayfa">{x.no}</h1>
+            <h1 className="sayi mt-1 t-sayfa text-primary">{x.no}</h1>
             <p className="mt-1 text-base font-medium">{baslik(x.bayi)}{x.il ? <span className="font-normal text-foreground/70"> · {baslik(x.il)}</span> : null}</p>
           </div>
           <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:[&>button]:flex-1">{islemler}</div>
@@ -252,7 +252,7 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
                 <li key={d.id} className="flex items-center gap-3 px-5 py-2.5 text-sm">
                   <FileText className="size-4 shrink-0 text-muted-foreground" aria-hidden />
                   <span className="min-w-0 flex-1"><span className="block truncate font-medium">{dosyaAdi(d.yol)}</span><span className="t-yan">{DOSYA_TIP[d.tip] ?? baslik(d.tip)}{d.surum ? ` · v${d.surum}` : ""}{d.at ? ` · ${tarih(d.at)}` : ""}</span></span>
-                  {imza.get(d.yol) ? <a href={imza.get(d.yol)} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center rounded-[18px] bg-navy-soft px-3 text-[#2A2A26] text-sm font-medium hover:bg-accent">Aç</a> : <span className="t-yan">açılamıyor</span>}
+                  {imza.get(d.yol) ? <a href={imza.get(d.yol)} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center rounded-[10px] bg-navy-soft px-3 text-[#1C1C1A] text-sm font-medium hover:bg-accent">Aç</a> : <span className="t-yan">açılamıyor</span>}
                 </li>
               ))}
               {!belgeler.length ? <li className="px-5 py-8 text-center text-sm text-muted-foreground">Henüz dosya yok. Çizimi ya da müşteri onay belgesini buradan yükle.</li> : null}
@@ -293,7 +293,7 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
                     <div className="flex flex-wrap items-start justify-between gap-2 px-4 py-3">
                       <p className="min-w-0 text-sm"><b className="sayi font-semibold text-primary">{f.kalem?.urun?.kod}</b> <span className="font-medium">{baslik(f.kalem?.urun?.ad ?? "")}</span>
                         <span className="block t-yan">{[kisi.get(f.acan_id ?? 0) ? `${kisi.get(f.acan_id ?? 0)} açtı` : null, tarih(f.acildi_at), f.karar_at ? `karar ${tarih(f.karar_at)}${kisi.get(f.karar_veren ?? 0) ? ` · ${kisi.get(f.karar_veren ?? 0)}` : ""}` : null].filter(Boolean).join(" · ")}</span></p>
-                      <span className={cn("inline-flex h-7 items-center rounded-[14px] px-2.5 text-sm font-medium whitespace-nowrap", bek ? "bg-[#FFE9E0] text-[#B93A0C]" : onayli ? "bg-done text-white" : "bg-late text-white")}>{bek ? "Karar Bekliyor" : onayli ? "Onaylandı" : "Reddedildi"}</span>
+                      <span className={cn("inline-flex h-7 items-center rounded-[14px] px-2.5 text-sm font-medium whitespace-nowrap", bek ? "bg-[#FBF1DC] text-[#A86A0C]" : onayli ? "bg-done text-white" : "bg-late text-white")}>{bek ? "Karar Bekliyor" : onayli ? "Onaylandı" : "Reddedildi"}</span>
                     </div>
                     <p className="px-4 pb-3 text-sm"><span className="block t-yan">Ne Değişti</span>{f.aciklama}</p>
                     <div className="grid grid-cols-2 gap-2 px-4 pb-3">

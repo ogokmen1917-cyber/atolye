@@ -70,11 +70,11 @@ export const HAKEDIS_AD: Record<string, string> = { hazirlanacak: "Hazırlanacak
 export const SURVEY_AD: Record<string, string> = { bekliyor: "Bekliyor", planlandi: "Planlandı", yapildi: "Yapıldı", atlandi: "Atlandı" };
 
 // Kategori renkleri: durum renkleriyle (kırmızı, sarı, yeşil) karışmasın diye mavi, lila ve kum.
-const KAT: Record<string, string> = { "OPET Kurumsal Kimlik": "#9FB6CC", "OPET Market": "#BBAED6", Siemens: "#D4BE88" };
+const KAT: Record<string, string> = { "OPET Kurumsal Kimlik": "#8FA9C4", "OPET Market": "#B3A6D4", Siemens: "#CDB57E" };
 export const katHex = (k: string | null) => KAT[k ?? ""] ?? "#D9D5CA";
 export const katRenk = (k: string | null) => ({ "OPET Kurumsal Kimlik": "bg-[#E3EAF1]", "OPET Market": "bg-[#ECE8F5]", Siemens: "bg-[#F4EDDC]" })[k ?? ""] ?? "bg-[#ECEBE6]";
 /** Aşama renkleri: kategori kartındaki dağılım çubuğu için. Akış sırasıyla açıktan koyuya; kargo ve hakediş ayrı ton. */
-export const ASAMA_RENK: Record<string, string> = { survey: "#D5D9DE", onay: "#AEB7C1", uretim: "#3B4856", sevk: "#BFDCCB", montaj: "#2E7D5B", kargo: "#E0B44A", hakedis: "#9FB6CC" };
+export const ASAMA_RENK: Record<string, string> = { survey: "#D5D9DE", onay: "#AEB7C1", uretim: "#2F3A45", sevk: "#BFDCCB", montaj: "#2E7D5B", kargo: "#C9A04E", hakedis: "#8FA9C4" };
 
 /** Bu iş şu an Satış'tan adım bekliyor mu? */
 export const sendenMi = (x: Is) => x.asama === "onay" || x.asama === "kargo" || (x.asama === "survey" && x.survey_durum !== "planlandi") || (x.asama === "hakedis" && x.hakedis_durum !== "gonderildi");
@@ -86,14 +86,14 @@ export function durum(x: Is): { ton: "mavi" | "yesil" | "sari" | "lila" | "turun
     case "onay": return { ton: "turuncu", ad: "Onay Bekleniyor" };
     case "uretim": return { ton: "yesil", ad: "Üretimde" };
     case "sevk": return (x.parca_hazir ?? 0) < (x.parca_toplam ?? 0) ? { ton: "sari", ad: "Kısmi Hazır" } : { ton: "sari", ad: "Sevke Hazır" };
-    case "montaj": return x.montaj_ekip ? { ton: "lila", ad: "Montajda" } : { ton: "kirmizi", ad: "Ekip Atanmadı" };
+    case "montaj": return x.montaj_ekip ? { ton: "lila", ad: "Montajda" } : { ton: "turuncu", ad: "Ekip Atanmadı" };
     case "kargo": return { ton: "turuncu", ad: "Kargo No Bekliyor" };
     case "hakedis": return x.hakedis_durum === "gonderildi" ? { ton: "mavi", ad: "Ödeme Bekleniyor" } : { ton: "turuncu", ad: "Hakediş Hazırlanacak" };
     case "tamam": return { ton: "gri", ad: "Tamamlandı" };
     default: return { ton: "gri", ad: ASAMA_AD[x.asama] ?? x.asama };
   }
 }
-export const HAP = { gecikti: "bg-late-soft text-late", yakin: "bg-[#FFE9E0] text-[#B93A0C]", normal: "bg-tile text-muted-foreground", kapanis: "bg-done-soft text-done" };
+export const HAP = { gecikti: "bg-late-soft text-late", yakin: "bg-[#FBF1DC] text-[#A86A0C]", normal: "bg-tile text-muted-foreground", kapanis: "bg-done-soft text-done" };
 export const dosyaAdi = (yol: string) => yol.split("/").pop()!.replace(/^\d+-(?:[a-z0-9]{4}-)?/, "");
 export const resimMi = (yol: string) => /\.(jpe?g|png|gif|webp)$/i.test(yol);
 

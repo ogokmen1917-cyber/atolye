@@ -33,8 +33,8 @@ export default function Oku({ searchParams }: { searchParams: Promise<{ hata?: s
       <QrOkuyucu />
       <form action={koduAc} className="mx-auto mt-4 flex w-full max-w-[560px] flex-wrap items-end gap-2">
         <label htmlFor="kod" className="basis-full t-etiket">Kamera Yoksa: Etiketteki Kısa Kod</label>
-        <input id="kod" name="kod" required autoComplete="off" spellCheck={false} placeholder="P2481" autoFocus className="sayi h-10 min-w-0 flex-1 rounded-[20px] bg-yuz px-4 text-base shadow-gomuk outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-navy md:text-sm" />
-        <button type="submit" className="h-10 rounded-[20px] bg-navy px-5 text-sm font-medium text-white">Aç</button>
+        <input id="kod" name="kod" required autoComplete="off" spellCheck={false} placeholder="P2481" autoFocus className="sayi h-10 min-w-0 flex-1 rounded-[10px] bg-yuz px-4 text-base shadow-gomuk outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-navy md:text-sm" />
+        <button type="submit" className="h-10 rounded-[10px] bg-navy px-5 text-sm font-medium text-white">Aç</button>
         <Suspense fallback={null}><Hata sp={searchParams} /></Suspense>
       </form>
     </>

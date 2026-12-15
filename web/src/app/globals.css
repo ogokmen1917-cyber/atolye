@@ -17,14 +17,15 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
-  --font-mono: var(--font-sans);
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
   --color-yuz: var(--yuz);
   --color-navy: var(--navy);
   --color-navy-soft: var(--navy-soft);
   /* Mimari beyaz: yumuşak, nötr gölge; kabartma yerine hafif yükselti ve ince çizgi. */
-  --shadow-kabarik: 0 1px 2px rgb(45 40 30 / 0.05), 0 8px 24px rgb(45 40 30 / 0.07), 0 0 0 1px rgb(45 40 30 / 0.04);
-  --shadow-kabarik-kucuk: 0 1px 2px rgb(45 40 30 / 0.06), 0 3px 10px rgb(45 40 30 / 0.06), 0 0 0 1px rgb(45 40 30 / 0.04);
-  --shadow-gomuk: inset 0 0 0 1px #E2DED6, inset 0 1px 2px rgb(45 40 30 / 0.05);
+  /* Atölye Beyazı: kartı gölge değil ince çizgi ayırır; gölge çok hafif. */
+  --shadow-kabarik: 0 0 0 1px rgb(28 28 26 / 0.06), 0 4px 14px rgb(28 28 26 / 0.07);
+  --shadow-kabarik-kucuk: 0 0 0 1px rgb(28 28 26 / 0.05), 0 2px 8px rgb(28 28 26 / 0.05);
+  --shadow-gomuk: inset 0 0 0 1px #E7E4DD;
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -65,27 +66,27 @@
 }
 
 :root {
-  /* AtOlye 2.0 teması (Aralık 2026, mimari beyaz): sıcak kırık beyaz zemin, beyaz yüzey, antrasit vurgu, pastel kategori renkleri. Turuncu yalnız Yeni Kayıt ve SIP numarası. */
-  --background: #F3F2EE;
-  --foreground: #1F1F1C;
+  /* AtOlye 2.0 teması "Atölye Beyazı" (Aralık 2026): renk = anlam — yeşil yürüyor, hardal iş bekliyor, kırmızı yalnız gecikme; turuncu yalnız SIP ve Yeni Kayıt. Önceki: mimari beyaz: sıcak kırık beyaz zemin, beyaz yüzey, antrasit vurgu, pastel kategori renkleri. Turuncu yalnız Yeni Kayıt ve SIP numarası. */
+  --background: #F4F3EF;
+  --foreground: #1C1C1A;
   --card: #FFFFFF;
-  --card-foreground: #1F1F1C;
+  --card-foreground: #1C1C1A;
   --popover: #FFFFFF;
-  --popover-foreground: #1F1F1C;
-  --primary: #E8501A;
+  --popover-foreground: #1C1C1A;
+  --primary: #D9531E;
   --primary-foreground: #FFFFFF;
   --secondary: #F7F6F2;
-  --secondary-foreground: #1F1F1C;
-  --muted: #F3F2EE;
-  --muted-foreground: #6B675F;
-  --accent: #FBEDE6;
-  --accent-foreground: #1F1F1C;
-  --destructive: #B3261E;
-  --border: #E5E2DB;
-  --input: #D8D4CC;
-  --ring: #E8501A;
-  --chart-1: #E8501A;
-  --chart-2: #2E7D5B;
+  --secondary-foreground: #1C1C1A;
+  --muted: #F4F3EF;
+  --muted-foreground: #6E6A62;
+  --accent: #F4F3EF;
+  --accent-foreground: #1C1C1A;
+  --destructive: #B42318;
+  --border: #E7E4DD;
+  --input: #DCD8D0;
+  --ring: #2F3A45;
+  --chart-1: #D9531E;
+  --chart-2: #2F7A57;
   --chart-3: #F2D14C;
   --chart-4: #5E636B;
   --chart-5: #111214;
@@ -98,30 +99,30 @@
   --sidebar-accent-foreground: #FFFFFF;
   --sidebar-border: #2A2C30;
   --sidebar-ring: #E8501A;
-  --ink: #1F1F1C;
-  --tile: #F7F6F2;
+  --ink: #1C1C1A;
+  --tile: #F7F6F3;
   --row: #FFFFFF;
-  --done: #2E7D5B;
-  --done-soft: #E3F0E8;
-  --warn: #E0B44A;
-  --warn-soft: #FBF1D9;
-  --late: #B3261E;
-  --late-soft: #F8E4E0;
-  --font-sans: "Barlow", Arial, sans-serif;
+  --done: #2F7A57;
+  --done-soft: #E4F0E9;
+  --warn: #A86A0C;
+  --warn-soft: #FBF1DC;
+  --late: #B42318;
+  --late-soft: #FBE7E4;
+  --font-sans: "Inter Tight Variable", "Inter Tight", Arial, sans-serif;
   /* Yardımcı renk antrasit (değişken adı navy olarak kaldı). Ek tonlar: çizgi, satır, çubuk ve kategori. */
-  --cizgi: #ECE9E3;
+  --cizgi: #E7E4DD;
   --satir-acik: #FAF9F6;
   --satir-secili: #F3F0EA;
   --cubuk: #ECEAE4;
   --cubuk-orta: #C9CFD6;
   --cubuk-tam: #BFDCCB;
-  --yazi-koyu: #2A2A26;
-  --kat-kurumsal: #9FB6CC;
-  --kat-market: #BBAED6;
-  --kat-siemens: #D4BE88;
-  --yuz: #FBFAF7;
-  --navy: #3B4856;
-  --navy-soft: #ECEBE6;
+  --yazi-koyu: #1C1C1A;
+  --kat-kurumsal: #8FA9C4;
+  --kat-market: #B3A6D4;
+  --kat-siemens: #CDB57E;
+  --yuz: #FFFFFF;
+  --navy: #2F3A45;
+  --navy-soft: #EBECEC;
 }
 
 .dark {
@@ -159,6 +160,7 @@
 }
 
 @layer base {
+  body { letter-spacing: -0.005em; }
   * {
     @apply border-border outline-ring/50;
   }
@@ -176,7 +178,18 @@
 @utility t-yan { font-size: 14px; line-height: 1.5; color: var(--muted-foreground); }
 @utility t-kucuk { font-size: 12px; line-height: 1.4; color: var(--muted-foreground); }
 /* Sayı, para, tarih ve SIP numarası: aynı yazı tipi, yalnız rakamlar eş genişlikte; haneler alt alta gelir. */
-@utility sayi { font-variant-numeric: tabular-nums; }
+/* Sayılar, SIP numarası ve tarihler mono yazılır: sütunlar kendiliğinden hizalanır. */
+@utility sayi { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+
+/* Süzgeç anahtarı (Atölye Beyazı · A): gri yatakta tek parça; seçilen öğe beyaz kalkar. Seçim aria-current ile okunur. */
+@utility anahtar { display: flex; max-width: 100%; width: fit-content; gap: 2px; padding: 3px; border-radius: 12px; background: #EFEDE8; overflow-x: auto; scrollbar-width: none; }
+@utility anahtar-oge {
+  display: inline-flex; flex-shrink: 0; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 9px;
+  font-size: 0.875rem; font-weight: 500; white-space: nowrap; color: var(--muted-foreground); outline: none;
+  &:hover { color: var(--foreground); }
+  &:focus-visible { box-shadow: 0 0 0 2px var(--navy); }
+  &[aria-current]:not([aria-current="false"]), &[aria-pressed="true"] { background: #FFFFFF; color: var(--foreground); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 0 0 1px rgb(0 0 0 / 0.03); }
+}
 
 /* İşin şu an olduğu bölümü gösteren noktanın halesi: yavaşça nefes alır. Ekrandaki tek hareket budur. Renk --hale-renk ile verilir. */
 @keyframes hale { 0%, 100% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--hale-renk, #3B4856) 24%, transparent); } 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--hale-renk, #3B4856) 9%, transparent); } }

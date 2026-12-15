@@ -22,13 +22,13 @@ export type Alan = {
 };
 
 const GORUNUM = {
-  birincil: "bg-navy text-white shadow-[0_2px_6px_rgb(45_40_30/0.18)] hover:bg-navy/85",
-  koyu: "bg-navy text-white shadow-[0_2px_6px_rgb(45_40_30/0.18)] hover:bg-navy/85",
+  birincil: "bg-navy text-white shadow-[0_1px_2px_rgb(0_0_0/0.12)] hover:bg-navy/85",
+  koyu: "bg-navy text-white shadow-[0_1px_2px_rgb(0_0_0/0.12)] hover:bg-navy/85",
   yesil: "bg-done text-white hover:bg-done/85",
-  ikincil: "bg-navy-soft text-[#2A2A26] shadow-kabarik-kucuk hover:bg-navy-soft/80",
-  ikon: "size-9 rounded-xl bg-[#FFE9E0] px-0 text-[#B93A0C] hover:bg-[#FFD9C9] [&_svg]:size-[18px]",
+  ikincil: "bg-card text-foreground ring-1 ring-border ring-inset hover:bg-tile",
+  ikon: "size-9 rounded-[10px] bg-card px-0 text-foreground ring-1 ring-border ring-inset hover:bg-tile [&_svg]:size-[18px]",
   hayalet: "text-done hover:bg-done-soft",
-  tehlike: "bg-late-soft text-late shadow-kabarik-kucuk hover:bg-late-soft/80",
+  tehlike: "bg-card text-late ring-1 ring-late/30 ring-inset hover:bg-late-soft",
 };
 const KUTU = "w-full rounded-xl bg-yuz px-3 text-base shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy md:text-sm";
 
@@ -117,7 +117,7 @@ export function Islem({ children, baslik, aciklama, alanlar = [], onay = "Kaydet
   return (
     <>
       <button type="button" onClick={() => { setNo(crypto.randomUUID()); setHata(""); setAcik(true); }}
-        className={cn("inline-flex shrink-0 items-center justify-center gap-2 rounded-[20px] px-4 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-navy [&_svg]:size-4", buyuk ? "h-12 px-5" : "h-10", GORUNUM[gorunum], className)}>
+        className={cn("inline-flex shrink-0 items-center justify-center gap-2 rounded-[10px] px-4 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-navy [&_svg]:size-4", buyuk ? "h-12 px-5" : "h-10", GORUNUM[gorunum], className)}>
         {children}
       </button>
       <Dialog open={acik} onOpenChange={setAcik}>

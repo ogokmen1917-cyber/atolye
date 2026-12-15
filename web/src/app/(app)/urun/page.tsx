@@ -19,7 +19,7 @@ type Satir = U & { rota: string[] };
 const SAYFA = 20;
 const TUR_AD: Record<string, string> = { uretim: "Üretim", hazir: "Hazır Ürün", hizmet: "Hizmet" };
 const BIRIM: [string, string][] = [["adet", "adet"], ["takim", "takım"], ["m2", "m²"], ["mtul", "mtül"], ["km", "km"], ["is", "iş"]];
-const HAP = "inline-flex h-9 items-center gap-1.5 rounded-[18px] bg-yuz px-3.5 text-sm font-medium whitespace-nowrap text-muted-foreground shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy";
+const HAP = "inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-yuz px-3.5 text-sm font-medium whitespace-nowrap text-muted-foreground shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy";
 
 async function Icerik({ sp }: { sp: Sorgu }) {
   const p = await sp;
@@ -49,7 +49,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
     { k: "tur", ad: "Tür", en: "110px", hucre: (u) => <span className="text-sm">{TUR_AD[u.tur] ?? u.tur}</span> },
     { k: "birim", ad: "Birim", en: "64px", hucre: (u) => <span className="t-yan">{BIRIM.find(([k]) => k === u.birim)?.[1] ?? u.birim}</span> },
     { k: "rota", ad: "Rota", en: "minmax(220px,1.2fr)", hucre: (u) => u.rota.length
-      ? <span className="flex flex-wrap items-center gap-y-1">{u.rota.map((b, i) => <span key={i} className="flex items-center">{i ? <i aria-hidden className="h-px w-1.5 bg-input" /> : null}<span className="sayi grid h-6 min-w-9 place-items-center rounded-lg bg-navy-soft px-1.5 text-xs font-medium text-[#2A2A26]">{b}</span></span>)}</span>
+      ? <span className="flex flex-wrap items-center gap-y-1">{u.rota.map((b, i) => <span key={i} className="flex items-center">{i ? <i aria-hidden className="h-px w-1.5 bg-input" /> : null}<span className="sayi grid h-6 min-w-9 place-items-center rounded-lg bg-navy-soft px-1.5 text-xs font-medium text-[#1C1C1A]">{b}</span></span>)}</span>
       : u.tur === "uretim" ? <span className="inline-flex items-center gap-1 text-sm text-late"><TriangleAlert className="size-3.5" aria-hidden />Rota yok, üretime düşmez</span> : <span className="t-yan">Üretime girmez</span> },
     { k: "sure", ad: "Süre (dk)", en: "92px", tip: "sayi", hucre: (u) => u.toplam_sure_dk ? Number(u.toplam_sure_dk).toLocaleString("tr-TR") : <span className="text-muted-foreground">—</span> },
     { k: "ok", ad: "", en: "20px", hucre: () => <ChevronRight className="size-5 text-muted-foreground" aria-hidden /> },
@@ -66,7 +66,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
         {kataloglar.map((k) => {
           const on = !q && k === katalog;
           return (
-            <Link key={k} href={adres("/urun", { k })} aria-current={on ? "true" : undefined} className={cn("flex h-12 shrink-0 items-center gap-2.5 rounded-[20px] py-1.5 pr-4 pl-2.5 outline-none focus-visible:ring-2 focus-visible:ring-navy", on ? "bg-card shadow-kabarik ring-2 ring-navy" : "bg-yuz shadow-kabarik-kucuk hover:bg-card")}>
+            <Link key={k} href={adres("/urun", { k })} aria-current={on ? "true" : undefined} className={cn("flex h-12 shrink-0 items-center gap-2.5 rounded-[10px] py-1.5 pr-4 pl-2.5 outline-none focus-visible:ring-2 focus-visible:ring-navy", on ? "bg-card shadow-kabarik ring-[1.5px] ring-navy" : "bg-yuz shadow-kabarik-kucuk hover:bg-card")}>
               <KatIkon kat={k} /><b className="font-semibold whitespace-nowrap">{k}</b><span className="sayi t-yan">{aktif.filter((u) => (u.katalog ?? "Diğer") === k).length}</span>
             </Link>
           );
@@ -76,14 +76,14 @@ async function Icerik({ sp }: { sp: Sorgu }) {
         <form action="/urun" role="search" className="relative w-full sm:w-80">
           <input type="hidden" name="k" value={katalog} />
           <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <input name="q" defaultValue={p.q ?? ""} aria-label="Ürün ara" placeholder="Kod ya da Ürün Adı, Bütün Kataloglarda" className="h-10 w-full rounded-[20px] bg-yuz pr-4 pl-10 text-base shadow-gomuk outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-navy md:text-sm" />
+          <input name="q" defaultValue={p.q ?? ""} aria-label="Ürün ara" placeholder="Kod ya da Ürün Adı, Bütün Kataloglarda" className="h-10 w-full rounded-[10px] bg-yuz pr-4 pl-10 text-base shadow-gomuk outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-navy md:text-sm" />
         </form>
-        <div role="group" aria-label="Tür" className="flex flex-wrap gap-1.5">
-          {[["", "Tümü"], ...Object.entries(TUR_AD)].map(([k, ad]) => <Link key={k} href={git({ tur: k || undefined })} aria-current={(p.tur ?? "") === k ? "true" : undefined} className={cn(HAP, (p.tur ?? "") === k && "bg-navy text-white shadow-none")}>{ad}</Link>)}
+        <div role="group" aria-label="Tür" className="anahtar">
+          {[["", "Tümü"], ...Object.entries(TUR_AD)].map(([k, ad]) => <Link key={k} href={git({ tur: k || undefined })} aria-current={(p.tur ?? "") === k ? "true" : undefined} className="anahtar-oge">{ad}</Link>)}
         </div>
         <div role="group" aria-label="Göster" className="ml-auto flex flex-wrap gap-1.5">
           <Link href={git({ goster: p.goster === "rotasiz" ? undefined : "rotasiz" })} aria-pressed={p.goster === "rotasiz"} className={cn(HAP, p.goster === "rotasiz" && "bg-late-soft text-late shadow-none")}><TriangleAlert className="size-4" aria-hidden />Rotası Olmayanlar</Link>
-          <Link href={git({ goster: p.goster === "pasif" ? undefined : "pasif" })} aria-pressed={p.goster === "pasif"} className={cn(HAP, p.goster === "pasif" && "bg-navy-soft text-[#2A2A26] shadow-none")}>Kullanımdan Kalkanlar</Link>
+          <Link href={git({ goster: p.goster === "pasif" ? undefined : "pasif" })} aria-pressed={p.goster === "pasif"} className={cn(HAP, p.goster === "pasif" && "bg-navy-soft text-[#1C1C1A] shadow-none")}>Kullanımdan Kalkanlar</Link>
         </div>
       </div>
       <Tablo ad="Ürün kartları" sutunlar={sutunlar} satirlar={L.slice((sayfa - 1) * SAYFA, sayfa * SAYFA)} anahtar={(u) => u.id} enAz={1040} href={(u) => ({ yol: `/urun/${u.id}`, ad: `${u.kod} ${u.ad} ürün kartı` })} bos={q || p.tur || p.goster ? "Bu süzgece uyan ürün yok." : "Bu katalogda ürün yok."} />

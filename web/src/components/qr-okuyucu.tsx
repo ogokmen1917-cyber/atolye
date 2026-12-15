@@ -64,20 +64,20 @@ export function QrOkuyucu() {
   const acik = durum === "aciliyor" || durum === "okuyor";
   return (
     <div className="grid gap-3">
-      <div className="relative mx-auto aspect-[4/3] w-full max-w-[560px] overflow-hidden rounded-2xl bg-[#2A2A26] shadow-kabarik">
+      <div className="relative mx-auto aspect-[4/3] w-full max-w-[560px] overflow-hidden rounded-2xl bg-[#1C1C1A] shadow-kabarik">
         <video ref={video} muted playsInline aria-label="Kamera görüntüsü" className={acik ? "size-full object-cover" : "hidden"} />
         {acik ? <span aria-hidden className="pointer-events-none absolute inset-[18%] rounded-2xl border-2 border-white/80" /> : (
           <div className="grid size-full place-items-center p-6 text-center text-white">
             <div className="grid justify-items-center gap-3">
               {durum === "bekliyor" ? <Camera className="size-9" aria-hidden /> : <CameraOff className="size-9" aria-hidden />}
               <p className="max-w-xs text-sm">{durum === "izin" ? "Kamera izni verilmedi. Tarayıcının adres çubuğundaki kilit simgesinden kameraya izin ver, sonra tekrar dene." : durum === "yok" ? "Bu cihazda kamera açılamadı. Etiketin altındaki kodu aşağıya yazabilirsin." : "Parçanın üstündeki QR etiketini okut."}</p>
-              <button type="button" onClick={() => { setTaninmadi(false); setDurum("aciliyor"); }} className="h-11 rounded-[22px] bg-navy px-6 text-sm font-medium text-white shadow-[5px_5px_14px_rgb(0_0_0/0.3)] outline-none focus-visible:ring-2 focus-visible:ring-white">{durum === "bekliyor" ? "Kamerayı Aç" : "Tekrar Dene"}</button>
+              <button type="button" onClick={() => { setTaninmadi(false); setDurum("aciliyor"); }} className="h-11 rounded-[10px] bg-navy px-6 text-sm font-medium text-white shadow-[5px_5px_14px_rgb(0_0_0/0.3)] outline-none focus-visible:ring-2 focus-visible:ring-white">{durum === "bekliyor" ? "Kamerayı Aç" : "Tekrar Dene"}</button>
             </div>
           </div>
         )}
       </div>
       <p role="status" className="min-h-5 text-center t-yan">{durum === "aciliyor" ? "Kamera açılıyor…" : durum === "okuyor" ? (taninmadi ? "Bu bir AtOlye parça etiketi değil. Parçanın üstündeki etiketi okut." : "Etiketi çerçevenin içine getir.") : ""}</p>
-      {acik ? <button type="button" onClick={() => setDurum("bekliyor")} className="mx-auto h-9 rounded-[18px] bg-yuz px-4 text-sm font-medium shadow-kabarik-kucuk">Kamerayı Kapat</button> : null}
+      {acik ? <button type="button" onClick={() => setDurum("bekliyor")} className="mx-auto h-9 rounded-[10px] bg-yuz px-4 text-sm font-medium shadow-kabarik-kucuk">Kamerayı Kapat</button> : null}
     </div>
   );
 }

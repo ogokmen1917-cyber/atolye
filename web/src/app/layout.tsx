@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import "@fontsource/barlow/400.css";
-import "@fontsource/barlow/500.css";
-import "@fontsource/barlow/600.css";
+import "@fontsource-variable/inter-tight";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
 import "./globals.css";
 import { Toaster } from "sonner";
 import { TEMA_BETIGI } from "@/lib/tema";

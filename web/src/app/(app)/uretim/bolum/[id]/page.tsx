@@ -27,7 +27,7 @@ const m = (v: bigint) => yaz(v, MIKTAR);
 /** Sevk ve Montaj Planı'nda sevk günü verilmiş iş: o güne yetişmesi için öne alındı. */
 function SevkRozet({ gun }: { gun: string | null }) {
   if (!gun) return null;
-  return <span className="mt-1 inline-flex h-5 items-center rounded-[5px] bg-[#FFE9E0] px-1.5 text-xs font-medium whitespace-nowrap text-[#B93A0C]" title="Sevk ve Montaj Planı'nda bu güne sevk yazıldı; iş öne alındı">Sevk <span className="sayi ml-1">{tarih(gun)}</span></span>;
+  return <span className="mt-1 inline-flex h-5 items-center rounded-[5px] bg-[#FBF1DC] px-1.5 text-xs font-medium whitespace-nowrap text-[#A86A0C]" title="Sevk ve Montaj Planı'nda bu güne sevk yazıldı; iş öne alındı">Sevk <span className="sayi ml-1">{tarih(gun)}</span></span>;
 }
 
 async function Icerik({ params, sp }: { params: Promise<{ id: string }>; sp: Sorgu }) {
@@ -107,7 +107,7 @@ async function Icerik({ params, sp }: { params: Promise<{ id: string }>; sp: Sor
     { k: "yap", ad: gorunum === "simdi" ? "Yapılabilir" : "Durum", en: "132px", hucre: (x) => x.yap > 0n
       ? <span className="sayi text-base font-semibold">{m(x.yap)} <span className="font-sans text-sm font-normal text-muted-foreground">{x.birim}</span></span>
       : <span className="t-yan">Önceki bölüm bekleniyor</span> },
-    { k: "termin", ad: "İç Termin", en: "124px", hucre: (x) => { const t = terminYazi(x); return <>{x.termin ? <><span className={cn("sayi block text-sm font-medium", t.gec && "text-late")}>{tarih(x.termin)}</span><span className={cn("block t-yan", t.gec ? "text-late" : t.g !== null && t.g <= 3 && "text-[#B93A0C]")}>{t.yazi}</span></> : <span className="t-yan">Termin yok</span>}<SevkRozet gun={x.sevk} /></>; } },
+    { k: "termin", ad: "İç Termin", en: "124px", hucre: (x) => { const t = terminYazi(x); return <>{x.termin ? <><span className="sayi block text-sm font-medium">{tarih(x.termin)}</span><span className={cn("block t-yan", t.gec ? "text-late" : t.g !== null && t.g <= 3 && "text-[#A86A0C]")}>{t.yazi}</span></> : <span className="t-yan">Termin yok</span>}<SevkRozet gun={x.sevk} /></>; } },
     { k: "islem", ad: "", en: "minmax(150px,auto)", hucre: (x) => <span className="relative z-10 flex justify-end gap-2">{dugmeler(x)}</span> },
   ];
 
@@ -118,7 +118,7 @@ async function Icerik({ params, sp }: { params: Promise<{ id: string }>; sp: Sor
         <nav aria-label="Bölüm" className="mb-3 flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]">
           {bolumler.map((b) => (
             <Link key={b.id} href={`/uretim/bolum/${b.id}`} aria-current={b.id === bid ? "page" : undefined} title={baslik(b.ad)}
-              className={cn("flex h-9 shrink-0 items-center gap-1.5 rounded-[18px] px-3 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-navy", b.id === bid ? "bg-navy text-white" : "bg-yuz text-muted-foreground shadow-gomuk hover:text-foreground")}>
+              className={cn("flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] px-3 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-navy", b.id === bid ? "bg-navy text-white" : "bg-yuz text-muted-foreground shadow-gomuk hover:text-foreground")}>
               <span className="sayi">{b.kod}</span><span className={cn(b.id !== bid && "max-xl:hidden")}>{baslik(b.ad)}</span>
             </Link>
           ))}
@@ -127,7 +127,7 @@ async function Icerik({ params, sp }: { params: Promise<{ id: string }>; sp: Sor
       <div className="mb-3 flex flex-wrap items-center gap-2.5">
         <form action={`/uretim/bolum/${bid}`} role="search" className="max-sm:w-full">
           {p.g ? <input type="hidden" name="g" value={p.g} /> : null}
-          <input name="q" defaultValue={p.q ?? ""} aria-label="Sipariş ya da ürün ara" placeholder="Sipariş No ya da Ürün" className="h-10 w-full rounded-[20px] bg-yuz px-4 text-base shadow-gomuk outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-navy sm:w-64 md:text-sm" />
+          <input name="q" defaultValue={p.q ?? ""} aria-label="Sipariş ya da ürün ara" placeholder="Sipariş No ya da Ürün" className="h-10 w-full rounded-[10px] bg-yuz px-4 text-base shadow-gomuk outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-navy sm:w-64 md:text-sm" />
         </form>
         <Secim etiket="Göster" secenek={[{ href: git({ g: undefined }), ad: `Şimdi Yapılabilir ${yapilabilir.length}`, secili: gorunum === "simdi" }, { href: git({ g: "bekleyen" }), ad: `Önceki Bölümde ${bekleyen.length}`, secili: gorunum === "bekleyen" }]} />
       </div>

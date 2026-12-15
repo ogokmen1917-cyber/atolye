@@ -66,21 +66,21 @@ async function Icerik({ params, sp }: { params: Promise<{ tur: string }>; sp: So
       <div className="mb-3 flex flex-wrap items-center gap-2 print:hidden">
         {donemli ? (
           <>
-            <nav aria-label="Dönem" className="flex max-w-full overflow-x-auto rounded-[18px] bg-yuz p-0.5 shadow-gomuk [scrollbar-width:none]">
-              {DONEMLER.filter(([k]) => HIZLI.includes(k)).map(([k, ad]) => <Link key={k} href={git({ donem: k, bas: undefined, bit: undefined })} aria-current={T.D.k === k ? "true" : undefined} className={cn("flex h-8 shrink-0 items-center rounded-2xl px-3 text-sm font-medium whitespace-nowrap", T.D.k === k ? "bg-navy text-white" : "text-muted-foreground hover:text-foreground")}>{ad}</Link>)}
+            <nav aria-label="Dönem" className="anahtar">
+              {DONEMLER.filter(([k]) => HIZLI.includes(k)).map(([k, ad]) => <Link key={k} href={git({ donem: k, bas: undefined, bit: undefined })} aria-current={T.D.k === k ? "true" : undefined} className="anahtar-oge">{ad}</Link>)}
             </nav>
             <Acilir ikon={CalendarDays} etiket="Tarih" deger={HIZLI.includes(T.D.k) ? undefined : T.D.ad} genis>
               <div role="group" aria-label="Diğer dönemler" className="flex flex-wrap gap-1.5">
-                {DONEMLER.filter(([k]) => !HIZLI.includes(k)).map(([k, ad]) => <Link key={k} href={git({ donem: k, bas: undefined, bit: undefined })} aria-current={T.D.k === k ? "true" : undefined} className={cn("flex h-8 items-center rounded-2xl bg-yuz px-3 text-sm text-muted-foreground shadow-gomuk", T.D.k === k && "bg-navy text-white shadow-none")}>{ad}</Link>)}
+                {DONEMLER.filter(([k]) => !HIZLI.includes(k)).map(([k, ad]) => <Link key={k} href={git({ donem: k, bas: undefined, bit: undefined })} aria-current={T.D.k === k ? "true" : undefined} className="anahtar-oge bg-tile">{ad}</Link>)}
               </div>
               <form action={yol} className="grid gap-2">
                 {(["kat", "il", "sor", "grup", "asama", "kaynak"] as const).map((k) => (f[k] ? <input key={k} type="hidden" name={k} value={f[k]} /> : null))}
                 <p className="t-etiket">Tarih Aralığı</p>
                 <div className="flex items-center gap-2">
-                  <input type="date" name="bas" required defaultValue={T.D.k === "tum" ? "" : T.D.bas} aria-label="Başlangıç tarihi" className="sayi h-9 min-w-0 flex-1 rounded-[18px] bg-yuz px-3 text-sm shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy" />
-                  <input type="date" name="bit" required defaultValue={T.D.k === "tum" ? "" : T.D.bit} aria-label="Bitiş tarihi" className="sayi h-9 min-w-0 flex-1 rounded-[18px] bg-yuz px-3 text-sm shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy" />
+                  <input type="date" name="bas" required defaultValue={T.D.k === "tum" ? "" : T.D.bas} aria-label="Başlangıç tarihi" className="sayi h-9 min-w-0 flex-1 rounded-[10px] bg-yuz px-3 text-sm shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy" />
+                  <input type="date" name="bit" required defaultValue={T.D.k === "tum" ? "" : T.D.bit} aria-label="Bitiş tarihi" className="sayi h-9 min-w-0 flex-1 rounded-[10px] bg-yuz px-3 text-sm shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy" />
                 </div>
-                <button type="submit" className="h-9 rounded-[18px] bg-navy px-4 text-sm font-medium text-white">Uygula</button>
+                <button type="submit" className="h-9 rounded-[10px] bg-navy px-4 text-sm font-medium text-white">Uygula</button>
               </form>
             </Acilir>
           </>
@@ -101,8 +101,8 @@ async function Icerik({ params, sp }: { params: Promise<{ tur: string }>; sp: So
           <h2 className="text-sm font-semibold">{R.tabloAd}</h2>
           <span className="t-kucuk"><span className="sayi">{L.length}</span> satır{R.tabloAlt ? ` · ${R.tabloAlt}` : ""}</span>
           {R.gruplar ? (
-            <nav aria-label="Döküm grubu" className="ml-auto flex max-w-full overflow-x-auto rounded-[18px] bg-yuz p-0.5 shadow-gomuk [scrollbar-width:none] print:hidden">
-              {R.gruplar.map(([k, ad]) => <Link key={k} href={git({ grup: k, sira: undefined, yon: undefined })} aria-current={R.grup === k ? "true" : undefined} className={cn("flex h-8 shrink-0 items-center rounded-2xl px-3 text-sm font-medium whitespace-nowrap", R.grup === k ? "bg-navy text-white" : "text-muted-foreground hover:text-foreground")}>{ad}</Link>)}
+            <nav aria-label="Döküm grubu" className="anahtar ml-auto print:hidden">
+              {R.gruplar.map(([k, ad]) => <Link key={k} href={git({ grup: k, sira: undefined, yon: undefined })} aria-current={R.grup === k ? "true" : undefined} className="anahtar-oge">{ad}</Link>)}
             </nav>
           ) : null}
         </div>

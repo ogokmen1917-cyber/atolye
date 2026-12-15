@@ -86,7 +86,7 @@ export async function SiparisListesi({ sp, kapali }: { sp: Sorgu; kapali?: boole
     { k: "tarih", ad: "Sip. Tarihi", bas: bas("tarih", "Sip. Tarihi"), en: "104px", hucre: (x) => <span className="sayi text-sm">{tarih(x.tarih) ?? "—"}</span> },
     { k: "termin", ad: "Termin", bas: bas("termin", "Termin"), en: "124px", hucre: (x) => {
       const g = x.asama === "hakedis" || tamam ? null : kalanGun(x.termin, bugun);
-      return x.termin ? <span className="whitespace-nowrap"><span className={cn("sayi text-sm font-medium", g !== null && g < 0 && "text-late")}>{tarih(x.termin)}</span>{g !== null ? <span className={cn("block t-kucuk", g < 0 ? "text-late" : g <= 3 ? "text-[#B93A0C]" : "text-muted-foreground")}>{g < 0 ? `${-g} gün gecikti` : g === 0 ? "bugün" : `${g} gün`}</span> : null}</span> : <span className="t-yan">Yok</span>;
+      return x.termin ? <span className="whitespace-nowrap"><span className="sayi text-sm font-medium">{tarih(x.termin)}</span>{g !== null ? <span className={cn("block t-kucuk", g < 0 ? "text-late" : g <= 3 ? "text-[#A86A0C]" : "text-muted-foreground")}>{g < 0 ? `${-g} gün gecikti` : g === 0 ? "bugün" : `${g} gün`}</span> : null}</span> : <span className="t-yan">Yok</span>;
     } },
     { k: "durum", ad: "Güncel Durum", en: "minmax(190px,auto)", hucre: (x) => { const e = durum(x), n = nerede(x, x.yer); return <span className="flex min-w-0 items-center gap-2"><Etiket ton={e.ton}>{e.ad}</Etiket>{n ? <span className="truncate t-yan" title={n}>{n}</span> : x.asama === "uretim" || x.asama === "sevk" ? <span className="sayi t-yan">{x.parca_hazir ?? 0}/{x.parca_toplam ?? 0}</span> : null}</span>; } },
     { k: "ok", ad: "", en: "20px", hucre: () => <ChevronRight className="size-5 text-muted-foreground" aria-hidden /> },
@@ -122,12 +122,12 @@ export async function SiparisListesi({ sp, kapali }: { sp: Sorgu; kapali?: boole
           {[["asama", p.asama], ["kat", p.kat], ["sor", p.sor], ["teslim", p.teslim], ["yil", p.yil]].map(([k, v]) => (v ? <input key={k} type="hidden" name={k} value={v} /> : null))}
           <div className="relative min-w-0 max-sm:flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <input name="q" defaultValue={p.q ?? ""} aria-label="Listede ara" placeholder="Sip No, Sipariş Adı" className="h-10 w-full rounded-[20px] bg-yuz pr-3 pl-10 sm:w-48 text-base shadow-gomuk outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-navy md:text-sm" />
+            <input name="q" defaultValue={p.q ?? ""} aria-label="Listede ara" placeholder="Sip No, Sipariş Adı" className="h-10 w-full rounded-[10px] bg-yuz pr-3 pl-10 sm:w-48 text-base shadow-gomuk outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-navy md:text-sm" />
           </div>
-          <select name="il" defaultValue={p.il ?? ""} aria-label="İl" className="h-10 max-w-32 rounded-[20px] bg-yuz px-3 text-sm shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy">
+          <select name="il" defaultValue={p.il ?? ""} aria-label="İl" className="h-10 max-w-32 rounded-[10px] bg-yuz px-3 text-sm shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy">
             <option value="">Tüm İller</option>{iller.map((i) => <option key={i} value={i}>{baslik(i)}</option>)}
           </select>
-          <button type="submit" className="h-10 rounded-[20px] bg-navy px-4 text-sm font-medium text-white">Ara</button>
+          <button type="submit" className="h-10 rounded-[10px] bg-navy px-4 text-sm font-medium text-white">Ara</button>
         </form>
         <Acilir ikon={Funnel} etiket="Süzgeç" sayi={(p.sor ? 1 : 0) + (p.teslim ? 1 : 0) + (p.yil ? 1 : 0)} genis>
           <SuzgecGrubu ad="Teslim Şekli" secenek={[{ href: git({ teslim: undefined }), ad: "Hepsi", secili: !p.teslim }, ...Object.entries(TESLIM_AD).map(([k, ad]) => ({ href: git({ teslim: k }), ad, secili: p.teslim === k }))]} />
@@ -144,14 +144,14 @@ export async function SiparisListesi({ sp, kapali }: { sp: Sorgu; kapali?: boole
       {!tamam ? <KategoriKartlari kartlar={kategoriler.map((k) => { const I = tum.filter((x) => (x.kategori ?? "Diğer") === k); return { ad: k, renk: katHex(k), href: git({ kat: p.kat === k ? undefined : k, sayfa: undefined }), secili: p.kat === k, sayi: I.length, gecikti: I.filter(gec).length, asama: ASAMALAR.map(([a, ad]) => ({ ad, renk: ASAMA_RENK[a], n: I.filter((x) => x.asama === a).length })) }; })}
         hepsi={{ href: git({ kat: undefined, sayfa: undefined }), secili: !p.kat, sayi: tum.length, gecikti: tum.filter(gec).length }} /> : null}
       {!tamam ? (
-        <nav aria-label="Aşama" className="mb-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
+        <nav aria-label="Aşama" className="anahtar mb-3">
           {[["", "Tümü"] as [string, string], ...ASAMALAR].map(([k, ad]) => {
             const n = k ? kat.filter((x) => x.asama === k).length : kat.length, secili = (p.asama ?? "") === k, Ikon = ASAMA_IKON[k];
             return (
               <Link key={k} href={git({ asama: k || undefined })} aria-current={secili ? "true" : undefined}
-                className={cn("flex h-10 shrink-0 items-center gap-2 rounded-[20px] pr-1.5 pl-3.5 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-navy", secili ? "bg-navy text-white shadow-kabarik-kucuk" : "bg-yuz text-foreground shadow-kabarik-kucuk hover:bg-navy-soft", !n && !secili && "text-muted-foreground")}>
-                {Ikon ? <Ikon className={cn("size-4", secili ? "text-white" : "text-navy")} aria-hidden /> : null}{ad}
-                <span className={cn("sayi grid h-7 min-w-7 place-items-center rounded-full px-1.5 text-sm", secili ? "bg-white/20" : n ? "bg-navy-soft text-[#2A2A26]" : "bg-background")}>{n}</span>
+                className={cn("anahtar-oge", !n && "opacity-50")}>
+                {Ikon ? <Ikon className="size-4" aria-hidden /> : null}{ad}
+                <span className="sayi text-xs opacity-60">{n}</span>
               </Link>
             );
           })}
@@ -161,7 +161,7 @@ export async function SiparisListesi({ sp, kapali }: { sp: Sorgu; kapali?: boole
         <div role="group" aria-label="Kategori" className={cn("flex flex-wrap items-center gap-1.5", !tamam && "hidden")}>
           {kategoriler.map((k) => (
             <Link key={k} href={git({ kat: p.kat === k ? undefined : k })} aria-current={p.kat === k ? "true" : undefined}
-              className={cn("flex h-8 items-center gap-1.5 rounded-2xl py-1 pr-3 pl-1 text-sm whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-navy", p.kat === k ? "bg-navy-soft font-medium text-[#2A2A26]" : "text-muted-foreground hover:bg-yuz")}>
+              className={cn("flex h-8 items-center gap-1.5 rounded-[10px] py-1 pr-3 pl-1 text-sm whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-navy", p.kat === k ? "bg-navy-soft font-medium text-[#1C1C1A]" : "text-muted-foreground hover:bg-yuz")}>
               <KatIkon kat={k} kucuk />{k} <span className="sayi">{tum.filter((x) => (x.kategori ?? "Diğer") === k).length}</span>
             </Link>
           ))}
@@ -175,7 +175,7 @@ export async function SiparisListesi({ sp, kapali }: { sp: Sorgu; kapali?: boole
 
       <Tablo ad={tamam ? "Kapalı siparişler" : "Açık siparişler"} sutunlar={sutunlar} satirlar={L.slice((sayfa - 1) * SAYFA, sayfa * SAYFA)} anahtar={(x) => x.siparis_id} enAz={tamam ? 1120 : 980}
         grup={grupla ? (x) => x.kategori ?? "Diğer" : undefined}
-        grupSayi={(g) => { const I = L.filter((x) => (x.kategori ?? "Diğer") === g); const n = I.filter(gec).length; return <>{I.length} sipariş{n ? <span className="text-late"> · {n} gecikti</span> : null}</>; }}
+        grupSayi={(g) => { const I = L.filter((x) => (x.kategori ?? "Diğer") === g); const n = I.filter(gec).length; return <><span className="sayi">{I.length}</span> sipariş{n ? <span className="text-late"> · <span className="sayi">{n}</span> gecikti</span> : null}</>; }}
         href={(x) => ({ yol: `/siparis/${x.siparis_id}`, ad: `${x.no} ${kisaAd(x.bayi)} sipariş sayfası` })}
         bos={p.asama ? `${ASAMA_AD[p.asama] ?? p.asama} aşamasında iş yok. Başka bir aşama seç.` : tamam ? "Tamamlanan iş yok. Hakedişi kapanan işler burada birikir." : "Aktif iş yok. Yeni Kayıt ile iş aç."} />
       <Sayfalama sayfa={sayfa} toplam={L.length} boy={SAYFA} git={(n) => git({ sayfa: String(n) })} />

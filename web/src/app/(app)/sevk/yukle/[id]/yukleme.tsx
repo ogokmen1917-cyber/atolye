@@ -63,12 +63,12 @@ export function Yukleme({ siparis, no, ad, veri, gitmez, onceki, kacinci, ekip, 
     <div className="grid items-start gap-4 lg:grid-cols-[340px_minmax(0,1fr)]">
       <section aria-label="Sevkiyat özeti" className="rounded-2xl bg-card p-4 shadow-kabarik-kucuk lg:sticky lg:top-40">
         <div className="flex items-center">
-          <span><span className="t-kucuk">Hazırlanan</span><b className="sayi block text-[28px] leading-tight font-medium">{kacinci}. Sevkiyat</b></span>
+          <span><span className="t-kucuk">Hazırlanan</span><b className="block text-[28px] leading-tight font-semibold tracking-[-0.02em]"><span className="sayi font-medium">{kacinci}.</span> Sevkiyat</b></span>
           <span aria-hidden className="ml-auto grid size-12 place-items-center rounded-full bg-navy text-white"><Truck className="size-5" /></span>
         </div>
         <div className="my-3.5 grid grid-cols-2 gap-2">
-          <span className="rounded-xl bg-done-soft px-3 py-2.5"><span className="t-kucuk">Gidecek</span><b className="sayi block text-xl font-medium text-done">{giden} parça</b><span className="t-kucuk">{gidenKalem} kalem</span></span>
-          <span className={cn("rounded-xl px-3 py-2.5", eksikParca ? "bg-late-soft" : "bg-tile")}><span className="t-kucuk">Eksik kalacak</span><b className={cn("sayi block text-xl font-medium", eksikParca ? "text-late" : "text-muted-foreground")}>{eksikParca} parça</b><span className="t-kucuk">{eksikKalem} kalem</span></span>
+          <span className="rounded-xl bg-done-soft px-3 py-2.5"><span className="t-kucuk">Gidecek</span><b className="block text-xl font-medium text-done"><span className="sayi">{giden}</span> parça</b><span className="t-kucuk">{gidenKalem} kalem</span></span>
+          <span className={cn("rounded-xl px-3 py-2.5", eksikParca ? "bg-late-soft" : "bg-tile")}><span className="t-kucuk">Eksik kalacak</span><b className={cn("block text-xl font-medium", eksikParca ? "text-late" : "text-muted-foreground")}><span className="sayi">{eksikParca}</span> parça</b><span className="t-kucuk">{eksikKalem} kalem</span></span>
         </div>
         {montajli ? (
           <div className={cn("mb-3 flex items-center gap-2.5 rounded-xl px-3 py-2.5", ekipsiz ? "bg-late-soft text-late" : "bg-tile")}>
@@ -92,7 +92,7 @@ export function Yukleme({ siparis, no, ad, veri, gitmez, onceki, kacinci, ekip, 
         </form>
         {hata ? <p role="alert" className="mt-3 rounded-xl bg-late-soft px-3 py-2 text-sm text-late">{hata}</p> : null}
         <button type="button" onClick={gonder} disabled={bekliyor || ekipsiz || !yetki || (!giden && !veri.stok.length)}
-          className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-3xl bg-done text-base font-medium text-white outline-none hover:bg-done/90 focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:opacity-45">
+          className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-done text-base font-medium text-white outline-none hover:bg-done/90 focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:opacity-45">
           <Check className="size-[18px]" aria-hidden />{bekliyor ? "Kaydediliyor…" : "Onayla ve Sevk Et"}
         </button>
         <p className="mt-2 text-center t-kucuk">{!yetki ? "Sevk etme yetkisi sevkiyat sorumlusunda ve yöneticide." : `${no} · ${ad} için ${kacinci}. sevkiyat kaydı oluşur.`}</p>
@@ -108,8 +108,8 @@ export function Yukleme({ siparis, no, ad, veri, gitmez, onceki, kacinci, ekip, 
               <span aria-hidden className="mt-2 block h-1.5 rounded-full bg-[#DDEBE2]"><i className="block h-full rounded-full bg-done" style={{ width: `${veri.parcalar.length ? (giden / veri.parcalar.length) * 100 : 0}%` }} /></span>
             </span>
             <span className="flex gap-2">
-              <button type="button" onClick={() => setSecili(new Set(veri.parcalar.map((p) => p.id)))} className="h-9 rounded-[18px] bg-card px-3.5 text-sm font-medium ring-1 ring-border hover:bg-tile">Hepsini Seç</button>
-              <button type="button" onClick={() => setSecili(new Set())} className="h-9 rounded-[18px] bg-card px-3.5 text-sm font-medium ring-1 ring-border hover:bg-tile">Hiçbiri</button>
+              <button type="button" onClick={() => setSecili(new Set(veri.parcalar.map((p) => p.id)))} className="h-9 rounded-[10px] bg-card px-3.5 text-sm font-medium ring-1 ring-border hover:bg-tile">Hepsini Seç</button>
+              <button type="button" onClick={() => setSecili(new Set())} className="h-9 rounded-[10px] bg-card px-3.5 text-sm font-medium ring-1 ring-border hover:bg-tile">Hiçbiri</button>
             </span>
           </div>
         ) : null}
@@ -119,7 +119,7 @@ export function Yukleme({ siparis, no, ad, veri, gitmez, onceki, kacinci, ekip, 
           {kalemler.map((P) => {
             const n = say(P), tam = n === P.length;
             return (
-              <div key={P[0].kalem} className="grid grid-cols-[32px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-t border-[#ECE9E3] px-4 py-2.5 sm:grid-cols-[32px_minmax(0,1fr)_auto_auto]">
+              <div key={P[0].kalem} className="grid grid-cols-[32px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-t border-[#E7E4DD] px-4 py-2.5 sm:grid-cols-[32px_minmax(0,1fr)_auto_auto]">
                 <button type="button" role="checkbox" aria-checked={tam ? true : n ? "mixed" : false} aria-label={`${P[0].ad} yüklensin`} onClick={() => adet(P, n ? 0 : P.length)}
                   className={cn("grid size-8 place-items-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-navy", n ? "bg-done text-white" : "ring-[1.5px] ring-border ring-inset")}>
                   {n ? (tam ? <Check className="size-4" aria-hidden /> : <Minus className="size-4" aria-hidden />) : null}
@@ -135,21 +135,21 @@ export function Yukleme({ siparis, no, ad, veri, gitmez, onceki, kacinci, ekip, 
             );
           })}
           {veri.stok.map((s) => (
-            <div key={s.kalem} className="grid grid-cols-[32px_minmax(0,1fr)_auto] items-center gap-3 border-t border-[#ECE9E3] px-4 py-2.5">
+            <div key={s.kalem} className="grid grid-cols-[32px_minmax(0,1fr)_auto] items-center gap-3 border-t border-[#E7E4DD] px-4 py-2.5">
               <span aria-hidden className="grid size-8 place-items-center rounded-lg bg-navy-soft text-navy"><Box className="size-4" /></span>
               <span className="min-w-0"><span className="block truncate font-medium">{s.ad}</span><span className="t-yan"><span className="sayi font-medium text-primary">{s.kod}</span> · stoktan, ayrılmış <span className="sayi">{String(s.ayrilan).replace(".", ",")}</span> {s.birim}</span></span>
               <input inputMode="decimal" aria-label={`${s.ad} stoktan giden miktar`} value={stok[s.kalem] ?? ""} onChange={(e) => setStok({ ...stok, [s.kalem]: e.target.value })}
                 className="sayi h-9 w-20 rounded-xl bg-card px-2 text-right text-base ring-1 ring-border outline-none focus-visible:ring-2 focus-visible:ring-navy" />
             </div>
           ))}
-          {bos ? <p className="border-t border-[#ECE9E3] px-4 py-10 text-center t-yan">Sevke hazır parça ya da ayrılmış stok yok. Üretimde parça hazır oldukça burada görünür.</p> : null}
+          {bos ? <p className="border-t border-[#E7E4DD] px-4 py-10 text-center t-yan">Sevke hazır parça ya da ayrılmış stok yok. Üretimde parça hazır oldukça burada görünür.</p> : null}
         </section>
 
         {gitmez.length ? (
           <section aria-label="Bu sevkiyatta gitmeyecekler" className="overflow-hidden rounded-2xl bg-card shadow-kabarik-kucuk">
             <h2 className="flex items-center px-4 py-3 font-medium">Bu sevkiyatta gitmeyecekler<span className="ml-auto inline-flex h-7 items-center rounded-[14px] bg-late-soft px-2.5 text-sm font-medium text-late"><span className="sayi">{gitmez.length}</span>&nbsp;kalem · <span className="sayi">{gitmez.reduce((a, g) => a + g.adet, 0)}</span>&nbsp;parça</span></h2>
             {gitmez.map((g) => (
-              <div key={g.kod + g.ad} className="flex flex-wrap items-baseline gap-x-3 border-t border-[#ECE9E3] px-4 py-2.5">
+              <div key={g.kod + g.ad} className="flex flex-wrap items-baseline gap-x-3 border-t border-[#E7E4DD] px-4 py-2.5">
                 <span className="min-w-0 flex-1"><span className="font-medium">{g.ad}</span> <span className="t-yan">· {g.kod}</span></span>
                 <span className="t-yan"><span className="sayi">{g.adet}</span> adet · {g.yer}</span>
               </div>

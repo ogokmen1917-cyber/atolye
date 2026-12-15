@@ -22,9 +22,9 @@ import { cn } from "@/lib/utils";
 export const metadata = { title: "Sevk ve Montaj Planı · AtOlye 2.0" };
 type Sorgu = Promise<{ g?: string; ekip?: string; q?: string; sayfa?: string }>;
 const SAYFA = 20;
-const KOYU = "flex h-8 shrink-0 items-center gap-1.5 rounded-2xl px-2.5 text-sm font-medium whitespace-nowrap text-foreground outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy";
-const HUCRE = "h-9 border-t border-[#ECE9E3] px-2";
-const TON: Record<string, string> = { yesil: "bg-done-soft text-[#14633A]", mavi: "bg-navy-soft text-[#2A2A26]", sari: "bg-[#FFF0C9] text-[#8A5A00]", lila: "bg-[#ECE7FB] text-[#4B3A8C]", turuncu: "bg-[#FFE9E0] text-[#B93A0C]", kirmizi: "bg-late-soft text-late", gri: "bg-tile text-muted-foreground" };
+const KOYU = "flex h-8 shrink-0 items-center gap-1.5 rounded-[10px] px-2.5 text-sm font-medium whitespace-nowrap text-foreground outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy";
+const HUCRE = "h-9 border-t border-[#E7E4DD] px-2";
+const TON: Record<string, string> = { yesil: "bg-done-soft text-[#2F7A57]", mavi: "bg-navy-soft text-[#1C1C1A]", sari: "bg-[#FFF0C9] text-[#8A5A00]", lila: "bg-[#ECE7FB] text-[#4B3A8C]", turuncu: "bg-[#FBF1DC] text-[#A86A0C]", kirmizi: "bg-late-soft text-late", gri: "bg-tile text-muted-foreground" };
 const GORUNUM = [["bu", "Bu Hafta"], ["gelecek", "Gelecek Hafta"], ["tum", "Tümü"]] as const;
 const gunAd = (g: string) => new Date(g + "T00:00:00Z").toLocaleDateString("tr-TR", { day: "numeric", month: "long", weekday: "long", timeZone: "UTC" });
 const aralik = (a: string | null, b: string | null) => !a ? "" : !b || a === b ? tarih(a)! : `${tarih(a)} – ${tarih(b)}`;
@@ -102,10 +102,10 @@ async function Icerik({ sp }: { sp: Sorgu }) {
           <form action="/sevk/plan" role="search" className="relative w-52">
             {p.g ? <input type="hidden" name="g" value={p.g} /> : null}{p.ekip ? <input type="hidden" name="ekip" value={p.ekip} /> : null}
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <input name="q" defaultValue={p.q ?? ""} aria-label="Planda ara" placeholder="Bayi, No ya da İl" className="h-8 w-full rounded-2xl bg-card shadow-gomuk pr-3 pl-9 text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-navy" />
+            <input name="q" defaultValue={p.q ?? ""} aria-label="Planda ara" placeholder="Bayi, No ya da İl" className="h-8 w-full rounded-[10px] bg-card shadow-gomuk pr-3 pl-9 text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-navy" />
           </form>
-          <nav aria-label="Dönem" className="flex rounded-2xl bg-card p-0.5 shadow-gomuk">
-            {GORUNUM.map(([k, ad]) => <Link key={k} href={git({ g: k === "bu" ? undefined : k, sayfa: undefined })} aria-current={g === k ? "page" : undefined} className={cn("flex h-7 items-center rounded-[14px] px-3 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-navy", g === k ? "bg-navy text-white" : "text-muted-foreground hover:text-foreground")}>{ad}</Link>)}
+          <nav aria-label="Dönem" className="anahtar">
+            {GORUNUM.map(([k, ad]) => <Link key={k} href={git({ g: k === "bu" ? undefined : k, sayfa: undefined })} aria-current={g === k ? "page" : undefined} className="anahtar-oge">{ad}</Link>)}
           </nav>
           <details name="arac" className="group relative">
             <summary className={cn(KOYU, "cursor-pointer list-none [&::-webkit-details-marker]:hidden", ekipSec !== null && "bg-navy-soft")}><Users className="size-4 text-navy" aria-hidden /><span className="font-normal text-muted-foreground">Ekip</span>{ekipAd}<ChevronDown className="size-3.5 transition-transform group-open:rotate-180" aria-hidden /></summary>
@@ -125,7 +125,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
         <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-b border-border px-3.5 py-2 t-kucuk">
           <span><b className="sayi mr-1 text-sm font-medium text-foreground">{haftaIci.length}</b>sipariş {g === "gelecek" ? "gelecek hafta" : "bu hafta"} planlı</span>
           <span><b className="sayi mr-1 text-sm font-medium text-foreground">{ekipSay}</b>ekip yolda</span>
-          <span><b className={cn("sayi mr-1 text-sm font-medium", eksikli ? "text-[#B93A0C]" : "text-foreground")}>{eksikli}</b>planlı siparişin eksik parçası var, atölyede öne alındı</span>
+          <span><b className={cn("sayi mr-1 text-sm font-medium", eksikli ? "text-[#A86A0C]" : "text-foreground")}>{eksikli}</b>planlı siparişin eksik parçası var, atölyede öne alındı</span>
           <span><b className="sayi mr-1 text-sm font-medium text-foreground">{bekleyen}</b>sipariş ekip ya da tarih bekliyor</span>
           <span className="ml-auto print:hidden">{yazar ? "Hücreye yazınca kaydedilir" : "Planı sevkiyat ve montaj sorumluları yazar"}</span>
         </div>
@@ -165,7 +165,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
                       ) : <span className="sayi">{aralik(x.randevu, x.bitis) || "—"}</span>}</td>
                       <td className={cn(HUCRE, "py-1")}>
                         <span className="relative block h-5 overflow-hidden rounded-[3px] bg-[#ECEAE4]"><i aria-hidden className={cn("absolute inset-y-0 left-0 block", oran >= 1 ? "bg-[#BFDCCB]" : "bg-[#C9CFD6]")} style={{ width: `${oran * 100}%` }} /><b className="sayi relative block px-1.5 leading-5 font-medium">{x.hazir} / {x.toplam}</b></span>
-                        {x.eksik && x.sevk ? <span className="mt-1 flex items-center gap-1 rounded-[4px] bg-[#FFF3E8] px-1 text-[#B93A0C]" title={`${x.eksik.adet} parça henüz hazır değil (en çok ${x.eksik.yer}). Sevk günü verildiği için Usta Ekranı'nda en üste çıkar.`}><TriangleAlert className="size-3 shrink-0" aria-hidden /><span className="truncate"><span className="sayi">{x.eksik.adet}</span> parça öne alındı</span></span> : null}
+                        {x.eksik && x.sevk ? <span className="mt-1 flex items-center gap-1 rounded-[4px] bg-[#FFF3E8] px-1 text-[#A86A0C]" title={`${x.eksik.adet} parça henüz hazır değil (en çok ${x.eksik.yer}). Sevk günü verildiği için Usta Ekranı'nda en üste çıkar.`}><TriangleAlert className="size-3 shrink-0" aria-hidden /><span className="truncate"><span className="sayi">{x.eksik.adet}</span> parça öne alındı</span></span> : null}
                       </td>
                     </tr>
                   </Fragment>

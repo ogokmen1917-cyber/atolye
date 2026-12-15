@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 const IKON: Record<Ozet["ikon"], LucideIcon> = { satis: ChartLine, para: Receipt, saat: Clock, uyari: TriangleAlert, uretim: Factory, sevk: Truck, kutu: Boxes, montaj: Wrench, kisi: User, takvim: CalendarDays, onay: CircleCheck };
 const RENK = { kirmizi: "text-late", yesil: "text-done", turuncu: "text-primary" };
 /** Simge kutusunun rengi: uyarı kırmızı, para yeşil, saat turuncu, gerisi antrasit. Ana Ekran'daki kutularla aynı. */
-const IKON_RENK: Partial<Record<Ozet["ikon"], string>> = { uyari: "bg-late-soft text-late", para: "bg-done-soft text-done", onay: "bg-done-soft text-done", saat: "bg-[#FFE9E0] text-[#B93A0C]", sevk: "bg-done-soft text-done" };
+const IKON_RENK: Partial<Record<Ozet["ikon"], string>> = { uyari: "bg-late-soft text-late", para: "bg-done-soft text-done", onay: "bg-done-soft text-done", saat: "bg-[#FBF1DC] text-[#A86A0C]", sevk: "bg-done-soft text-done" };
 
 export function Ozetler({ ozet }: { ozet: Ozet[] }) {
   if (!ozet.length) return null;
@@ -73,7 +73,7 @@ function Yatay({ g }: { g: Extract<Grafik, { tip: "yatay" }> }) {
             const ic = (
               <>
                 <span className="truncate text-sm">{s.ad}</span>
-                <span aria-hidden className="h-2 overflow-hidden rounded-full bg-tile"><i className="block h-full rounded-full bg-[#9FB6CC]" style={{ width: `${Math.max(s.v ? 3 : 0, (s.v / enCok) * 100)}%` }} /></span>
+                <span aria-hidden className="h-2 overflow-hidden rounded-full bg-tile"><i className="block h-full rounded-full bg-[#8FA9C4]" style={{ width: `${Math.max(s.v ? 3 : 0, (s.v / enCok) * 100)}%` }} /></span>
                 <b className="sayi text-right text-sm font-medium">{Number.isInteger(s.v) ? s.v : ""}</b>
                 {s.yan ? <span className="sayi text-right t-kucuk whitespace-nowrap">{s.yan}</span> : <span />}
               </>

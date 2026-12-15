@@ -2,7 +2,7 @@
 // Her sayı ve her satır ilgili listeye ya da sipariş sayfasına gider.
 import Link from "next/link";
 import { ChartColumn, CalendarDays, ChevronRight, Flame, List, TriangleAlert, Truck, Wrench, type LucideIcon } from "lucide-react";
-import { Secim } from "@/components/parca";
+import { Etiket, Secim } from "@/components/parca";
 import { AsamaCizgi } from "@/app/(app)/satis/kartlar";
 import { Tablo, type Sutun } from "@/components/tablo";
 import { ASAMALAR, IS_SUTUN, baslik, bugunTr, durum, kalanGun, katHex, kisaAd, sendenMi, siradaki, tarih, type Is } from "@/lib/satis";
@@ -15,14 +15,12 @@ type Satir = Is & { grup: string };
 const LISTE_BOY = 10;
 const GUN = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
 const KART = "rounded-2xl bg-card px-4 py-3.5 shadow-kabarik-kucuk";
-const ETIKET = { yuru: "bg-done-soft text-done", bekle: "bg-[#FFE9E0] text-[#B93A0C]", gec: "bg-late-soft text-late" };
 type Plan = { siparis_id: number; sevk_plan: string | null; randevu: string | null; plan_bitis: string | null; ekip_id: number | null };
 
 const gunEkle = (d: string, n: number) => new Date(Date.parse(d) + n * 86400000).toISOString().slice(0, 10);
 /** Bugünün içinde olduğu haftanın pazartesisi. */
 const haftaBasi = (bugun: string) => gunEkle(bugun, -((new Date(bugun + "T00:00:00Z").getUTCDay() + 6) % 7));
 const gecikme = (x: Is, bugun: string) => { const g = kalanGun(x.termin, bugun); return g !== null && g < 0 && x.asama !== "hakedis" ? -g : 0; };
-const hal = (x: Is, bugun: string): keyof typeof ETIKET => (gecikme(x, bugun) ? "gec" : sendenMi(x) ? "bekle" : "yuru");
 
 /** Özet kartı: renkli simge kutusu ve ad, altında büyük rakam, altında tek satır açıklama. Kartın tamamı ilgili listeye gider. */
 function Ozet({ ikon: Ikon, ikonRenk, ad, href, n, renk, alt, ek }: { ikon: LucideIcon; ikonRenk: string; ad: string; href: string; n: number; renk?: string; alt: React.ReactNode; ek?: React.ReactNode }) {
@@ -78,9 +76,9 @@ export async function AnaEkran({ ad, yonetici, sb }: { ad: string; yonetici: boo
     { k: "no", ad: "Sip No", en: "112px", tip: "sip", hucre: (x) => x.no },
     { k: "ist", ad: "Bayi", en: "minmax(200px,1.4fr)", hucre: (x) => <span className="block min-w-0"><span className="block truncate font-medium">{kisaAd(x.bayi)}</span><span className="block truncate t-yan">{baslik(x.il) || "İl yok"}</span></span> },
     { k: "asama", ad: "Aşama", en: "196px", hucre: (x) => <AsamaCizgi asama={x.asama} gecikti={gecikme(x, bugun) > 0} /> },
-    { k: "sira", ad: "Sıradaki İş", en: "minmax(160px,1fr)", hucre: (x) => <span className="inline-flex h-8 max-w-full items-center gap-1 truncate rounded-2xl bg-card px-3 text-sm ring-1 ring-border"><ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden /><span className="truncate">{siradaki(x)}</span></span> },
-    { k: "termin", ad: "Termin", en: "104px", hucre: (x) => { const g = gecikme(x, bugun), k = kalanGun(x.termin, bugun); return x.termin ? <span className="whitespace-nowrap"><span className={cn("sayi block text-sm font-medium", g > 0 && "text-late")}>{tarih(x.termin)}</span><span className={cn("block t-kucuk", g > 0 ? "text-late" : "text-muted-foreground")}>{g ? `${g} gün gecikti` : k === 0 ? "bugün" : k !== null && k > 0 ? `${k} gün` : x.asama === "hakedis" ? "montaj bitti" : ""}</span></span> : <span className="t-yan">—</span>; } },
-    { k: "durum", ad: "Durum", en: "176px", hucre: (x) => <span className={cn("inline-flex h-7 items-center rounded-[14px] px-2.5 text-sm font-medium whitespace-nowrap", ETIKET[hal(x, bugun)])}>{durum(x).ad}</span> },
+    { k: "sira", ad: "Sıradaki İş", en: "minmax(160px,1fr)", hucre: (x) => <span className="inline-flex h-8 max-w-full items-center gap-1 truncate rounded-[10px] bg-card px-3 text-sm ring-1 ring-border"><ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden /><span className="truncate">{siradaki(x)}</span></span> },
+    { k: "termin", ad: "Termin", en: "104px", hucre: (x) => { const g = gecikme(x, bugun), k = kalanGun(x.termin, bugun); return x.termin ? <span className="whitespace-nowrap"><span className="sayi block text-sm font-medium">{tarih(x.termin)}</span><span className={cn("block t-kucuk", g > 0 ? "text-late" : "text-muted-foreground")}>{g ? `${g} gün gecikti` : k === 0 ? "bugün" : k !== null && k > 0 ? `${k} gün` : x.asama === "hakedis" ? "montaj bitti" : ""}</span></span> : <span className="t-yan">—</span>; } },
+    { k: "durum", ad: "Durum", en: "176px", hucre: (x) => <Etiket ton={durum(x).ton}>{durum(x).ad}</Etiket> },
     { k: "ok", ad: "", en: "20px", hucre: () => <ChevronRight className="size-5 text-muted-foreground" aria-hidden /> },
   ];
 
@@ -95,7 +93,7 @@ export async function AnaEkran({ ad, yonetici, sb }: { ad: string; yonetici: boo
       </div>
 
       <div className="mb-3 grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <Ozet ikon={Flame} ikonRenk="bg-[#FFE9E0] text-[#B93A0C]" ad="Senden Bekleyen" href="/satis" n={bekleyen.length} renk={bekleyen.length ? "text-primary" : undefined}
+        <Ozet ikon={Flame} ikonRenk="bg-[#FBF1DC] text-[#A86A0C]" ad="Senden Bekleyen" href="/satis" n={bekleyen.length} renk={bekleyen.length ? "text-warn" : undefined}
           alt={bekleyenSatir.length ? bekleyenSatir.map((s, i) => <span key={s.ad}>{i ? " · " : ""}<b className="sayi font-medium text-foreground">{s.n}</b> {s.ad.toLocaleLowerCase("tr")}</span>) : "senden adım bekleyen iş yok"} />
         <Ozet ikon={TriangleAlert} ikonRenk="bg-late-soft text-late" ad="Geciken" href="/satis" n={geciken.length} renk={geciken.length ? "text-late" : undefined}
           alt={geciken[0] ? <>en eskisi <b className="font-medium text-foreground">{gecikme(geciken[0], bugun)} gün</b> · <span className="sayi">{geciken[0].no}</span> {baslik(geciken[0].il)}</> : "termini geçen iş yok"} />
@@ -113,7 +111,7 @@ export async function AnaEkran({ ad, yonetici, sb }: { ad: string; yonetici: boo
             {ASAMALAR.map(([k, a]) => (
               <li key={k}><Link href={`/satis?asama=${k}`} className={cn("grid h-6 grid-cols-[96px_1fr_28px] items-center gap-2.5 text-sm hover:underline", !say(k) && "text-muted-foreground")}>
                 <span>{a}</span>
-                <span aria-hidden className="h-[5px] overflow-hidden rounded-full bg-tile"><i className="block h-full rounded-full bg-[#9FB6CC]" style={{ width: `${(say(k) / enCok) * 100}%` }} /></span>
+                <span aria-hidden className="h-[5px] overflow-hidden rounded-full bg-tile"><i className="block h-full rounded-full bg-[#8FA9C4]" style={{ width: `${(say(k) / enCok) * 100}%` }} /></span>
                 <b className="sayi text-right font-medium">{say(k)}</b>
               </Link></li>
             ))}
@@ -124,7 +122,7 @@ export async function AnaEkran({ ad, yonetici, sb }: { ad: string; yonetici: boo
           <div className="overflow-x-auto">
             <ol className="grid min-w-[620px] grid-cols-7 gap-1.5">
               {hafta.map((g, i) => { const L = olay.filter((o) => o.gun === g).sort((a, b) => a.tur.localeCompare(b.tur)); return (
-                <li key={g} className={cn("flex min-h-[132px] min-w-0 flex-col gap-1 rounded-xl bg-[#FAF9F6] px-2 py-1.5 ring-1 ring-[#ECE9E3]", g === bugun && "bg-card ring-2 ring-navy")}>
+                <li key={g} className={cn("flex min-h-[132px] min-w-0 flex-col gap-1 rounded-xl bg-[#FAF9F7] px-2 py-1.5 ring-1 ring-[#E7E4DD] ring-inset", g === bugun && "bg-card ring-[1.5px] ring-navy ring-inset")}>
                   <span className="flex justify-between text-sm"><span className={cn(g === bugun ? "font-semibold" : "font-medium")}>{GUN[i]}</span><b className="sayi font-normal text-muted-foreground">{+g.slice(8)}</b></span>
                   {L.slice(0, 3).map((o) => { const Ik = o.tur === "sevk" ? Truck : Wrench; return <Link key={o.tur + o.x.siparis_id} href={`/siparis/${o.x.siparis_id}`} title={`${o.tur === "sevk" ? "Sevk" : "Montaj"} · ${o.x.no} ${kisaAd(o.x.bayi)}`} className="flex items-center gap-1 truncate rounded-md border-l-[3px] px-1.5 py-1 text-xs hover:underline" style={{ borderColor: katHex(o.x.kategori), background: `color-mix(in srgb, ${katHex(o.x.kategori)} 22%, white)` }}><Ik className="size-3 shrink-0" aria-label={o.tur === "sevk" ? "Sevk" : "Montaj"} /><span className="truncate"><b className="sayi font-medium">{o.x.no.replace("SIP-", "")}</b> {kisaAd(o.x.bayi)}</span></Link>; })}
                   {L.length > 3 ? <Link href="/sevk/plan" className="t-kucuk hover:underline">+{L.length - 3} daha</Link> : null}
@@ -142,7 +140,7 @@ export async function AnaEkran({ ad, yonetici, sb }: { ad: string; yonetici: boo
         <ul aria-label="Kategori renkleri" className="ml-auto flex flex-wrap gap-x-3 gap-y-1 t-kucuk max-md:hidden">
           {["OPET Kurumsal Kimlik", "OPET Market", "Siemens"].map((k) => <li key={k} className="flex items-center gap-1.5"><i aria-hidden className="h-3 w-1 rounded-full" style={{ background: katHex(k) }} />{k.replace("OPET ", "")}</li>)}
         </ul>
-        <Link href="/satis" className="flex h-8 items-center gap-1.5 rounded-2xl bg-card px-3 text-sm font-medium ring-1 ring-border hover:bg-tile"><List className="size-4" aria-hidden />Bütün Açık Siparişler</Link>
+        <Link href="/satis" className="flex h-8 items-center gap-1.5 rounded-[10px] bg-card px-3 text-sm font-medium ring-1 ring-border hover:bg-tile"><List className="size-4" aria-hidden />Bütün Açık Siparişler</Link>
       </div>
       <Tablo ad="Siparişler" sutunlar={sutunlar} satirlar={liste} anahtar={(x) => x.siparis_id} enAz={1100} grup={(x) => x.grup} grupSayi={(g) => grupToplam[g]}
         href={(x) => ({ yol: `/siparis/${x.siparis_id}`, ad: `${x.no} ${kisaAd(x.bayi)} sipariş sayfası` })} bos="Açık sipariş yok. Yeni Kayıt ile ilk işi aç." />

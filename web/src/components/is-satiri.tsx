@@ -53,8 +53,8 @@ export function IsSatiri({ is: x, etiket, termin, yer, children }: { is: Is; eti
       <div className="whitespace-nowrap max-md:hidden" title={termin?.ipucu}>
         {gun ? (
           <>
-            <span className={cn("sayi block text-sm font-medium", gecikti && "text-late")}>{tarih(gun)}</span>
-            {kalan !== null ? <span className={cn("block t-yan", kalan < 0 ? "text-late" : kalan <= 3 && "text-[#B93A0C]")}>{kalan < 0 ? `${-kalan} gün gecikti` : kalan === 0 ? "bugün" : `${kalan} gün`}</span> : null}
+            <span className="sayi block text-sm font-medium">{tarih(gun)}</span>
+            {kalan !== null ? <span className={cn("block t-yan", kalan < 0 ? "text-late" : kalan <= 3 && "text-[#A86A0C]")}>{kalan < 0 ? `${-kalan} gün gecikti` : kalan === 0 ? "bugün" : `${kalan} gün`}</span> : null}
           </>
         ) : <span className="t-yan">Termin yok</span>}
       </div>

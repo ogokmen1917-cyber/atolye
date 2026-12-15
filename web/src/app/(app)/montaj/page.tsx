@@ -16,7 +16,6 @@ export const metadata = { title: "Montaj · AtOlye 2.0" };
 type Sorgu = Promise<{ g?: string; sayfa?: string }>;
 type MIs = { id: number; siparis_id: number; ekip_id: number | null; randevu: string | null; plan_bitis: string | null; sevk_plan: string | null; sahada_bas: string | null; kapandi_at: string | null; teslim_alan: string | null };
 const SAYFA = 30;
-const HAP = "flex h-10 shrink-0 items-center gap-2 rounded-[20px] px-3.5 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-navy";
 
 async function Icerik({ sp }: { sp: Sorgu }) {
   const p = await sp;
@@ -42,10 +41,10 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const bos = ekipler.filter((e) => !isler.some((x) => x.ekipId === e.id)).length;
 
   const sekmeler = (
-    <nav aria-label="Görünüm" className="mb-4 flex flex-wrap gap-2">
-      <Link href={git({ g: undefined })} aria-current={g === "ekip" ? "true" : undefined} className={cn(HAP, g === "ekip" ? "bg-navy text-white" : "bg-card ring-1 ring-border hover:bg-tile")}><Users className="size-4" aria-hidden />Ekipler</Link>
-      <Link href="/sevk/plan" className={cn(HAP, "bg-card ring-1 ring-border hover:bg-tile")}><CalendarRange className="size-4" aria-hidden />Takvim</Link>
-      <Link href={git({ g: "biten" })} aria-current={g === "biten" ? "true" : undefined} className={cn(HAP, g === "biten" ? "bg-navy text-white" : "bg-card ring-1 ring-border hover:bg-tile")}><CheckCheck className="size-4" aria-hidden />Biten İşler</Link>
+    <nav aria-label="Görünüm" className="anahtar mb-4">
+      <Link href={git({ g: undefined })} aria-current={g === "ekip" ? "true" : undefined} className="anahtar-oge"><Users className="size-4" aria-hidden />Ekipler</Link>
+      <Link href="/sevk/plan" className="anahtar-oge"><CalendarRange className="size-4" aria-hidden />Takvim</Link>
+      <Link href={git({ g: "biten" })} aria-current={g === "biten" ? "true" : undefined} className="anahtar-oge"><CheckCheck className="size-4" aria-hidden />Biten İşler</Link>
     </nav>
   );
 

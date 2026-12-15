@@ -7,7 +7,7 @@ import { Bookmark, Printer, Sheet, X } from "lucide-react";
 import { toast } from "sonner";
 import type { Hucre, Sat, Sut } from "@/lib/rapor";
 
-const DUGME = "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[18px] bg-yuz px-3.5 text-sm font-medium whitespace-nowrap shadow-kabarik-kucuk outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy disabled:opacity-60";
+const DUGME = "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] bg-yuz px-3.5 text-sm font-medium whitespace-nowrap shadow-kabarik-kucuk outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy disabled:opacity-60";
 
 type XHucre = string | number | Date | null | { value: string | number | Date; type?: unknown; format?: string; fontWeight?: "bold"; align?: "right" };
 /** Ekrandaki hücreyi Excel hücresine çevirir: para ve tarih gerçek sayı ve tarih olarak gider, Excel'de toplanabilir. */
@@ -26,7 +26,7 @@ function xHucre(s: Sut, v: Hucre, kalin: boolean): XHucre {
 
 /** Dökümün tamamını (yalnız ekrandaki sayfayı değil) .xlsx olarak indirir. Dosya tarayıcıda üretilir. */
 /** Koyu araç çubuğundaki düğme görünümü. */
-const KOYU = "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-2xl px-2.5 text-sm font-medium whitespace-nowrap text-foreground outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy disabled:opacity-50";
+const KOYU = "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[10px] px-2.5 text-sm font-medium whitespace-nowrap text-foreground outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy disabled:opacity-50";
 export function ExcelDugme({ ad, sutunlar, satirlar, toplam, koyu }: { ad: string; sutunlar: Sut[]; satirlar: Sat[]; toplam?: Record<string, Hucre>; koyu?: boolean }) {
   const [bekliyor, baslat] = useTransition();
   return (
@@ -89,8 +89,8 @@ export function GorunumKaydet({ oneri }: { oneri: string }) {
         }}>
           <label htmlFor="gorunum-ad" className="t-etiket">Bu Görünümü Kaydet</label>
           <div className="flex gap-2">
-            <input id="gorunum-ad" value={ad} onChange={(e) => setAd(e.target.value)} maxLength={40} className="h-9 min-w-0 flex-1 rounded-[18px] bg-yuz px-3 text-base shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy md:text-sm" />
-            <button type="submit" className="h-9 rounded-[18px] bg-navy px-4 text-sm font-medium text-white">Kaydet</button>
+            <input id="gorunum-ad" value={ad} onChange={(e) => setAd(e.target.value)} maxLength={40} className="h-9 min-w-0 flex-1 rounded-[10px] bg-yuz px-3 text-base shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy md:text-sm" />
+            <button type="submit" className="h-9 rounded-[10px] bg-navy px-4 text-sm font-medium text-white">Kaydet</button>
           </div>
           <p className="t-kucuk">Bu tarayıcıda saklanır.</p>
         </form>

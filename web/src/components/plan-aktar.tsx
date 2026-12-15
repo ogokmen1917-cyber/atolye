@@ -17,8 +17,8 @@ export type AktarSatir = { sid: number; no: string; bayi: string; proje: string;
 type Degisim = { sid: number; alan: PlanAlan; deger: string };
 type Sonuc = { satir: number; no: string; bayi: string; ton: "yesil" | "kirmizi" | "turuncu" | "gri"; not: string; degisim: Degisim[] };
 
-const KOYU = "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-2xl px-2.5 text-sm font-medium whitespace-nowrap text-foreground outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy";
-const TON = { yesil: "bg-done-soft text-[#14633A]", kirmizi: "bg-late-soft text-late", turuncu: "bg-[#FFE9E0] text-[#B93A0C]", gri: "bg-tile text-muted-foreground" };
+const KOYU = "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[10px] px-2.5 text-sm font-medium whitespace-nowrap text-foreground outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy";
+const TON = { yesil: "bg-done-soft text-[#2F7A57]", kirmizi: "bg-late-soft text-late", turuncu: "bg-[#FBF1DC] text-[#A86A0C]", gri: "bg-tile text-muted-foreground" };
 const sade = (t: string) => t.toLocaleLowerCase("tr").replace(/\s+/g, " ").trim();
 
 export function PlanAktar({ satirlar, ekipler }: { satirlar: AktarSatir[]; ekipler: Ekip[] }) {
@@ -78,13 +78,13 @@ export function PlanAktar({ satirlar, ekipler }: { satirlar: AktarSatir[]; ekipl
             placeholder={"SIP-15807\tÖztürkler Grup Petrol\tAydın/Efeler\tMobilya\tPlanlama\t…\tRafet Esim\t15.12.2026\t16.12.2026"}
             className="sayi min-h-24 w-full resize-y rounded-xl bg-yuz p-3 text-xs whitespace-pre shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy" />
           {sonuc.length ? (
-            <div className="min-h-0 overflow-y-auto rounded-xl border border-[#ECE9E3]">
+            <div className="min-h-0 overflow-y-auto rounded-xl border border-[#E7E4DD]">
               <table aria-label="Aktarım önizlemesi" className="w-full table-fixed border-collapse text-xs">
                 <colgroup><col className="w-[42px]" /><col className="w-[104px]" /><col className="w-[34%]" /><col /></colgroup>
                 <thead><tr className="bg-tile text-left text-muted-foreground [&>th]:h-8 [&>th]:px-2 [&>th]:font-semibold"><th scope="col">Satır</th><th scope="col">No</th><th scope="col">Bayi</th><th scope="col">Sonuç</th></tr></thead>
                 <tbody>
                   {sonuc.map((x) => (
-                    <tr key={x.satir} className="[&>td]:h-8 [&>td]:border-t [&>td]:border-[#ECE9E3] [&>td]:px-2">
+                    <tr key={x.satir} className="[&>td]:h-8 [&>td]:border-t [&>td]:border-[#E7E4DD] [&>td]:px-2">
                       <td className="sayi text-muted-foreground">{x.satir}</td>
                       <td className="sayi font-medium text-primary">{x.no}</td>
                       <td className="truncate" title={x.bayi}>{x.bayi || "—"}</td>

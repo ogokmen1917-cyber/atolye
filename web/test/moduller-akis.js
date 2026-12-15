@@ -7,8 +7,8 @@ const U='http://localhost:3111';const log=async()=>(await (await fetch('http://l
 const p=await ac(1440,900);const d=p.getByRole('dialog');
 // ── Sevkiyat: üretimi süren işin hazır parçaları da listede; montajlı iş ekipsiz sevk edilmez
 await p.goto(U+'/sevk',{waitUntil:'networkidle'});const st=p.getByRole('table',{name:'Sevk bekleyenler'});await st.waitFor();
-assert.match(await st.innerText(),/Kartal/i);assert.match(await st.innerText(),/Esentepe/i);assert.match(await st.getByRole('row').filter({hasText:'SIP-15834'}).innerText(),/Ekip atanmadı/);
-assert.equal(await st.getByRole('row').filter({hasText:'SIP-15834'}).getByRole('link',{name:/Yükle/}).count(),0);assert.ok(await st.getByRole('row').filter({hasText:'SIP-15834'}).getByRole('link',{name:/Ekip Ata/}).isVisible());
+assert.match(await st.innerText(),/Kartal/i);assert.match(await st.innerText(),/Esentepe/i);assert.match(await st.getByRole('row').filter({hasText:'SIP-15834'}).innerText(),/Ekip Atanmadı/);
+assert.equal(await st.getByRole('row').filter({hasText:'SIP-15834'}).getByRole('link',{name:/Yükle/}).count(),0);assert.ok(await st.getByRole('row').filter({hasText:'SIP-15834'}).getByRole('link',{name:/^Ekip Ata\s*:/}).isVisible());
 await p.goto(U+'/sevk/yukle/3',{waitUntil:'networkidle'});const oz=p.getByRole('region',{name:'Sevkiyat özeti'});assert.match(await oz.innerText(),/Montaj ekibi[\s\S]*Atanmadı/);assert.ok(await oz.getByRole('button',{name:/Onayla ve Sevk Et/}).isDisabled());
 assert.match(await p.getByRole('region',{name:'Bu sevkiyatta gitmeyecekler'}).innerText(),/KASA BANKOSU/);
 // fabrika teslim iş: yükleme ekranı tam sayfa; kalemler işaretli gelir, − ile adet düşer, kalan eksik kalır

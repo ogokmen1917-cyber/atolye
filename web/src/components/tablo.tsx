@@ -62,7 +62,7 @@ export function Tablo<T>({ ad, sutunlar, satirlar, anahtar, href, grup, grupSayi
           const git = href?.(x);
           return (
             <div key={anahtar(x)} className="contents">
-              {baslik ? <div role="row" className={STIL.grup}><span role="cell">{g} · <span className="sayi">{grupSayi?.(g!) ?? sayim.get(g!)}</span></span></div> : null}
+              {baslik ? <div role="row" className={STIL.grup}><span role="cell">{g} · {grupSayi ? grupSayi(g!) : <span className="sayi">{sayim.get(g!)}</span>}</span></div> : null}
               <div role="row" className={cn(STIL.satir, git && "hover:bg-yuz")}>
                 {git ? <Link href={git.yol} aria-label={git.ad} className="absolute inset-0 outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-inset" /> : null}
                 {sutunlar.map((s) => { const v = s.hucre(x); return <span key={s.k} role="cell" className={hucreSinif(s.tip)}>{s.tip === "sip" && typeof v === "string" ? <SipNo no={v} /> : v}</span>; })}

@@ -156,7 +156,7 @@ export function HakedisForm({ hid, sid, no, acik, ilk, urunler, katalog }: { hid
               <div role="group" aria-label="Ürün türü" className="flex flex-wrap gap-1.5">
                 {TUR.filter(([k]) => !k || listede.some((u) => u.tur === k)).map(([k, ad]) => (
                   <button key={k} type="button" aria-pressed={tur === k} onClick={() => setTur(k)}
-                    className={cn("h-9 rounded-[18px] bg-yuz px-3.5 text-sm font-medium text-muted-foreground shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy", tur === k && "bg-navy text-white")}>
+                    className={cn("h-9 rounded-[10px] bg-yuz px-3.5 text-sm font-medium text-muted-foreground shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy", tur === k && "bg-navy text-white")}>
                     {ad} <span className={cn("ml-1 text-muted-foreground", tur === k && "text-white/70")}>{k ? listede.filter((u) => u.tur === k).length : listede.length}</span>
                   </button>
                 ))}

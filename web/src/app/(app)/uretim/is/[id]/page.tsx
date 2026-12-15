@@ -57,7 +57,7 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
             <p className="text-sm"><span className="sayi font-semibold">{x.no}</span>{x.il ? ` · ${baslik(x.il)}` : ""}</p>
           </div>
           <span className="ml-auto flex flex-wrap items-center gap-2 print:hidden">
-            <Link href={`/uretim/is/${id}/etiket`} className="flex h-9 items-center gap-2 rounded-[18px] bg-card px-3.5 text-sm font-medium shadow-kabarik-kucuk outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy"><QrCode className="size-4 text-navy" aria-hidden />QR Etiketleri</Link>
+            <Link href={`/uretim/is/${id}/etiket`} className="flex h-9 items-center gap-2 rounded-[10px] bg-card px-3.5 text-sm font-medium shadow-kabarik-kucuk outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy"><QrCode className="size-4 text-navy" aria-hidden />QR Etiketleri</Link>
             <span className="flex items-center gap-2 rounded-2xl bg-card/70 px-3 py-2 text-sm"><Printer className="size-4" aria-hidden />Yazdırmak için Ctrl P</span>
           </span>
         </header>
