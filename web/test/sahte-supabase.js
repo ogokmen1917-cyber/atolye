@@ -109,7 +109,11 @@ Object.assign(D, {
     { id: 1, siparis_id: 1, ekip_id: 1, randevu: "2026-12-04", plan_bitis: "2026-12-05", sevk_plan: "2026-12-03", sahada_bas: null, arac: null, durum: "bekliyor", ekip: { ad: "EKİP 1" } },
     { id: 3, siparis_id: 3, ekip_id: null, randevu: null, plan_bitis: null, sevk_plan: null, sahada_bas: null, arac: null, durum: "bekliyor", ekip: null },
   ],
-  sevk: [{ id: 1, at: "2026-12-10T09:30:00+03:00", siparis_id: 1, arac: "Kamyonet", plaka: "06 ABC 123", kisi: { ad: "BURAK" }, sevk_parca: [{ parca_id: 1 }, { parca_id: 2 }] }],
+  sevk: [{ id: 1, at: "2026-12-10T09:30:00+03:00", siparis_id: 1, arac: "Kamyonet", plaka: "06 ABC 123", kisi: { ad: "BURAK" }, sevk_parca: [{ parca_id: 1, count: 2 }, { parca_id: 2, count: 2 }], sevk_kalem: [] },
+    // Yolda: teslimi girilmemiş sevkiyatlar (biri 3 günü geçmiş).
+    { id: 2, at: "2026-12-09T14:20:00+03:00", siparis_id: 3, arac: "tir", plaka: "35 BG 412", sofor: "MEHMET KAYA", kargo_firma: null, kisi: { ad: "BURAK" }, sevk_parca: [{ parca_id: 5, count: 1 }], sevk_kalem: [] },
+    { id: 3, at: new Date(Date.now() - 86400000).toISOString(), siparis_id: 5, arac: null, plaka: null, sofor: null, kargo_firma: "Aras", kisi: { ad: "BURAK" }, sevk_parca: [{ parca_id: 6, count: 4 }], sevk_kalem: [] },
+    { id: 4, at: new Date().toISOString(), siparis_id: 7, arac: "kamyonet", plaka: "06 OR 118", sofor: null, kargo_firma: null, kisi: { ad: "BURAK" }, sevk_parca: [{ parca_id: 7, count: 8 }], sevk_kalem: [] }],
   depo_bekleyen: [{ parca_id: 101, siparis_id: 3, siparis_no: "SIP-15834", kod: "SM0101", ad: "TEŞHİR STANDI" }, { parca_id: 102, siparis_id: 3, siparis_no: "SIP-15834", kod: "SM0101", ad: "TEŞHİR STANDI" }, { parca_id: 201, siparis_id: 3, siparis_no: "SIP-15834", kod: "SM0102", ad: "DUVAR PANELİ" }],
   malzeme_hareket: [{ id: 1, tip: "giris", miktar: 40, sonra: 52, aciklama: "İrsaliye 1182", at: "2026-12-11T10:00:00+03:00", malzeme: { kod: "SAC-2", ad: "2 mm DKP Sac", birim: "plaka" }, kisi: { ad: "BURAK" } }],
   urun_rota: [{ urun_id: 100, sira: 1, bolum_id: 1, plan_dk: 30 }, { urun_id: 100, sira: 2, bolum_id: 5, plan_dk: null }, { urun_id: 100, sira: 3, bolum_id: 10, plan_dk: 15 }],

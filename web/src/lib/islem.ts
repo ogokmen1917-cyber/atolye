@@ -106,6 +106,14 @@ export async function kargoKapat(sid: number, f: Form): Promise<Sonuc> {
   return rpc("kargo_kapat", { p_siparis: sid, p_kargo_no: f.no.trim(), p_firma: f.firma || "Diğer", p_fatura_no: bos(f.fatura) }, f, "Kargo kaydedildi, sipariş hakedişe düştü");
 }
 
+/** Sevkiyatın teslimini girer: o sevkiyatın parçaları teslime geçer, sipariş açık kalır. Zaman Türkiye saatiyle girilir. */
+export async function sevkTeslim(sevk: number, f: Form): Promise<Sonuc> {
+  if (!bos(f.alan)) return { hata: "Teslim alanın adını yaz." };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(f.tarih ?? "") || !/^\d{2}:\d{2}$/.test(f.saat ?? "")) return { hata: "Teslim tarihini ve saatini gir." };
+  return rpc("sevk_teslim", { p_sevk: sevk, p_teslim_alan: f.alan.trim(), p_at: `${f.tarih}T${f.saat}:00+03:00`, p_not: bos(f.not), p_foto: bos(f.foto) }, f,
+    (d) => { const n = (d as { parca?: number } | null)?.parca ?? 0; return n ? `Teslim girildi, ${n} parça teslime geçti` : "Teslim girildi"; });
+}
+
 export async function hakedisIlerle(sid: number, yeni: "gonderildi" | "odendi", f: Form): Promise<Sonuc> {
   const sb = await sunucuSb();
   const onceki = yeni === "gonderildi" ? "hazirlanacak" : "gonderildi";
@@ -186,7 +194,7 @@ export async function firmaGuncelle(musteri: number, f: Form): Promise<Sonuc> {
 
 // ---- Dosya ve fotoğraf: sunucu tek kullanımlık yükleme izni verir, dosya tarayıcıdan doğrudan depoya gider.
 const temiz = (n: string) => n.normalize("NFKD").replace(/[^\w.-]+/g, "_").replace(/^_+|_+$/g, "").slice(-50) || "dosya";
-const TIPLER = ["cizim", "onay_belgesi", "diger", "survey_foto", "montaj_foto"];
+const TIPLER = ["cizim", "onay_belgesi", "diger", "survey_foto", "montaj_foto", "teslim_foto"];
 
 export async function yuklemeIzni(sid: number, tip: string, ad: string, resim: boolean): Promise<{ hata?: string; yol?: string; token?: string; kucukYol?: string; kucukToken?: string }> {
   if (!TIPLER.includes(tip)) return { hata: "Dosya türü geçersiz." };
