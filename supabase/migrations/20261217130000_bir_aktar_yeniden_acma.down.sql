@@ -1,0 +1,1 @@
+-- Önceki sürüme dönmek için 20261217100000_bir_aktar.sql yeniden çalıştırılır.
