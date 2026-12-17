@@ -56,10 +56,10 @@ async function Liste({ sp }: { sp: Arama }) {
       <nav aria-label="Hakediş durumuna göre süz" className="mb-4 flex gap-2 overflow-x-auto [scrollbar-width:none]">
         {SEKME.map((k) => (
           <Link key={k} href={k === "hazirlanacak" ? "/hakedis" : `/hakedis?d=${k}`} aria-current={secili === k ? "true" : undefined}
-            className={cn("flex min-h-[84px] min-w-[150px] flex-1 shrink-0 flex-col justify-center rounded-2xl bg-yuz shadow-kabarik-kucuk px-5 py-2 hover:bg-accent", secili === k && "bg-navy text-white hover:bg-navy")}>
-            <span className={cn("t-yan", secili === k && "text-white/70")}>{HAKEDIS_AD[k]} · {ALT[k]}</span>
-            <b className="sayi text-[28px] leading-none font-normal tracking-[-0.05em]">{tum.filter((x) => durum(x) === k).length} <span className="text-sm font-medium">iş</span></b>
-            <span className={cn("t-yan", secili === k && "text-white/70")}>{toplam(k) ?? "tutar girilmedi"}</span>
+            className={cn("flex min-h-[84px] min-w-[150px] flex-1 shrink-0 flex-col justify-center rounded-2xl bg-card shadow-kabarik-kucuk px-5 py-2 hover:shadow-kabarik", secili === k && "ring-[1.5px] ring-navy")}>
+            <span className="t-yan">{HAKEDIS_AD[k]} · {ALT[k]}</span>
+            <b className="text-[28px] leading-none font-normal"><span className="sayi">{tum.filter((x) => durum(x) === k).length}</span> <span className="text-sm font-medium">iş</span></b>
+            <span className="t-yan">{toplam(k) ?? "tutar girilmedi"}</span>
           </Link>
         ))}
       </nav>

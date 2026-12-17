@@ -26,7 +26,7 @@ const TUM_MODUL: { ad: string; kok: string; sekme: Sekme[] }[] = [
     { href: "/uretim/rapor", ad: "Rapor", ikon: ChartColumn },
     { href: "/oku", ad: "QR Oku", ikon: QrCode },
   ] },
-  { ad: "Sevkiyat", kok: "/sevk", sekme: [{ href: "/sevk/plan", ad: "Plan", ikon: CalendarRange }, { href: "/sevk", ad: "Sevkiyat", ikon: Truck, tam: true, ek: ["/sevk/yukle"] }] },
+  { ad: "Sevkiyat", kok: "/sevk", sekme: [{ href: "/sevk/plan", ad: "Plan", ikon: CalendarRange }, { href: "/sevk", ad: "Sevkiyat", ikon: Truck, tam: true, ek: ["/sevk/yukle", "/sevk/liste"] }] },
   { ad: "Montaj", kok: "/montaj", sekme: [{ href: "/montaj", ad: "Montaj", ikon: Wrench }] },
   { ad: "Takvim", kok: "/takvim", sekme: [{ href: "/takvim", ad: "Takvim", ikon: CalendarDays }] },
   { ad: "Ürünler", kok: "/urun", sekme: [{ href: "/urun", ad: "Ürünler", ikon: Layers }] },

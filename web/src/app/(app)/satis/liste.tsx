@@ -110,7 +110,7 @@ export async function SiparisListesi({ sp, kapali }: { sp: Sorgu; kapali?: boole
     const yeni: Sutun<Satir>[] = [
       { k: "kapanis", ad: "Kapanış", en: "104px", hucre: (x) => <span className="sayi text-sm">{tarih(kapanis(x.siparis_id)) ?? "—"}</span> },
       { k: "fatura", ad: "Fatura", en: "minmax(150px,auto)", hucre: (x) => { const h = hk.get(x.siparis_id); const t = sayidan(h?.tutar, PARA); return h ? <span className="block min-w-0"><span className="block truncate text-sm">{h.fatura_no || "No girilmedi"}</span>{t ? <span className="sayi block t-kucuk">{paraYaz(t)}</span> : null}</span> : <span className="t-yan">—</span>; } },
-      { k: "garanti", ad: "Garanti", en: "124px", hucre: (x) => { const g = garanti(x); if (!g) return <span className="t-yan">—</span>; const bitti = g.bitis < bugun; return <span className="whitespace-nowrap"><span className={cn("sayi text-sm", bitti && "text-muted-foreground")}>{tarih(g.bitis)}</span><span className="block t-kucuk">{bitti ? "bitti" : `${g.y} yıl`}</span></span>; } },
+      { k: "garanti", ad: "Garanti", en: "124px", hucre: (x) => { const g = garanti(x); if (!g) return <span className="t-yan">—</span>; const bitti = g.bitis < bugun; const kalan = Math.round((Date.parse(g.bitis) - Date.parse(bugun)) / 864e5); const yakin = !bitti && kalan <= 60; return <span className="whitespace-nowrap"><span className={cn("sayi text-sm", bitti && "text-muted-foreground")}>{tarih(g.bitis)}</span><span className={cn("block t-kucuk", yakin && "font-medium text-warn")}>{bitti ? "bitti" : yakin ? `${kalan} gün kaldı` : `${g.y} yıl`}</span></span>; } },
     ];
     sutunlar.splice(sutunlar.findIndex((c) => c.k === "termin"), 2, ...yeni);
   }

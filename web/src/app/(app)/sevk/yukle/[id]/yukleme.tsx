@@ -1,9 +1,10 @@
 "use client";
 // Yükleme: kalemler işaretli gelir, adet − ve + ile değişir. Az yüklenen kalemin kalanı "eksik kalacak"a düşer ve sonraki sevkiyatta gider.
 // Parça QR'ı okutulursa o parça işaretlenir. Onaylayınca sevk kaydı oluşur ve Sevkiyat listesine dönülür.
+import Link from "next/link";
 import { useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Box, Check, Minus, Plus, QrCode, TriangleAlert, Truck, Users } from "lucide-react";
+import { Box, Check, Clock, Printer, Minus, Plus, QrCode, TriangleAlert, Truck, Users } from "lucide-react";
 import { toast } from "sonner";
 import { sevkEt, type SevkHazirlik } from "@/lib/islem";
 import { tarih } from "@/lib/satis";
@@ -125,7 +126,7 @@ export function Yukleme({ siparis, no, ad, veri, gitmez, onceki, kacinci, ekip, 
                   {n ? (tam ? <Check className="size-4" aria-hidden /> : <Minus className="size-4" aria-hidden />) : null}
                 </button>
                 <span className="min-w-0"><span className="block truncate font-medium">{P[0].ad}</span><span className="t-yan"><span className="sayi font-medium text-primary">{P[0].kod}</span> · hazır <span className="sayi">{P.length}</span></span></span>
-                {n < P.length ? <span className="max-sm:col-start-2 max-sm:row-start-2"><span className="inline-flex h-7 items-center rounded-[14px] bg-late-soft px-2.5 text-sm font-medium whitespace-nowrap text-late"><span className="sayi">{P.length - n}</span>&nbsp;eksik kalır</span></span> : <span className="max-sm:hidden" />}
+                {n < P.length ? <span className="max-sm:col-start-2 max-sm:row-start-2"><span className="inline-flex h-7 items-center gap-1.5 text-sm font-medium whitespace-nowrap text-warn"><Clock className="size-3.5" aria-hidden /><span className="sayi">{P.length - n}</span>eksik kalır</span></span> : <span className="max-sm:hidden" />}
                 <span className="flex items-center gap-1 max-sm:col-start-3 max-sm:row-start-1">
                   <button type="button" onClick={() => adet(P, n - 1)} disabled={!n} aria-label={`${P[0].ad} bir azalt`} className="grid size-9 place-items-center rounded-full bg-card ring-1 ring-border hover:bg-tile disabled:opacity-40"><Minus className="size-4" aria-hidden /></button>
                   <output aria-label={`${P[0].ad} gidecek adet`} className="sayi w-10 text-center text-lg font-medium">{n}</output>
@@ -161,6 +162,7 @@ export function Yukleme({ siparis, no, ad, veri, gitmez, onceki, kacinci, ekip, 
           <div key={o.id} className="flex items-center gap-2.5 rounded-2xl bg-card px-4 py-3 shadow-kabarik-kucuk">
             <Check className="size-4 text-done" aria-hidden />
             <span><b className="font-medium">{i + 1}. Sevkiyat</b> <span className="t-yan">· <span className="sayi">{new Date(o.at).toLocaleDateString("tr-TR", { day: "numeric", month: "long", timeZone: "Europe/Istanbul" })}</span> · <span className="sayi">{o.parca}</span> parça{o.arac ? ` · ${o.arac}` : ""}</span>{o.not ? <span className="block t-kucuk">{o.not}</span> : null}</span>
+            <Link href={`/sevk/liste/${o.id}`} className="ml-auto inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] px-3 text-sm font-medium shadow-gomuk hover:bg-accent"><Printer className="size-4 text-navy" aria-hidden />Sevk Listesi</Link>
           </div>
         ))}
       </div>

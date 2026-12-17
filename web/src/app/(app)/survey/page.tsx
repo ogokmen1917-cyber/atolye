@@ -34,9 +34,9 @@ async function Liste({ sp }: { sp: Arama }) {
       <nav aria-label="Survey durumuna göre süz" className="mb-4 flex gap-2 overflow-x-auto [scrollbar-width:none]">
         {SEKME.map((k) => (
           <Link key={k} href={k === "bekliyor" ? "/survey" : `/survey?d=${k}`} aria-current={secili === k ? "true" : undefined}
-            className={cn("flex h-[68px] min-w-[120px] flex-1 shrink-0 flex-col justify-center rounded-2xl bg-yuz shadow-kabarik-kucuk px-5 hover:bg-accent", secili === k && "bg-navy text-white hover:bg-navy")}>
-            <span className={cn("t-yan", secili === k && "text-white/70")}>{SURVEY_AD[k]}</span>
-            <b className="sayi text-[28px] leading-none font-normal tracking-[-0.05em]">{isler.filter((x) => durum(x) === k).length}</b>
+            className={cn("flex h-[68px] min-w-[120px] flex-1 shrink-0 flex-col justify-center rounded-2xl bg-card shadow-kabarik-kucuk px-5 hover:shadow-kabarik", secili === k && "ring-[1.5px] ring-navy")}>
+            <span className="t-yan">{SURVEY_AD[k]}</span>
+            <b className="sayi text-[28px] leading-none font-normal ">{isler.filter((x) => durum(x) === k).length}</b>
           </Link>
         ))}
       </nav>

@@ -5,6 +5,7 @@ import { CalendarClock, Check, ChevronLeft, FileText, ImagePlus, PackageCheck, P
 import { Islem, type Alan } from "@/components/islem";
 import { Yukle } from "@/components/yukle";
 import type { Urun } from "@/components/urun-sec";
+import { Etiket } from "@/components/parca";
 import { EkKalem } from "./ek-kalem";
 import { cizimciAta, farkAc, farkKarar, hakedisIlerle, kargoKapat, musteriOnayKaydet, siparisOnayla, surveyAtla, surveyPlanla, surveyTamamla, yetkiliGuncelle } from "@/lib/islem";
 import { ADIM_SIRA, katHex, ASAMA_AD, HAKEDIS_AD, HAP, SURVEY_AD, TESLIM_AD, aciliyet, baslik, bugunTr, dosyaAdi, engel, kalanGun, siradaki, tarih, type Is } from "@/lib/satis";
@@ -205,16 +206,16 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
         </dl>
       </div>
 
-      <ol aria-label="Sipariş aşamaları" className="mt-4 grid grid-cols-3 gap-2 md:grid-cols-6">
+      {/* Aşama hattı (Atölye Beyazı · C): noktaları ince çizgi bağlar; biten yeşil, şu anki antrasit halka, kalanlar gri. */}
+      <ol aria-label="Sipariş aşamaları" className="mt-4 grid grid-cols-3 gap-y-4 rounded-2xl bg-card px-4 py-4 shadow-kabarik-kucuk md:grid-cols-6">
         {adimlar.map(([ad, alt], i) => (
-          <li key={ad} aria-current={i === sira ? "step" : undefined} className={cn("rounded-2xl bg-yuz px-4 py-3 shadow-gomuk", i === sira && "bg-navy text-white shadow-none")}>
-            <span className="flex items-center gap-2 text-sm font-semibold">
-              <span className={cn("sayi grid size-5 shrink-0 place-items-center rounded-full border text-xs", i < sira && "border-done bg-done text-white", i === sira && "border-primary bg-primary text-white")}>
-                {i < sira ? <Check className="size-3" aria-hidden /> : i + 1}
-              </span>
-              {ad}
+          <li key={ad} aria-current={i === sira ? "step" : undefined} className="relative min-w-0 px-2">
+            <span aria-hidden className="relative flex h-4 items-center">
+              {i ? <i className={cn("absolute top-1/2 h-[1.5px] -translate-y-1/2 max-md:hidden", i <= sira ? "bg-done" : "bg-[#E7E4DD]")} style={{ left: "calc(-50% + 12px)", right: "calc(50% + 12px)" }} /> : null}
+              <i className={cn("relative mx-auto grid size-4 place-items-center rounded-full", i < sira ? "bg-done text-white" : i === sira ? "bg-card ring-[3px] ring-inset ring-navy" : "bg-[#E7E4DD]")}>{i < sira ? <Check className="size-2.5" aria-hidden /> : null}</i>
             </span>
-            <span className={cn("mt-1 block t-yan", i === sira && "text-white/70")}>{alt}</span>
+            <span className={cn("mt-2 block text-center text-sm", i === sira ? "font-semibold" : "font-medium", i > sira && "text-muted-foreground")}>{ad}</span>
+            <span className="block truncate text-center t-kucuk" title={alt}>{alt}</span>
           </li>
         ))}
       </ol>
@@ -293,7 +294,7 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
                     <div className="flex flex-wrap items-start justify-between gap-2 px-4 py-3">
                       <p className="min-w-0 text-sm"><b className="sayi font-semibold text-primary">{f.kalem?.urun?.kod}</b> <span className="font-medium">{baslik(f.kalem?.urun?.ad ?? "")}</span>
                         <span className="block t-yan">{[kisi.get(f.acan_id ?? 0) ? `${kisi.get(f.acan_id ?? 0)} açtı` : null, tarih(f.acildi_at), f.karar_at ? `karar ${tarih(f.karar_at)}${kisi.get(f.karar_veren ?? 0) ? ` · ${kisi.get(f.karar_veren ?? 0)}` : ""}` : null].filter(Boolean).join(" · ")}</span></p>
-                      <span className={cn("inline-flex h-7 items-center rounded-[14px] px-2.5 text-sm font-medium whitespace-nowrap", bek ? "bg-[#FBF1DC] text-[#A86A0C]" : onayli ? "bg-done text-white" : "bg-late text-white")}>{bek ? "Karar Bekliyor" : onayli ? "Onaylandı" : "Reddedildi"}</span>
+                      <Etiket ton={bek ? "turuncu" : onayli ? "yesil" : "kirmizi"}>{bek ? "Karar Bekliyor" : onayli ? "Onaylandı" : "Reddedildi"}</Etiket>
                     </div>
                     <p className="px-4 pb-3 text-sm"><span className="block t-yan">Ne Değişti</span>{f.aciklama}</p>
                     <div className="grid grid-cols-2 gap-2 px-4 pb-3">
