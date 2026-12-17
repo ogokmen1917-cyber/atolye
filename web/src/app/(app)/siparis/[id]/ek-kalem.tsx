@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ekKalemler } from "@/lib/islem";
 
-export function EkKalem({ siparis, onayli, katalog, urunler, ekli }: { siparis: number; onayli: boolean; katalog: string | null; urunler: Urun[]; ekli: number[] }) {
+export function EkKalem({ siparis, onayli, kapali = false, hakedisGitti = false, katalog, urunler, ekli }: { siparis: number; onayli: boolean; kapali?: boolean; hakedisGitti?: boolean; katalog: string | null; urunler: Urun[]; ekli: number[] }) {
   const router = useRouter();
   const [adim, setAdim] = useState<null | "sec" | "adet">(null);
   const [secilen, setSecilen] = useState<Urun[]>([]);
@@ -45,7 +45,7 @@ export function EkKalem({ siparis, onayli, katalog, urunler, ekli }: { siparis: 
           <form onSubmit={(e) => { e.preventDefault(); gonder(); }} className="grid gap-4">
             <DialogHeader>
               <DialogTitle>Ek Kalem · Adetler</DialogTitle>
-              <DialogDescription>{onayli ? "Sipariş onaylı: eklenen ürünlerin üretim parçaları ve rota adımları hemen oluşur. Neden sipariş geçmişine yazılır." : "Sipariş taslak: ürünler kalem listesine eklenir."}</DialogDescription>
+              <DialogDescription>{kapali ? `Sipariş kapalı: eklediğinde yeniden açılır. Sadece yeni ürünler üretime gider; teslim edilmiş parçalar teslim olarak kalır. ${hakedisGitti ? "Hakediş gönderildiği için yeni kalemler o hakedişe girmez." : "Hazırlanan hakediş silinir, iş yeniden kapanınca yeni kalemlerle birlikte oluşur."}` : onayli ? "Sipariş onaylı: eklenen ürünlerin üretim parçaları ve rota adımları hemen oluşur. Neden sipariş geçmişine yazılır." : "Sipariş taslak: ürünler kalem listesine eklenir."}</DialogDescription>
             </DialogHeader>
             {hata ? <p role="alert" className="rounded-xl bg-late-soft px-3 py-2 text-sm text-late">{hata}</p> : null}
             <ul className="max-h-[40dvh] divide-y divide-background overflow-y-auto rounded-2xl bg-yuz">

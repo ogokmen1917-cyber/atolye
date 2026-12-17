@@ -224,7 +224,7 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
         <div className="grid min-w-0 gap-4">
           <Kart baslik="Kalemler" yan={<>
             <span>{kalemler.length} kalem</span>
-            {acik ? <EkKalem siparis={id} onayli={x.durum === "onayli"} katalog={x.kategori} urunler={urunler} ekli={urunler.filter((u) => kalemler.some((k) => k.kod === u.kod)).map((u) => u.id)} /> : null}
+            {acik || x.durum === "kapandi" ? <EkKalem siparis={id} onayli={x.durum !== "taslak"} kapali={x.durum === "kapandi"} hakedisGitti={x.hakedis_durum === "gonderildi" || x.hakedis_durum === "odendi"} katalog={x.kategori} urunler={urunler} ekli={urunler.filter((u) => kalemler.some((k) => k.kod === u.kod)).map((u) => u.id)} /> : null}
           </>}>
             <ul className="divide-y border-t">
               {kalemler.map((z) => {

@@ -144,8 +144,9 @@ export async function ekKalem(sid: number, onayli: boolean, f: Form): Promise<So
   if (onayli) {
     if (!bos(f.neden)) return { hata: "Neden yazman gerekli." };
     return rpc("siparis_ek_kalem", { p_siparis: sid, p_urun: +f.urun, p_miktar: m, p_neden: f.neden.trim() }, f, (d) => {
-      const e = (d as { stok_eksik?: number } | null)?.stok_eksik ?? 0;
-      return e > 0 ? `Ek kalem eklendi. Stokta ${e} eksik var` : "Ek kalem eklendi";
+      const r = d as { stok_eksik?: number; yeniden_acildi?: boolean } | null;
+      const e = r?.stok_eksik ?? 0;
+      return `Ek kalem eklendi${r?.yeniden_acildi ? ", sipariş yeniden açıldı" : ""}${e > 0 ? `. Stokta ${e} eksik var` : ""}`;
     });
   }
   const sb = await sunucuSb();
@@ -310,14 +311,15 @@ export async function ekKalemler(sid: number, onayli: boolean, kalemler: { urun:
     K.push({ urun: k.urun, miktar: sayiya(m.v, MIKTAR) });
   }
   const kok = uuid(islem);
-  let eklenen = 0, eksik = 0;
+  let eklenen = 0, eksik = 0, acildi = false;
   for (const k of K) {
     const r = await ekKalem(sid, onayli, { urun: String(k.urun), miktar: String(k.miktar), neden, islem: altIslem(kok, k.urun) });
     if (r.hata) return { hata: eklenen ? `${eklenen} kalem eklendi, kalanı eklenemedi. ${r.hata}` : r.hata };
     eklenen++;
     if (/eksik/.test(r.mesaj ?? "")) eksik++;
+    if (/yeniden açıldı/.test(r.mesaj ?? "")) acildi = true;
   }
-  return { mesaj: `${eklenen} kalem eklendi${eksik ? `. ${eksik} üründe stok eksiği var` : ""}` };
+  return { mesaj: `${eklenen} kalem eklendi${acildi ? ", sipariş yeniden açıldı" : ""}${eksik ? `. ${eksik} üründe stok eksiği var` : ""}` };
 }
 
 /** Fiyatları doğrudan kaydeder. Geçmişi veritabanı tutar: gün değiştiyse eski fiyatlar kapanan listede kalır. */
