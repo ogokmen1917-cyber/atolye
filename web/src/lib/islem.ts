@@ -114,6 +114,13 @@ export async function sevkTeslim(sevk: number, f: Form): Promise<Sonuc> {
     (d) => { const n = (d as { parca?: number } | null)?.parca ?? 0; return n ? `Teslim girildi, ${n} parça teslime geçti` : "Teslim girildi"; });
 }
 
+/** Üretim Planı: bir kalemin bir bölümdeki parçalarını güne (ya da havuza, hedef null) taşır. */
+export async function planTasi(k: { kalem: number; bolum: number; sira: number; kaynak: string | null; hedef: string | null; adet: number }, islem: string): Promise<Sonuc> {
+  if (!Number.isInteger(k.adet) || k.adet < 1) return { hata: "Adet en az 1 olmalı." };
+  return rpc("plan_tasi", { p_kalem: k.kalem, p_bolum: k.bolum, p_sira: k.sira, p_kaynak: k.kaynak, p_hedef: k.hedef, p_adet: k.adet }, { islem },
+    (d) => { const n = (d as { adet?: number } | null)?.adet ?? k.adet; return k.hedef ? `${n} parça planlandı` : `${n} parça havuza alındı`; });
+}
+
 export async function hakedisIlerle(sid: number, yeni: "gonderildi" | "odendi", f: Form): Promise<Sonuc> {
   const sb = await sunucuSb();
   const onceki = yeni === "gonderildi" ? "hazirlanacak" : "gonderildi";

@@ -2,6 +2,7 @@
 const http = require("http");
 const log = [];
 const is = (o) => ({ durum: "onayli", bayi_id: 10, musteri: "OPET PETROLCÜLÜK A.Ş.", onay_kayitli: true, survey_gerekli: true, yetkili: "ALİ VELİ", telefon: "0532 000 00 00", ...o });
+const PZT = (() => { const d = new Date(); const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); t.setUTCDate(t.getUTCDate() - ((t.getUTCDay() + 6) % 7) + (t.getUTCDay() === 0 ? 7 : 0)); return t.toISOString().slice(0, 10); })();
 const D = {
   kisi: [{ id: 1, auth_id: "u1", ad: "OSMAN G", rol: "yonetici", aktif: true }, { id: 2, ad: "DERYA", rol: "satis", aktif: true }, { id: 3, ad: "KEMAL ARSLAN", rol: "cizim", aktif: true }],
   ekip: [{ id: 1, ad: "EKİP 1", il: "ANKARA" }, { id: 2, ad: "EKİP 2", il: null }],
@@ -79,6 +80,14 @@ const sip3 = { id: 3, no: "SIP-15826", katalog: "OPET Kurumsal Kimlik", bayi: { 
 const klm = (id, kod, ad, birim) => ({ id, birim, siparis_id: 3, urun: { kod, ad }, siparis: sip3 });
 Object.assign(D, {
   bolum: [{ id: 0, kod: "MK", ad: "Metal kesim merkezi" }, { id: 1, kod: "MB", ad: "Mobilya kesim merkezi" }, { id: 5, kod: "AH", ad: "Ahşap tezgahları" }, { id: 6, kod: "FB", ad: "Folyo ve baskı" }, { id: 10, kod: "YP", ad: "Yarı montaj ve paketleme" }],
+  // Üretim Planı: bu haftanın pazartesisine göre göreli günler (test hangi gün koşarsa koşsun ızgarada görünsün).
+  bolum_hiz: [{ bolum_id: 0, gunluk: 20 }, { bolum_id: 1, gunluk: 10 }, { bolum_id: 5, gunluk: 8 }, { bolum_id: 6, gunluk: 6 }, { bolum_id: 10, gunluk: 30 }],
+  plan_kart: [
+    { kalem_id: 31, bolum_id: 1, sira: 1, plan_gun: null, siparis_id: 3, no: "SIP-15493", katalog: "OPET Market", termin: "2026-12-10", urun_kod: "SM0101", urun: "TEŞHİR STANDI", adet: 6, calisiyor: false },
+    { kalem_id: 31, bolum_id: 5, sira: 2, plan_gun: null, siparis_id: 3, no: "SIP-15493", katalog: "OPET Market", termin: "2026-12-10", urun_kod: "SM0101", urun: "TEŞHİR STANDI", adet: 6, calisiyor: false },
+    { kalem_id: 32, bolum_id: 0, sira: 1, plan_gun: PZT, siparis_id: 5, no: "SIP-15500", katalog: "OPET Kurumsal Kimlik", termin: "2099-01-01", urun_kod: "KK1", urun: "FİYAT PANOSU PANELİ", adet: 12, calisiyor: true },
+    { kalem_id: 32, bolum_id: 10, sira: 2, plan_gun: null, siparis_id: 5, no: "SIP-15500", katalog: "OPET Kurumsal Kimlik", termin: "2099-01-01", urun_kod: "KK1", urun: "FİYAT PANOSU PANELİ", adet: 12, calisiyor: false },
+  ],
   bolum_yuk: [{ bolum_id: 0, kod: "MK", acik_adim: 4, suresiz_adim: 4, acik_plan_dk: 0, kapasite_saat_hafta: 0 }, { bolum_id: 6, kod: "FB", acik_adim: 1, suresiz_adim: 1, acik_plan_dk: 0, kapasite_saat_hafta: 0 }],
   bolum_kuyruk: [{ bolum_id: 0, calisan: 0, bekleyen: 0, sirada: 3 }, { bolum_id: 6, calisan: 0, bekleyen: 0, sirada: 0 }],
   bolum_yetkili: [{ bolum_id: 0, kisi_id: 1, kisi: { ad: "SERKAN ÖZ" } }],
@@ -177,6 +186,18 @@ http.createServer((q, r) => {
       const mj = D.montaj_isi.find((y) => y.siparis_id === a.p_siparis); if (!mj) return yaz(400, { message: "Montaj kaydı yok" });
       if (a.p_alan === "ekip") { mj.ekip_id = d ? +d : null; mj.ekip = d ? { ad: D.ekip.find((e) => e.id === +d)?.ad } : null; } else mj[a.p_alan] = d;
       return yaz(200, { ok: true });
+    }
+    // Üretim Planı: kartın parçalarını gerçek fonksiyon gibi böler ve taşır.
+    if (yol.endsWith("/rpc/plan_tasi")) {
+      if (!["yonetici", "uretim_mudur"].includes(AYAR.rol)) return yaz(400, { message: "Yetki yok" });
+      const a = JSON.parse(body || "{}");
+      const k = D.plan_kart.find((x) => x.kalem_id === a.p_kalem && x.bolum_id === a.p_bolum && x.sira === a.p_sira && x.plan_gun === (a.p_kaynak ?? null));
+      if (!k) return yaz(400, { message: "Taşınacak parça kalmadı, sayfayı yenile" });
+      const n = Math.min(a.p_adet, k.adet);
+      const h = D.plan_kart.find((x) => x.kalem_id === a.p_kalem && x.bolum_id === a.p_bolum && x.sira === a.p_sira && x.plan_gun === (a.p_hedef ?? null));
+      if (h) h.adet += n; else D.plan_kart.push({ ...k, plan_gun: a.p_hedef ?? null, adet: n });
+      k.adet -= n; if (k.adet === 0) D.plan_kart.splice(D.plan_kart.indexOf(k), 1);
+      return yaz(200, { ok: true, adet: n });
     }
     if (yol.includes("/rpc/")) return body.includes("HATA") ? yaz(400, { message: "Yetki yok" }) : yaz(200, {});
     if (m === "POST" && tb === "siparis") return body.includes("DUP") ? yaz(409, { code: "23505", message: "dup" }) : yaz(200, { id: 3 });

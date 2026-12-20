@@ -23,6 +23,7 @@ const TUM_MODUL: { ad: string; kok: string; sekme: Sekme[] }[] = [
   ] },
   { ad: "Üretim", kok: "/uretim", sekme: [
     { href: "/uretim", ad: "Üretim", ikon: Factory, ek: ["/uretim/bolum", "/uretim/is"], tam: true },
+    { href: "/uretim/plan", ad: "Plan", ikon: CalendarRange },
     { href: "/uretim/rapor", ad: "Rapor", ikon: ChartColumn },
     { href: "/oku", ad: "QR Oku", ikon: QrCode },
   ] },

@@ -4,8 +4,8 @@
 
 /** Rolün göreceği menü sekmeleri (tam adres; "/*" ile biten, altındakilerin hepsi). Listede olmayan rol her şeyi görür. */
 const EKRANLAR: Record<string, string[]> = {
-  satis: ["/ana", "/satis", "/survey", "/kargo", "/hakedis", "/kapali", "/musteri", "/fiyat", "/uretim", "/uretim/rapor", "/sevk/plan", "/sevk", "/montaj", "/takvim", "/urun", "/rapor/*"],
-  uretim_mudur: ["/uretim", "/uretim/rapor", "/oku", "/sevk/plan", "/sevk", "/takvim", "/urun", "/depo", "/rapor/uretim", "/rapor/kapasite", "/rapor/sevk", "/rapor/parcali", "/rapor/termin"],
+  satis: ["/ana", "/satis", "/survey", "/kargo", "/hakedis", "/kapali", "/musteri", "/fiyat", "/uretim", "/uretim/plan", "/uretim/rapor", "/sevk/plan", "/sevk", "/montaj", "/takvim", "/urun", "/rapor/*"],
+  uretim_mudur: ["/uretim", "/uretim/plan", "/uretim/rapor", "/oku", "/sevk/plan", "/sevk", "/takvim", "/urun", "/depo", "/rapor/uretim", "/rapor/kapasite", "/rapor/sevk", "/rapor/parcali", "/rapor/termin"],
   usta: ["/uretim", "/oku"],
   sevkiyat: ["/uretim", "/oku", "/sevk/plan", "/sevk", "/depo", "/takvim", "/rapor/sevk", "/rapor/parcali"],
   montaj: ["/sevk/plan", "/montaj", "/takvim", "/rapor/montaj"],

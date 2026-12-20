@@ -17,10 +17,10 @@ import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Bölüm Ekranı · AtOlye 2.0" };
 type Sorgu = Promise<{ g?: string; q?: string; sayfa?: string }>;
-type Adim = { id: number; sira: number; durum: string; biten: number; parca: { id: number; no: number; miktar: number; kalem: { id: number; birim: string; siparis_id: number; urun: { kod: string; ad: string } | null; siparis: { id: number; no: string; katalog: string | null; bayi: { ad: string; il: string | null } | null } | null } | null } | null };
+type Adim = { id: number; sira: number; durum: string; biten: number; plan_gun: string | null; parca: { id: number; no: number; miktar: number; kalem: { id: number; birim: string; siparis_id: number; urun: { kod: string; ad: string } | null; siparis: { id: number; no: string; katalog: string | null; bayi: { ad: string; il: string | null } | null } | null } | null } | null };
 type Yap = { adim_id: number; hedef: number; biten: number; yapilabilir: number };
 /** Ekrandaki bir satır: bir siparişin bir kalemi. Kalemin bu bölümdeki bütün parçalarını toplar. */
-type Satir = { kalem: number; siparis: number; no: string; bayi: string; il: string; katalog: string | null; kod: string; ad: string; birim: string; hedef: bigint; biten: bigint; yap: bigint; parca: number; adimlar: AdimPay[]; termin: string | null; sevk: string | null };
+type Satir = { kalem: number; siparis: number; no: string; bayi: string; il: string; katalog: string | null; kod: string; ad: string; birim: string; hedef: bigint; biten: bigint; yap: bigint; parca: number; adimlar: AdimPay[]; termin: string | null; sevk: string | null; plan: string | null };
 const SAYFA = 20;
 const m = (v: bigint) => yaz(v, MIKTAR);
 
@@ -30,6 +30,12 @@ function SevkRozet({ gun }: { gun: string | null }) {
   return <span className="mt-1 inline-flex h-5 items-center rounded-[5px] bg-[#FBF1DC] px-1.5 text-xs font-medium whitespace-nowrap text-[#A86A0C]" title="Sevk ve Montaj Planı'nda bu güne sevk yazıldı; iş öne alındı">Sevk <span className="sayi ml-1">{tarih(gun)}</span></span>;
 }
 
+/** Üretim Planı'nda bu bölüm için gün verilmiş iş. */
+function PlanRozet({ gun }: { gun: string | null }) {
+  if (!gun) return null;
+  return <span className="mt-1 ml-1 inline-flex h-5 items-center rounded-[5px] bg-navy-soft px-1.5 text-xs font-medium whitespace-nowrap text-foreground" title="Üretim Planı'nda bu güne planlandı">Plan <span className="sayi ml-1">{tarih(gun)}</span></span>;
+}
+
 async function Icerik({ params, sp }: { params: Promise<{ id: string }>; sp: Sorgu }) {
   const bid = +(await params).id, p = await sp;
   if (!Number.isInteger(bid)) notFound();
@@ -37,7 +43,7 @@ async function Icerik({ params, sp }: { params: Promise<{ id: string }>; sp: Sor
   const [BB, YT, A, Y, T, MJ] = await Promise.all([
     sb.from("bolum").select("id,kod,ad").order("id"),
     sb.from("bolum_yetkili").select("bolum_id,kisi_id"),
-    hepsi<Adim>((s) => s.from("adim").select("id,sira,durum,biten,parca(id,no,miktar,kalem(id,birim,siparis_id,urun(kod,ad),siparis(id,no,katalog,bayi(ad,il))))").eq("bolum_id", bid).neq("durum", "bitti").order("id"), sb),
+    hepsi<Adim>((s) => s.from("adim").select("id,sira,durum,biten,plan_gun,parca(id,no,miktar,kalem(id,birim,siparis_id,urun(kod,ad),siparis(id,no,katalog,bayi(ad,il))))").eq("bolum_id", bid).neq("durum", "bitti").order("id"), sb),
     hepsi<Yap>((s) => s.from("adim_yapilabilir").select("adim_id,hedef,biten,yapilabilir").eq("bolum_id", bid).order("adim_id"), sb),
     hepsi<{ siparis_id: number; ic_termin: string }>((s) => s.from("siparis_ic_termin").select("siparis_id,ic_termin").order("siparis_id"), sb),
     // Sevk ve Montaj Planı'nda sevk günü verilmiş işler öne alınır.
@@ -62,14 +68,16 @@ async function Icerik({ params, sp }: { params: Promise<{ id: string }>; sp: Sor
     const y = yap.get(a.id);
     if (!y) continue; // parçası üretimde olmayan (hazır, sevk edilmiş) ya da onay bekleyen adım bu ekranın işi değil
     const hedef = sayidan(y?.hedef ?? a.parca.miktar, MIKTAR) ?? 0n, biten = sayidan(y?.biten ?? a.biten, MIKTAR) ?? 0n, simdi = sayidan(y?.yapilabilir ?? 0, MIKTAR) ?? 0n;
-    const s = grup.get(k.id) ?? { kalem: k.id, siparis: k.siparis_id, no: k.siparis?.no ?? "", bayi: kisaAd(k.siparis?.bayi?.ad ?? null), il: baslik(k.siparis?.bayi?.il ?? null), katalog: k.siparis?.katalog ?? null, kod: k.urun?.kod ?? "", ad: k.urun?.ad ?? "", birim: k.birim, hedef: 0n, biten: 0n, yap: 0n, parca: 0, adimlar: [], termin: termin.get(k.siparis_id) ?? null , sevk: sevkGunu.get(k.siparis_id) ?? null };
+    const s = grup.get(k.id) ?? { kalem: k.id, siparis: k.siparis_id, no: k.siparis?.no ?? "", bayi: kisaAd(k.siparis?.bayi?.ad ?? null), il: baslik(k.siparis?.bayi?.il ?? null), katalog: k.siparis?.katalog ?? null, kod: k.urun?.kod ?? "", ad: k.urun?.ad ?? "", birim: k.birim, hedef: 0n, biten: 0n, yap: 0n, parca: 0, adimlar: [], termin: termin.get(k.siparis_id) ?? null , sevk: sevkGunu.get(k.siparis_id) ?? null, plan: null };
     s.hedef += hedef; s.biten += biten; s.yap += simdi; s.parca += 1;
+    if (a.plan_gun && (!s.plan || a.plan_gun < s.plan)) s.plan = a.plan_gun;
     s.adimlar.push({ id: a.id, en: Number(y?.yapilabilir ?? 0), biten: Number(y?.biten ?? a.biten) });
     grup.set(k.id, s);
   }
-  // Öncelik: sevk günü verilmiş iş o güne göre, diğerleri iç termine göre; hangisi erkense.
-  const oncelik = (x: Satir) => [x.sevk, x.termin].filter((v): v is string => !!v).sort()[0] ?? "9999";
-  const tum = [...grup.values()].sort((a, b) => oncelik(a).localeCompare(oncelik(b)) || a.siparis - b.siparis || a.kalem - b.kalem);
+  // Öncelik: Üretim Planı'nda gün verilmiş iş önce o güne göre; sonra sevk günü ya da iç termin, hangisi erkense.
+  const oncelik = (x: Satir) => x.plan ?? [x.sevk, x.termin].filter((v): v is string => !!v).sort()[0] ?? "9999";
+  const planli = (x: Satir) => (x.plan ? 0 : 1);
+  const tum = [...grup.values()].sort((a, b) => planli(a) - planli(b) || oncelik(a).localeCompare(oncelik(b)) || a.siparis - b.siparis || a.kalem - b.kalem);
   const yapilabilir = tum.filter((x) => x.yap > 0n), bekleyen = tum.filter((x) => x.yap === 0n);
   const gorunum = p.g === "bekleyen" ? "bekleyen" : "simdi";
   const q = (p.q ?? "").trim().toLocaleLowerCase("tr");
@@ -107,7 +115,7 @@ async function Icerik({ params, sp }: { params: Promise<{ id: string }>; sp: Sor
     { k: "yap", ad: gorunum === "simdi" ? "Yapılabilir" : "Durum", en: "132px", hucre: (x) => x.yap > 0n
       ? <span className="sayi text-base font-semibold">{m(x.yap)} <span className="font-sans text-sm font-normal text-muted-foreground">{x.birim}</span></span>
       : <span className="t-yan">Önceki bölüm bekleniyor</span> },
-    { k: "termin", ad: "İç Termin", en: "124px", hucre: (x) => { const t = terminYazi(x); return <>{x.termin ? <><span className="sayi block text-sm font-medium">{tarih(x.termin)}</span><span className={cn("block t-yan", t.gec ? "text-late" : t.g !== null && t.g <= 3 && "text-[#A86A0C]")}>{t.yazi}</span></> : <span className="t-yan">Termin yok</span>}<SevkRozet gun={x.sevk} /></>; } },
+    { k: "termin", ad: "İç Termin", en: "124px", hucre: (x) => { const t = terminYazi(x); return <>{x.termin ? <><span className="sayi block text-sm font-medium">{tarih(x.termin)}</span><span className={cn("block t-yan", t.gec ? "text-late" : t.g !== null && t.g <= 3 && "text-[#A86A0C]")}>{t.yazi}</span></> : <span className="t-yan">Termin yok</span>}<SevkRozet gun={x.sevk} /><PlanRozet gun={x.plan} /></>; } },
     { k: "islem", ad: "", en: "minmax(150px,auto)", hucre: (x) => <span className="relative z-10 flex justify-end gap-2">{dugmeler(x)}</span> },
   ];
 
@@ -145,7 +153,7 @@ async function Icerik({ params, sp }: { params: Promise<{ id: string }>; sp: Sor
                 <Link href={`/uretim/is/${x.siparis}`} className="sayi font-semibold text-primary">{x.no}</Link>
                 <span className={cn("sayi text-sm", t.gec ? "text-late" : "text-muted-foreground")}>{x.termin ? `${tarih(x.termin)} · ` : "Termin yok"}<span className="font-sans">{t.yazi}</span></span>
               </div>
-              {x.sevk ? <div className="mt-1"><SevkRozet gun={x.sevk} /></div> : null}
+              {x.sevk || x.plan ? <div className="mt-1"><SevkRozet gun={x.sevk} /><PlanRozet gun={x.plan} /></div> : null}
               <p className="mt-1 font-medium">{x.ad}</p>
               <p className="t-yan"><span className="sayi">{x.kod}</span> · {x.bayi}{x.il ? ` · ${x.il}` : ""}</p>
               <div className="mt-3 flex items-end justify-between gap-3">

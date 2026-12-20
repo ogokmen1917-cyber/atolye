@@ -1,0 +1,46 @@
+// Üretim Planı: açık adımlar bölüm × gün ızgarasına parça bazında yerleştirilir. Solda planlanmamış ve devreden işler.
+// Planı yönetici ve üretim müdürü değiştirir; diğerleri görür. Ustanın bölüm ekranı bu planın gününe göre sıralanır.
+import { Suspense } from "react";
+import { SayfaBasi } from "@/components/parca";
+import { hafta } from "@/lib/plan-ortak";
+import { bugunTr } from "@/lib/satis";
+import { hepsi } from "@/lib/supabase/hepsi";
+import { benKimim, sunucuSb } from "@/lib/supabase/server";
+import { PlanIzgara, type PKart, type PBolum } from "./izgara";
+
+export const metadata = { title: "Üretim Planı · AtOlye 2.0" };
+type Sorgu = Promise<{ h?: string }>;
+
+async function Icerik({ sp }: { sp: Sorgu }) {
+  const p = await sp;
+  const kayma = Math.max(-4, Math.min(8, Number.parseInt(p.h ?? "0", 10) || 0));
+  const [ben, sb] = await Promise.all([benKimim(), sunucuSb()]);
+  const [K, B, H] = await Promise.all([
+    hepsi<PKart>((s) => s.from("plan_kart").select("kalem_id,bolum_id,sira,plan_gun,siparis_id,no,katalog,termin,urun_kod,urun,adet,calisiyor").order("kalem_id").order("bolum_id").order("sira").order("plan_gun", { nullsFirst: true }), sb),
+    sb.from("bolum").select("id,ad").order("id"),
+    sb.from("bolum_hiz").select("bolum_id,gunluk"),
+  ]);
+  const bugun = bugunTr();
+  // Pazar günü plan bir sonraki haftayı açar (Pazar çalışılmaz).
+  const pazar = new Date(bugun + "T12:00:00Z").getUTCDay() === 0;
+  const [pzt] = hafta(bugun, kayma + (pazar ? 1 : 0));
+  const gunler = Array.from({ length: 6 }, (_, i) => new Date(Date.parse(pzt + "T00:00:00Z") + i * 86400000).toISOString().slice(0, 10));
+  const hiz = new Map(((H.data ?? []) as { bolum_id: number; gunluk: number }[]).map((x) => [x.bolum_id, x.gunluk]));
+  const acik = new Set(K.map((k) => k.bolum_id));
+  const bolumler: PBolum[] = ((B.data ?? []) as { id: number; ad: string }[])
+    .filter((b) => acik.has(b.id) || (hiz.get(b.id) ?? 1) > 1)
+    .map((b) => ({ id: b.id, ad: b.ad, gunluk: hiz.get(b.id) ?? 1 }));
+  const duzenler = ben?.rol === "yonetici" || ben?.rol === "uretim_mudur";
+  return <PlanIzgara kartlar={K} bolumler={bolumler} gunler={gunler} bugun={bugun} kayma={kayma} duzenler={duzenler} />;
+}
+
+export default function UretimPlani({ searchParams }: { searchParams: Sorgu }) {
+  return (
+    <>
+      <SayfaBasi baslik="Üretim Planı" alt="Parçaları bölüm ve güne sürükle · plan ustaların ekranındaki sırayı belirler" />
+      <Suspense fallback={<p className="py-10 text-center t-yan">Plan yükleniyor…</p>}>
+        <Icerik sp={searchParams} />
+      </Suspense>
+    </>
+  );
+}
