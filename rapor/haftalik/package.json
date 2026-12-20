@@ -1,0 +1,1 @@
+{ "name": "haftalik-rapor", "private": true, "dependencies": { "@fontsource/inter-tight": "^5", "@fontsource/ibm-plex-mono": "^5" } }
