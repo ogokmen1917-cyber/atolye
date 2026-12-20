@@ -9,12 +9,12 @@ import { Boxes, CalendarArrowUp, PackagePlus, ChevronLeft, ChevronRight, ClockAl
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { planTasi, stokIsiAc, stokIsiIptal } from "@/lib/islem";
+import { planTasi, stokIsiAc, stokIsiIptal, stoktanKarsila } from "@/lib/islem";
 import { UrunSec, type Urun } from "@/components/urun-sec";
 import { katHex } from "@/lib/satis";
 import { cn } from "@/lib/utils";
 
-export type PKart = { kalem_id: number; bolum_id: number; sira: number; plan_gun: string | null; siparis_id: number; no: string; katalog: string | null; termin: string | null; urun_kod: string | null; urun: string | null; adet: number; calisiyor: boolean; tur?: string };
+export type PKart = { kalem_id: number; bolum_id: number; sira: number; plan_gun: string | null; siparis_id: number; no: string; katalog: string | null; termin: string | null; urun_kod: string | null; urun: string | null; adet: number; calisiyor: boolean; tur?: string; stok_bos?: number };
 export type StokUrun = Urun & { eldeki: number };
 export type PBolum = { id: number; ad: string; gunluk: number };
 type Risk = "gecikti" | "riskli" | "yolunda" | "yok";
@@ -117,6 +117,15 @@ export function PlanIzgara({ kartlar, bolumler, gunler, bugun, kayma, duzenler, 
     });
   }
 
+  function stoktan(k: PKart, adet: number) {
+    baslat(async () => {
+      const r = await stoktanKarsila(k.kalem_id, adet, crypto.randomUUID());
+      if (r.hata) { toast.error(r.hata); return; }
+      setTasi(null); setSon(null);
+      toast.success(`${k.no}: ${r.mesaj}`);
+      router.refresh();
+    });
+  }
   function iptalEt(k: PKart) {
     baslat(async () => {
       const r = await stokIsiIptal(k.siparis_id, crypto.randomUUID());
@@ -150,7 +159,8 @@ export function PlanIzgara({ kartlar, bolumler, gunler, bugun, kayma, duzenler, 
         <span className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1 whitespace-nowrap"><Boxes className="size-3.5" aria-hidden /><b className="sayi font-medium text-foreground">{k.adet}</b> parça</span>
           {h ? <span className="inline-flex items-center gap-1 whitespace-nowrap text-late"><TriangleAlert className="size-3.5" aria-hidden />sıra hatası</span>
-            : k.calisiyor ? <span className="whitespace-nowrap text-done">tezgâhta</span> : null}
+            : k.calisiyor ? <span className="whitespace-nowrap text-done">tezgâhta</span>
+            : !stk && (k.stok_bos ?? 0) > 0 ? <span className="whitespace-nowrap rounded bg-[#E6F2EA] px-1 text-[11px] font-medium text-[#2E7D4F]" title="Bu ürün depoda var; takvim düğmesinden stoktan karşılanabilir">depoda {k.stok_bos}</span> : null}
         </span>
         {havuzda ? <span className={cn("mt-0.5 block truncate text-xs text-muted-foreground", r === "gecikti" && "text-late", r === "riskli" && "text-[#A86A0C]")}>{bolumSec >= 0 ? "" : `${bolumAd.get(k.bolum_id) ?? ""} · `}{stk ? "stok için" : k.termin ? `termin ${gunYaz(k.termin)}` : "terminsiz"}{k.plan_gun ? ` · ${gunYaz(k.plan_gun)}'den` : ""}</span> : null}
       </li>
@@ -247,15 +257,16 @@ export function PlanIzgara({ kartlar, bolumler, gunler, bugun, kayma, duzenler, 
       {tasi ? (
         <TasiPencere key={anahtar(tasi.kart) + String(tasi.hedef)} t={tasi} gunler={gunler} bolumAd={bolumAd.get(tasi.kart.bolum_id) ?? ""}
           kapasite={(g) => { const b = bolumler.find((x) => x.id === tasi.kart.bolum_id); return b ? { dolu: dolu(b.id, g), kap: kap(b, g) } : null; }}
-          bekliyor={bekliyor} kapat={() => setTasi(null)} gonder={(g, n) => gonder(tasi.kart, g, n)} iptal={tasi.kart.tur === "stok" ? iptalEt : undefined} />
+          bekliyor={bekliyor} kapat={() => setTasi(null)} gonder={(g, n) => gonder(tasi.kart, g, n)} iptal={tasi.kart.tur === "stok" ? iptalEt : undefined}
+          stoktan={tasi.kart.tur !== "stok" && (tasi.kart.stok_bos ?? 0) > 0 ? stoktan : undefined} />
       ) : null}
       {stokAc ? <StokPencere urunler={stokUrun} gunler={gunler} bugun={bugun} kapat={() => setStokAc(false)} /> : null}
     </>
   );
 }
 
-function TasiPencere({ t, gunler, bolumAd, kapasite, bekliyor, kapat, gonder, iptal }: {
-  t: Tasima; gunler: string[]; bolumAd: string; kapasite: (g: string) => { dolu: number; kap: number } | null; bekliyor: boolean; kapat: () => void; gonder: (g: string | null, adet: number) => void; iptal?: (k: PKart) => void;
+function TasiPencere({ t, gunler, bolumAd, kapasite, bekliyor, kapat, gonder, iptal, stoktan }: {
+  t: Tasima; gunler: string[]; bolumAd: string; kapasite: (g: string) => { dolu: number; kap: number } | null; bekliyor: boolean; kapat: () => void; gonder: (g: string | null, adet: number) => void; iptal?: (k: PKart) => void; stoktan?: (k: PKart, adet: number) => void;
 }) {
   const k = t.kart;
   const [adet, setAdet] = useState(k.adet);
@@ -301,6 +312,15 @@ function TasiPencere({ t, gunler, bolumAd, kapasite, bekliyor, kapat, gonder, ip
               {bolumAd} {gunYaz(hedefGun)}: <span className="sayi">{kp.dolu} → {kp.dolu + (Number.isFinite(adet) ? adet : 0)}</span> / <span className="sayi">{kp.kap}</span> adım{kp.dolu + adet > kp.kap ? " · kapasiteyi aşıyor" : ""}
               {k.termin ? <> · termin <span className="sayi">{gunYaz(k.termin)}</span>{hedefGun > k.termin ? " (sonrasına düşüyor)" : ""}</> : null}
             </p>
+          ) : null}
+          {stoktan ? (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#E6F2EA] px-3 py-2 text-sm">
+              <span>Bu ürün depoda <b className="sayi">{k.stok_bos}</b> adet var. Üretmeden stoktan ver: parçalar sevke hazır olur.</span>
+              <Button type="button" variant="outline" className="h-9 bg-card px-3" disabled={bekliyor || !(adet >= 1)}
+                onClick={() => { const n = Math.min(adet, k.stok_bos ?? 0); if (confirm(`${k.no}: ${n} parça üretilmeden stoktan karşılansın mı? Depodan ${n} adet düşülecek.`)) stoktan(k, n); }}>
+                Stoktan Karşıla ({Math.min(adet, k.stok_bos ?? 0)})
+              </Button>
+            </div>
           ) : null}
           <DialogFooter className="sm:justify-between">
             {iptal ? <Button type="button" variant="ghost" className="h-10 px-3 text-late hover:text-late" disabled={bekliyor} onClick={() => { if (confirm(`${k.no} stok işi iptal edilsin mi? Üretimine başlanmışsa iptal edilemez.`)) iptal(k); }}>Stok İşini İptal Et</Button> : <span />}

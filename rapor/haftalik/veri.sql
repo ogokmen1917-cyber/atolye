@@ -1,10 +1,11 @@
 -- Haftalık üretim raporu verisi (salt okuma). Tek JSON döner.
 -- Tahmini bitiş: her bölümün son 4 haftadaki günlük hızıyla (biten adım / 20 iş günü), açık adımlar
 -- termin sırasına göre kuyruğa dizilir; sipariş, en geç biten bölümündeki günde + kalan her ek bölüm için yarım gün aktarma payıyla biter.
+-- İşin bütün açık adımları Üretim Planı'nda bir güne yerleşmişse tahmini bitiş en geç plan günüdür (Haftalık Masa ile aynı).
 with
 gun as (select (now() at time zone 'Europe/Istanbul')::date as bugun),
 acik as (
-  select s.id sid, s.no, a.id aid, a.bolum_id, a.durum, coalesce(sl.termin, t.ic_termin, '2999-01-01') oncelik, t.uretime_giris
+  select s.id sid, s.no, a.id aid, a.bolum_id, a.durum, a.plan_gun, coalesce(sl.termin, t.ic_termin, '2999-01-01') oncelik, t.uretime_giris
   from v2.adim a join v2.parca p on p.id = a.parca_id join v2.kalem k on k.id = p.kalem_id
   join v2.siparis s on s.id = k.siparis_id join v2.satis_liste sl on sl.siparis_id = s.id
   left join v2.siparis_ic_termin t on t.siparis_id = s.id
@@ -14,7 +15,7 @@ hiz as (
     count(a.id) filter (where a.bitis_at > now() - interval '7 days') son7
   from v2.bolum b left join v2.adim a on a.bolum_id = b.id group by 1, 2),
 kuyruk as (
-  select x.*, row_number() over (partition by x.bolum_id order by (x.durum = 'calisiyor') desc, x.oncelik, x.uretime_giris nulls last, x.sid, x.aid) sira from acik x),
+  select x.*, row_number() over (partition by x.bolum_id order by (x.durum = 'calisiyor') desc, x.plan_gun nulls last, x.oncelik, x.uretime_giris nulls last, x.sid, x.aid) sira from acik x),
 sip_bolum as (
   select k.sid, k.bolum_id, max(k.sira) son_sira, count(*) adim from kuyruk k group by 1, 2),
 tahmin as (
@@ -25,13 +26,15 @@ tarih as (
   select t.sid, (select d::date from generate_series((select bugun from gun) + 1, (select bugun from gun) + 400, interval '1 day') d
      where extract(isodow from d) < 7 offset greatest(ceil(t.is_gunu)::int - 1, 0) limit 1) bitis, t.is_gunu, t.bolum_sayisi
   from tahmin t),
+planli as (
+  select sid, max(plan_gun) son_plan from acik group by sid having bool_and(plan_gun is not null)),
 uretim as (
   select sl.siparis_id, sl.no, sl.bayi, sl.il, sl.kategori, sl.teslim, sl.termin, sl.parca_toplam, sl.parca_hazir, sl.ilerleme,
-    tr.bitis tahmini, tr.bolum_sayisi,
+    case when pl.son_plan is not null then greatest(pl.son_plan, (select bugun from gun)) else tr.bitis end tahmini, tr.bolum_sayisi,
     (select string_agg(ab.ad, ', ' order by ab.ilk_sira) from v2.siparis_acik_bolum ab where ab.siparis_id = sl.siparis_id) bolumler,
     case when sl.termin is null then 'terminsiz' when sl.termin < (select bugun from gun) then 'gecikti'
-         when tr.bitis > sl.termin then 'riskli' else 'yolunda' end risk
-  from v2.satis_liste sl left join tarih tr on tr.sid = sl.siparis_id
+         when case when pl.son_plan is not null then greatest(pl.son_plan, (select bugun from gun)) else tr.bitis end > sl.termin then 'riskli' else 'yolunda' end risk
+  from v2.satis_liste sl left join tarih tr on tr.sid = sl.siparis_id left join planli pl on pl.sid = sl.siparis_id
   where sl.durum = 'onayli' and sl.siparis_id in (select sid from acik)),
 sevk_bek as (
   select sl.siparis_id, sl.no, sl.bayi, sl.il, sl.kategori, sl.teslim, sl.termin, sl.parca_toplam, sl.parca_hazir, sl.parca_sevk,

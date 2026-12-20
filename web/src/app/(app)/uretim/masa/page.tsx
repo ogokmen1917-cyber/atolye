@@ -8,8 +8,9 @@ import { gunFarki, tahminEt, type MasaKart, type Risk, type Tahmin } from "@/lib
 import { hafta } from "@/lib/plan-ortak";
 import { IS_SUTUN, baslik, bugunTr, kisaAd, type Is } from "@/lib/satis";
 import { hepsi } from "@/lib/supabase/hepsi";
-import { sunucuSb } from "@/lib/supabase/server";
+import { benKimim, sunucuSb } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
+import { KararYaz, Kararlar, type Karar } from "./kararlar";
 import { Yazdir } from "./yazdir";
 
 export const metadata = { title: "Haftalık Masa · AtOlye 2.0" };
@@ -54,13 +55,15 @@ const Sip = ({ x }: { x: Satir }) => <Link href={`/siparis/${x.siparis_id}`} cla
 async function Icerik({ sp }: { sp: Sorgu }) {
   const p = await sp;
   const kayma = Math.max(-4, Math.min(4, Number.parseInt(p.h ?? "0", 10) || 0));
-  const sb = await sunucuSb();
-  const [tum, K, B, H, Y] = await Promise.all([
+  const [ben, sb] = await Promise.all([benKimim(), sunucuSb()]);
+  const duzenler = ben?.rol === "yonetici" || ben?.rol === "uretim_mudur";
+  const [tum, K, B, H, Y, KR] = await Promise.all([
     hepsi<Is>((s) => s.from("satis_liste").select(IS_SUTUN).not("asama", "in", "(tamam,iptal)").order("siparis_id"), sb),
     hepsi<MasaKart>((s) => s.from("plan_kart").select("kalem_id,bolum_id,sira,plan_gun,siparis_id,termin,adet,calisiyor,tur").order("kalem_id").order("bolum_id").order("sira").order("plan_gun", { nullsFirst: true }), sb),
     sb.from("bolum").select("id,ad").order("id"),
     sb.from("bolum_hiz").select("bolum_id,gunluk"),
     hepsi<{ id: number; at: string }>((s) => s.from("sevk").select("id,at").is("teslim_at", null).gt("at", "2020-01-01").order("id"), sb),
+    hepsi<Karar>((s) => s.from("masa_karar").select("id,hafta,metin,sorumlu,tarih,durum").order("hafta").order("id"), sb),
   ]);
   const bugun = bugunTr();
   const pazar = new Date(bugun + "T12:00:00Z").getUTCDay() === 0;
@@ -70,6 +73,9 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const hiz = new Map(((H.data ?? []) as { bolum_id: number; gunluk: number }[]).map((x) => [x.bolum_id, x.gunluk]));
   const bolumAd = new Map(((B.data ?? []) as { id: number; ad: string }[]).map((b) => [b.id, b.ad]));
   const T = tahminEt(K, hiz, bugun);
+  // Masadaki kararlar: bu haftanınkiler, geçen haftanın hepsi, daha eskilerden açık kalanlar. Sonraki haftalara bakarken gelecek haftalarınki gizlenir.
+  const gecenPzt = new Date(Date.parse(pzt + "T00:00:00Z") - 7 * 86400000).toISOString().slice(0, 10);
+  const kararlar = KR.filter((k) => k.hafta === pzt || k.hafta === gecenPzt || (k.hafta < gecenPzt && (k.durum === "acik" || k.durum === "devam")));
 
   const uretim: Satir[] = tum.filter((x) => T.has(x.siparis_id)).map((x) => ({ ...x, t: T.get(x.siparis_id)! }));
   const gecikti = uretim.filter((x) => x.t.risk === "gecikti").sort((a, b) => (a.termin ?? "").localeCompare(b.termin ?? ""));
@@ -125,8 +131,8 @@ async function Icerik({ sp }: { sp: Sorgu }) {
         <Kutu ikon={UserPlus} ad="Ekipsiz Montaj" sayi={ekipsiz.length} birim="iş" ton={ekipsiz.length ? "kirmizi" : "duz"} href="/satis?asama=montaj&ekip=yok" alt={`${montaj.length - ekipsiz.length} iş planlı`} />
       </div>
 
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="grid min-w-0 gap-4">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="grid min-w-0 grid-cols-1 gap-4">
           <Bolum ikon={CalendarCheck} baslik={<span id="hafta-plani">Hafta Planı <span className="text-sm font-normal text-muted-foreground">· tahmini bitiş gününe göre</span></span>}
             sag={<span className="flex gap-3">{(["gecikti", "riskli", "yolunda"] as Risk[]).map((r) => <span key={r} className="inline-flex items-center gap-1"><i className="size-2 rounded-full" style={{ background: RENK[r] }} />{r === "gecikti" ? "gecikti" : r === "riskli" ? "riskli" : "yolunda"}</span>)}</span>}>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
@@ -177,6 +183,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
                     <span className="mt-1.5 flex flex-wrap items-center gap-2 text-[13px]">
                       <span className="rounded-md bg-yuz px-2 py-0.5">{g.kim}</span>
                       <Link href={g.href} className="inline-flex items-center gap-1 font-medium hover:underline print:hidden">{g.link}<ArrowRight className="size-3.5" aria-hidden /></Link>
+                      {duzenler ? <span className="ml-auto"><KararYaz metin={g.baslik} /></span> : null}
                     </span>
                   </span>
                 </li>
@@ -192,6 +199,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
       <Bolum ikon={AlertTriangle} baslik={<span id="gecikenler">Termini Geçenler <span className="sayi rounded-md bg-yuz px-1.5 text-sm font-medium">{gecikti.length}</span></span>} sag="hâlâ üretimde" className="mt-4">
         <RiskTablo L={gecikti} bolumAd={bolumAd} bugun={bugun} />
       </Bolum>
+      <Kararlar kararlar={kararlar} pzt={pzt} bugun={bugun} duzenler={duzenler} />
       <p className="mt-3 t-yan">Tahmini bitiş: işin bütün adımları planlıysa en geç plan günü; değilse bölüm kuyruğu ve son 4 haftanın günlük hızı (Pazar tatil, bölüm geçişi başına yarım gün).</p>
     </>
   );

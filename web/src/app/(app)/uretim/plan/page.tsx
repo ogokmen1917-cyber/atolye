@@ -16,7 +16,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const kayma = Math.max(-4, Math.min(8, Number.parseInt(p.h ?? "0", 10) || 0));
   const [ben, sb] = await Promise.all([benKimim(), sunucuSb()]);
   const [K, B, H] = await Promise.all([
-    hepsi<PKart>((s) => s.from("plan_kart").select("kalem_id,bolum_id,sira,plan_gun,siparis_id,no,katalog,termin,urun_kod,urun,adet,calisiyor,tur").order("kalem_id").order("bolum_id").order("sira").order("plan_gun", { nullsFirst: true }), sb),
+    hepsi<PKart>((s) => s.from("plan_kart").select("kalem_id,bolum_id,sira,plan_gun,siparis_id,no,katalog,termin,urun_kod,urun,adet,calisiyor,tur,stok_bos").order("kalem_id").order("bolum_id").order("sira").order("plan_gun", { nullsFirst: true }), sb),
     sb.from("bolum").select("id,ad").order("id"),
     sb.from("bolum_hiz").select("bolum_id,gunluk"),
   ]);

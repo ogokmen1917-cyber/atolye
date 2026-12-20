@@ -133,6 +133,23 @@ export async function stokIsiIptal(sid: number, islem: string): Promise<Sonuc> {
   return rpc("stok_isi_iptal", { p_siparis: sid }, { islem }, "Stok işi iptal edildi");
 }
 
+/** Haftalık Masa kararı: metin, sorumlu, hedef tarih. Hafta, verilen günün Pazartesi'sine yuvarlanır. */
+export async function kararEkle(k: { hafta: string; metin: string; sorumlu: string; tarih: string }, islem: string): Promise<Sonuc> {
+  if (!k.metin.trim()) return { hata: "Kararı yaz." };
+  if (k.metin.trim().length > 300) return { hata: "Karar en fazla 300 karakter olmalı." };
+  return rpc("masa_karar_ekle", { p_hafta: k.hafta, p_metin: k.metin.trim(), p_sorumlu: bos(k.sorumlu), p_tarih: bos(k.tarih) }, { islem }, "Karar eklendi");
+}
+
+export async function kararDurum(id: number, durum: "acik" | "devam" | "yapildi" | "iptal", islem: string): Promise<Sonuc> {
+  return rpc("masa_karar_durum", { p_karar: id, p_durum: durum }, { islem }, durum === "yapildi" ? "Karar yapıldı olarak işaretlendi" : "Karar durumu güncellendi");
+}
+
+/** Siparişte stoktan kullanma: kalemin başlanmamış parçaları depodaki stoktan karşılanır, sevke hazır olur. */
+export async function stoktanKarsila(kalem: number, adet: number, islem: string): Promise<Sonuc> {
+  if (!Number.isInteger(adet) || adet < 1) return { hata: "Adet en az 1 olmalı." };
+  return rpc("stoktan_karsila", { p_kalem: kalem, p_adet: adet }, { islem }, (d) => `${(d as { adet?: number } | null)?.adet ?? adet} parça stoktan karşılandı, sevke hazır`);
+}
+
 export async function hakedisIlerle(sid: number, yeni: "gonderildi" | "odendi", f: Form): Promise<Sonuc> {
   const sb = await sunucuSb();
   const onceki = yeni === "gonderildi" ? "hazirlanacak" : "gonderildi";

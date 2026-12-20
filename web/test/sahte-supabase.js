@@ -83,8 +83,8 @@ Object.assign(D, {
   // Üretim Planı: bu haftanın pazartesisine göre göreli günler (test hangi gün koşarsa koşsun ızgarada görünsün).
   bolum_hiz: [{ bolum_id: 0, gunluk: 20 }, { bolum_id: 1, gunluk: 10 }, { bolum_id: 5, gunluk: 8 }, { bolum_id: 6, gunluk: 6 }, { bolum_id: 10, gunluk: 30 }],
   plan_kart: [
-    { kalem_id: 31, bolum_id: 1, sira: 1, plan_gun: null, siparis_id: 3, no: "SIP-15493", katalog: "OPET Market", termin: "2026-12-10", urun_kod: "SM0101", urun: "TEŞHİR STANDI", adet: 6, calisiyor: false },
-    { kalem_id: 31, bolum_id: 5, sira: 2, plan_gun: null, siparis_id: 3, no: "SIP-15493", katalog: "OPET Market", termin: "2026-12-10", urun_kod: "SM0101", urun: "TEŞHİR STANDI", adet: 6, calisiyor: false },
+    { kalem_id: 31, bolum_id: 1, sira: 1, plan_gun: null, siparis_id: 3, no: "SIP-15493", katalog: "OPET Market", termin: "2026-12-10", urun_kod: "SM0101", urun: "TEŞHİR STANDI", adet: 6, calisiyor: false, tur: "musteri", stok_bos: 2 },
+    { kalem_id: 31, bolum_id: 5, sira: 2, plan_gun: null, siparis_id: 3, no: "SIP-15493", katalog: "OPET Market", termin: "2026-12-10", urun_kod: "SM0101", urun: "TEŞHİR STANDI", adet: 6, calisiyor: false, tur: "musteri", stok_bos: 2 },
     { kalem_id: 32, bolum_id: 0, sira: 1, plan_gun: PZT, siparis_id: 5, no: "SIP-15500", katalog: "OPET Kurumsal Kimlik", termin: "2099-01-01", urun_kod: "KK1", urun: "FİYAT PANOSU PANELİ", adet: 12, calisiyor: true },
     { kalem_id: 32, bolum_id: 10, sira: 2, plan_gun: null, siparis_id: 5, no: "SIP-15500", katalog: "OPET Kurumsal Kimlik", termin: "2099-01-01", urun_kod: "KK1", urun: "FİYAT PANOSU PANELİ", adet: 12, calisiyor: false },
   ],
@@ -126,6 +126,7 @@ Object.assign(D, {
   depo_bekleyen: [{ parca_id: 101, siparis_id: 3, siparis_no: "SIP-15834", kod: "SM0101", ad: "TEŞHİR STANDI" }, { parca_id: 102, siparis_id: 3, siparis_no: "SIP-15834", kod: "SM0101", ad: "TEŞHİR STANDI" }, { parca_id: 201, siparis_id: 3, siparis_no: "SIP-15834", kod: "SM0102", ad: "DUVAR PANELİ" }],
   malzeme_hareket: [{ id: 1, tip: "giris", miktar: 40, sonra: 52, aciklama: "İrsaliye 1182", at: "2026-12-11T10:00:00+03:00", malzeme: { kod: "SAC-2", ad: "2 mm DKP Sac", birim: "plaka" }, kisi: { ad: "BURAK" } }],
   stok: [{ urun_id: 200, eldeki: 4, ayrilan: 0 }],
+  masa_karar: [{ id: 1, hafta: (() => { const d = new Date(Date.parse(PZT + "T00:00:00Z") - 7 * 86400000); return d.toISOString().slice(0, 10); })(), metin: "Ahşap tezgahlarına cumartesi mesaisi", sorumlu: "Abdullah", tarih: "2026-12-01", durum: "devam" }],
   urun_rota: [{ urun_id: 200, sira: 1, bolum_id: 0, plan_dk: null }, { urun_id: 200, sira: 2, bolum_id: 10, plan_dk: null }, { urun_id: 100, sira: 1, bolum_id: 1, plan_dk: 30 }, { urun_id: 100, sira: 2, bolum_id: 5, plan_dk: null }, { urun_id: 100, sira: 3, bolum_id: 10, plan_dk: 15 }],
   rota_sablon: [{ ad: "İstasyon mobilyası", rota: "MB>AH>YP", sira: 1 }, { ad: "Folyo/baskı", rota: "FB", sira: 2 }],
   stok_hareket: [], montaj_masraf: [],
@@ -209,6 +210,24 @@ http.createServer((q, r) => {
       const n = a.p_adet <= 100 ? a.p_adet : 1;
       for (const r of R) D.plan_kart.push({ kalem_id: kid, bolum_id: r.bolum_id, sira: r.sira, plan_gun: r.sira === R[0].sira ? a.p_plan_gun ?? null : null, siparis_id: sid, no, katalog: u.katalog, termin: null, urun_kod: u.kod, urun: u.ad, adet: n, calisiyor: false, tur: "stok" });
       return yaz(200, { ok: true, id: sid, no, parca: n });
+    }
+    if (yol.endsWith("/rpc/stoktan_karsila")) {
+      if (!["yonetici", "uretim_mudur"].includes(AYAR.rol)) return yaz(400, { message: "Yetki yok" });
+      const a = JSON.parse(body || "{}"), L = D.plan_kart.filter((x) => x.kalem_id === a.p_kalem);
+      const n = Math.min(a.p_adet, L[0]?.stok_bos ?? 0); if (!n) return yaz(400, { message: "Depoda stoğu yok" });
+      for (const x of L) { x.adet -= n; x.stok_bos -= n; }
+      for (let i = D.plan_kart.length - 1; i >= 0; i--) if (D.plan_kart[i].adet <= 0) D.plan_kart.splice(i, 1);
+      return yaz(200, { ok: true, adet: n });
+    }
+    if (yol.endsWith("/rpc/masa_karar_ekle")) {
+      if (!["yonetici", "uretim_mudur"].includes(AYAR.rol)) return yaz(400, { message: "Yetki yok" });
+      const a = JSON.parse(body || "{}");
+      D.masa_karar.push({ id: D.masa_karar.length + 1, hafta: a.p_hafta, metin: a.p_metin, sorumlu: a.p_sorumlu, tarih: a.p_tarih, durum: "acik" });
+      return yaz(200, { ok: true });
+    }
+    if (yol.endsWith("/rpc/masa_karar_durum")) {
+      const a = JSON.parse(body || "{}"), k = D.masa_karar.find((x) => x.id === a.p_karar); if (k) k.durum = a.p_durum;
+      return yaz(200, { ok: true });
     }
     if (yol.endsWith("/rpc/stok_isi_iptal")) {
       const a = JSON.parse(body || "{}");
