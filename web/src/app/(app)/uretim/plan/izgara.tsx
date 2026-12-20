@@ -5,15 +5,17 @@
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Boxes, CalendarArrowUp, ChevronLeft, ChevronRight, ClockAlert, Gauge, Inbox, Search, TriangleAlert, Undo2 } from "lucide-react";
+import { Boxes, CalendarArrowUp, PackagePlus, ChevronLeft, ChevronRight, ClockAlert, Gauge, Inbox, Search, TriangleAlert, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { planTasi } from "@/lib/islem";
+import { planTasi, stokIsiAc, stokIsiIptal } from "@/lib/islem";
+import { UrunSec, type Urun } from "@/components/urun-sec";
 import { katHex } from "@/lib/satis";
 import { cn } from "@/lib/utils";
 
-export type PKart = { kalem_id: number; bolum_id: number; sira: number; plan_gun: string | null; siparis_id: number; no: string; katalog: string | null; termin: string | null; urun_kod: string | null; urun: string | null; adet: number; calisiyor: boolean };
+export type PKart = { kalem_id: number; bolum_id: number; sira: number; plan_gun: string | null; siparis_id: number; no: string; katalog: string | null; termin: string | null; urun_kod: string | null; urun: string | null; adet: number; calisiyor: boolean; tur?: string };
+export type StokUrun = Urun & { eldeki: number };
 export type PBolum = { id: number; ad: string; gunluk: number };
 type Risk = "gecikti" | "riskli" | "yolunda" | "yok";
 type Tasima = { kart: PKart; hedef: string | null | undefined };
@@ -28,7 +30,7 @@ const urunAd = (s: string | null) => (s ?? "Ürün").toLocaleLowerCase("tr").rep
 const RISK_RENK: Record<Risk, string> = { gecikti: "#B3261E", riskli: "#A86A0C", yolunda: "#2E7D4F", yok: "#9AA3AD" };
 const RISK_AD: Record<Risk, string> = { gecikti: "termini geçti", riskli: "termin riski", yolunda: "yolunda", yok: "termin yok" };
 
-export function PlanIzgara({ kartlar, bolumler, gunler, bugun, kayma, duzenler }: { kartlar: PKart[]; bolumler: PBolum[]; gunler: string[]; bugun: string; kayma: number; duzenler: boolean }) {
+export function PlanIzgara({ kartlar, bolumler, gunler, bugun, kayma, duzenler, stokUrun = [] }: { kartlar: PKart[]; bolumler: PBolum[]; gunler: string[]; bugun: string; kayma: number; duzenler: boolean; stokUrun?: StokUrun[] }) {
   const router = useRouter();
   const [surukle, setSurukle] = useState<PKart | null>(null);
   const [hedef, setHedef] = useState<string | null>(null);
@@ -38,6 +40,7 @@ export function PlanIzgara({ kartlar, bolumler, gunler, bugun, kayma, duzenler }
   const [bolumSec, setBolumSec] = useState(-1);
   const [ara, setAra] = useState("");
   const [bekliyor, baslat] = useTransition();
+  const [stokAc, setStokAc] = useState(false);
   const ilk = gunler[0], sonGun = gunler[gunler.length - 1];
   const bolumAd = useMemo(() => new Map(bolumler.map((b) => [b.id, b.ad])), [bolumler]);
 
@@ -46,6 +49,7 @@ export function PlanIzgara({ kartlar, bolumler, gunler, bugun, kayma, duzenler }
     const sip = new Map<number, { termin: string | null; enGec: string | null; eksik: boolean }>();
     const kalem = new Map<number, PKart[]>();
     for (const k of kartlar) {
+      if (k.tur === "stok") { kalem.set(k.kalem_id, [...(kalem.get(k.kalem_id) ?? []), k]); continue; }
       const s = sip.get(k.siparis_id) ?? { termin: k.termin, enGec: null, eksik: false };
       if (k.plan_gun) s.enGec = !s.enGec || k.plan_gun > s.enGec ? k.plan_gun : s.enGec; else s.eksik = true;
       sip.set(k.siparis_id, s);
@@ -113,16 +117,27 @@ export function PlanIzgara({ kartlar, bolumler, gunler, bugun, kayma, duzenler }
     });
   }
 
+  function iptalEt(k: PKart) {
+    baslat(async () => {
+      const r = await stokIsiIptal(k.siparis_id, crypto.randomUUID());
+      if (r.hata) { toast.error(r.hata); return; }
+      setTasi(null); setSon(null);
+      toast.success(`${k.no} iptal edildi`);
+      router.refresh();
+    });
+  }
+
   const Kart = ({ k, havuzda }: { k: PKart; havuzda?: boolean }) => {
-    const r = risk.get(k.siparis_id) ?? "yok", h = hata.has(anahtar(k));
+    const r = risk.get(k.siparis_id) ?? "yok", h = hata.has(anahtar(k)), stk = k.tur === "stok";
     return (
       <li draggable={duzenler} onDragStart={(e) => { setSurukle(k); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", anahtar(k)); }} onDragEnd={() => { setSurukle(null); setHedef(null); }}
         className={cn("group relative rounded-[10px] border border-[#E9E7E1] border-l-[3px] bg-card px-2.5 py-1.5 text-[13px] shadow-[0_1px_2px_rgb(0_0_0/0.05)]", duzenler && "cursor-grab active:cursor-grabbing", h && "bg-late-soft/40", surukle && anahtar(surukle) === anahtar(k) && "opacity-40")}
-        style={{ borderLeftColor: h ? "#B3261E" : katHex(k.katalog) }}>
+        style={{ borderLeftColor: h ? "#B3261E" : stk ? "#8A8F96" : katHex(k.katalog), ...(stk && !h ? { backgroundImage: "repeating-linear-gradient(135deg, #F4F3EF 0 6px, #FFFFFF 6px 12px)" } : {}) }}>
         <span className="flex items-center justify-between gap-2">
-          <Link href={`/siparis/${k.siparis_id}`} className="sayi text-[12.5px] font-semibold whitespace-nowrap text-primary hover:underline" draggable={false}>{k.no}</Link>
+          {stk ? <span className="sayi inline-flex items-center gap-1 text-[12.5px] font-semibold whitespace-nowrap text-[#5B6068]" title="Stok işi: bitince depoya girer"><Boxes className="size-3.5" aria-hidden />{k.no}</span>
+            : <Link href={`/siparis/${k.siparis_id}`} className="sayi text-[12.5px] font-semibold whitespace-nowrap text-primary hover:underline" draggable={false}>{k.no}</Link>}
           <span className="flex items-center gap-1">
-            <span className="size-2 rounded-full" style={{ background: RISK_RENK[r] }} title={RISK_AD[r]} />
+            {stk ? null : <span className="size-2 rounded-full" style={{ background: RISK_RENK[r] }} title={RISK_AD[r]} />}
             {duzenler ? (
               <button type="button" onClick={() => setTasi({ kart: k, hedef: undefined })} aria-label={`Taşı: ${k.no} ${urunAd(k.urun)}, ${bolumAd.get(k.bolum_id)}`}
                 className="grid size-6 place-items-center rounded-md text-muted-foreground opacity-70 outline-none hover:bg-tile hover:opacity-100 focus-visible:ring-2 focus-visible:ring-navy">
@@ -137,7 +152,7 @@ export function PlanIzgara({ kartlar, bolumler, gunler, bugun, kayma, duzenler }
           {h ? <span className="inline-flex items-center gap-1 whitespace-nowrap text-late"><TriangleAlert className="size-3.5" aria-hidden />sıra hatası</span>
             : k.calisiyor ? <span className="whitespace-nowrap text-done">tezgâhta</span> : null}
         </span>
-        {havuzda ? <span className={cn("mt-0.5 block truncate text-xs text-muted-foreground", r === "gecikti" && "text-late", r === "riskli" && "text-[#A86A0C]")}>{bolumSec >= 0 ? "" : `${bolumAd.get(k.bolum_id) ?? ""} · `}{k.termin ? `termin ${gunYaz(k.termin)}` : "terminsiz"}{k.plan_gun ? ` · ${gunYaz(k.plan_gun)}'den` : ""}</span> : null}
+        {havuzda ? <span className={cn("mt-0.5 block truncate text-xs text-muted-foreground", r === "gecikti" && "text-late", r === "riskli" && "text-[#A86A0C]")}>{bolumSec >= 0 ? "" : `${bolumAd.get(k.bolum_id) ?? ""} · `}{stk ? "stok için" : k.termin ? `termin ${gunYaz(k.termin)}` : "terminsiz"}{k.plan_gun ? ` · ${gunYaz(k.plan_gun)}'den` : ""}</span> : null}
       </li>
     );
   };
@@ -152,6 +167,7 @@ export function PlanIzgara({ kartlar, bolumler, gunler, bugun, kayma, duzenler }
         </nav>
         <div className="flex flex-wrap items-center gap-2">
           {kayma !== 0 ? <Link href="/uretim/plan" className="inline-flex h-10 items-center rounded-[10px] bg-card px-3 text-sm ring-1 ring-border hover:bg-tile">Bu Haftaya Dön</Link> : null}
+          {duzenler ? <Button variant="outline" className="h-10 px-3" onClick={() => setStokAc(true)}><PackagePlus aria-hidden />Stok İşi Ekle</Button> : null}
           {duzenler ? <Button variant="outline" className="h-10 px-3" disabled={!son || bekliyor} onClick={geriAl} title={son ? `Geri al: ${son.ad}` : "Geri alınacak hareket yok"}><Undo2 aria-hidden />Geri Al</Button> : null}
         </div>
       </div>
@@ -177,7 +193,7 @@ export function PlanIzgara({ kartlar, bolumler, gunler, bugun, kayma, duzenler }
           </nav>
           <label className="mb-2 flex h-9 items-center gap-2 rounded-[10px] bg-yuz px-2.5 shadow-gomuk focus-within:ring-2 focus-within:ring-navy">
             <Search className="size-4 text-muted-foreground" aria-hidden /><span className="sr-only">Havuzda ara</span>
-            <input value={ara} onChange={(e) => setAra(e.target.value)} placeholder="SIP ya da ürün ara" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
+            <input value={ara} onChange={(e) => setAra(e.target.value)} placeholder="SIP, STK ya da ürün ara" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
           </label>
           <select value={bolumSec} onChange={(e) => setBolumSec(+e.target.value)} aria-label="Bölüm" className="mb-2 h-9 w-full rounded-[10px] bg-yuz px-2.5 text-sm shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy">
             <option value={-1}>Bütün bölümler</option>
@@ -231,14 +247,15 @@ export function PlanIzgara({ kartlar, bolumler, gunler, bugun, kayma, duzenler }
       {tasi ? (
         <TasiPencere key={anahtar(tasi.kart) + String(tasi.hedef)} t={tasi} gunler={gunler} bolumAd={bolumAd.get(tasi.kart.bolum_id) ?? ""}
           kapasite={(g) => { const b = bolumler.find((x) => x.id === tasi.kart.bolum_id); return b ? { dolu: dolu(b.id, g), kap: kap(b, g) } : null; }}
-          bekliyor={bekliyor} kapat={() => setTasi(null)} gonder={(g, n) => gonder(tasi.kart, g, n)} />
+          bekliyor={bekliyor} kapat={() => setTasi(null)} gonder={(g, n) => gonder(tasi.kart, g, n)} iptal={tasi.kart.tur === "stok" ? iptalEt : undefined} />
       ) : null}
+      {stokAc ? <StokPencere urunler={stokUrun} gunler={gunler} bugun={bugun} kapat={() => setStokAc(false)} /> : null}
     </>
   );
 }
 
-function TasiPencere({ t, gunler, bolumAd, kapasite, bekliyor, kapat, gonder }: {
-  t: Tasima; gunler: string[]; bolumAd: string; kapasite: (g: string) => { dolu: number; kap: number } | null; bekliyor: boolean; kapat: () => void; gonder: (g: string | null, adet: number) => void;
+function TasiPencere({ t, gunler, bolumAd, kapasite, bekliyor, kapat, gonder, iptal }: {
+  t: Tasima; gunler: string[]; bolumAd: string; kapasite: (g: string) => { dolu: number; kap: number } | null; bekliyor: boolean; kapat: () => void; gonder: (g: string | null, adet: number) => void; iptal?: (k: PKart) => void;
 }) {
   const k = t.kart;
   const [adet, setAdet] = useState(k.adet);
@@ -285,12 +302,83 @@ function TasiPencere({ t, gunler, bolumAd, kapasite, bekliyor, kapat, gonder }: 
               {k.termin ? <> · termin <span className="sayi">{gunYaz(k.termin)}</span>{hedefGun > k.termin ? " (sonrasına düşüyor)" : ""}</> : null}
             </p>
           ) : null}
-          <DialogFooter>
-            <Button type="button" variant="outline" className="h-10 px-4" onClick={kapat} disabled={bekliyor}>Vazgeç</Button>
-            <Button type="submit" className="h-10 px-5" disabled={!gecerli || bekliyor}>{bekliyor ? "Kaydediliyor…" : gun === "havuz" ? "Havuza Al" : "Planla"}</Button>
+          <DialogFooter className="sm:justify-between">
+            {iptal ? <Button type="button" variant="ghost" className="h-10 px-3 text-late hover:text-late" disabled={bekliyor} onClick={() => { if (confirm(`${k.no} stok işi iptal edilsin mi? Üretimine başlanmışsa iptal edilemez.`)) iptal(k); }}>Stok İşini İptal Et</Button> : <span />}
+            <span className="flex gap-2">
+              <Button type="button" variant="outline" className="h-10 px-4" onClick={kapat} disabled={bekliyor}>Vazgeç</Button>
+              <Button type="submit" className="h-10 px-5" disabled={!gecerli || bekliyor}>{bekliyor ? "Kaydediliyor…" : gun === "havuz" ? "Havuza Al" : "Planla"}</Button>
+            </span>
           </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>
+  );
+}
+
+// Stok işi ekleme: ürün (ortak ürün seçme penceresinden), adet, nereye (havuz ya da bu haftanın bir günü), not.
+function StokPencere({ urunler, gunler, bugun, kapat }: { urunler: StokUrun[]; gunler: string[]; bugun: string; kapat: () => void }) {
+  const router = useRouter();
+  const [secAcik, setSecAcik] = useState(false);
+  const [urun, setUrun] = useState<StokUrun | null>(null);
+  const [adet, setAdet] = useState(10);
+  const ilkGun = gunler.find((g) => g >= bugun) ?? gunler[0];
+  const [gun, setGun] = useState<string>(ilkGun);
+  const [not, setNot] = useState("");
+  const [bekliyor, baslat] = useTransition();
+  const gecerli = !!urun && Number.isInteger(adet) && adet >= 1 && adet <= 500;
+  function gonder() {
+    if (!urun) return;
+    baslat(async () => {
+      const r = await stokIsiAc({ urun: urun.id, adet, gun: gun === "havuz" ? null : gun, aciklama: not }, crypto.randomUUID());
+      if (r.hata) { toast.error(r.hata); return; }
+      toast.success(r.mesaj ?? "Stok işi açıldı");
+      kapat();
+      router.refresh();
+    });
+  }
+  return (
+    <>
+      <Dialog open={!secAcik} onOpenChange={(a) => { if (!a && !bekliyor && !secAcik) kapat(); }}>
+        <DialogContent className="sm:max-w-md">
+          <form onSubmit={(e) => { e.preventDefault(); if (gecerli) gonder(); }} className="grid gap-4">
+            <DialogHeader>
+              <DialogTitle>Stok İşi Ekle</DialogTitle>
+              <DialogDescription>Müşterisiz üretim. Parçalar bitince ürün depo stoğuna girer; satışta ve hakedişte görünmez.</DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-1.5 text-sm font-medium">Ürün
+              <button type="button" onClick={() => setSecAcik(true)} className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-yuz px-3 py-2 text-left text-base font-normal shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy md:text-sm">
+                {urun ? <span className="min-w-0"><span className="block truncate font-medium">{urunAd(urun.ad)}</span><span className="sayi text-xs text-muted-foreground">{urun.kod} · depoda {urun.eldeki}</span></span> : <span className="text-muted-foreground">Ürün seç</span>}
+                <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+              </button>
+            </div>
+            <div className="grid gap-1.5">
+              <span className="text-sm font-medium">Adet</span>
+              <div className="flex items-center gap-2">
+                <Button type="button" variant="outline" className="size-11 text-lg" aria-label="Azalt" onClick={() => setAdet((a) => Math.max(1, a - 1))}>−</Button>
+                <input type="number" inputMode="numeric" min={1} max={500} value={adet} onChange={(e) => setAdet(Math.round(+e.target.value))} aria-label="Adet"
+                  className="sayi h-11 min-w-0 flex-1 rounded-xl bg-yuz text-center text-xl shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy" />
+                <Button type="button" variant="outline" className="size-11 text-lg" aria-label="Artır" onClick={() => setAdet((a) => Math.min(500, a + 1))}>+</Button>
+              </div>
+              {adet > 100 ? <span className="t-yan">100 adedin üstü tek parça olarak izlenir; plan günlere bölünemez.</span> : null}
+            </div>
+            <label className="grid gap-1.5 text-sm font-medium">İlk adım ne zaman
+              <select value={gun} onChange={(e) => setGun(e.target.value)} className="h-11 rounded-xl bg-yuz px-3 text-base shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy md:text-sm">
+                {gunler.map((g, i) => <option key={g} value={g}>{GUN_UZUN[i]} · {gunYaz(g)}</option>)}
+                <option value="havuz">Havuza at, sonra planlarım</option>
+              </select>
+            </label>
+            <label className="grid gap-1.5 text-sm font-medium">Not (İsteğe Bağlı)
+              <input value={not} onChange={(e) => setNot(e.target.value)} maxLength={500} placeholder="ör. boş haftada stok" className="h-11 rounded-xl bg-yuz px-3 text-base font-normal shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy md:text-sm" />
+            </label>
+            <DialogFooter>
+              <Button type="button" variant="outline" className="h-10 px-4" onClick={kapat} disabled={bekliyor}>Vazgeç</Button>
+              <Button type="submit" className="h-10 px-5" disabled={!gecerli || bekliyor}>{bekliyor ? "Açılıyor…" : "Stok İşini Aç"}</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+      <UrunSec acik={secAcik} kapat={() => setSecAcik(false)} urunler={urunler} katalog={urun?.katalog ?? null} katalogDegisir onay="Seç"
+        sec={(U) => { const u = U[0]; if (u) setUrun(urunler.find((x) => x.id === u.id) ?? null); setSecAcik(false); }} />
+    </>
   );
 }

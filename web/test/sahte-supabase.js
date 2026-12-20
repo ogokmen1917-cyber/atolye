@@ -125,7 +125,8 @@ Object.assign(D, {
     { id: 4, at: new Date().toISOString(), siparis_id: 7, arac: "kamyonet", plaka: "06 OR 118", sofor: null, kargo_firma: null, kisi: { ad: "BURAK" }, sevk_parca: [{ parca_id: 7, count: 8 }], sevk_kalem: [] }],
   depo_bekleyen: [{ parca_id: 101, siparis_id: 3, siparis_no: "SIP-15834", kod: "SM0101", ad: "TEŞHİR STANDI" }, { parca_id: 102, siparis_id: 3, siparis_no: "SIP-15834", kod: "SM0101", ad: "TEŞHİR STANDI" }, { parca_id: 201, siparis_id: 3, siparis_no: "SIP-15834", kod: "SM0102", ad: "DUVAR PANELİ" }],
   malzeme_hareket: [{ id: 1, tip: "giris", miktar: 40, sonra: 52, aciklama: "İrsaliye 1182", at: "2026-12-11T10:00:00+03:00", malzeme: { kod: "SAC-2", ad: "2 mm DKP Sac", birim: "plaka" }, kisi: { ad: "BURAK" } }],
-  urun_rota: [{ urun_id: 100, sira: 1, bolum_id: 1, plan_dk: 30 }, { urun_id: 100, sira: 2, bolum_id: 5, plan_dk: null }, { urun_id: 100, sira: 3, bolum_id: 10, plan_dk: 15 }],
+  stok: [{ urun_id: 200, eldeki: 4, ayrilan: 0 }],
+  urun_rota: [{ urun_id: 200, sira: 1, bolum_id: 0, plan_dk: null }, { urun_id: 200, sira: 2, bolum_id: 10, plan_dk: null }, { urun_id: 100, sira: 1, bolum_id: 1, plan_dk: 30 }, { urun_id: 100, sira: 2, bolum_id: 5, plan_dk: null }, { urun_id: 100, sira: 3, bolum_id: 10, plan_dk: 15 }],
   rota_sablon: [{ ad: "İstasyon mobilyası", rota: "MB>AH>YP", sira: 1 }, { ad: "Folyo/baskı", rota: "FB", sira: 2 }],
   stok_hareket: [], montaj_masraf: [],
   gorev: [{ id: 1, siparis_id: 1, tip: "arama", baslik: "Kızılay yetkilisini ara", tarih: "2026-12-16", yapildi: false, atanan_id: 2, atanan: { ad: "DERYA" } }],
@@ -198,6 +199,21 @@ http.createServer((q, r) => {
       if (h) h.adet += n; else D.plan_kart.push({ ...k, plan_gun: a.p_hedef ?? null, adet: n });
       k.adet -= n; if (k.adet === 0) D.plan_kart.splice(D.plan_kart.indexOf(k), 1);
       return yaz(200, { ok: true, adet: n });
+    }
+    // Stok işi: ürünün rotası kadar kart açar (ilk adım seçilen güne, kalanı havuza).
+    if (yol.endsWith("/rpc/stok_isi_ac")) {
+      if (!["yonetici", "uretim_mudur"].includes(AYAR.rol)) return yaz(400, { message: "Yetki yok" });
+      const a = JSON.parse(body || "{}"), u = D.urun.find((x) => x.id === a.p_urun), R = D.urun_rota.filter((r) => r.urun_id === a.p_urun);
+      if (!u || !R.length) return yaz(400, { message: "Ürün kartında rota yok" });
+      AYAR.stk = (AYAR.stk ?? 0) + 1; const no = "STK-" + String(AYAR.stk).padStart(4, "0"), sid = 9000 + AYAR.stk, kid = 9000 + AYAR.stk;
+      const n = a.p_adet <= 100 ? a.p_adet : 1;
+      for (const r of R) D.plan_kart.push({ kalem_id: kid, bolum_id: r.bolum_id, sira: r.sira, plan_gun: r.sira === R[0].sira ? a.p_plan_gun ?? null : null, siparis_id: sid, no, katalog: u.katalog, termin: null, urun_kod: u.kod, urun: u.ad, adet: n, calisiyor: false, tur: "stok" });
+      return yaz(200, { ok: true, id: sid, no, parca: n });
+    }
+    if (yol.endsWith("/rpc/stok_isi_iptal")) {
+      const a = JSON.parse(body || "{}");
+      for (let i = D.plan_kart.length - 1; i >= 0; i--) if (D.plan_kart[i].siparis_id === a.p_siparis) D.plan_kart.splice(i, 1);
+      return yaz(200, { ok: true });
     }
     if (yol.includes("/rpc/")) return body.includes("HATA") ? yaz(400, { message: "Yetki yok" }) : yaz(200, {});
     if (m === "POST" && tb === "siparis") return body.includes("DUP") ? yaz(409, { code: "23505", message: "dup" }) : yaz(200, { id: 3 });

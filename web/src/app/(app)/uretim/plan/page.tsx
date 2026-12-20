@@ -6,7 +6,7 @@ import { hafta } from "@/lib/plan-ortak";
 import { bugunTr } from "@/lib/satis";
 import { hepsi } from "@/lib/supabase/hepsi";
 import { benKimim, sunucuSb } from "@/lib/supabase/server";
-import { PlanIzgara, type PKart, type PBolum } from "./izgara";
+import { PlanIzgara, type PKart, type PBolum, type StokUrun } from "./izgara";
 
 export const metadata = { title: "Üretim Planı · AtOlye 2.0" };
 type Sorgu = Promise<{ h?: string }>;
@@ -16,7 +16,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const kayma = Math.max(-4, Math.min(8, Number.parseInt(p.h ?? "0", 10) || 0));
   const [ben, sb] = await Promise.all([benKimim(), sunucuSb()]);
   const [K, B, H] = await Promise.all([
-    hepsi<PKart>((s) => s.from("plan_kart").select("kalem_id,bolum_id,sira,plan_gun,siparis_id,no,katalog,termin,urun_kod,urun,adet,calisiyor").order("kalem_id").order("bolum_id").order("sira").order("plan_gun", { nullsFirst: true }), sb),
+    hepsi<PKart>((s) => s.from("plan_kart").select("kalem_id,bolum_id,sira,plan_gun,siparis_id,no,katalog,termin,urun_kod,urun,adet,calisiyor,tur").order("kalem_id").order("bolum_id").order("sira").order("plan_gun", { nullsFirst: true }), sb),
     sb.from("bolum").select("id,ad").order("id"),
     sb.from("bolum_hiz").select("bolum_id,gunluk"),
   ]);
@@ -31,7 +31,18 @@ async function Icerik({ sp }: { sp: Sorgu }) {
     .filter((b) => acik.has(b.id) || (hiz.get(b.id) ?? 1) > 1)
     .map((b) => ({ id: b.id, ad: b.ad, gunluk: hiz.get(b.id) ?? 1 }));
   const duzenler = ben?.rol === "yonetici" || ben?.rol === "uretim_mudur";
-  return <PlanIzgara kartlar={K} bolumler={bolumler} gunler={gunler} bugun={bugun} kayma={kayma} duzenler={duzenler} />;
+  // Stok işi açılabilen ürünler: rotası olan üretim ürünleri, depodaki adetleriyle.
+  let stokUrun: StokUrun[] = [];
+  if (duzenler) {
+    const [U, R, S] = await Promise.all([
+      hepsi<StokUrun>((s) => s.from("urun").select("id,kod,ad,katalog,birim,tur").eq("aktif", true).eq("tur", "uretim").order("id"), sb),
+      hepsi<{ urun_id: number }>((s) => s.from("urun_rota").select("urun_id").order("urun_id"), sb),
+      hepsi<{ urun_id: number; eldeki: number }>((s) => s.from("stok").select("urun_id,eldeki").order("urun_id"), sb),
+    ]);
+    const rotali = new Set(R.map((r) => r.urun_id)), depo = new Map(S.map((x) => [x.urun_id, +x.eldeki]));
+    stokUrun = U.filter((u) => rotali.has(u.id)).map((u) => ({ ...u, katalog: u.katalog ?? "Diğer", eldeki: depo.get(u.id) ?? 0 }));
+  }
+  return <PlanIzgara kartlar={K} bolumler={bolumler} gunler={gunler} bugun={bugun} kayma={kayma} duzenler={duzenler} stokUrun={stokUrun} />;
 }
 
 export default function UretimPlani({ searchParams }: { searchParams: Sorgu }) {

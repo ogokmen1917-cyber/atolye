@@ -121,6 +121,18 @@ export async function planTasi(k: { kalem: number; bolum: number; sira: number; 
     (d) => { const n = (d as { adet?: number } | null)?.adet ?? k.adet; return k.hedef ? `${n} parça planlandı` : `${n} parça havuza alındı`; });
 }
 
+/** Stok işi: siparişsiz iç üretim (STK-0001…). Bitince ürün depo stoğuna girer. gun boşsa havuza düşer. */
+export async function stokIsiAc(k: { urun: number; adet: number; gun: string | null; aciklama: string }, islem: string): Promise<Sonuc> {
+  if (!k.urun) return { hata: "Ürün seç." };
+  if (!Number.isInteger(k.adet) || k.adet < 1 || k.adet > 500) return { hata: "Adet 1 ile 500 arasında olmalı." };
+  return rpc("stok_isi_ac", { p_urun: k.urun, p_adet: k.adet, p_plan_gun: k.gun, p_aciklama: bos(k.aciklama) }, { islem },
+    (d) => { const x = d as { no?: string; parca?: number } | null; return `${x?.no ?? "Stok işi"} açıldı · ${x?.parca ?? k.adet} parça ${k.gun ? "planlandı" : "havuzda"}`; });
+}
+
+export async function stokIsiIptal(sid: number, islem: string): Promise<Sonuc> {
+  return rpc("stok_isi_iptal", { p_siparis: sid }, { islem }, "Stok işi iptal edildi");
+}
+
 export async function hakedisIlerle(sid: number, yeni: "gonderildi" | "odendi", f: Form): Promise<Sonuc> {
   const sb = await sunucuSb();
   const onceki = yeni === "gonderildi" ? "hazirlanacak" : "gonderildi";

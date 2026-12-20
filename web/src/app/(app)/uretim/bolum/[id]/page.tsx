@@ -68,7 +68,7 @@ async function Icerik({ params, sp }: { params: Promise<{ id: string }>; sp: Sor
     const y = yap.get(a.id);
     if (!y) continue; // parçası üretimde olmayan (hazır, sevk edilmiş) ya da onay bekleyen adım bu ekranın işi değil
     const hedef = sayidan(y?.hedef ?? a.parca.miktar, MIKTAR) ?? 0n, biten = sayidan(y?.biten ?? a.biten, MIKTAR) ?? 0n, simdi = sayidan(y?.yapilabilir ?? 0, MIKTAR) ?? 0n;
-    const s = grup.get(k.id) ?? { kalem: k.id, siparis: k.siparis_id, no: k.siparis?.no ?? "", bayi: kisaAd(k.siparis?.bayi?.ad ?? null), il: baslik(k.siparis?.bayi?.il ?? null), katalog: k.siparis?.katalog ?? null, kod: k.urun?.kod ?? "", ad: k.urun?.ad ?? "", birim: k.birim, hedef: 0n, biten: 0n, yap: 0n, parca: 0, adimlar: [], termin: termin.get(k.siparis_id) ?? null , sevk: sevkGunu.get(k.siparis_id) ?? null, plan: null };
+    const s = grup.get(k.id) ?? { kalem: k.id, siparis: k.siparis_id, no: k.siparis?.no ?? "", bayi: k.siparis?.bayi ? kisaAd(k.siparis.bayi.ad) : (k.siparis?.no ?? "").startsWith("STK") ? "Stok İşi" : "", il: baslik(k.siparis?.bayi?.il ?? null), katalog: k.siparis?.katalog ?? null, kod: k.urun?.kod ?? "", ad: k.urun?.ad ?? "", birim: k.birim, hedef: 0n, biten: 0n, yap: 0n, parca: 0, adimlar: [], termin: termin.get(k.siparis_id) ?? null , sevk: sevkGunu.get(k.siparis_id) ?? null, plan: null };
     s.hedef += hedef; s.biten += biten; s.yap += simdi; s.parca += 1;
     if (a.plan_gun && (!s.plan || a.plan_gun < s.plan)) s.plan = a.plan_gun;
     s.adimlar.push({ id: a.id, en: Number(y?.yapilabilir ?? 0), biten: Number(y?.biten ?? a.biten) });
