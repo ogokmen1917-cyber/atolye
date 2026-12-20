@@ -9,7 +9,7 @@ import type { sunucuSb } from "@/lib/supabase/server";
 type Sb = Awaited<ReturnType<typeof sunucuSb>>;
 /** Raporların ortak sipariş satırı: iş, yanında tutar, tarihleri ve kimde olduğu. */
 export type S = Is & {
-  musteri: string | null; sevk_sayisi: number | null; hakedis_tutar: number | string | null; tutar: number | string | null; onay_at: string | null;
+  musteri: string | null; sevk_sayisi: number | null; hakedis_tutar: number | string | null; tutar: number | string | null; fiyatsiz_kalem?: number | null; onay_at: string | null;
   tarih: string | null; sorumlu: string; kapanis: string | null; kat: string; para: bigint; hPara: bigint | null;
   ekip: string | null; ekipId: number | null; mKapandi: string | null; sahaBas: string | null;
 };
@@ -34,7 +34,7 @@ const liste = (f: Suzgec, kaynak: Tur, d: Record<string, string | undefined>) =>
 export async function taban(sb: Sb, f: Suzgec): Promise<Taban> {
   const bugun = bugunTr();
   const [L, SP, M, K, V, Y] = await Promise.all([
-    hepsi<Is & { musteri: string | null; sevk_sayisi: number | null; hakedis_tutar: number | null; tutar: number | null; onay_at: string | null }>((s) => s.from("satis_liste").select(`${IS_SUTUN},musteri,onay_at,sevk_sayisi,hakedis_tutar,tutar`).neq("asama", "iptal").order("siparis_id"), sb),
+    hepsi<Is & { musteri: string | null; sevk_sayisi: number | null; hakedis_tutar: number | null; tutar: number | null; fiyatsiz_kalem: number | null; onay_at: string | null }>((s) => s.from("satis_liste").select(`${IS_SUTUN},musteri,onay_at,sevk_sayisi,hakedis_tutar,tutar,fiyatsiz_kalem`).neq("asama", "iptal").order("siparis_id"), sb),
     hepsi<{ id: number; siparis_tarihi: string | null; olusturma: string | null; sorumlu: { ad: string } | null }>((s) => s.from("siparis").select("id,siparis_tarihi,olusturma,sorumlu:kisi!siparis_sorumlu_id_fkey(ad)").order("id"), sb),
     hepsi<Montaj>((s) => s.from("montaj_isi").select("siparis_id,ekip_id,randevu,durum,kapandi_at,sahada_bas,ekip(ad)").order("id"), sb),
     hepsi<{ siparis_id: number; kapandi_at: string | null }>((s) => s.from("kargo").select("siparis_id,kapandi_at").order("id"), sb),
@@ -81,7 +81,7 @@ async function satis(sb: Sb, T: Taban): Promise<Rapor> {
   const ot = teslim(L);
   const ozet: Ozet[] = [
     { ikon: "satis", ad: "Açılan Sipariş", deger: String(L.length), alt: onceki == null ? "sipariş tarihine göre" : `önceki eş dönem ${onceki}${fark == null ? "" : ` · ${fark >= 0 ? "+" : "−"}%${Math.abs(fark)}`}` },
-    fiyat ? { ikon: "para", ad: "Sipariş Tutarı", deger: tp, birim: tb, alt: `faturalanan ${kisaPara(topla(L.map(fatura))).join(" ")} · bekleyen ${kisaPara(topla(L.map(bekler))).join(" ")}` }
+    fiyat ? { ikon: "para", ad: "Sipariş Tutarı", deger: tp, birim: tb, alt: `faturalanan ${kisaPara(topla(L.map(fatura))).join(" ")} · bekleyen ${kisaPara(topla(L.map(bekler))).join(" ")}${L.some((x) => x.fiyatsiz_kalem) ? ` · ${L.filter((x) => x.fiyatsiz_kalem).length} işte fiyat eksik` : ""}` }
       : { ikon: "onay", ad: "Kapanan Sipariş", deger: String(L.length - acik.length), alt: `${acik.length} sipariş açık` },
     { ikon: "saat", ad: "Ortalama Teslim Süresi", deger: ondalik(ot), birim: ot == null ? undefined : "gün", alt: "sipariş tarihinden teslim kapanışına" },
     { ikon: "uyari", ad: "Termini Geçen", deger: String(gec.length), ton: gec.length ? "kirmizi" : undefined, alt: acik.length ? `açık ${acik.length} siparişin %${yuzde(gec.length, acik.length)}'i` : "açık sipariş yok" },
@@ -412,7 +412,7 @@ function siparisListesi(T: Taban): Rapor {
   const satirlar: Sat[] = L.map((x) => {
     const d = durum(x), g = x.termin ? gunFark(bugun, x.termin) : null;
     return { id: String(x.siparis_id), href: `/siparis/${x.siparis_id}`, hrefAd: `${x.no} sipariş sayfası`, kat: x.kat, alt: x.il ? baslik(x.il) : undefined,
-      h: { no: x.no, ad: istasyon(x), asama: ASAMA_AD[x.asama] ?? x.asama, tarih: x.tarih, termin: x.termin, tutar: Number(x.para), temsilci: baslik(x.sorumlu) || "Atanmamış",
+      h: { no: x.no, ad: istasyon(x), asama: ASAMA_AD[x.asama] ?? x.asama, tarih: x.tarih, termin: x.termin, tutar: x.fiyatsiz_kalem && x.para === 0n ? "Fiyat girilmedi" : Number(x.para), temsilci: baslik(x.sorumlu) || "Atanmamış",
         durum: gecikti(x, bugun) && g != null ? { ton: "kirmizi", ad: `${-g} Gün Gecikti` } : d } };
   });
   const etiket = [f.kat, f.il ? baslik(f.il) : null, f.sor ? (f.sor === "-" ? "Atanmamış" : baslik(f.sor)) : null, f.asama ? ASAMA_AD[f.asama] : null, f.gec === "1" ? "Termini Geçen" : null].filter(Boolean).join(" · ");

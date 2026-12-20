@@ -1,6 +1,6 @@
 
 import Link from "next/link";
-import { ChevronRight, Funnel, Paperclip, Search } from "lucide-react";
+import { ChevronRight, Funnel, Paperclip, Search, UserX, X } from "lucide-react";
 import { ASAMA_IKON, nerede } from "@/components/is-satiri";
 import { Acilir, Etiket, KatIkon, SayfaBasi, Sayfalama, SiraBasligi, SuzgecEtiketi, SuzgecGrubu } from "@/components/parca";
 import { Tablo, type Sutun } from "@/components/tablo";
@@ -12,7 +12,7 @@ import { hepsi } from "@/lib/supabase/hepsi";
 import { sunucuSb } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 
-export type Sorgu = Promise<{ kayit?: string; uyari?: string; q?: string; il?: string; teslim?: string; yil?: string; asama?: string; kat?: string; sor?: string; sira?: string; yon?: string; sayfa?: string }>;
+export type Sorgu = Promise<{ kayit?: string; uyari?: string; q?: string; il?: string; teslim?: string; yil?: string; asama?: string; ekip?: string; kat?: string; sor?: string; sira?: string; yon?: string; sayfa?: string }>;
 const SAYFA = 20;
 /** Tablodaki bir satır: iş, yanında sipariş tarihi, kalem ve doküman sayısı. */
 type Satir = Is & { tarih: string | null; kalem: number; dokuman: number; yer?: string };
@@ -64,14 +64,14 @@ export async function SiparisListesi({ sp, kapali }: { sp: Sorgu; kapali?: boole
   const iller = [...new Set(tum.map((x) => x.il).filter((v): v is string => !!v))].sort((a, b) => a.localeCompare(b, "tr"));
   const yillar = [...new Set(tum.map((x) => x.tarih?.slice(0, 4)).filter((v): v is string => !!v))].sort().reverse();
   const kat = tum.filter((x) => (!p.kat || (x.kategori ?? "Diğer") === p.kat) && (!p.sor || (p.sor === "-" ? !kimde(x) : kimde(x) === p.sor))
-    && (!p.il || x.il === p.il) && (!p.teslim || x.teslim === p.teslim) && (!p.yil || x.tarih?.startsWith(p.yil)) && (!q || `${x.no} ${x.bayi} ${x.il ?? ""}`.toLocaleLowerCase("tr").includes(q)));
+    && (p.ekip !== "yok" || !x.montaj_ekip) && (!p.il || x.il === p.il) && (!p.teslim || x.teslim === p.teslim) && (!p.yil || x.tarih?.startsWith(p.yil)) && (!q || `${x.no} ${x.bayi} ${x.il ?? ""}`.toLocaleLowerCase("tr").includes(q)));
   // Açık siparişlerde kategori seçilmemişse liste kategoriye göre gruplanır; grubun içinde seçilen sıralama geçer.
   const grupla = !tamam && !p.kat && !p.sira;
   const katSayi = new Map(kategoriler.map((k) => [k, tum.filter((x) => (x.kategori ?? "Diğer") === k).length]));
   const katSira = (x: Is) => -(katSayi.get(x.kategori ?? "Diğer") ?? 0);
   const L = (p.asama ? kat.filter((x) => x.asama === p.asama) : kat).sort((a, b) => (grupla ? katSira(a) - katSira(b) : 0) || SIRA[sira](a).localeCompare(SIRA[sira](b), "tr", { numeric: true }) * (azalan ? -1 : 1) || a.siparis_id - b.siparis_id);
   const gec = (x: Is) => { const g = kalanGun(x.termin, bugunTr()); return x.asama !== "hakedis" && g !== null && g < 0; };
-  const git = (d: Record<string, string | undefined>) => adres(taban, { asama: p.asama, kat: p.kat, sor: p.sor, q: p.q, il: p.il, teslim: p.teslim, yil: p.yil, sira: p.sira, yon: p.yon, ...d, sayfa: d.sayfa });
+  const git = (d: Record<string, string | undefined>) => adres(taban, { asama: p.asama, ekip: p.ekip, kat: p.kat, sor: p.sor, q: p.q, il: p.il, teslim: p.teslim, yil: p.yil, sira: p.sira, yon: p.yon, ...d, sayfa: d.sayfa });
   const sayfa = Math.max(1, +(p.sayfa ?? 1) || 1);
   const bugun = bugunTr();
   const bas = (k: SiraK, ad: string) => <SiraBasligi href={git({ sira: k === "termin" && sira === k && !azalan ? undefined : k, yon: sira === k && !azalan ? "azalan" : undefined })} yon={sira === k ? (azalan ? "azalan" : "artan") : null}>{ad}</SiraBasligi>;
@@ -119,7 +119,7 @@ export async function SiparisListesi({ sp, kapali }: { sp: Sorgu; kapali?: boole
     <>
       <SayfaBasi baslik={tamam ? "Kapalı Siparişler" : "Açık Siparişler"} alt={tamam ? `${tum.length} tamamlanan iş${L.length !== tum.length ? ` · ${L.length} gösteriliyor` : ""}` : `${tum.length} aktif iş${L.length !== tum.length ? ` · ${L.length} gösteriliyor` : ""}`}>
         <form action={taban} role="search" className="flex min-w-0 flex-wrap items-center gap-2 max-sm:w-full">
-          {[["asama", p.asama], ["kat", p.kat], ["sor", p.sor], ["teslim", p.teslim], ["yil", p.yil]].map(([k, v]) => (v ? <input key={k} type="hidden" name={k} value={v} /> : null))}
+          {[["asama", p.asama], ["ekip", p.ekip], ["kat", p.kat], ["sor", p.sor], ["teslim", p.teslim], ["yil", p.yil]].map(([k, v]) => (v ? <input key={k} type="hidden" name={k} value={v} /> : null))}
           <div className="relative min-w-0 max-sm:flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
             <input name="q" defaultValue={p.q ?? ""} aria-label="Listede ara" placeholder="Sip No, Sipariş Adı" className="h-10 w-full rounded-[10px] bg-yuz pr-3 pl-10 sm:w-48 text-base shadow-gomuk outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-navy md:text-sm" />
@@ -155,6 +155,11 @@ export async function SiparisListesi({ sp, kapali }: { sp: Sorgu; kapali?: boole
               </Link>
             );
           })}
+          {p.ekip === "yok" ? (
+            <Link href={git({ ekip: undefined })} aria-label="Ekipsiz süzgecini kaldır" className="anahtar-oge text-late">
+              <UserX className="size-4" aria-hidden />Ekipsiz<X className="size-3.5 opacity-70" aria-hidden />
+            </Link>
+          ) : null}
         </nav>
       ) : null}
       <div className="mb-3 flex flex-wrap items-center gap-2">

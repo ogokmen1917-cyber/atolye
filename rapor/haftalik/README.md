@@ -2,7 +2,7 @@
 
 Her pazartesi sabah toplantısı için PDF.
 
-1. 1.0 verisi 2.0'a eşitlenir: `select v2.bir_aktar(); select v2.bir_teslim_aktar();`
+1. 1.0 verisi 2.0'a eşitlenir: `select v2.bir_aktar(); select v2.bir_teslim_aktar(); select v2.bir_fiyat_aktar();`
 2. `veri.sql` çalıştırılır (salt okuma), tek JSON döner → `veri.json`
 3. `npm i && node olustur.js veri.json` → `Haftalik-Uretim-Raporu-YYYY-AA-GG.pdf`
 

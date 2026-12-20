@@ -54,7 +54,7 @@ async function YoneticiGorunumu({ ad, sb }: { ad: string; sb: Sb }) {
   const kategori = Object.entries(tum.reduce<Record<string, number>>((a, x) => { const k = x.kategori ?? "Diğer"; a[k] = (a[k] ?? 0) + 1; return a; }, {})).sort((a, b) => b[1] - a[1]);
 
   const dikkat = [
-    ekipsiz ? <Konu key="e" ikon={UserPlus} ton="turuncu" baslik={`${ekipsiz} montaj işine ekip atanmadı`} alt="Sevki biten işler sahaya çıkamıyor" kim="Sevkiyat ve Montaj" etiket={{ ton: "kirmizi", ad: "Bugün" }} href="/satis?asama=montaj" /> : null,
+    ekipsiz ? <Konu key="e" ikon={UserPlus} ton="turuncu" baslik={`${ekipsiz} montaj işine ekip atanmadı`} alt="Sevki biten işler sahaya çıkamıyor" kim="Sevkiyat ve Montaj" etiket={{ ton: "kirmizi", ad: "Bugün" }} href="/satis?asama=montaj&ekip=yok" /> : null,
     suresiz ? <Konu key="s" ikon={Clock} ton="turuncu" baslik={`${suresiz.toLocaleString("tr-TR")} üretim adımının süresi girilmemiş`} alt="Termin tahmini ve bölüm yükü hesaplanamıyor" kim="Ürün Kartları" etiket={{ ton: "sari", ad: "Bu Hafta" }} href="/urun" /> : null,
     terminsiz ? <Konu key="t" ikon={CalendarX} ton="turuncu" baslik={`${terminsiz} işte termin yok`} alt="Onaylanmamış işlerde termin, onayla birlikte verilir" kim="Satış" etiket={{ ton: "sari", ad: "Bu Hafta" }} href="/satis?asama=survey" /> : null,
     sorumsuz ? <Konu key="k" ikon={UserX} ton="turuncu" baslik={`${sorumsuz} işte sorumlu temsilci yok`} alt="Temsilcilerin kendi iş listesi dolmuyor" kim="Satış" etiket={{ ton: "sari", ad: "Bu Hafta" }} href="/satis" /> : null,
@@ -68,7 +68,7 @@ async function YoneticiGorunumu({ ad, sb }: { ad: string; sb: Sb }) {
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <OzetKutu sayi={tum.length} ad="Aktif İş" ikon={ListChecks} ton="duz" href="/satis" />
         <OzetKutu sayi={bekleyen} ad="Satışta Bekleyen" ikon={AlertTriangle} ton="turuncu" href="/ana" />
-        <OzetKutu sayi={ekipsiz} ad="Ekipsiz Montaj" ikon={UserPlus} ton="turuncu" href="/satis?asama=montaj" />
+        <OzetKutu sayi={ekipsiz} ad="Ekipsiz Montaj" ikon={UserPlus} ton="turuncu" href="/satis?asama=montaj&ekip=yok" />
         <OzetKutu sayi={say(tum, "uretim")} ad="Üretimde" ikon={Factory} href="/uretim" />
       </div>
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
