@@ -10,14 +10,14 @@ import { kararDurum, kararEkle } from "@/lib/islem";
 import { cn } from "@/lib/utils";
 
 export type Karar = { id: number; hafta: string; metin: string; sorumlu: string | null; tarih: string | null; durum: "acik" | "devam" | "yapildi" | "iptal" };
-const DURUM: Record<Karar["durum"], [string, string]> = { acik: ["Açık", "#6B7280"], devam: ["Devam Ediyor", "#A86A0C"], yapildi: ["Yapıldı", "#2E7D4F"], iptal: ["Vazgeçildi", "#9AA3AD"] };
+const DURUM: Record<Karar["durum"], [string, string]> = { acik: ["Açık", "var(--muted-foreground)"], devam: ["Devam Ediyor", "var(--warn)"], yapildi: ["Yapıldı", "var(--done)"], iptal: ["Vazgeçildi", "#9AA3AD"] };
 const gunYaz = (d: string | null) => (d ? new Date(d + "T12:00:00Z").toLocaleDateString("tr-TR", { day: "numeric", month: "short", timeZone: "UTC" }) : "—");
 const GIRDI = "h-11 rounded-xl bg-yuz px-3 text-base shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy md:text-sm";
 
 export function KararYaz({ metin }: { metin: string }) {
   return (
     <button type="button" onClick={() => { window.dispatchEvent(new CustomEvent("masa-karar", { detail: metin })); document.getElementById("kararlar")?.scrollIntoView({ behavior: "smooth", block: "center" }); }}
-      className="inline-flex items-center gap-1 rounded-md bg-[#E6F2EA] px-2 py-0.5 font-medium text-[#2E7D4F] outline-none hover:bg-[#D6EBDD] focus-visible:ring-2 focus-visible:ring-navy print:hidden">
+      className="inline-flex items-center gap-1 rounded-md bg-done-soft px-2 py-0.5 font-medium text-done outline-none hover:bg-done-soft/70 focus-visible:ring-2 focus-visible:ring-navy print:hidden">
       <NotebookPen className="size-3.5" aria-hidden />Karar Yaz
     </button>
   );
@@ -69,9 +69,9 @@ export function Kararlar({ kararlar, pzt, bugun, duzenler }: { kararlar: Karar[]
             <tbody>
               {kararlar.map((k) => {
                 const gecikti = (k.durum === "acik" || k.durum === "devam") && !!k.tarih && k.tarih < bugun;
-                const [ad, renk] = gecikti ? ["Gecikti", "#B3261E"] : DURUM[k.durum];
+                const [ad, renk] = gecikti ? ["Gecikti", "var(--late)"] : DURUM[k.durum];
                 return (
-                  <tr key={k.id} className={cn("border-b border-[#F1EFEA] last:border-0", (k.durum === "yapildi" || k.durum === "iptal") && "text-muted-foreground")}>
+                  <tr key={k.id} className={cn("border-b border-border/70 last:border-0", (k.durum === "yapildi" || k.durum === "iptal") && "text-muted-foreground")}>
                     <td className="py-2 pr-3 whitespace-nowrap text-muted-foreground">{haftaAd(k.hafta)}</td>
                     <td className={cn("py-2 pr-3", k.durum === "iptal" && "line-through")}>{k.metin}</td>
                     <td className="py-2 pr-3">{k.sorumlu ?? "—"}</td>

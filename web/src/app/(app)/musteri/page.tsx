@@ -74,7 +74,7 @@ async function Icerik({ sp }: { sp: Arama }) {
     { k: "il", ad: "İl / İlçe", en: "150px", hucre: (b) => b.il ? <span className="block truncate text-sm">{[baslik(b.il), baslik(b.ilce)].filter(Boolean).join(" / ")}</span> : <span className="inline-flex items-center gap-1 text-sm text-late"><TriangleAlert className="size-3.5" aria-hidden />İl yok</span> },
     { k: "yetkili", ad: "Yetkili", en: "minmax(150px,1fr)", hucre: (b) => b.yetkili ? <span className="flex min-w-0 items-center gap-1.5 text-sm"><UserRound className="size-4 shrink-0 text-navy" aria-hidden /><span className="truncate">{baslik(b.yetkili)}</span></span> : <span className="inline-flex items-center gap-1 text-sm text-late"><TriangleAlert className="size-3.5" aria-hidden />Yetkili yok</span> },
     { k: "tel", ad: "Telefon", en: "170px", hucre: (b) => b.telefon
-      ? <a href={`tel:${b.telefon.replace(/[^\d+]/g, "")}`} className="relative z-10 inline-flex h-8 items-center gap-1.5 rounded-[10px] bg-navy-soft pr-3 pl-2 text-sm text-[#1C1C1A] outline-none focus-visible:ring-2 focus-visible:ring-navy"><Phone className="size-4 text-navy" aria-hidden /><span className="sayi">{b.telefon}</span></a>
+      ? <a href={`tel:${b.telefon.replace(/[^\d+]/g, "")}`} className="relative z-10 inline-flex h-8 items-center gap-1.5 rounded-[10px] bg-navy-soft pr-3 pl-2 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-navy"><Phone className="size-4 text-navy" aria-hidden /><span className="sayi">{b.telefon}</span></a>
       : <span className="inline-flex items-center gap-1 text-sm text-late"><TriangleAlert className="size-3.5" aria-hidden />Telefon yok</span> },
     { k: "acik", ad: "Açık İş", en: "76px", tip: "sayi", hucre: (b) => b.acik ? <span className="font-semibold">{b.acik}{b.geciken ? <span className="ml-1 font-sans text-xs font-normal text-late" title={`${b.geciken} işin termini geçti`}>({b.geciken} gecikti)</span> : null}</span> : <span className="text-muted-foreground">0</span> },
     { k: "toplam", ad: "Toplam İş", en: "84px", tip: "sayi", hucre: (b) => b.toplam || <span className="text-muted-foreground">0</span> },
@@ -99,7 +99,7 @@ async function Icerik({ sp }: { sp: Arama }) {
           return (
             <Link key={g.f.id} href={adres({ m: String(g.f.id) })} aria-current={on ? "true" : undefined}
               className={cn("flex w-64 shrink-0 items-center gap-3 rounded-[20px] p-3 outline-none focus-visible:ring-2 focus-visible:ring-navy", on ? "bg-card shadow-kabarik ring-[1.5px] ring-navy" : "bg-yuz shadow-kabarik-kucuk hover:bg-card")}>
-              <span aria-hidden className={cn("grid size-11 shrink-0 place-items-center rounded-2xl font-semibold", on ? "bg-navy text-white" : "bg-navy-soft text-[#1C1C1A]")}>{baslik(g.f.ad).slice(0, 2)}</span>
+              <span aria-hidden className={cn("grid size-11 shrink-0 place-items-center rounded-2xl font-semibold", on ? "bg-navy text-white" : "bg-navy-soft text-foreground")}>{baslik(g.f.ad).slice(0, 2)}</span>
               <span className="min-w-0 leading-tight">
                 <b className="block truncate font-semibold">{baslik(g.f.ad.split(" ").slice(0, 3).join(" "))}</b>
                 <span className="block t-kucuk"><span className="sayi">{g.I.length}</span> istasyon · <span className="sayi">{g.acik}</span> açık iş</span>{g.geciken ? <span className="block t-kucuk text-late"><span className="sayi">{g.geciken}</span> işin termini geçti</span> : null}
@@ -150,11 +150,11 @@ async function Icerik({ sp }: { sp: Arama }) {
         {sec.markalar.length ? (
           <div role="group" aria-label="Marka" className="flex flex-wrap gap-1.5">
             {[{ id: "", ad: "Tüm Markalar" }, ...sec.markalar.map((x) => ({ id: String(x.id), ad: x.ad }))].map((x) => (
-              <Link key={x.id} href={git({ mk: x.id || undefined })} aria-current={(mk ?? "") === x.id ? "true" : undefined} className={cn(HAP, (mk ?? "") === x.id && "bg-navy-soft text-[#1C1C1A] shadow-none")}>{baslik(x.ad)}</Link>
+              <Link key={x.id} href={git({ mk: x.id || undefined })} aria-current={(mk ?? "") === x.id ? "true" : undefined} className={cn(HAP, (mk ?? "") === x.id && "bg-navy-soft text-foreground shadow-none")}>{baslik(x.ad)}</Link>
             ))}
           </div>
         ) : null}
-        <Link href="/yeni" className="ml-auto inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-navy-soft px-4 text-sm font-medium text-[#1C1C1A] shadow-kabarik-kucuk"><Plus className="size-4" aria-hidden /> Yeni İstasyon</Link>
+        <Link href="/yeni" className="ml-auto inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-navy-soft px-4 text-sm font-medium text-foreground shadow-kabarik-kucuk"><Plus className="size-4" aria-hidden /> Yeni İstasyon</Link>
       </div>
 
       <Tablo ad={`${baslik(sec.f.ad)} istasyonları`} sutunlar={sutunlar} satirlar={L.slice((sayfa - 1) * SAYFA, sayfa * SAYFA)} anahtar={(b) => b.id} enAz={1120}

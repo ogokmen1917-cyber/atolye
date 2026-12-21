@@ -94,7 +94,7 @@ async function Icerik({ params, sp }: { params: Promise<{ tur: string }>; sp: So
 
       <Ozetler ozet={R.ozet} />
       <Grafikler grafik={R.grafik} />
-      {R.uyari ? <p role="note" className="mb-3 flex items-start gap-2 rounded-xl bg-[#FFF4D6] px-3.5 py-2.5 text-sm text-[#8A5A00]"><TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />{R.uyari}</p> : null}
+      {R.uyari ? <p role="note" className="mb-3 flex items-start gap-2 rounded-xl bg-warn-soft px-3.5 py-2.5 text-sm text-warn"><TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />{R.uyari}</p> : null}
 
       <section aria-label={R.tabloAd} className="rounded-2xl bg-card shadow-kabarik-kucuk">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-5 py-2.5">

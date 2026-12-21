@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 const IKON: Record<Ozet["ikon"], LucideIcon> = { satis: ChartLine, para: Receipt, saat: Clock, uyari: TriangleAlert, uretim: Factory, sevk: Truck, kutu: Boxes, montaj: Wrench, kisi: User, takvim: CalendarDays, onay: CircleCheck };
 const RENK = { kirmizi: "text-late", yesil: "text-done", turuncu: "text-primary" };
 /** Simge kutusunun rengi: uyarı kırmızı, para yeşil, saat turuncu, gerisi antrasit. Ana Ekran'daki kutularla aynı. */
-const IKON_RENK: Partial<Record<Ozet["ikon"], string>> = { uyari: "bg-late-soft text-late", para: "bg-done-soft text-done", onay: "bg-done-soft text-done", saat: "bg-[#FBF1DC] text-[#A86A0C]", sevk: "bg-done-soft text-done" };
+const IKON_RENK: Partial<Record<Ozet["ikon"], string>> = { uyari: "bg-late-soft text-late", para: "bg-done-soft text-done", onay: "bg-done-soft text-done", saat: "bg-warn-soft text-warn", sevk: "bg-done-soft text-done" };
 
 export function Ozetler({ ozet }: { ozet: Ozet[] }) {
   if (!ozet.length) return null;
@@ -73,7 +73,7 @@ function Yatay({ g }: { g: Extract<Grafik, { tip: "yatay" }> }) {
             const ic = (
               <>
                 <span className="truncate text-sm">{s.ad}</span>
-                <span aria-hidden className="h-2 overflow-hidden rounded-full bg-tile"><i className="block h-full rounded-full bg-[#8FA9C4]" style={{ width: `${Math.max(s.v ? 3 : 0, (s.v / enCok) * 100)}%` }} /></span>
+                <span aria-hidden className="h-2 overflow-hidden rounded-full bg-tile"><i className="block h-full rounded-full bg-[var(--kat-kurumsal)]" style={{ width: `${Math.max(s.v ? 3 : 0, (s.v / enCok) * 100)}%` }} /></span>
                 <b className="sayi text-right text-sm font-medium">{Number.isInteger(s.v) ? s.v : ""}</b>
                 {s.yan ? <span className="sayi text-right t-kucuk whitespace-nowrap">{s.yan}</span> : <span />}
               </>
@@ -100,7 +100,7 @@ const sayiYaz = (v: number) => v.toLocaleString("tr-TR", { maximumFractionDigits
 /** Doluluk hücresi: yüzde varsa renkli (yeşil, sarı, kırmızı), yoksa adım sayısı. */
 function Isi({ v }: { v: { yuzde: number | null; n: number } }) {
   if (v.yuzde == null) return v.n ? <span className="sayi">{v.n}</span> : <span className="text-muted-foreground">—</span>;
-  const s = v.yuzde > 100 ? "bg-late-soft text-late" : v.yuzde >= 80 ? "bg-[#FFF0C9] text-[#8A5A00]" : "bg-done-soft text-done";
+  const s = v.yuzde > 100 ? "bg-late-soft text-late" : v.yuzde >= 80 ? "bg-warn-soft text-warn" : "bg-done-soft text-done";
   return <span title={`${v.n} adım`} className={cn("sayi inline-grid h-6 min-w-12 place-items-center rounded-md px-1.5 text-xs font-medium", s)}>%{v.yuzde}</span>;
 }
 

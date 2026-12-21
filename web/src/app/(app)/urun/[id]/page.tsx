@@ -1,5 +1,5 @@
 // Ürün kartı: kimlik bilgileri, rota ve ürünün açık siparişlerdeki kullanımı.
-import { Suspense } from "react";
+import { Fragment, Suspense } from "react";
 import { YalnizMasaustu } from "@/components/masaustu";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -28,9 +28,9 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
     sb.from("rota_sablon").select("ad,rota").order("sira"),
     sb.from("kalem").select("id,miktar,siparis!inner(id,no,durum,bayi(ad))").eq("urun_id", id).eq("siparis.durum", "onayli").order("id", { ascending: false }).limit(12),
     sb.from("urun").select("katalog").eq("aktif", true),
-    sb.from("urun_recete").select("sira,malzeme,grup,olcu,miktar,birim,kaynak,kontrol").eq("urun_id", id).order("sira"),
+    sb.from("urun_recete").select("sira,malzeme,grup,olcu,miktar,birim,kaynak,kontrol,modul").eq("urun_id", id).order("sira"),
   ]);
-  const recete = (RC.data ?? []) as { sira: number; malzeme: string; grup: string | null; olcu: string | null; miktar: number | null; birim: string | null; kaynak: string | null; kontrol: boolean }[];
+  const recete = (RC.data ?? []) as { sira: number; malzeme: string; grup: string | null; olcu: string | null; miktar: number | null; birim: string | null; kaynak: string | null; kontrol: boolean; modul: string | null }[];
   const u = UR.data as U | null;
   if (!u) notFound();
   const duzenler = ["yonetici", "uretim_mudur", "cizim"].includes(ben?.rol ?? "");
@@ -92,21 +92,24 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
       <section aria-label="Reçete" className="mt-4 overflow-hidden rounded-2xl bg-yuz shadow-kabarik">
         <h2 className="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-5 py-3 t-bolum">Reçete
           <span className="t-yan">{recete.length ? <><span className="sayi">{recete.length}</span> malzeme · <span className="sayi">{recete.filter((r) => r.miktar != null).length}</span> tanesinin miktarı var</> : "henüz malzeme listesi yok"}</span>
-          {recete.some((r) => !r.kontrol) ? <span className="ml-auto inline-flex rounded-lg bg-[#FBF1DC] px-2 py-0.5 text-sm font-medium text-[#A86A0C]">Kontrol bekliyor</span> : null}
+          {recete.some((r) => !r.kontrol) ? <span className="ml-auto inline-flex rounded-lg bg-warn-soft px-2 py-0.5 text-sm font-medium text-warn">Kontrol bekliyor</span> : null}
         </h2>
         {recete.length ? (
           <div className="overflow-x-auto border-t border-background">
             <table className="w-full min-w-[720px] text-sm">
               <thead><tr className="text-left t-kucuk"><th className="px-5 py-2 font-medium">Malzeme</th><th className="px-3 py-2 font-medium">Grup</th><th className="px-3 py-2 font-medium">Ölçü</th><th className="px-3 py-2 text-right font-medium">Miktar</th><th className="px-5 py-2 font-medium">Kaynak</th></tr></thead>
               <tbody>
-                {recete.map((r) => (
-                  <tr key={r.sira} className="border-t border-background align-top">
+                {recete.map((r, i) => (
+                  <Fragment key={r.sira}>
+                  {r.modul && r.modul !== recete[i - 1]?.modul ? <tr className="border-t border-background bg-tile"><td colSpan={5} className="px-5 py-1.5 text-sm font-semibold">{r.modul}</td></tr> : null}
+                  <tr className="border-t border-background align-top">
                     <td className="max-w-[340px] px-5 py-2 font-medium">{r.malzeme}</td>
                     <td className="px-3 py-2 text-muted-foreground">{r.grup ?? "—"}</td>
                     <td className="px-3 py-2 whitespace-nowrap">{r.olcu ?? "—"}</td>
-                    <td className="px-3 py-2 text-right whitespace-nowrap">{r.miktar == null ? <span className="text-[#A86A0C]">bilinmiyor</span> : <><span className="sayi">{Number(r.miktar).toLocaleString("tr-TR")}</span> <span className="text-muted-foreground">{r.birim}</span></>}</td>
+                    <td className="px-3 py-2 text-right whitespace-nowrap">{r.miktar == null ? <span className="text-warn">bilinmiyor</span> : <><span className="sayi">{Number(r.miktar).toLocaleString("tr-TR")}</span> <span className="text-muted-foreground">{r.birim}</span></>}</td>
                     <td className="max-w-[300px] px-5 py-2 t-kucuk"><span className="line-clamp-2" title={r.kaynak ?? undefined}>{r.kaynak}</span></td>
                   </tr>
+                  </Fragment>
                 ))}
               </tbody>
             </table>

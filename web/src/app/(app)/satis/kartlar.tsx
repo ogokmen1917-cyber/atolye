@@ -40,8 +40,8 @@ export function KategoriKartlari({ kartlar: tum, hepsi }: { kartlar: Kart[]; hep
           <span className="text-sm text-muted-foreground">{hepsi.gecikti ? <span className="text-late"><span className="sayi">{hepsi.gecikti}</span> gecikti</span> : "Geciken yok"}</span>
         </Link>
         {kucuk.length ? (
-          <span className="mt-1.5 flex flex-wrap gap-1.5 border-t border-[#E7E4DD] pt-2">
-            {kucuk.map((k) => <Link key={k.ad} href={k.href} aria-current={k.secili ? "true" : undefined} className={cn("flex h-7 items-center gap-1.5 rounded-[14px] px-2 text-sm outline-none hover:bg-tile focus-visible:ring-2 focus-visible:ring-navy", k.secili ? "bg-navy text-white" : "bg-[#F7F6F2]")}><i aria-hidden className="size-2 rounded-full" style={{ background: k.renk }} />{k.ad} <span className="sayi">{k.sayi}</span></Link>)}
+          <span className="mt-1.5 flex flex-wrap gap-1.5 border-t border-border pt-2">
+            {kucuk.map((k) => <Link key={k.ad} href={k.href} aria-current={k.secili ? "true" : undefined} className={cn("flex h-7 items-center gap-1.5 rounded-[14px] px-2 text-sm outline-none hover:bg-tile focus-visible:ring-2 focus-visible:ring-navy", k.secili ? "bg-navy text-white" : "bg-tile")}><i aria-hidden className="size-2 rounded-full" style={{ background: k.renk }} />{k.ad} <span className="sayi">{k.sayi}</span></Link>)}
           </span>
         ) : null}
       </div>
@@ -59,8 +59,8 @@ export function AsamaCizgi({ asama, gecikti }: { asama: string; gecikti: boolean
       <span aria-hidden className="flex items-center">
         {ASAMALAR.map(([k], j) => (
           <span key={k} className="flex items-center">
-            {j ? <i className={cn("block h-[1.5px] w-2", j <= i ? "bg-done" : "bg-[#E7E4DD]")} /> : null}
-            <i className={cn("block size-[9px] rounded-full", j < i ? "bg-done" : j === i ? cn("bg-card ring-[2.5px] ring-inset", gecikti ? "ring-late" : "ring-navy") : "bg-[#E7E4DD]")} />
+            {j ? <i className={cn("block h-[1.5px] w-2", j <= i ? "bg-done" : "bg-cubuk")} /> : null}
+            <i className={cn("block size-[9px] rounded-full", j < i ? "bg-done" : j === i ? cn("bg-card ring-[2.5px] ring-inset", gecikti ? "ring-late" : "ring-navy") : "bg-cubuk")} />
           </span>
         ))}
       </span>

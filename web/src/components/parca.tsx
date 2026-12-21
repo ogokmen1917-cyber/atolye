@@ -55,7 +55,7 @@ export function Dugme({ href, tur = "cerceve", ikon: Ikon, children, className }
 export function Acilir({ ikon: Ikon, etiket, deger, sayi, genis, children }: { ikon: LucideIcon; etiket: string; deger?: string; sayi?: number; genis?: boolean; children: React.ReactNode }) {
   return (
     <details name="arac" className="group relative">
-      <summary className={cn("flex h-9 cursor-pointer list-none items-center gap-1.5 rounded-[10px] bg-yuz px-3 text-sm font-medium whitespace-nowrap text-muted-foreground shadow-kabarik-kucuk outline-none focus-visible:ring-2 focus-visible:ring-navy group-open:shadow-gomuk [&::-webkit-details-marker]:hidden", sayi ? "bg-navy-soft text-[#1C1C1A]" : null)}>
+      <summary className={cn("flex h-9 cursor-pointer list-none items-center gap-1.5 rounded-[10px] bg-yuz px-3 text-sm font-medium whitespace-nowrap text-muted-foreground shadow-kabarik-kucuk outline-none focus-visible:ring-2 focus-visible:ring-navy group-open:shadow-gomuk [&::-webkit-details-marker]:hidden", sayi ? "bg-navy-soft text-foreground" : null)}>
         <Ikon className="size-4 text-navy" aria-hidden />{etiket}
         {deger ? <span className="text-foreground">{deger}</span> : null}
         {sayi ? <span className="sayi grid h-5 min-w-5 place-items-center rounded-full bg-navy px-1 text-xs text-white">{sayi}</span> : <ChevronDown className="size-3.5 transition-transform group-open:rotate-180" aria-hidden />}
@@ -66,7 +66,7 @@ export function Acilir({ ikon: Ikon, etiket, deger, sayi, genis, children }: { i
 }
 /** Açılır listedeki tek seçenek. */
 export function AcilirSecenek({ href, secili, children }: { href: string; secili: boolean; children: React.ReactNode }) {
-  return <Link href={href} aria-current={secili ? "true" : undefined} className={cn("flex h-9 items-center rounded-xl px-3 text-sm font-medium hover:bg-yuz", secili && "bg-navy-soft text-[#1C1C1A]")}>{children}</Link>;
+  return <Link href={href} aria-current={secili ? "true" : undefined} className={cn("flex h-9 items-center rounded-xl px-3 text-sm font-medium hover:bg-yuz", secili && "bg-navy-soft text-foreground")}>{children}</Link>;
 }
 /** Süzgeç penceresinde bir başlık altında yan yana seçenekler. */
 export function SuzgecGrubu({ ad, secenek }: { ad: string; secenek: { href: string; ad: string; secili: boolean }[] }) {
@@ -81,7 +81,7 @@ export function SuzgecGrubu({ ad, secenek }: { ad: string; secenek: { href: stri
 }
 /** Açık bir süzgeci gösterir; çarpı o süzgeci kaldırır. */
 export function SuzgecEtiketi({ href, children }: { href: string; children: React.ReactNode }) {
-  return <Link href={href} className="flex h-8 items-center gap-1.5 rounded-[10px] bg-navy-soft pr-2 pl-3 text-sm text-[#1C1C1A] hover:bg-navy-soft/80"><span>{children}</span><X className="size-3.5" aria-label="Süzgeci kaldır" /></Link>;
+  return <Link href={href} className="flex h-8 items-center gap-1.5 rounded-[10px] bg-navy-soft pr-2 pl-3 text-sm text-foreground hover:bg-navy-soft/80"><span>{children}</span><X className="size-3.5" aria-label="Süzgeci kaldır" /></Link>;
 }
 
 /** Yan yana seçenekler (sırala, grupla, süz). Seçili olan lacivert. */
@@ -104,16 +104,16 @@ type Ciz = (c: string) => React.ReactNode;
 const DURUM_IKON: [string, Ciz][] = [["gecik", (c) => <Clock className={c} aria-hidden />], ["ekip", (c) => <Users className={c} aria-hidden />], ["kargo", (c) => <Package className={c} aria-hidden />], ["hakediş", (c) => <Receipt className={c} aria-hidden />], ["fatura", (c) => <Receipt className={c} aria-hidden />], ["ödendi", (c) => <CircleCheck className={c} aria-hidden />], ["survey", (c) => <ClipboardList className={c} aria-hidden />], ["onay", (c) => <BadgeCheck className={c} aria-hidden />], ["üretim", (c) => <Hammer className={c} aria-hidden />], ["sevk", (c) => <Truck className={c} aria-hidden />], ["yük", (c) => <Truck className={c} aria-hidden />], ["gitti", (c) => <Truck className={c} aria-hidden />], ["montaj", (c) => <Wrench className={c} aria-hidden />], ["sahada", (c) => <Wrench className={c} aria-hidden />], ["stok", (c) => <Box className={c} aria-hidden />], ["hazır", (c) => <CircleCheck className={c} aria-hidden />], ["tamam", (c) => <CircleCheck className={c} aria-hidden />], ["bitti", (c) => <CircleCheck className={c} aria-hidden />], ["iptal", (c) => <Ban className={c} aria-hidden />], ["teslim", (c) => <CircleCheck className={c} aria-hidden />]];
 export type Ton = "mavi" | "yesil" | "sari" | "lila" | "turuncu" | "kirmizi" | "gri";
 const TON: Record<Ton, [string, string]> = {
-  mavi: ["bg-navy-soft text-[#1C1C1A]", "bg-navy"],
+  mavi: ["bg-navy-soft text-foreground", "bg-navy"],
   yesil: ["bg-done-soft text-done", "bg-done"],
-  sari: ["bg-navy-soft text-[#1C1C1A]", "bg-navy"],
-  lila: ["bg-navy-soft text-[#1C1C1A]", "bg-navy"],
-  turuncu: ["bg-[#FBF1DC] text-[#A86A0C]", "bg-primary"],
+  sari: ["bg-navy-soft text-foreground", "bg-navy"],
+  lila: ["bg-navy-soft text-foreground", "bg-navy"],
+  turuncu: ["bg-warn-soft text-warn", "bg-primary"],
   kirmizi: ["bg-late-soft text-late", "bg-late"],
   gri: ["bg-tile text-muted-foreground", "bg-[#8A8C84]"],
 };
 /** Durum simgesinin rengi (Atölye Beyazı): yeşil yürüyor, hardal birinden iş bekliyor, kırmızı yalnız gecikme ya da eksik, antrasit bilgi. */
-const TON_IKON: Record<Ton, string> = { mavi: "text-navy", yesil: "text-done", sari: "text-navy", lila: "text-navy", turuncu: "text-warn", kirmizi: "text-late", gri: "text-[#A39E94]" };
+const TON_IKON: Record<Ton, string> = { mavi: "text-navy", yesil: "text-done", sari: "text-navy", lila: "text-navy", turuncu: "text-warn", kirmizi: "text-late", gri: "text-muted-foreground" };
 /** Durumun adından simgesini seçer. Bilinmeyen durumda renkli nokta. */
 function durumIkonu(ad: string): Ciz | null {
   const a = ad.toLocaleLowerCase("tr");
@@ -131,7 +131,7 @@ export function Etiket({ ton, children, ikon }: { ton: Ton; children: React.Reac
   );
 }
 
-const YUVARLAK = { yesil: "bg-done-soft text-done", turuncu: "bg-[#FBF1DC] text-[#A86A0C]", duz: "bg-navy-soft text-navy" };
+const YUVARLAK = { yesil: "bg-done-soft text-done", turuncu: "bg-warn-soft text-warn", duz: "bg-navy-soft text-navy" };
 /** Yuvarlak ikon. Satırın tek işlemini ya da kutunun konusunu gösterir. */
 export function Yuvarlak({ ikon: Ikon, ton = "duz", className }: { ikon: LucideIcon; ton?: keyof typeof YUVARLAK; className?: string }) {
   return (
@@ -224,7 +224,7 @@ const KAT_IKON: Record<string, LucideIcon> = { "OPET Kurumsal Kimlik": Fuel, "OP
 export function KatIkon({ kat, kucuk }: { kat: string | null; kucuk?: boolean }) {
   const Ikon = KAT_IKON[kat ?? ""] ?? Package;
   return (
-    <span role="img" aria-label={kat ?? "Diğer"} title={kat ?? "Diğer"} className={cn("grid shrink-0 place-items-center text-[#1C1C1A]", kucuk ? "size-6 rounded-lg" : "size-8 rounded-[10px]", katRenk(kat))}>
+    <span role="img" aria-label={kat ?? "Diğer"} title={kat ?? "Diğer"} className={cn("grid shrink-0 place-items-center text-foreground", kucuk ? "size-6 rounded-lg" : "size-8 rounded-[10px]", katRenk(kat))}>
       <Ikon className={kucuk ? "size-3.5" : "size-[17px]"} aria-hidden />
     </span>
   );

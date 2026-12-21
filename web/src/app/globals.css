@@ -6,6 +6,13 @@
 
 @theme inline {
   --color-ink: var(--ink);
+  --color-cubuk: var(--cubuk);
+  --color-cubuk-orta: var(--cubuk-orta);
+  --color-cubuk-tam: var(--cubuk-tam);
+  --color-satir-secili: var(--satir-secili);
+  --color-kat-kurumsal-soft: var(--kat-kurumsal-soft);
+  --color-kat-market-soft: var(--kat-market-soft);
+  --color-kat-siemens-soft: var(--kat-siemens-soft);
   --color-tile: var(--tile);
   --color-row: var(--row);
   --color-done: var(--done);
@@ -23,9 +30,9 @@
   --color-navy-soft: var(--navy-soft);
   /* Mimari beyaz: yumuşak, nötr gölge; kabartma yerine hafif yükselti ve ince çizgi. */
   /* Atölye Beyazı: kartı gölge değil ince çizgi ayırır; gölge çok hafif. */
-  --shadow-kabarik: 0 0 0 1px rgb(28 28 26 / 0.06), 0 4px 14px rgb(28 28 26 / 0.07);
-  --shadow-kabarik-kucuk: 0 0 0 1px rgb(28 28 26 / 0.05), 0 2px 8px rgb(28 28 26 / 0.05);
-  --shadow-gomuk: inset 0 0 0 1px #E7E4DD;
+  --shadow-kabarik: 0 0 0 1px var(--golge-kenar), 0 4px 14px var(--golge);
+  --shadow-kabarik-kucuk: 0 0 0 1px var(--golge-kenar), 0 2px 8px var(--golge);
+  --shadow-gomuk: inset 0 0 0 1px var(--border);
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -66,42 +73,43 @@
 }
 
 :root {
-  /* AtOlye 2.0 teması "Atölye Beyazı" (Aralık 2026): renk = anlam — yeşil yürüyor, hardal iş bekliyor, kırmızı yalnız gecikme; turuncu yalnız SIP ve Yeni Kayıt. Önceki: mimari beyaz: sıcak kırık beyaz zemin, beyaz yüzey, antrasit vurgu, pastel kategori renkleri. Turuncu yalnız Yeni Kayıt ve SIP numarası. */
-  --background: #F4F3EF;
-  --foreground: #1C1C1A;
-  --card: #FFFFFF;
-  --card-foreground: #1C1C1A;
-  --popover: #FFFFFF;
-  --popover-foreground: #1C1C1A;
-  --primary: #D9531E;
+  /* AtOlye 2.0 varsayılan teması "Bordo" (Aralık 2026): krem zemin, bordo vurgu, bakır SIP numarası.
+     Renk = anlam: yeşil yürüyor, hardal bekliyor, kırmızı yalnız gecikme. Önceki varsayılan "Atölye Beyazı" kaldırıldı. */
+  --background: #F5EFEA;
+  --foreground: #2A1418;
+  --card: #FFFDFB;
+  --card-foreground: #2A1418;
+  --popover: #FFFDFB;
+  --popover-foreground: #2A1418;
+  --primary: #A85A1E;
   --primary-foreground: #FFFFFF;
-  --secondary: #F7F6F2;
-  --secondary-foreground: #1C1C1A;
-  --muted: #F4F3EF;
-  --muted-foreground: #6E6A62;
-  --accent: #F4F3EF;
-  --accent-foreground: #1C1C1A;
+  --secondary: #F8F2EE;
+  --secondary-foreground: #2A1418;
+  --muted: #F1E8E2;
+  --muted-foreground: #74615C;
+  --accent: #F1E8E2;
+  --accent-foreground: #2A1418;
   --destructive: #B42318;
-  --border: #E7E4DD;
-  --input: #DCD8D0;
-  --ring: #2F3A45;
-  --chart-1: #D9531E;
+  --border: #E8D9D2;
+  --input: #DCC8C0;
+  --ring: #7A1F33;
+  --chart-1: #A85A1E;
   --chart-2: #2F7A57;
-  --chart-3: #F2D14C;
-  --chart-4: #5E636B;
-  --chart-5: #111214;
+  --chart-3: #E0B640;
+  --chart-4: #74615C;
+  --chart-5: #2A1418;
   --radius: 0.75rem;
-  --sidebar: #111214;
+  --sidebar: #2A1418;
   --sidebar-foreground: #FFFFFF;
-  --sidebar-primary: #E8501A;
+  --sidebar-primary: #7A1F33;
   --sidebar-primary-foreground: #FFFFFF;
   --sidebar-accent: #1F7A55;
   --sidebar-accent-foreground: #FFFFFF;
-  --sidebar-border: #2A2C30;
-  --sidebar-ring: #E8501A;
-  --ink: #1C1C1A;
-  --tile: #F7F6F3;
-  --row: #FFFFFF;
+  --sidebar-border: #3A2228;
+  --sidebar-ring: #7A1F33;
+  --ink: #2A1418;
+  --tile: #FAF4F0;
+  --row: #FFFDFB;
   --done: #2F7A57;
   --done-soft: #E4F0E9;
   --warn: #A86A0C;
@@ -109,54 +117,80 @@
   --late: #B42318;
   --late-soft: #FBE7E4;
   --font-sans: "Inter Tight Variable", "Inter Tight", Arial, sans-serif;
-  /* Yardımcı renk antrasit (değişken adı navy olarak kaldı). Ek tonlar: çizgi, satır, çubuk ve kategori. */
-  --cizgi: #E7E4DD;
-  --satir-acik: #FAF9F6;
-  --satir-secili: #F3F0EA;
-  --cubuk: #ECEAE4;
-  --cubuk-orta: #C9CFD6;
+  /* Vurgu rengi bordo (değişken adı navy olarak kaldı). */
+  --cizgi: #E8D9D2;
+  --satir-acik: #FBF6F2;
+  --satir-secili: #F4E7E3;
+  --cubuk: #EFE2DC;
+  --cubuk-orta: #D3C2BB;
   --cubuk-tam: #BFDCCB;
-  --yazi-koyu: #1C1C1A;
+  --yazi-koyu: #2A1418;
   --kat-kurumsal: #8FA9C4;
   --kat-market: #B3A6D4;
   --kat-siemens: #CDB57E;
-  --yuz: #FFFFFF;
-  --navy: #2F3A45;
-  --navy-soft: #EBECEC;
+  --kat-kurumsal-soft: #E3EAF1;
+  --kat-market-soft: #ECE8F5;
+  --kat-siemens-soft: #F4EDDC;
+  --yuz: #FFFDFB;
+  --navy: #7A1F33;
+  --navy-soft: #F3E1E3;
+  --anahtar-zemin: #EEE2DB;
+  --anahtar-secili: #FFFDFB;
+  --golge: rgb(74 30 36 / 0.07);
+  --golge-kenar: rgb(74 30 36 / 0.06);
+  color-scheme: light;
 }
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+/* Koyu tema: lacivert zemin, bordo vurgu. Kullanıcı menüden seçer, bu cihazda saklanır. */
+.koyu {
+  --background: #0E1726;
+  --foreground: #E8ECF2;
+  --card: #152238;
+  --card-foreground: #E8ECF2;
+  --popover: #1A2942;
+  --popover-foreground: #E8ECF2;
+  --primary: #EE9A5C;
+  --primary-foreground: #1A0E08;
+  --secondary: #1C2C47;
+  --secondary-foreground: #E8ECF2;
+  --muted: #1C2C47;
+  --muted-foreground: #9DAAC0;
+  --accent: #22344F;
+  --accent-foreground: #E8ECF2;
+  --destructive: #F27A6E;
+  --border: #24354F;
+  --input: #2E4263;
+  --ring: #C2566E;
+  --ink: #E8ECF2;
+  --tile: #1A2942;
+  --row: #152238;
+  --done: #62C08C;
+  --done-soft: #17362B;
+  --warn: #E3AC4F;
+  --warn-soft: #3A2F18;
+  --late: #F27A6E;
+  --late-soft: #3E2023;
+  --cizgi: #24354F;
+  --satir-acik: #182640;
+  --satir-secili: #22344F;
+  --cubuk: #24354F;
+  --cubuk-orta: #3A5074;
+  --cubuk-tam: #2F6A4E;
+  --yazi-koyu: #E8ECF2;
+  --kat-kurumsal: #7A9CC4;
+  --kat-market: #9A8CC9;
+  --kat-siemens: #B89C5E;
+  --kat-kurumsal-soft: #1E3350;
+  --kat-market-soft: #2A2847;
+  --kat-siemens-soft: #3A3220;
+  --yuz: #152238;
+  --navy: #9B2F48;
+  --navy-soft: #2D2338;
+  --anahtar-zemin: #1A2942;
+  --anahtar-secili: #2A3D5C;
+  --golge: rgb(0 0 0 / 0.35);
+  --golge-kenar: rgb(255 255 255 / 0.04);
+  color-scheme: dark;
 }
 
 @layer base {
@@ -182,13 +216,13 @@
 @utility sayi { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
 
 /* Süzgeç anahtarı (Atölye Beyazı · A): gri yatakta tek parça; seçilen öğe beyaz kalkar. Seçim aria-current ile okunur. */
-@utility anahtar { display: flex; max-width: 100%; width: fit-content; gap: 2px; padding: 3px; border-radius: 12px; background: #EFEDE8; overflow-x: auto; scrollbar-width: none; }
+@utility anahtar { display: flex; max-width: 100%; width: fit-content; gap: 2px; padding: 3px; border-radius: 12px; background: var(--anahtar-zemin); overflow-x: auto; scrollbar-width: none; }
 @utility anahtar-oge {
   display: inline-flex; flex-shrink: 0; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 9px;
   font-size: 0.875rem; font-weight: 500; white-space: nowrap; color: var(--muted-foreground); outline: none;
   &:hover { color: var(--foreground); }
   &:focus-visible { box-shadow: 0 0 0 2px var(--navy); }
-  &[aria-current]:not([aria-current="false"]), &[aria-pressed="true"] { background: #FFFFFF; color: var(--foreground); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 0 0 1px rgb(0 0 0 / 0.03); }
+  &[aria-current]:not([aria-current="false"]), &[aria-pressed="true"] { background: var(--anahtar-secili); color: var(--foreground); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 0 0 1px rgb(0 0 0 / 0.03); }
 }
 
 /* İşin şu an olduğu bölümü gösteren noktanın halesi: yavaşça nefes alır. Ekrandaki tek hareket budur. Renk --hale-renk ile verilir. */

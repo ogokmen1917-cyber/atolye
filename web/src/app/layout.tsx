@@ -15,7 +15,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="tr" className="h-full antialiased" suppressHydrationWarning>
       <head>
-        {/* Yüksek kontrast seçimi boyamadan önce uygulanır. */}
+        {/* Tema seçimi (koyu / yüksek kontrast) boyamadan önce uygulanır. */}
         <script dangerouslySetInnerHTML={{ __html: TEMA_BETIGI }} />
       </head>
       <body className="flex min-h-full flex-col">

@@ -16,9 +16,9 @@ export type PIs = { sid: number; mid: number | null; no: string; ad: string; il:
 export type PEkip = { id: number; ad: string; il: string | null };
 const MASRAF: [string, string][] = ["Yakıt", "Konaklama", "Yemek", "Malzeme", "Diğer"].map((x) => [x, x]);
 const DURUM: Record<string, { ad: string; ikon: LucideIcon; renk: string; zemin: string }> = {
-  montaj: { ad: "Malzeme gitti", ikon: PackageCheck, renk: "#2E7D4F", zemin: "#E6F2EA" },
-  sevk: { ad: "Sevk bekliyor", ikon: Truck, renk: "#2F5F9E", zemin: "#E8EFF8" },
-  uretim: { ad: "Üretimde", ikon: Factory, renk: "#5B6068", zemin: "#EFEEEA" },
+  montaj: { ad: "Malzeme gitti", ikon: PackageCheck, renk: "var(--done)", zemin: "var(--done-soft)" },
+  sevk: { ad: "Sevk bekliyor", ikon: Truck, renk: "var(--navy)", zemin: "var(--navy-soft)" },
+  uretim: { ad: "Üretimde", ikon: Factory, renk: "var(--muted-foreground)", zemin: "var(--cubuk)" },
 };
 const EKIP_RENK = ["#3D6FB4", "#2AA198", "#E07A3F", "#8E6BBF", "#C2477A", "#4E8A3E", "#B8862B", "#3A8FB7", "#7A6A58", "#D05A4E", "#5B6B7A", "#6C7FD1"];
 const SUZ = [["hepsi", "Tüm durumlar"], ["montaj", "Malzeme gitti"], ["sevk", "Sevk bekliyor"], ["uretim", "Üretimde"]] as const;
@@ -42,7 +42,7 @@ function Gecikme({ termin, bugun }: { termin: string | null; bugun: string }) {
   if (!termin) return <span className="t-kucuk">termin yok</span>;
   const g = gunFark(bugun, termin);
   if (g <= 0) return <span className="sayi t-kucuk whitespace-nowrap" title="Termin">{gunAd(termin)}</span>;
-  return <span className={cn("sayi rounded-md px-1.5 py-0.5 text-xs font-medium whitespace-nowrap", g > 14 ? "bg-late-soft text-late" : "bg-[#FBF1DC] text-[#A86A0C]")} title={`Termin ${gunAd(termin)}`}>{g} gün</span>;
+  return <span className={cn("sayi rounded-md px-1.5 py-0.5 text-xs font-medium whitespace-nowrap", g > 14 ? "bg-late-soft text-late" : "bg-warn-soft text-warn")} title={`Termin ${gunAd(termin)}`}>{g} gün</span>;
 }
 
 export function MontajPano({ isler, ekipler, bugun, planlar, kapatir }: { isler: PIs[]; ekipler: PEkip[]; bugun: string; planlar: boolean; kapatir: boolean }) {
@@ -122,9 +122,9 @@ export function MontajPano({ isler, ekipler, bugun, planlar, kapatir }: { isler:
     const D = d.ikon;
     return (
       <li key={x.sid} draggable={planlar} onDragStart={tut([x.sid])} onDragEnd={birakti}
-        className={cn("relative grid grid-cols-[16px_minmax(0,1fr)_auto] items-center gap-3 border-b border-[#F1EFEA] py-2.5 pr-3 pl-4 last:border-0 hover:bg-[#FAF9F6] md:grid-cols-[16px_minmax(0,1fr)_150px_72px_auto]", planlar && "cursor-grab active:cursor-grabbing", surukle?.includes(x.sid) && "opacity-40")}>
+        className={cn("relative grid grid-cols-[16px_minmax(0,1fr)_auto] items-center gap-3 border-b border-border/70 py-2.5 pr-3 pl-4 last:border-0 hover:bg-tile md:grid-cols-[16px_minmax(0,1fr)_150px_72px_auto]", planlar && "cursor-grab active:cursor-grabbing", surukle?.includes(x.sid) && "opacity-40")}>
         <i aria-hidden className="absolute inset-y-2 left-0 w-1 rounded-r" style={{ background: x.kat }} />
-        <GripVertical className="size-4 text-[#C3BFB6]" aria-hidden />
+        <GripVertical className="size-4 text-muted-foreground/60" aria-hidden />
         <span className="min-w-0">
           <Link href={`/siparis/${x.sid}`} className="block truncate font-medium hover:underline" draggable={false}>
             <span className="sayi text-primary">{x.no}</span> {x.ad}{x.parca ? <span className="font-normal text-muted-foreground"> · <span className="sayi">{x.parca}</span> parça</span> : null}
@@ -142,10 +142,10 @@ export function MontajPano({ isler, ekipler, bugun, planlar, kapatir }: { isler:
   return (
     <>
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Kutu ikon={UserRoundX} renk="#B3261E" zemin="#FDECEA" ad="Ekip Bekleyen" sayi={bekleyenHepsi.length} alt={`${sayi("montaj")} işin malzemesi sahada`} />
-        <Kutu ikon={HardHat} renk="#2E7D4F" zemin="#E6F2EA" ad="Sahada" sayi={sahadaEkip.length} alt={sahadaEkip.length ? sahadaEkip.map((e) => e.ad.split(" ")[0]).join(", ") : "şu an montajda ekip yok"} />
-        <Kutu ikon={CalendarClock} renk="#A86A0C" zemin="#FBF1DC" ad="Bu Hafta Çıkacak" sayi={buHafta.length} alt={buHafta.length ? [...new Set(buHafta.map((x) => `${ekipAd.get(x.ekipId!)?.split(" ")[0]} · ${anaIl(x.il)}`))].slice(0, 2).join(", ") : "planlı çıkış yok"} />
-        <Kutu ikon={Coffee} renk="#5B6068" zemin="#EFEEEA" ad="Boşta Ekip" sayi={bostaki.length} alt={bostaki.length ? bostaki.map((e) => e.ad.split(" ")[0]).join(", ") : "bütün ekiplerin işi var"} />
+        <Kutu ikon={UserRoundX} renk="var(--late)" zemin="var(--late-soft)" ad="Ekip Bekleyen" sayi={bekleyenHepsi.length} alt={`${sayi("montaj")} işin malzemesi sahada`} />
+        <Kutu ikon={HardHat} renk="var(--done)" zemin="var(--done-soft)" ad="Sahada" sayi={sahadaEkip.length} alt={sahadaEkip.length ? sahadaEkip.map((e) => e.ad.split(" ")[0]).join(", ") : "şu an montajda ekip yok"} />
+        <Kutu ikon={CalendarClock} renk="var(--warn)" zemin="var(--warn-soft)" ad="Bu Hafta Çıkacak" sayi={buHafta.length} alt={buHafta.length ? [...new Set(buHafta.map((x) => `${ekipAd.get(x.ekipId!)?.split(" ")[0]} · ${anaIl(x.il)}`))].slice(0, 2).join(", ") : "planlı çıkış yok"} />
+        <Kutu ikon={Coffee} renk="var(--muted-foreground)" zemin="var(--cubuk)" ad="Boşta Ekip" sayi={bostaki.length} alt={bostaki.length ? bostaki.map((e) => e.ad.split(" ")[0]).join(", ") : "bütün ekiplerin işi var"} />
       </div>
 
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]">
@@ -188,14 +188,14 @@ export function MontajPano({ isler, ekipler, bugun, planlar, kapatir }: { isler:
                 return (
                   <section key={g.il} aria-label={`${g.il}, ${g.L.length} iş`} className={cn("rounded-2xl bg-card shadow-kabarik-kucuk", surukle && sids.every((s) => surukle.includes(s)) && "opacity-50")}>
                     <header draggable={planlar} onDragStart={tut(sids)} onDragEnd={birakti}
-                      className={cn("flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-t-2xl bg-[#FAF9F6] px-4 py-2.5", acik ? "border-b border-[#ECEAE4]" : "rounded-b-2xl", planlar && "cursor-grab active:cursor-grabbing")}>
-                      <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#E8EFF8] text-[#2F5F9E]"><MapPin className="size-4" aria-hidden /></span>
+                      className={cn("flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-t-2xl bg-tile px-4 py-2.5", acik ? "border-b border-border" : "rounded-b-2xl", planlar && "cursor-grab active:cursor-grabbing")}>
+                      <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-navy-soft text-navy"><MapPin className="size-4" aria-hidden /></span>
                       <button type="button" onClick={() => setGrupAcik((s) => ({ ...s, [g.il]: !acik }))} aria-expanded={acik} className="flex min-w-0 items-baseline gap-1.5 rounded text-left outline-none focus-visible:ring-2 focus-visible:ring-navy">
                         <b className="text-base font-semibold">{g.il}</b>
                         <span className="t-yan">· <span className="sayi">{g.L.length}</span> iş{gec > 0 ? <> · en eskisi <span className="sayi text-late">{gec}</span> gün</> : null}</span>
                       </button>
                       {giden.slice(0, 1).map((y) => (
-                        <span key={y.ekip.id} className="inline-flex items-center gap-1.5 rounded-full bg-[#E6F2EA] px-2.5 py-0.5 text-xs font-medium text-[#2E7D4F]">
+                        <span key={y.ekip.id} className="inline-flex items-center gap-1.5 rounded-full bg-done-soft px-2.5 py-0.5 text-xs font-medium text-done">
                           <Route className="size-3.5" aria-hidden />{y.ekip.ad} {y.gun ? `${gunAd(y.gun)} bu ilde` : `bu ilde ${y.n} işte`}
                         </span>
                       ))}
@@ -224,16 +224,16 @@ export function MontajPano({ isler, ekipler, bugun, planlar, kapatir }: { isler:
               const saha = I.find((x) => x.sahada && x.asama === "montaj"), ilk = I.find((x) => !x.sahada);
               const rota = [...new Set(I.map((x) => anaIl(x.il)))];
               const kalan = ilk?.randevu ? gunFark(ilk.randevu, bugun) : null;
-              const durum = saha ? { ad: `Sahada · ${gunFark(bugun, saha.sahada!) + 1}. gün`, c: "#2E7D4F", z: "#E6F2EA" }
-                : kalan === 0 ? { ad: "Bugün yola çıkıyor", c: "#A86A0C", z: "#FBF1DC" }
-                : kalan === 1 ? { ad: "Yarın yola çıkıyor", c: "#A86A0C", z: "#FBF1DC" }
-                : ilk?.randevu ? { ad: `${gunAd(ilk.randevu)} çıkış`, c: "#5B6068", z: "#EFEEEA" } : null;
+              const durum = saha ? { ad: `Sahada · ${gunFark(bugun, saha.sahada!) + 1}. gün`, c: "var(--done)", z: "var(--done-soft)" }
+                : kalan === 0 ? { ad: "Bugün yola çıkıyor", c: "var(--warn)", z: "var(--warn-soft)" }
+                : kalan === 1 ? { ad: "Yarın yola çıkıyor", c: "var(--warn)", z: "var(--warn-soft)" }
+                : ilk?.randevu ? { ad: `${gunAd(ilk.randevu)} çıkış`, c: "var(--muted-foreground)", z: "var(--cubuk)" } : null;
               const acik = ekipAcik.has(e.id);
               return (
                 <article key={e.id} aria-label={e.ad} onDragOver={(ev) => { if (surukle) { ev.preventDefault(); setHedef(e.id); } }} onDragLeave={() => setHedef(null)} onDrop={(ev) => { ev.preventDefault(); birak(e); }}
-                  className={cn("border-b border-[#F1EFEA] first:rounded-t-2xl last:rounded-b-2xl last:border-0", hedef === e.id && "bg-[#F5F7FA] ring-2 ring-navy ring-inset")}>
+                  className={cn("border-b border-border/70 first:rounded-t-2xl last:rounded-b-2xl last:border-0", hedef === e.id && "bg-tile ring-2 ring-navy ring-inset")}>
                   <button type="button" onClick={() => setEkipAcik((s) => { const n = new Set(s); if (n.has(e.id)) n.delete(e.id); else n.add(e.id); return n; })} aria-expanded={acik}
-                    className="grid w-full grid-cols-[34px_minmax(0,1fr)_auto] items-center gap-2.5 rounded-[inherit] px-3.5 py-2.5 text-left outline-none hover:bg-[#FAF9F6] focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-inset">
+                    className="grid w-full grid-cols-[34px_minmax(0,1fr)_auto] items-center gap-2.5 rounded-[inherit] px-3.5 py-2.5 text-left outline-none hover:bg-tile focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-inset">
                     <span aria-hidden className="grid size-[34px] place-items-center rounded-full text-xs font-semibold text-white" style={{ background: r }}>{basHarf(e.ad)}</span>
                     <span className="min-w-0">
                       <b className="block truncate text-sm font-medium">{e.ad}</b>
@@ -244,16 +244,16 @@ export function MontajPano({ isler, ekipler, bugun, planlar, kapatir }: { isler:
                       {durum ? <span className="mt-1 inline-flex rounded-full px-2 py-px text-xs font-medium" style={{ background: durum.z, color: durum.c }}>{durum.ad}</span> : null}
                     </span>
                     <span className="flex items-center gap-[3px]" role="img" aria-label={`${I.length} iş`}>
-                      {Array.from({ length: 5 }, (_, k) => <i key={k} className="h-5 w-[9px] rounded-[3px]" style={{ background: k < I.length ? r : "#ECEBE6" }} />)}
+                      {Array.from({ length: 5 }, (_, k) => <i key={k} className="h-5 w-[9px] rounded-[3px]" style={{ background: k < I.length ? r : "var(--cubuk)" }} />)}
                       {I.length > 5 ? <span className="sayi ml-1 text-xs text-muted-foreground">+{I.length - 5}</span> : null}
                     </span>
                   </button>
                   {acik ? (
                     I.length ? (
-                      <ol className="border-t border-[#F1EFEA] bg-[#FCFBF9]">
+                      <ol className="border-t border-border/70 bg-tile/60">
                         {I.map((x) => (
                           <li key={x.sid} draggable={planlar && !x.sahada} onDragStart={tut([x.sid])} onDragEnd={birakti}
-                            className="grid grid-cols-[4px_minmax(0,1fr)_auto] items-center gap-2.5 border-b border-[#F4F2ED] py-2 pr-3 last:border-0">
+                            className="grid grid-cols-[4px_minmax(0,1fr)_auto] items-center gap-2.5 border-b border-border/60 py-2 pr-3 last:border-0">
                             <i aria-hidden className="h-7 rounded-r" style={{ background: r }} />
                             <span className="min-w-0">
                               <Link href={`/siparis/${x.sid}`} className="block truncate text-sm font-medium hover:underline"><span className="sayi text-primary">{x.no}</span> · {x.ad}</Link>
@@ -275,7 +275,7 @@ export function MontajPano({ isler, ekipler, bugun, planlar, kapatir }: { isler:
                           </li>
                         ))}
                       </ol>
-                    ) : <p className="border-t border-[#F1EFEA] bg-[repeating-linear-gradient(135deg,#FAF9F7_0_8px,#F5F3EE_8px_16px)] px-4 py-3 text-center t-kucuk">{planlar ? "İşi ya da ili buraya sürükle" : "Atanmış iş yok"}</p>
+                    ) : <p className="border-t border-border/70 bg-[repeating-linear-gradient(135deg,#FAF9F7_0_8px,#F5F3EE_8px_16px)] px-4 py-3 text-center t-kucuk">{planlar ? "İşi ya da ili buraya sürükle" : "Atanmış iş yok"}</p>
                   ) : null}
                 </article>
               );

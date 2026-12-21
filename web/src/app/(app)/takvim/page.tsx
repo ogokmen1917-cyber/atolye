@@ -116,7 +116,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
           {TIPLER.map(([k, ad]) => {
             const Ikon = TIP_IKON[k], kapali = gizli.has(k), yeni = kapali ? [...gizli].filter((x) => x !== k) : [...gizli, k];
             return <Link key={k} href={git({ gizle: yeni.join(",") || undefined, sayfa: undefined })} aria-pressed={!kapali} role="button" title={kapali ? `${ad} gizli; göstermek için tıkla` : `${ad} görünüyor; gizlemek için tıkla`}
-              className={cn("flex h-8 items-center gap-1.5 rounded-[10px] px-2.5 text-xs font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-navy", kapali ? "text-muted-foreground shadow-gomuk" : "bg-navy-soft text-[#1C1C1A]")}>
+              className={cn("flex h-8 items-center gap-1.5 rounded-[10px] px-2.5 text-xs font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-navy", kapali ? "text-muted-foreground shadow-gomuk" : "bg-navy-soft text-foreground")}>
               <Ikon className={cn("size-3.5", kapali ? "text-muted-foreground" : "text-navy")} aria-hidden />{ad}<span className="sayi">{icinde.filter((o) => o.tip === k).length}</span>
             </Link>;
           })}
@@ -128,7 +128,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
       <TakvimTus onceki={git({ t: A.onceki, gun: undefined, sayfa: undefined })} sonraki={git({ t: A.sonraki, gun: undefined, sayfa: undefined })} bugun={git({ t: undefined, gun: undefined, sayfa: undefined })} />
       <div className="mb-3 grid grid-cols-3 gap-2 print:hidden">
         {ozet.map(([Ikon, ad, n, href, ton]) => (
-          <Link key={ad} href={href} className="flex min-w-0 items-center gap-2.5 rounded-2xl bg-card px-3 py-2.5 shadow-kabarik-kucuk outline-none hover:bg-[#FAF9F6] focus-visible:ring-2 focus-visible:ring-navy">
+          <Link key={ad} href={href} className="flex min-w-0 items-center gap-2.5 rounded-2xl bg-card px-3 py-2.5 shadow-kabarik-kucuk outline-none hover:bg-tile focus-visible:ring-2 focus-visible:ring-navy">
             <Ikon className={cn("size-5 shrink-0 text-navy max-sm:hidden", ton)} aria-hidden />
             <span className="min-w-0"><span className={cn("sayi block text-xl leading-tight font-semibold", ton)}>{n}</span><span className="block truncate t-kucuk">{ad}</span></span>
           </Link>

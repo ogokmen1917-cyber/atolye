@@ -76,7 +76,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
                         <span className="min-w-0 leading-tight">
                           <b className="block truncate text-sm font-semibold">{kisaAd(x.bayi)}</b>
                           <span className="block t-kucuk"><span className="sayi">{n}</span> adım · <span className="sayi">{x.no}</span></span>
-                          {g !== null ? <span className={cn("block t-kucuk", g < 0 ? "text-late" : g <= 3 ? "text-[#A86A0C]" : "")}>{g < 0 ? `${-g} gün gecikti` : g === 0 ? "termin bugün" : `${g} gün kaldı`}</span> : null}
+                          {g !== null ? <span className={cn("block t-kucuk", g < 0 ? "text-late" : g <= 3 ? "text-warn" : "")}>{g < 0 ? `${-g} gün gecikti` : g === 0 ? "termin bugün" : `${g} gün kaldı`}</span> : null}
                         </span>
                       </Link>
                     </li>
@@ -153,7 +153,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const sutunSayi = 8 + bolumler.length;
   const gecSayi = tum.filter(gec).length, sevkBekleyen = tum.reduce((a, x) => a + Math.max(0, (x.parca_hazir ?? 0) - (x.parca_sevk ?? 0)), 0);
   const KOYU = "flex h-8 shrink-0 items-center gap-1.5 rounded-[10px] px-2.5 text-sm font-medium whitespace-nowrap text-foreground outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy";
-  const HUCRE = "h-8 border-t border-[#E7E4DD] px-2 whitespace-nowrap";
+  const HUCRE = "h-8 border-t border-border px-2 whitespace-nowrap";
   return (
     <YalnizMasaustu ad="Üretim" yerine={[{ href: "/uretim/bolum", ad: "Usta Ekranı" }, { href: "/oku", ad: "QR Oku" }]}>
       <header className="mb-3"><h1 className="t-sayfa">Üretim</h1><p className="t-yan">Her sipariş tek satır, her bölüm tek sütun: iş nerede, ne bekliyor bir bakışta</p></header>
@@ -198,7 +198,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
               <tr className="bg-tile text-left align-bottom text-muted-foreground [&>th]:pt-3 [&>th]:pb-2 [&>th]:font-medium">
                 <th scope="col" className="h-[132px]"><span className="sr-only">Kalemleri Aç</span></th><th scope="col" className="px-2">Sip No</th><th scope="col" className="px-2">Bayi</th><th scope="col" className="px-2 text-right">Kalem</th>
                 {bolumler.map((b, i) => (
-                  <th key={b.id} scope="col" className={cn("px-0 text-center", i === 0 && "border-l border-[#E7E4DD]")} title={`${baslik(b.ad)}: ${yuk.get(b.id) ?? 0} açık adım`}>
+                  <th key={b.id} scope="col" className={cn("px-0 text-center", i === 0 && "border-l border-border")} title={`${baslik(b.ad)}: ${yuk.get(b.id) ?? 0} açık adım`}>
                     <Link href={`/uretim/bolum/${b.id}`} className="inline-flex flex-col items-center gap-1 outline-none focus-visible:ring-2 focus-visible:ring-navy">
                       <span className="rotate-180 font-medium whitespace-nowrap text-muted-foreground [writing-mode:vertical-rl]">{kisaBolum(b.ad)}</span>
                       <b className={cn("sayi grid h-5 w-[26px] place-items-center rounded-md font-medium", yogun.has(b.id) ? "bg-navy text-white" : "bg-navy-soft text-foreground")}>{b.kod}</b>
@@ -206,7 +206,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
                     </Link>
                   </th>
                 ))}
-                <th scope="col" className="border-l border-[#E7E4DD] px-2">İç Termin</th><th scope="col" className="px-2">Durum</th><th scope="col" className="px-2">Hazır Parça</th><th scope="col"><span className="sr-only">İş Kartı</span></th>
+                <th scope="col" className="border-l border-border px-2">İç Termin</th><th scope="col" className="px-2">Durum</th><th scope="col" className="px-2">Hazır Parça</th><th scope="col"><span className="sr-only">İş Kartı</span></th>
               </tr>
             </thead>
             <tbody>
@@ -215,7 +215,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
                 const hazir = x.parca_hazir ?? 0, top = x.parca_toplam ?? 0, oran = top ? hazir / top : 0;
                 const kat = x.kategori ?? "Diğer", grupBasi = gruplu && (n === 0 || (gorunen[n - 1].kategori ?? "Diğer") !== kat);
                 const ayni = L.filter((y) => (y.kategori ?? "Diğer") === kat), href = git({ ac: ac ? undefined : String(x.siparis_id) });
-                const zemin = ac ? "bg-[#F3F0EA]" : n % 2 ? "bg-[#FAF9F7]" : "";
+                const zemin = ac ? "bg-satir-secili" : n % 2 ? "bg-tile" : "";
                 return (
                   <Fragment key={x.siparis_id}>
                     {grupBasi ? <tr><th scope="rowgroup" colSpan={sutunSayi} className="h-[30px] border-t border-border px-3 text-left font-semibold text-foreground">{kat}<span className="ml-2 font-normal tracking-normal text-muted-foreground"><span className="sayi">{ayni.length}</span> sipariş{ayni.some(gec) ? <> · <span className="sayi">{ayni.filter(gec).length}</span> gecikti</> : null}</span></th></tr> : null}
@@ -227,18 +227,18 @@ async function Icerik({ sp }: { sp: Sorgu }) {
                       {bolumler.map((b, i) => <td key={b.id} className={cn(HUCRE, "px-0 text-center", i === 0 && "border-l border-l-[#E7E4DD]", yogun.has(b.id) && "bg-navy/[0.07]")}><Nokta y={yeri(x.siparis_id, b.id)} gec={gecik} ad={baslik(b.ad)} /></td>)}
                       <td className={cn(HUCRE, "sayi border-l border-l-[#E7E4DD]")}>{tarih(t) ?? "—"}</td>
                       <td className={HUCRE}><span className={cn("inline-flex items-center gap-1.5 font-medium whitespace-nowrap", g === null ? "text-muted-foreground" : gecik ? "text-late" : g <= 3 ? "text-warn" : "text-done")}><i aria-hidden className="size-[7px] rounded-full bg-current" />{g === null ? "termin yok" : gecik ? `${-g} gün gecikti` : g === 0 ? "bugün" : g <= 3 ? `${g} gün kaldı` : "zamanında"}</span></td>
-                      <td className={HUCRE}><span className="relative block h-5 overflow-hidden rounded-[3px] bg-[#ECEAE4]"><i aria-hidden className={cn("absolute inset-y-0 left-0 block", oran >= 0.66 ? "bg-[#BFDCCB]" : "bg-[#C9CFD6]")} style={{ width: `${oran * 100}%` }} /><b className="sayi relative block px-1.5 leading-5 font-medium">{hazir} / {top}</b></span></td>
+                      <td className={HUCRE}><span className="relative block h-5 overflow-hidden rounded-[3px] bg-cubuk"><i aria-hidden className={cn("absolute inset-y-0 left-0 block", oran >= 0.66 ? "bg-cubuk-tam" : "bg-cubuk-orta")} style={{ width: `${oran * 100}%` }} /><b className="sayi relative block px-1.5 leading-5 font-medium">{hazir} / {top}</b></span></td>
                       <td className={cn(HUCRE, "px-0 text-center")}><Link href={`/uretim/is/${x.siparis_id}`} aria-label={`${x.no} iş kartı`} title="İş Kartı" className="inline-grid size-[22px] place-items-center rounded-md bg-navy-soft text-navy outline-none hover:bg-navy hover:text-white focus-visible:ring-2 focus-visible:ring-navy"><FileText className="size-3.5" aria-hidden /></Link></td>
                     </tr>
                     {ac ? (
                       <>
-                        <tr className="bg-[#FAF9F7]"><td colSpan={sutunSayi} className="border-t border-[#E7E4DD] px-3 py-2">
+                        <tr className="bg-tile"><td colSpan={sutunSayi} className="border-t border-border px-3 py-2">
                           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                             <span className="t-kucuk">{S?.data?.onay_at ? <>Onay <span className="sayi">{tarih(String(S.data.onay_at).slice(0, 10))}</span> · </> : null}İç termin <span className="sayi">{tarih(t) ?? "yok"}</span> · Müşteri termini <span className="sayi">{tarih(x.termin) ?? "yok"}</span> · <span className="sayi">{kalemler.length}</span> kalem · <span className="sayi">{kalemler.filter((k) => k.su < 0).length}</span> hazır</span>
                             <span className="flex items-center gap-1 t-kucuk font-medium"><Paperclip className="size-3.5 text-navy" aria-hidden />Dosyalar</span>
                             {dosyalar.map((d) => (
                               <a key={d.id} href={imza.get(d.yol) ?? undefined} target="_blank" rel="noopener noreferrer" aria-disabled={!imza.get(d.yol)} title={`${DOSYA_TIP[d.tip] ?? d.tip}${d.surum ? ` · sürüm ${d.surum}` : ""}`}
-                                className="flex h-7 max-w-64 items-center gap-1.5 rounded-lg bg-card px-2 font-medium text-[#1C1C1A] shadow-[inset_0_0_0_1px_#D8D4CC] outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy aria-disabled:pointer-events-none aria-disabled:opacity-60">
+                                className="flex h-7 max-w-64 items-center gap-1.5 rounded-lg bg-card px-2 font-medium text-foreground shadow-[inset_0_0_0_1px_#D8D4CC] outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy aria-disabled:pointer-events-none aria-disabled:opacity-60">
                                 <FileText className="size-3.5 shrink-0 text-navy" aria-hidden /><span className="truncate">{dosyaAdi(d.yol)}</span><span className="shrink-0 font-normal text-muted-foreground">{DOSYA_TIP[d.tip] ?? d.tip}</span>
                               </a>
                             ))}
@@ -248,18 +248,18 @@ async function Icerik({ sp }: { sp: Sorgu }) {
                         {kalemler.map((k) => {
                           const su = k.su >= 0 ? k.rota[k.su] : null;
                           return (
-                            <tr key={k.id} className="bg-[#FAF9F7]">
-                              <td className="border-t border-[#E7E4DD]" />
-                              <td className="sayi truncate border-t border-[#E7E4DD] px-2 text-primary" title={k.kod}>{k.kod}</td>
-                              <td className="truncate border-t border-[#E7E4DD] px-2" title={k.ad}>{k.ad}</td>
-                              <td className="sayi border-t border-[#E7E4DD] px-2 text-right whitespace-nowrap" title={`${yaz(k.miktar, MIKTAR)} ${k.birim}`}>{yaz(k.miktar, MIKTAR)}</td>
-                              {bolumler.map((b, i) => { const ri = k.rota.findIndex((r) => r.bolum === b.id && r.biten < r.hedef), r = ri >= 0 ? k.rota[ri] : k.rota.find((z) => z.bolum === b.id); return <td key={b.id} className={cn("border-t border-[#E7E4DD] px-0 text-center", i === 0 && "border-l border-l-[#E7E4DD]", yogun.has(b.id) && "bg-navy/[0.07]")}><Nokta y={!r ? null : r.biten >= r.hedef ? "bitti" : ri === k.su ? 0 : "sirada"} ad={baslik(b.ad)} /></td>; })}
-                              <td className="sayi border-t border-l border-[#E7E4DD] border-l-[#E7E4DD] px-2 whitespace-nowrap">{su ? <>{yaz(su.biten, MIKTAR)} / {yaz(su.hedef, MIKTAR)}</> : <span className="font-sans font-medium text-done">hazır</span>}</td>
-                              <td colSpan={3} className="border-t border-[#E7E4DD] px-2 py-1"><span className="flex items-center justify-end gap-1.5 [&_button]:h-7 [&_button]:text-xs"><KalemIslem k={k} bolum={bolumAd} no={x.no} yonetir={yonetir} /></span></td>
+                            <tr key={k.id} className="bg-tile">
+                              <td className="border-t border-border" />
+                              <td className="sayi truncate border-t border-border px-2 text-primary" title={k.kod}>{k.kod}</td>
+                              <td className="truncate border-t border-border px-2" title={k.ad}>{k.ad}</td>
+                              <td className="sayi border-t border-border px-2 text-right whitespace-nowrap" title={`${yaz(k.miktar, MIKTAR)} ${k.birim}`}>{yaz(k.miktar, MIKTAR)}</td>
+                              {bolumler.map((b, i) => { const ri = k.rota.findIndex((r) => r.bolum === b.id && r.biten < r.hedef), r = ri >= 0 ? k.rota[ri] : k.rota.find((z) => z.bolum === b.id); return <td key={b.id} className={cn("border-t border-border px-0 text-center", i === 0 && "border-l border-l-[#E7E4DD]", yogun.has(b.id) && "bg-navy/[0.07]")}><Nokta y={!r ? null : r.biten >= r.hedef ? "bitti" : ri === k.su ? 0 : "sirada"} ad={baslik(b.ad)} /></td>; })}
+                              <td className="sayi border-t border-l border-border border-l-[#E7E4DD] px-2 whitespace-nowrap">{su ? <>{yaz(su.biten, MIKTAR)} / {yaz(su.hedef, MIKTAR)}</> : <span className="font-sans font-medium text-done">hazır</span>}</td>
+                              <td colSpan={3} className="border-t border-border px-2 py-1"><span className="flex items-center justify-end gap-1.5 [&_button]:h-7 [&_button]:text-xs"><KalemIslem k={k} bolum={bolumAd} no={x.no} yonetir={yonetir} /></span></td>
                             </tr>
                           );
                         })}
-                        {!kalemler.length ? <tr className="bg-[#FAF9F7]"><td colSpan={sutunSayi} className="border-t border-[#E7E4DD] px-3 py-3 t-kucuk">Bu siparişte üretim kalemi yok. Hizmet ve hazır ürünler üretime girmez.</td></tr> : null}
+                        {!kalemler.length ? <tr className="bg-tile"><td colSpan={sutunSayi} className="border-t border-border px-3 py-3 t-kucuk">Bu siparişte üretim kalemi yok. Hizmet ve hazır ürünler üretime girmez.</td></tr> : null}
                       </>
                     ) : null}
                   </Fragment>

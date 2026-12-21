@@ -84,13 +84,13 @@ export function UstMenu({ ad, rol }: { ad: string; rol: string }) {
             <Link href="/ara" onClick={(e) => { e.preventDefault(); paletAc(); }} aria-label="Ara ya da komut yaz" aria-keyshortcuts="Control+K" title="Ara (Ctrl K)" className="grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-navy-soft hover:text-foreground"><Search className="size-[18px]" aria-hidden /></Link>
             <KontrastDugmesi />
             <form action={cikisYap} className="flex items-center gap-1">
-              <span className="grid size-9 max-sm:hidden place-items-center rounded-full bg-navy-soft text-xs font-semibold text-[#1C1C1A]" title={ad}>{bas}</span>
+              <span className="grid size-9 max-sm:hidden place-items-center rounded-full bg-navy-soft text-xs font-semibold text-foreground" title={ad}>{bas}</span>
               <button type="submit" aria-label="Çıkış yap" title="Çıkış Yap" className="grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-navy-soft hover:text-foreground"><LogOut className="size-[18px]" aria-hidden /></button>
             </form>
           </div>
         </div>
         {modul.sekme.length > 1 || yeniKayit ? (
-          <div className="flex items-center gap-3 border-t border-[#E7E4DD] px-3.5 lg:px-4">
+          <div className="flex items-center gap-3 border-t border-border px-3.5 lg:px-4">
             <nav aria-label={`${modul.ad} ekranları`} className="-mx-1 flex min-w-0 flex-1 gap-1 overflow-x-auto px-1 [scrollbar-width:none]">
               {modul.sekme.map((s) => {
                 const secili = sekmeAcik(s);

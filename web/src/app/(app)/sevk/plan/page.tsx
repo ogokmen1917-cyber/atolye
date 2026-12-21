@@ -23,8 +23,8 @@ export const metadata = { title: "Sevk ve Montaj Planı · AtOlye 2.0" };
 type Sorgu = Promise<{ g?: string; ekip?: string; q?: string; sayfa?: string }>;
 const SAYFA = 20;
 const KOYU = "flex h-8 shrink-0 items-center gap-1.5 rounded-[10px] px-2.5 text-sm font-medium whitespace-nowrap text-foreground outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy";
-const HUCRE = "h-9 border-t border-[#E7E4DD] px-2";
-const TON: Record<string, string> = { yesil: "bg-done-soft text-[#2F7A57]", mavi: "bg-navy-soft text-[#1C1C1A]", sari: "bg-[#FFF0C9] text-[#8A5A00]", lila: "bg-[#ECE7FB] text-[#4B3A8C]", turuncu: "bg-[#FBF1DC] text-[#A86A0C]", kirmizi: "bg-late-soft text-late", gri: "bg-tile text-muted-foreground" };
+const HUCRE = "h-9 border-t border-border px-2";
+const TON: Record<string, string> = { yesil: "bg-done-soft text-done", mavi: "bg-navy-soft text-foreground", sari: "bg-warn-soft text-warn", lila: "bg-kat-market-soft text-navy", turuncu: "bg-warn-soft text-warn", kirmizi: "bg-late-soft text-late", gri: "bg-tile text-muted-foreground" };
 const GORUNUM = [["bu", "Bu Hafta"], ["gelecek", "Gelecek Hafta"], ["tum", "Tümü"]] as const;
 const gunAd = (g: string) => new Date(g + "T00:00:00Z").toLocaleDateString("tr-TR", { day: "numeric", month: "long", weekday: "long", timeZone: "UTC" });
 const aralik = (a: string | null, b: string | null) => !a ? "" : !b || a === b ? tarih(a)! : `${tarih(a)} – ${tarih(b)}`;
@@ -125,7 +125,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
         <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-b border-border px-3.5 py-2 t-kucuk">
           <span><b className="sayi mr-1 text-sm font-medium text-foreground">{haftaIci.length}</b>sipariş {g === "gelecek" ? "gelecek hafta" : "bu hafta"} planlı</span>
           <span><b className="sayi mr-1 text-sm font-medium text-foreground">{ekipSay}</b>ekip yolda</span>
-          <span><b className={cn("sayi mr-1 text-sm font-medium", eksikli ? "text-[#A86A0C]" : "text-foreground")}>{eksikli}</b>planlı siparişin eksik parçası var, atölyede öne alındı</span>
+          <span><b className={cn("sayi mr-1 text-sm font-medium", eksikli ? "text-warn" : "text-foreground")}>{eksikli}</b>planlı siparişin eksik parçası var, atölyede öne alındı</span>
           <span><b className="sayi mr-1 text-sm font-medium text-foreground">{bekleyen}</b>sipariş ekip ya da tarih bekliyor</span>
           <span className="ml-auto print:hidden">{yazar ? "Hücreye yazınca kaydedilir" : "Planı sevkiyat ve montaj sorumluları yazar"}</span>
         </div>
@@ -164,8 +164,8 @@ async function Icerik({ sp }: { sp: Sorgu }) {
                         </span>
                       ) : <span className="sayi">{aralik(x.randevu, x.bitis) || "—"}</span>}</td>
                       <td className={cn(HUCRE, "py-1")}>
-                        <span className="relative block h-5 overflow-hidden rounded-[3px] bg-[#ECEAE4]"><i aria-hidden className={cn("absolute inset-y-0 left-0 block", oran >= 1 ? "bg-[#BFDCCB]" : "bg-[#C9CFD6]")} style={{ width: `${oran * 100}%` }} /><b className="sayi relative block px-1.5 leading-5 font-medium">{x.hazir} / {x.toplam}</b></span>
-                        {x.eksik && x.sevk ? <span className="mt-1 flex items-center gap-1 rounded-[4px] bg-[#FFF3E8] px-1 text-[#A86A0C]" title={`${x.eksik.adet} parça henüz hazır değil (en çok ${x.eksik.yer}). Sevk günü verildiği için Usta Ekranı'nda en üste çıkar.`}><TriangleAlert className="size-3 shrink-0" aria-hidden /><span className="truncate"><span className="sayi">{x.eksik.adet}</span> parça öne alındı</span></span> : null}
+                        <span className="relative block h-5 overflow-hidden rounded-[3px] bg-cubuk"><i aria-hidden className={cn("absolute inset-y-0 left-0 block", oran >= 1 ? "bg-cubuk-tam" : "bg-cubuk-orta")} style={{ width: `${oran * 100}%` }} /><b className="sayi relative block px-1.5 leading-5 font-medium">{x.hazir} / {x.toplam}</b></span>
+                        {x.eksik && x.sevk ? <span className="mt-1 flex items-center gap-1 rounded-[4px] bg-warn-soft px-1 text-warn" title={`${x.eksik.adet} parça henüz hazır değil (en çok ${x.eksik.yer}). Sevk günü verildiği için Usta Ekranı'nda en üste çıkar.`}><TriangleAlert className="size-3 shrink-0" aria-hidden /><span className="truncate"><span className="sayi">{x.eksik.adet}</span> parça öne alındı</span></span> : null}
                       </td>
                     </tr>
                   </Fragment>

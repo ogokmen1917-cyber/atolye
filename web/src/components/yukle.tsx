@@ -73,7 +73,7 @@ export function Yukle({ sid, tip, children, className, kabul }: { sid: number; t
       ) : null}
       <input ref={giris} type="file" multiple hidden accept={kabul} onChange={(e) => yukle(e.target.files)} />
       <button type="button" disabled={!!durum} onClick={() => giris.current?.click()} aria-live="polite"
-        className={cn("inline-flex h-10 items-center gap-2 rounded-[10px] bg-navy-soft px-4 text-sm font-medium text-[#1C1C1A] shadow-kabarik-kucuk hover:bg-navy-soft/80 disabled:opacity-60 [&_svg]:size-4", className)}>
+        className={cn("inline-flex h-10 items-center gap-2 rounded-[10px] bg-navy-soft px-4 text-sm font-medium text-foreground shadow-kabarik-kucuk hover:bg-navy-soft/80 disabled:opacity-60 [&_svg]:size-4", className)}>
         {durum || children}
       </button>
     </span>

@@ -22,7 +22,7 @@ export function Rota({ k, bolum }: { k: UKalem; bolum: BolumAd }) {
         return (
           <li key={r.sira} className="flex items-center">
             {i ? <i aria-hidden className="h-px w-1.5 bg-input" /> : null}
-            <span title={`${baslik(b?.ad ?? "")}: ${m(r.biten)} / ${m(r.hedef)}`} className={cn("sayi grid h-6 min-w-9 place-items-center rounded-lg px-1.5 text-xs font-medium", bitti ? "bg-done-soft text-[#2F7A57]" : su ? "bg-navy text-white" : "bg-yuz text-muted-foreground shadow-gomuk")}>
+            <span title={`${baslik(b?.ad ?? "")}: ${m(r.biten)} / ${m(r.hedef)}`} className={cn("sayi grid h-6 min-w-9 place-items-center rounded-lg px-1.5 text-xs font-medium", bitti ? "bg-done-soft text-done" : su ? "bg-navy text-white" : "bg-yuz text-muted-foreground shadow-gomuk")}>
               {b?.kod ?? "?"}<span className="sr-only"> {baslik(b?.ad ?? "")}, {bitti ? "bitti" : su ? "şu an burada" : "sırada"}</span>
             </span>
           </li>
@@ -67,7 +67,7 @@ export function UretimKalemleri({ kalemler, bolum, no, yonetir }: { kalemler: UK
   return (
     <div role="table" aria-label={`${no} üretim kalemleri`} className="overflow-x-auto">
       <div className="lg:min-w-[980px]">
-        <div role="row" className="grid grid-cols-[92px_minmax(0,1fr)_96px_minmax(200px,auto)_190px_196px] items-center gap-x-4 bg-[#F7F6F2] px-5 py-1.5 t-etiket max-lg:hidden">
+        <div role="row" className="grid grid-cols-[92px_minmax(0,1fr)_96px_minmax(200px,auto)_190px_196px] items-center gap-x-4 bg-tile px-5 py-1.5 t-etiket max-lg:hidden">
           <span role="columnheader">Kod</span><span role="columnheader">Ürün</span><span role="columnheader">Miktar</span><span role="columnheader">Rota</span><span role="columnheader">Şu An</span><span role="columnheader" className="sr-only">İşlem</span>
         </div>
         {kalemler.map((k) => {
@@ -84,7 +84,7 @@ export function UretimKalemleri({ kalemler, bolum, no, yonetir }: { kalemler: UK
                     <span className="block truncate"><b className="font-medium">{baslik(bolum.get(su.bolum)?.ad ?? "")}</b><span className="sayi ml-2 text-muted-foreground">{m(su.biten)} / {m(su.hedef)}</span></span>
                     <span aria-hidden className="mt-1 block h-1.5 overflow-hidden rounded-full shadow-gomuk"><i className="block h-full rounded-full bg-done" style={{ width: `${su.hedef ? Number((su.biten * 100n) / su.hedef) : 0}%` }} /></span>
                   </>
-                ) : <span className="inline-flex h-7 items-center gap-1 rounded-[14px] bg-done-soft px-2.5 font-medium text-[#2F7A57]"><Check className="size-3.5" strokeWidth={2.6} aria-hidden />Hazır</span>}
+                ) : <span className="inline-flex h-7 items-center gap-1 rounded-[14px] bg-done-soft px-2.5 font-medium text-done"><Check className="size-3.5" strokeWidth={2.6} aria-hidden />Hazır</span>}
               </span>
               <span role="cell" className="flex items-center justify-end gap-1.5 max-lg:ml-auto"><KalemIslem k={k} bolum={bolum} no={no} yonetir={yonetir} /></span>
             </div>

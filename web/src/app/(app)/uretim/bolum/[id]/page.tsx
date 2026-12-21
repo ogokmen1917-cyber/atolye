@@ -27,7 +27,7 @@ const m = (v: bigint) => yaz(v, MIKTAR);
 /** Sevk ve Montaj Planı'nda sevk günü verilmiş iş: o güne yetişmesi için öne alındı. */
 function SevkRozet({ gun }: { gun: string | null }) {
   if (!gun) return null;
-  return <span className="mt-1 inline-flex h-5 items-center rounded-[5px] bg-[#FBF1DC] px-1.5 text-xs font-medium whitespace-nowrap text-[#A86A0C]" title="Sevk ve Montaj Planı'nda bu güne sevk yazıldı; iş öne alındı">Sevk <span className="sayi ml-1">{tarih(gun)}</span></span>;
+  return <span className="mt-1 inline-flex h-5 items-center rounded-[5px] bg-warn-soft px-1.5 text-xs font-medium whitespace-nowrap text-warn" title="Sevk ve Montaj Planı'nda bu güne sevk yazıldı; iş öne alındı">Sevk <span className="sayi ml-1">{tarih(gun)}</span></span>;
 }
 
 /** Üretim Planı'nda bu bölüm için gün verilmiş iş. */
@@ -115,7 +115,7 @@ async function Icerik({ params, sp }: { params: Promise<{ id: string }>; sp: Sor
     { k: "yap", ad: gorunum === "simdi" ? "Yapılabilir" : "Durum", en: "132px", hucre: (x) => x.yap > 0n
       ? <span className="sayi text-base font-semibold">{m(x.yap)} <span className="font-sans text-sm font-normal text-muted-foreground">{x.birim}</span></span>
       : <span className="t-yan">Önceki bölüm bekleniyor</span> },
-    { k: "termin", ad: "İç Termin", en: "124px", hucre: (x) => { const t = terminYazi(x); return <>{x.termin ? <><span className="sayi block text-sm font-medium">{tarih(x.termin)}</span><span className={cn("block t-yan", t.gec ? "text-late" : t.g !== null && t.g <= 3 && "text-[#A86A0C]")}>{t.yazi}</span></> : <span className="t-yan">Termin yok</span>}<SevkRozet gun={x.sevk} /><PlanRozet gun={x.plan} /></>; } },
+    { k: "termin", ad: "İç Termin", en: "124px", hucre: (x) => { const t = terminYazi(x); return <>{x.termin ? <><span className="sayi block text-sm font-medium">{tarih(x.termin)}</span><span className={cn("block t-yan", t.gec ? "text-late" : t.g !== null && t.g <= 3 && "text-warn")}>{t.yazi}</span></> : <span className="t-yan">Termin yok</span>}<SevkRozet gun={x.sevk} /><PlanRozet gun={x.plan} /></>; } },
     { k: "islem", ad: "", en: "minmax(150px,auto)", hucre: (x) => <span className="relative z-10 flex justify-end gap-2">{dugmeler(x)}</span> },
   ];
 

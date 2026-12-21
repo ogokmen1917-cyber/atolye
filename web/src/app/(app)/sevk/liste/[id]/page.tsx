@@ -56,29 +56,29 @@ async function Icerik({ pr }: { pr: Promise<{ id: string }> }) {
         <YazdirDugme />
       </div>
 
-      <article aria-label="Sevk listesi" className="mx-auto max-w-[800px] rounded-2xl bg-white p-8 text-[#1C1C1A] shadow-kabarik print:max-w-none print:rounded-none print:p-0 print:shadow-none">
-        <header className="flex items-start justify-between gap-6 border-b border-[#1C1C1A] pb-4">
+      <article aria-label="Sevk listesi" className="mx-auto max-w-[800px] rounded-2xl bg-white p-8 text-foreground shadow-kabarik print:max-w-none print:rounded-none print:p-0 print:shadow-none">
+        <header className="flex items-start justify-between gap-6 border-b border-foreground pb-4">
           <div>
             <p className="text-sm font-semibold">Osmanlı Reklam</p>
             <h2 className="mt-1 text-2xl font-semibold">Sevk Listesi</h2>
             <p className="mt-1 text-sm">{kacinci > 0 ? `${kacinci}. sevkiyat · ` : ""}{tarih}</p>
           </div>
           <div className="text-right">
-            <p className="sayi text-2xl font-medium text-primary print:text-[#1C1C1A]">{is.no}</p>
+            <p className="sayi text-2xl font-medium text-primary print:text-foreground">{is.no}</p>
             <p className="sayi text-sm">Sevk No S{s.id}</p>
           </div>
         </header>
 
-        <dl className="grid grid-cols-2 gap-x-8 gap-y-3 border-b border-[#E7E4DD] py-4 text-sm">
-          <div><dt className="text-[#6E6A62]">Alıcı</dt><dd className="font-medium">{kisaAd(is.bayi)}</dd></div>
-          <div><dt className="text-[#6E6A62]">İl · Teslim</dt><dd className="font-medium">{[baslik(is.il), TESLIM[is.teslim ?? ""]].filter(Boolean).join(" · ") || "-"}</dd></div>
-          <div><dt className="text-[#6E6A62]">Yetkili</dt><dd className="font-medium">{[is.yetkili ? baslik(is.yetkili) : null, is.telefon].filter(Boolean).join(" · ") || "-"}</dd></div>
-          <div><dt className="text-[#6E6A62]">Araç</dt><dd className="font-medium">{[s.plaka, s.sofor ? baslik(s.sofor) : null, s.arac, s.kargo_firma].filter(Boolean).join(" · ") || "-"}</dd></div>
+        <dl className="grid grid-cols-2 gap-x-8 gap-y-3 border-b border-border py-4 text-sm">
+          <div><dt className="text-muted-foreground">Alıcı</dt><dd className="font-medium">{kisaAd(is.bayi)}</dd></div>
+          <div><dt className="text-muted-foreground">İl · Teslim</dt><dd className="font-medium">{[baslik(is.il), TESLIM[is.teslim ?? ""]].filter(Boolean).join(" · ") || "-"}</dd></div>
+          <div><dt className="text-muted-foreground">Yetkili</dt><dd className="font-medium">{[is.yetkili ? baslik(is.yetkili) : null, is.telefon].filter(Boolean).join(" · ") || "-"}</dd></div>
+          <div><dt className="text-muted-foreground">Araç</dt><dd className="font-medium">{[s.plaka, s.sofor ? baslik(s.sofor) : null, s.arac, s.kargo_firma].filter(Boolean).join(" · ") || "-"}</dd></div>
         </dl>
 
         <table className="mt-4 w-full border-collapse text-sm">
           <thead>
-            <tr className="border-b border-[#1C1C1A] text-left">
+            <tr className="border-b border-foreground text-left">
               <th className="w-10 py-2 font-medium">#</th>
               <th className="w-28 py-2 font-medium">Kod</th>
               <th className="py-2 font-medium">Kalem</th>
@@ -89,24 +89,24 @@ async function Icerik({ pr }: { pr: Promise<{ id: string }> }) {
           </thead>
           <tbody>
             {satir.length ? satir.map((r, i) => (
-              <tr key={r.k.kalem_id} className="break-inside-avoid border-b border-[#E7E4DD]">
+              <tr key={r.k.kalem_id} className="break-inside-avoid border-b border-border">
                 <td className="sayi py-2">{i + 1}</td>
                 <td className="sayi py-2">{r.k.kod ?? ""}</td>
                 <td className="py-2">{baslik(r.k.ad ?? "Kalem")}</td>
-                <td className="py-2 text-right"><span className="sayi">{r.adet}</span><span className="text-[#6E6A62]"> / <span className="sayi">{r.top}</span></span></td>
+                <td className="py-2 text-right"><span className="sayi">{r.adet}</span><span className="text-muted-foreground"> / <span className="sayi">{r.top}</span></span></td>
                 <td className="sayi py-2 pl-4 text-xs">{r.nolar}</td>
-                <td className="py-2"><span aria-hidden className="mx-auto block size-4 border border-[#1C1C1A]" /></td>
+                <td className="py-2"><span aria-hidden className="mx-auto block size-4 border border-foreground" /></td>
               </tr>
-            )) : <tr><td colSpan={6} className="py-6 text-center text-[#6E6A62]">Bu sevkiyata kalem kaydedilmemiş.</td></tr>}
+            )) : <tr><td colSpan={6} className="py-6 text-center text-muted-foreground">Bu sevkiyata kalem kaydedilmemiş.</td></tr>}
           </tbody>
           <tfoot><tr><td colSpan={3} className="pt-2 font-medium">Toplam</td><td className="pt-2 text-right font-medium"><span className="sayi">{toplamAdet}</span> adet</td><td colSpan={2} /></tr></tfoot>
         </table>
 
-        {s.aciklama ? <p className="mt-4 rounded-lg bg-[#F7F6F3] px-3 py-2 text-sm print:border print:border-[#E7E4DD]"><b className="font-medium">Not:</b> {s.aciklama}</p> : null}
+        {s.aciklama ? <p className="mt-4 rounded-lg bg-tile px-3 py-2 text-sm print:border print:border-border"><b className="font-medium">Not:</b> {s.aciklama}</p> : null}
 
         <footer className="mt-12 grid grid-cols-2 gap-10 text-sm">
           {["Teslim Eden", "Teslim Alan"].map((a) => (
-            <div key={a}><p className="font-medium">{a}</p><p className="mt-1 text-[#6E6A62]">Ad Soyad, imza</p><div className="mt-10 border-b border-[#1C1C1A]" /></div>
+            <div key={a}><p className="font-medium">{a}</p><p className="mt-1 text-muted-foreground">Ad Soyad, imza</p><div className="mt-10 border-b border-foreground" /></div>
           ))}
         </footer>
       </article>

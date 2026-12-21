@@ -27,7 +27,7 @@ const GUN_YONE = ["Pazartesi'ye", "Salı'ya", "Çarşamba'ya", "Perşembe'ye", "
 const gunYaz = (d: string) => new Date(d + "T12:00:00Z").toLocaleDateString("tr-TR", { day: "numeric", month: "short", timeZone: "UTC" });
 const ekle = (d: string, n: number) => new Date(Date.parse(d + "T00:00:00Z") + n * 86400000).toISOString().slice(0, 10);
 const urunAd = (s: string | null) => (s ?? "Ürün").toLocaleLowerCase("tr").replace(/(^|[\s(\/-])(\p{L})/gu, (m, a, b) => a + b.toLocaleUpperCase("tr"));
-const RISK_RENK: Record<Risk, string> = { gecikti: "#B3261E", riskli: "#A86A0C", yolunda: "#2E7D4F", yok: "#9AA3AD" };
+const RISK_RENK: Record<Risk, string> = { gecikti: "var(--late)", riskli: "var(--warn)", yolunda: "var(--done)", yok: "#9AA3AD" };
 const RISK_AD: Record<Risk, string> = { gecikti: "termini geçti", riskli: "termin riski", yolunda: "yolunda", yok: "termin yok" };
 
 export function PlanIzgara({ kartlar, bolumler, gunler, bugun, kayma, duzenler, stokUrun = [] }: { kartlar: PKart[]; bolumler: PBolum[]; gunler: string[]; bugun: string; kayma: number; duzenler: boolean; stokUrun?: StokUrun[] }) {
@@ -140,10 +140,10 @@ export function PlanIzgara({ kartlar, bolumler, gunler, bugun, kayma, duzenler, 
     const r = risk.get(k.siparis_id) ?? "yok", h = hata.has(anahtar(k)), stk = k.tur === "stok";
     return (
       <li draggable={duzenler} onDragStart={(e) => { setSurukle(k); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", anahtar(k)); }} onDragEnd={() => { setSurukle(null); setHedef(null); }}
-        className={cn("group relative rounded-[10px] border border-[#E9E7E1] border-l-[3px] bg-card px-2.5 py-1.5 text-[13px] shadow-[0_1px_2px_rgb(0_0_0/0.05)]", duzenler && "cursor-grab active:cursor-grabbing", h && "bg-late-soft/40", surukle && anahtar(surukle) === anahtar(k) && "opacity-40")}
-        style={{ borderLeftColor: h ? "#B3261E" : stk ? "#8A8F96" : katHex(k.katalog), ...(stk && !h ? { backgroundImage: "repeating-linear-gradient(135deg, #F4F3EF 0 6px, #FFFFFF 6px 12px)" } : {}) }}>
+        className={cn("group relative rounded-[10px] border border-border border-l-[3px] bg-card px-2.5 py-1.5 text-[13px] shadow-[0_1px_2px_rgb(0_0_0/0.05)]", duzenler && "cursor-grab active:cursor-grabbing", h && "bg-late-soft/40", surukle && anahtar(surukle) === anahtar(k) && "opacity-40")}
+        style={{ borderLeftColor: h ? "var(--late)" : stk ? "#8A8F96" : katHex(k.katalog), ...(stk && !h ? { backgroundImage: "repeating-linear-gradient(135deg, #F4F3EF 0 6px, #FFFFFF 6px 12px)" } : {}) }}>
         <span className="flex items-center justify-between gap-2">
-          {stk ? <span className="sayi inline-flex items-center gap-1 text-[12.5px] font-semibold whitespace-nowrap text-[#5B6068]" title="Stok işi: bitince depoya girer"><Boxes className="size-3.5" aria-hidden />{k.no}</span>
+          {stk ? <span className="sayi inline-flex items-center gap-1 text-[12.5px] font-semibold whitespace-nowrap text-muted-foreground" title="Stok işi: bitince depoya girer"><Boxes className="size-3.5" aria-hidden />{k.no}</span>
             : <Link href={`/siparis/${k.siparis_id}`} className="sayi text-[12.5px] font-semibold whitespace-nowrap text-primary hover:underline" draggable={false}>{k.no}</Link>}
           <span className="flex items-center gap-1">
             {stk ? null : <span className="size-2 rounded-full" style={{ background: RISK_RENK[r] }} title={RISK_AD[r]} />}
@@ -160,9 +160,9 @@ export function PlanIzgara({ kartlar, bolumler, gunler, bugun, kayma, duzenler, 
           <span className="inline-flex items-center gap-1 whitespace-nowrap"><Boxes className="size-3.5" aria-hidden /><b className="sayi font-medium text-foreground">{k.adet}</b> parça</span>
           {h ? <span className="inline-flex items-center gap-1 whitespace-nowrap text-late"><TriangleAlert className="size-3.5" aria-hidden />sıra hatası</span>
             : k.calisiyor ? <span className="whitespace-nowrap text-done">tezgâhta</span>
-            : !stk && (k.stok_bos ?? 0) > 0 ? <span className="whitespace-nowrap rounded bg-[#E6F2EA] px-1 text-[11px] font-medium text-[#2E7D4F]" title="Bu ürün depoda var; takvim düğmesinden stoktan karşılanabilir">depoda {k.stok_bos}</span> : null}
+            : !stk && (k.stok_bos ?? 0) > 0 ? <span className="whitespace-nowrap rounded bg-done-soft px-1 text-[11px] font-medium text-done" title="Bu ürün depoda var; takvim düğmesinden stoktan karşılanabilir">depoda {k.stok_bos}</span> : null}
         </span>
-        {havuzda ? <span className={cn("mt-0.5 block truncate text-xs text-muted-foreground", r === "gecikti" && "text-late", r === "riskli" && "text-[#A86A0C]")}>{bolumSec >= 0 ? "" : `${bolumAd.get(k.bolum_id) ?? ""} · `}{stk ? "stok için" : k.termin ? `termin ${gunYaz(k.termin)}` : "terminsiz"}{k.plan_gun ? ` · ${gunYaz(k.plan_gun)}'den` : ""}</span> : null}
+        {havuzda ? <span className={cn("mt-0.5 block truncate text-xs text-muted-foreground", r === "gecikti" && "text-late", r === "riskli" && "text-warn")}>{bolumSec >= 0 ? "" : `${bolumAd.get(k.bolum_id) ?? ""} · `}{stk ? "stok için" : k.termin ? `termin ${gunYaz(k.termin)}` : "terminsiz"}{k.plan_gun ? ` · ${gunYaz(k.plan_gun)}'den` : ""}</span> : null}
       </li>
     );
   };
@@ -189,7 +189,7 @@ export function PlanIzgara({ kartlar, bolumler, gunler, bugun, kayma, duzenler, 
         <span className="ml-auto flex flex-wrap gap-2">
           {hata.size ? <span className="inline-flex items-center gap-1.5 rounded-lg bg-late-soft px-2.5 py-1 text-[13px] font-medium text-late"><TriangleAlert className="size-4" aria-hidden />{hata.size} rota sırası hatası</span> : null}
           {asan ? <span className="inline-flex items-center gap-1.5 rounded-lg bg-late-soft px-2.5 py-1 text-[13px] font-medium text-late"><Gauge className="size-4" aria-hidden />{asan} gün kapasiteyi aşıyor</span> : null}
-          {riskliSip ? <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#FBF1DC] px-2.5 py-1 text-[13px] font-medium text-[#A86A0C]"><ClockAlert className="size-4" aria-hidden />{riskliSip} işte termin riski</span> : null}
+          {riskliSip ? <span className="inline-flex items-center gap-1.5 rounded-lg bg-warn-soft px-2.5 py-1 text-[13px] font-medium text-warn"><ClockAlert className="size-4" aria-hidden />{riskliSip} işte termin riski</span> : null}
         </span>
       </div>
 
@@ -218,15 +218,15 @@ export function PlanIzgara({ kartlar, bolumler, gunler, bugun, kayma, duzenler, 
 
         <div className="overflow-x-auto rounded-2xl bg-card shadow-kabarik-kucuk">
           <div role="table" aria-label="Bölüm ve güne göre plan" className="grid min-w-[860px] grid-cols-[124px_repeat(6,minmax(0,1fr))]">
-            <div role="columnheader" className="border-b border-r border-[#F1EFEA] px-2.5 py-2 text-[13px] font-semibold">Bölüm</div>
+            <div role="columnheader" className="border-b border-r border-border/70 px-2.5 py-2 text-[13px] font-semibold">Bölüm</div>
             {gunler.map((g, i) => (
-              <div key={g} role="columnheader" className={cn("flex items-center justify-between border-b border-r border-[#F1EFEA] bg-yuz px-2.5 py-2 text-[13px] font-semibold", g === bugun && "bg-[#EEF1F5] shadow-[inset_0_-2px_0_var(--navy)]")}>
+              <div key={g} role="columnheader" className={cn("flex items-center justify-between border-b border-r border-border/70 bg-yuz px-2.5 py-2 text-[13px] font-semibold", g === bugun && "bg-tile shadow-[inset_0_-2px_0_var(--navy)]")}>
                 <span title={GUN_UZUN[i]}>{GUN_AD[i]}</span><span className="sayi font-medium text-muted-foreground">{gunYaz(g)}</span>
               </div>
             ))}
             {bolumler.map((b) => (
               <div key={b.id} role="row" className="contents">
-                <div role="rowheader" className="border-b border-r border-[#F1EFEA] px-2.5 py-2 text-[13px] font-medium">{b.ad}<span className="block text-xs font-normal text-muted-foreground">günde ~<span className="sayi">{b.gunluk}</span> adım</span></div>
+                <div role="rowheader" className="border-b border-r border-border/70 px-2.5 py-2 text-[13px] font-medium">{b.ad}<span className="block text-xs font-normal text-muted-foreground">günde ~<span className="sayi">{b.gunluk}</span> adım</span></div>
                 {gunler.map((g) => {
                   const L = hucre.get(`${b.id}|${g}`) ?? [], d = dolu(b.id, g), c = kap(b, g), oran = d / c, id = `${b.id}|${g}`;
                   const uygun = surukle && surukle.bolum_id === b.id;
@@ -234,9 +234,9 @@ export function PlanIzgara({ kartlar, bolumler, gunler, bugun, kayma, duzenler, 
                     <div key={g} role="cell" aria-label={`${b.ad}, ${gunYaz(g)}: ${d} / ${c} adım`}
                       onDragOver={(e) => { if (surukle) { e.preventDefault(); e.dataTransfer.dropEffect = uygun ? "move" : "none"; setHedef(id); } }}
                       onDragLeave={() => setHedef((h) => (h === id ? null : h))} onDrop={(e) => { e.preventDefault(); birak(b.id, g); }}
-                      className={cn("min-h-28 border-b border-r border-[#F1EFEA] p-1.5", hedef === id && (uygun ? "bg-[#F5F7FA] outline-2 outline-dashed outline-navy -outline-offset-4" : "bg-late-soft/40"), surukle && !uygun && "opacity-60")}>
+                      className={cn("min-h-28 border-b border-r border-border/70 p-1.5", hedef === id && (uygun ? "bg-tile outline-2 outline-dashed outline-navy -outline-offset-4" : "bg-late-soft/40"), surukle && !uygun && "opacity-60")}>
                       <span className={cn("mb-1.5 flex items-center gap-1.5 text-[11px] text-muted-foreground", oran > 1 && "text-late")}>
-                        <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#ECEBE6]"><i className="block h-full rounded-full" style={{ width: `${Math.min(oran, 1) * 100}%`, background: oran > 1 ? "#B3261E" : oran > 0.8 ? "#A86A0C" : "#2E7D4F" }} /></span>
+                        <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-cubuk"><i className="block h-full rounded-full" style={{ width: `${Math.min(oran, 1) * 100}%`, background: oran > 1 ? "var(--late)" : oran > 0.8 ? "var(--warn)" : "var(--done)" }} /></span>
                         <span className="sayi">{d}/{c}</span>
                       </span>
                       <ul className="grid gap-1.5">{L.map((k) => <Kart key={anahtar(k)} k={k} />)}</ul>
@@ -314,7 +314,7 @@ function TasiPencere({ t, gunler, bolumAd, kapasite, bekliyor, kapat, gonder, ip
             </p>
           ) : null}
           {stoktan ? (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#E6F2EA] px-3 py-2 text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-done-soft px-3 py-2 text-sm">
               <span>Bu ürün depoda <b className="sayi">{k.stok_bos}</b> adet var. Üretmeden stoktan ver: parçalar sevke hazır olur.</span>
               <Button type="button" variant="outline" className="h-9 bg-card px-3" disabled={bekliyor || !(adet >= 1)}
                 onClick={() => { const n = Math.min(adet, k.stok_bos ?? 0); if (confirm(`${k.no}: ${n} parça üretilmeden stoktan karşılansın mı? Depodan ${n} adet düşülecek.`)) stoktan(k, n); }}>

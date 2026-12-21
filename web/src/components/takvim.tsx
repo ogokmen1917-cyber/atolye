@@ -23,7 +23,7 @@ const tut = (e: React.DragEvent, t: Tasinan) => { e.dataTransfer.setData(VERI, J
 
 function Cip({ o }: { o: Olay }) {
   const Ikon = TIP_IKON[o.tip];
-  const sinif = cn("flex h-[22px] min-w-0 items-center gap-1 rounded-md border-l-[3px] bg-[#F7F6F2] pr-1.5 pl-1 text-xs whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-navy",
+  const sinif = cn("flex h-[22px] min-w-0 items-center gap-1 rounded-md border-l-[3px] bg-tile pr-1.5 pl-1 text-xs whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-navy",
     o.gec && "bg-late-soft text-late", o.bitti && "text-muted-foreground line-through", o.tasinir && "cursor-grab active:cursor-grabbing");
   const ic = <><Ikon className={cn("size-3 shrink-0", o.gec ? "text-late" : "text-navy")} aria-hidden />{o.no && o.tip !== "gorev" ? <b className="sayi font-medium">{o.no.replace(/^SIP-/, "")}</b> : null}<span className="truncate">{o.ad}</span></>;
   const ortak = { className: sinif, style: { borderLeftColor: katHex(o.kat) }, title: `${o.no ? o.no + " " : ""}${o.ad} · ${o.alt}${o.tasinir ? " · sürükleyerek taşı" : ""}`, draggable: o.tasinir, onDragStart: o.tasinir ? (e: React.DragEvent) => tut(e, { tip: o.tip as TakvimTip, ref: o.ref, ad: `${o.no ? o.no + " " : ""}${o.ad}`, gun: o.gun, saat: o.saat }) : undefined };
@@ -51,7 +51,7 @@ export function TakvimIzgara({ hucreler, hafta }: { hucreler: Hucre[]; /** Hafta
               onDragOver={(e) => { if (e.dataTransfer.types.includes(VERI)) { e.preventDefault(); e.dataTransfer.dropEffect = "move"; if (ustunde !== h.gun) setUstunde(h.gun); } }}
               onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setUstunde(null); }} onDrop={(e) => birak(e, h.gun)}
               className={cn("relative min-w-0 border-t border-l border-background p-1 first:border-l-0 md:px-1.5 [&:nth-child(7n+1)]:border-l-0", hafta ? "min-h-[300px] max-md:min-h-16" : "min-h-[112px] max-md:min-h-14",
-                h.disAy && "bg-[#F7FAFD]", i % 7 >= 5 && !h.disAy && "bg-[#FAFCFE]", h.secili && "rounded-[4px] shadow-[inset_0_0_0_2px_var(--navy)]", ustunde === h.gun && "rounded-[4px] bg-done-soft shadow-[inset_0_0_0_2px_var(--done)]")}>
+                h.disAy && "bg-tile", i % 7 >= 5 && !h.disAy && "bg-tile/60", h.secili && "rounded-[4px] shadow-[inset_0_0_0_2px_var(--navy)]", ustunde === h.gun && "rounded-[4px] bg-done-soft shadow-[inset_0_0_0_2px_var(--done)]")}>
               <Link href={h.href} aria-label={`${uzun(h.gun)} gününü aç`} aria-current={h.secili ? "date" : undefined} className="flex h-[22px] items-center justify-between rounded-md px-0.5 outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy max-md:h-full max-md:flex-col max-md:justify-start max-md:gap-1 max-md:py-1">
                 <span className={cn("sayi text-xs", h.bugun ? "grid h-[22px] min-w-[22px] place-items-center rounded-full bg-navy px-1 text-white" : h.disAy ? "text-muted-foreground" : "font-medium")}>{+h.gun.slice(8)}</span>
                 {h.olaylar.length ? <span className={cn("t-kucuk md:hidden", h.olaylar.some((o) => o.gec) && "text-late")}><span className="sayi">{h.olaylar.length}</span></span> : null}

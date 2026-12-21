@@ -72,7 +72,7 @@ export const SURVEY_AD: Record<string, string> = { bekliyor: "Bekliyor", planlan
 // Kategori renkleri: durum renkleriyle (kırmızı, sarı, yeşil) karışmasın diye mavi, lila ve kum.
 const KAT: Record<string, string> = { "OPET Kurumsal Kimlik": "#8FA9C4", "OPET Market": "#B3A6D4", Siemens: "#CDB57E" };
 export const katHex = (k: string | null) => KAT[k ?? ""] ?? "#D9D5CA";
-export const katRenk = (k: string | null) => ({ "OPET Kurumsal Kimlik": "bg-[#E3EAF1]", "OPET Market": "bg-[#ECE8F5]", Siemens: "bg-[#F4EDDC]" })[k ?? ""] ?? "bg-[#ECEBE6]";
+export const katRenk = (k: string | null) => ({ "OPET Kurumsal Kimlik": "bg-kat-kurumsal-soft", "OPET Market": "bg-kat-market-soft", Siemens: "bg-kat-siemens-soft" })[k ?? ""] ?? "bg-cubuk";
 /** Aşama renkleri: kategori kartındaki dağılım çubuğu için. Akış sırasıyla açıktan koyuya; kargo ve hakediş ayrı ton. */
 export const ASAMA_RENK: Record<string, string> = { survey: "#D5D9DE", onay: "#AEB7C1", uretim: "#2F3A45", sevk: "#BFDCCB", montaj: "#2E7D5B", kargo: "#C9A04E", hakedis: "#8FA9C4" };
 
@@ -93,7 +93,7 @@ export function durum(x: Is): { ton: "mavi" | "yesil" | "sari" | "lila" | "turun
     default: return { ton: "gri", ad: ASAMA_AD[x.asama] ?? x.asama };
   }
 }
-export const HAP = { gecikti: "bg-late-soft text-late", yakin: "bg-[#FBF1DC] text-[#A86A0C]", normal: "bg-tile text-muted-foreground", kapanis: "bg-done-soft text-done" };
+export const HAP = { gecikti: "bg-late-soft text-late", yakin: "bg-warn-soft text-warn", normal: "bg-tile text-muted-foreground", kapanis: "bg-done-soft text-done" };
 export const dosyaAdi = (yol: string) => yol.split("/").pop()!.replace(/^\d+-(?:[a-z0-9]{4}-)?/, "");
 export const resimMi = (yol: string) => /\.(jpe?g|png|gif|webp)$/i.test(yol);
 

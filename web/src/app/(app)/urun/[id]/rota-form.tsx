@@ -30,7 +30,7 @@ export function RotaForm({ urun, ilk, bolumler, sablonlar, duzenler }: { urun: n
       {duzenler && sablonlar.length ? (
         <div role="group" aria-label="Rota şablonu" className="flex flex-wrap items-center gap-1.5 border-t border-background px-5 py-3">
           <span className="mr-1 t-etiket">Şablon</span>
-          {sablonlar.map((s) => <button key={s.ad} type="button" title={s.rota} onClick={() => sablon(s.rota)} className="h-8 rounded-[10px] bg-card px-3 text-sm font-medium text-[#1C1C1A] shadow-kabarik-kucuk outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy">{s.ad}</button>)}
+          {sablonlar.map((s) => <button key={s.ad} type="button" title={s.rota} onClick={() => sablon(s.rota)} className="h-8 rounded-[10px] bg-card px-3 text-sm font-medium text-foreground shadow-kabarik-kucuk outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy">{s.ad}</button>)}
         </div>
       ) : null}
       <ol className="border-t border-background">

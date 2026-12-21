@@ -86,7 +86,7 @@ export async function SiparisListesi({ sp, kapali }: { sp: Sorgu; kapali?: boole
     { k: "tarih", ad: "Sip. Tarihi", bas: bas("tarih", "Sip. Tarihi"), en: "104px", hucre: (x) => <span className="sayi text-sm">{tarih(x.tarih) ?? "—"}</span> },
     { k: "termin", ad: "Termin", bas: bas("termin", "Termin"), en: "124px", hucre: (x) => {
       const g = x.asama === "hakedis" || tamam ? null : kalanGun(x.termin, bugun);
-      return x.termin ? <span className="whitespace-nowrap"><span className="sayi text-sm font-medium">{tarih(x.termin)}</span>{g !== null ? <span className={cn("block t-kucuk", g < 0 ? "text-late" : g <= 3 ? "text-[#A86A0C]" : "text-muted-foreground")}>{g < 0 ? `${-g} gün gecikti` : g === 0 ? "bugün" : `${g} gün`}</span> : null}</span> : <span className="t-yan">Yok</span>;
+      return x.termin ? <span className="whitespace-nowrap"><span className="sayi text-sm font-medium">{tarih(x.termin)}</span>{g !== null ? <span className={cn("block t-kucuk", g < 0 ? "text-late" : g <= 3 ? "text-warn" : "text-muted-foreground")}>{g < 0 ? `${-g} gün gecikti` : g === 0 ? "bugün" : `${g} gün`}</span> : null}</span> : <span className="t-yan">Yok</span>;
     } },
     { k: "durum", ad: "Güncel Durum", en: "minmax(190px,auto)", hucre: (x) => { const e = durum(x), n = nerede(x, x.yer); return <span className="flex min-w-0 items-center gap-2"><Etiket ton={e.ton}>{e.ad}</Etiket>{n ? <span className="truncate t-yan" title={n}>{n}</span> : x.asama === "uretim" || x.asama === "sevk" ? <span className="sayi t-yan">{x.parca_hazir ?? 0}/{x.parca_toplam ?? 0}</span> : null}</span>; } },
     { k: "ok", ad: "", en: "20px", hucre: () => <ChevronRight className="size-5 text-muted-foreground" aria-hidden /> },
@@ -136,7 +136,7 @@ export async function SiparisListesi({ sp, kapali }: { sp: Sorgu; kapali?: boole
         </Acilir>
       </SayfaBasi>
       {p.kayit ? (
-        <p role="status" className="mb-4 rounded-xl bg-done-soft px-4 py-3 text-sm text-[#1F6B45]">
+        <p role="status" className="mb-4 rounded-xl bg-done-soft px-4 py-3 text-sm text-done">
           <b className="font-semibold">{p.kayit}</b> taslak olarak kaydedildi.{p.uyari ? ` Not: ${p.uyari}.` : ""}
         </p>
       ) : null}
@@ -166,7 +166,7 @@ export async function SiparisListesi({ sp, kapali }: { sp: Sorgu; kapali?: boole
         <div role="group" aria-label="Kategori" className={cn("flex flex-wrap items-center gap-1.5", !tamam && "hidden")}>
           {kategoriler.map((k) => (
             <Link key={k} href={git({ kat: p.kat === k ? undefined : k })} aria-current={p.kat === k ? "true" : undefined}
-              className={cn("flex h-8 items-center gap-1.5 rounded-[10px] py-1 pr-3 pl-1 text-sm whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-navy", p.kat === k ? "bg-navy-soft font-medium text-[#1C1C1A]" : "text-muted-foreground hover:bg-yuz")}>
+              className={cn("flex h-8 items-center gap-1.5 rounded-[10px] py-1 pr-3 pl-1 text-sm whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-navy", p.kat === k ? "bg-navy-soft font-medium text-foreground" : "text-muted-foreground hover:bg-yuz")}>
               <KatIkon kat={k} kucuk />{k} <span className="sayi">{tum.filter((x) => (x.kategori ?? "Diğer") === k).length}</span>
             </Link>
           ))}

@@ -33,7 +33,7 @@ const kalemDurum = (z: Kalem): [string, string] =>
   z.tur === "hizmet" ? ["Hizmet", "bg-tile text-muted-foreground"]
     : z.teslim > 0 ? ["Teslim Edildi", "bg-done-soft text-done"]
     : z.sevk > 0 ? ["Sevk Edildi", "bg-done-soft text-done"]
-    : z.hazir > 0 && z.hazir >= (z.parca_toplam ?? 0) ? ["Hazır", "bg-navy-soft text-[#1C1C1A]"]
+    : z.hazir > 0 && z.hazir >= (z.parca_toplam ?? 0) ? ["Hazır", "bg-navy-soft text-foreground"]
     : z.uretimde > 0 || z.hazir > 0 ? ["Üretimde", "bg-done-soft text-done"]
     : ["Bekliyor", "bg-tile text-muted-foreground"];
 
@@ -211,8 +211,8 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
         {adimlar.map(([ad, alt], i) => (
           <li key={ad} aria-current={i === sira ? "step" : undefined} className="relative min-w-0 px-2">
             <span aria-hidden className="relative flex h-4 items-center">
-              {i ? <i className={cn("absolute top-1/2 h-[1.5px] -translate-y-1/2 max-md:hidden", i <= sira ? "bg-done" : "bg-[#E7E4DD]")} style={{ left: "calc(-50% + 12px)", right: "calc(50% + 12px)" }} /> : null}
-              <i className={cn("relative mx-auto grid size-4 place-items-center rounded-full", i < sira ? "bg-done text-white" : i === sira ? "bg-card ring-[3px] ring-inset ring-navy" : "bg-[#E7E4DD]")}>{i < sira ? <Check className="size-2.5" aria-hidden /> : null}</i>
+              {i ? <i className={cn("absolute top-1/2 h-[1.5px] -translate-y-1/2 max-md:hidden", i <= sira ? "bg-done" : "bg-cubuk")} style={{ left: "calc(-50% + 12px)", right: "calc(50% + 12px)" }} /> : null}
+              <i className={cn("relative mx-auto grid size-4 place-items-center rounded-full", i < sira ? "bg-done text-white" : i === sira ? "bg-card ring-[3px] ring-inset ring-navy" : "bg-cubuk")}>{i < sira ? <Check className="size-2.5" aria-hidden /> : null}</i>
             </span>
             <span className={cn("mt-2 block text-center text-sm", i === sira ? "font-semibold" : "font-medium", i > sira && "text-muted-foreground")}>{ad}</span>
             <span className="block truncate text-center t-kucuk" title={alt}>{alt}</span>
@@ -253,7 +253,7 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
                 <li key={d.id} className="flex items-center gap-3 px-5 py-2.5 text-sm">
                   <FileText className="size-4 shrink-0 text-muted-foreground" aria-hidden />
                   <span className="min-w-0 flex-1"><span className="block truncate font-medium">{dosyaAdi(d.yol)}</span><span className="t-yan">{DOSYA_TIP[d.tip] ?? baslik(d.tip)}{d.surum ? ` · v${d.surum}` : ""}{d.at ? ` · ${tarih(d.at)}` : ""}</span></span>
-                  {imza.get(d.yol) ? <a href={imza.get(d.yol)} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center rounded-[10px] bg-navy-soft px-3 text-[#1C1C1A] text-sm font-medium hover:bg-accent">Aç</a> : <span className="t-yan">açılamıyor</span>}
+                  {imza.get(d.yol) ? <a href={imza.get(d.yol)} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center rounded-[10px] bg-navy-soft px-3 text-foreground text-sm font-medium hover:bg-accent">Aç</a> : <span className="t-yan">açılamıyor</span>}
                 </li>
               ))}
               {!belgeler.length ? <li className="px-5 py-8 text-center text-sm text-muted-foreground">Henüz dosya yok. Çizimi ya da müşteri onay belgesini buradan yükle.</li> : null}

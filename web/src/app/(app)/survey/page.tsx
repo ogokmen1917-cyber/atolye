@@ -13,7 +13,7 @@ export const metadata = { title: "Survey · AtOlye 2.0" };
 type Arama = Promise<{ d?: string }>;
 type Satir = Is & { survey_tarih: string | null };
 const SEKME = ["bekliyor", "planlandi", "yapildi", "atlandi"];
-const HAP: Record<string, string> = { bekliyor: "bg-[#FBF1DC] text-[#A86A0C]", planlandi: "bg-navy-soft text-[#1C1C1A]", yapildi: "bg-done-soft text-done", atlandi: "bg-tile text-muted-foreground" };
+const HAP: Record<string, string> = { bekliyor: "bg-warn-soft text-warn", planlandi: "bg-navy-soft text-foreground", yapildi: "bg-done-soft text-done", atlandi: "bg-tile text-muted-foreground" };
 
 async function Liste({ sp }: { sp: Arama }) {
   const secili = SEKME.includes((await sp).d ?? "") ? (await sp).d! : "bekliyor";

@@ -53,7 +53,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const git = (d: Record<string, string | undefined>) => adres("/sevk", { g: p.g, kat: p.kat, t: p.t, ...d, sayfa: d.sayfa });
   const sayfa = Math.max(1, +(p.sayfa ?? 1) || 1);
   const siparisH = (x: Is) => <><span className="block truncate font-medium">{kisaAd(x.bayi)}</span><span className="block truncate t-kucuk"><span className="sayi font-semibold text-primary">{x.no}</span>{x.il ? ` · ${baslik(x.il)}` : ""}</span></>;
-  const terminH = (x: Is) => { const k = kalanGun(x.termin, bugun); return x.termin ? <span className="whitespace-nowrap"><span className="sayi text-sm font-medium">{tarih(x.termin)}</span>{k !== null ? <span className={cn("block t-kucuk", k < 0 ? "text-late" : k <= 3 ? "text-[#A86A0C]" : "")}>{k < 0 ? `${-k} gün gecikti` : k === 0 ? "bugün" : `${k} gün`}</span> : null}</span> : <span className="t-yan">Yok</span>; };
+  const terminH = (x: Is) => { const k = kalanGun(x.termin, bugun); return x.termin ? <span className="whitespace-nowrap"><span className="sayi text-sm font-medium">{tarih(x.termin)}</span>{k !== null ? <span className={cn("block t-kucuk", k < 0 ? "text-late" : k <= 3 ? "text-warn" : "")}>{k < 0 ? `${-k} gün gecikti` : k === 0 ? "bugün" : `${k} gün`}</span> : null}</span> : <span className="t-yan">Yok</span>; };
 
   const sekmeler: [string, string, number | null, typeof Truck][] = [["bekleyen", "Sevk Bekleyen", bekleyen.length, Truck], ["yolda", "Yolda", yoldaN, Route], ["kargo", "Kargoya Verilecek", kargo.length, PackageCheck], ["giden", "Son Gidenler", null, History]];
   const ust = (
@@ -100,7 +100,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
     const ozet: [string, number, React.ReactNode, LucideIcon, string, boolean][] = [
       ["Yolda", tum.length, <><span className="sayi">{tum.reduce((a, x) => a + x.parca, 0)}</span> parça teslim bekliyor</>, Truck, "bg-navy-soft text-navy", false],
       [`${ESIK} Günü Geçti`, gecen.length, "teslim girilmedi, ara ve sor", ClockAlert, "bg-late-soft text-late", gecen.length > 0],
-      ["Bugün Çıkan", bugunCikan.length, <><span className="sayi">{bugunCikan.reduce((a, x) => a + (x.sevk_parca[0]?.count ?? 0), 0)}</span> parça · <span className="sayi">{new Set(bugunCikan.map((x) => x.plaka || x.arac).filter(Boolean)).size}</span> araç</>, Route, "bg-[#FBF1DC] text-[#A86A0C]", false],
+      ["Bugün Çıkan", bugunCikan.length, <><span className="sayi">{bugunCikan.reduce((a, x) => a + (x.sevk_parca[0]?.count ?? 0), 0)}</span> parça · <span className="sayi">{new Set(bugunCikan.map((x) => x.plaka || x.arac).filter(Boolean)).size}</span> araç</>, Route, "bg-warn-soft text-warn", false],
       ["Son 7 Gün Teslim", teslimli.length, ort === null ? "henüz teslim girilmedi" : <>ortalama <span className="sayi">{ort.toLocaleString("tr-TR", { maximumFractionDigits: 1 })}</span> günde</>, PackageCheck, "bg-done-soft text-done", false],
     ];
     const grubu = (x: YSatir) => x.gun >= ESIK ? `${ESIK} Günü Geçti, Teslim Girilmedi` : "Yolda";
@@ -211,7 +211,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const bugunL = bekleyen.filter((x) => x.plan === bugun), kismi = bekleyen.filter((x) => x.yuk > 0 && eksikP(x) > 0), gunsuz = bekleyen.filter((x) => !x.plan && x.asama === "sevk");
   const ozet: [string, number, React.ReactNode, LucideIcon, string][] = [
     ["Bugün Yüklenecek", bugunL.length, <><span className="sayi">{bugunL.reduce((a, x) => a + x.yuk, 0)}</span> parça · <span className="sayi">{new Set(bugunL.map((x) => x.ekip).filter(Boolean)).size}</span> ekip</>, Truck, "bg-navy-soft text-navy"],
-    ["Kısmi Gidecek", kismi.length, <><span className="sayi">{kismi.reduce((a, x) => a + eksikP(x), 0)}</span> parça sonraki sevkiyata kalır</>, Box, "bg-[#FBF1DC] text-[#A86A0C]"],
+    ["Kısmi Gidecek", kismi.length, <><span className="sayi">{kismi.reduce((a, x) => a + eksikP(x), 0)}</span> parça sonraki sevkiyata kalır</>, Box, "bg-warn-soft text-warn"],
     ["Hazır, Gün Bekliyor", gunsuz.length, <><span className="sayi">{gunsuz.reduce((a, x) => a + x.yuk, 0)}</span> parça depoda</>, CalendarDays, "bg-done-soft text-done"],
     ["Ekip Atanmamış", ekipsiz, "montajlı iş", TriangleAlert, "bg-late-soft text-late"],
   ];
@@ -227,7 +227,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
     { k: "gitti", ad: "Gitti", en: "64px", hucre: (x) => sayiH(x.parca_sevk ?? 0, "gitti", x.parca_sevk ? "text-done" : "text-muted-foreground") },
     { k: "yuk", ad: "İlerleme", en: "minmax(150px,1fr)", hucre: (x) => { const t = x.parca_toplam ?? 0, sv = x.parca_sevk ?? 0; return (
       <span className="block max-w-48">
-        <span aria-hidden className="flex h-2 overflow-hidden rounded-full bg-[#ECEAE4]"><i className="h-full bg-done" style={{ width: `${t ? (sv / t) * 100 : 0}%` }} /><i className="h-full bg-[#9AA3AD]" style={{ width: `${t ? (x.yuk / t) * 100 : 0}%` }} /></span>
+        <span aria-hidden className="flex h-2 overflow-hidden rounded-full bg-cubuk"><i className="h-full bg-done" style={{ width: `${t ? (sv / t) * 100 : 0}%` }} /><i className="h-full bg-[#9AA3AD]" style={{ width: `${t ? (x.yuk / t) * 100 : 0}%` }} /></span>
         <span className="mt-1 block t-kucuk"><span className="sayi">{sv} / {t}</span> parça gitti</span>
       </span>
     ); } },

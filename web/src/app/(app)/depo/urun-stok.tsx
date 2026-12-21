@@ -40,7 +40,7 @@ export function UrunStok({ urunler, malzemeler, secilebilir, yazar, stokIsi, bug
   ].sort((a, b) => a.d.sira - b.d.sira || a.kul / Math.max(a.enAz, 1) - b.kul / Math.max(b.enAz, 1));
 
   const takipBtn = (x: (typeof S)[number]) => yazar ? (
-    <Islem gorunum="ikincil" className={cn("size-9 rounded-xl px-0 shadow-none", x.takip && "bg-[#FBF1DC] text-[#A86A0C] hover:bg-[#F6E6C4]")} baslik={x.takip ? "Kritik Takip" : "Kritik Takibe Al"}
+    <Islem gorunum="ikincil" className={cn("size-9 rounded-xl px-0 shadow-none", x.takip && "bg-warn-soft text-warn hover:bg-warn-soft")} baslik={x.takip ? "Kritik Takip" : "Kritik Takibe Al"}
       aciklama={`${x.kod} · ${x.ad}. Kullanılabilir adet bu sayının altına düşünce kritik olur. Takipten çıkarmak için boş bırak.`}
       alanlar={[{ k: "enaz", etiket: "En Az Adet", ilk: x.en_az != null ? String(x.en_az) : "", ipucu: x.kullanim_90 ? `Son 90 günde ${sayi(x.kullanim_90)} adet kullanıldı` : undefined }]}
       onay="Kaydet" islem={stokTakipAyarla.bind(null, x.urun_id)}>
@@ -99,12 +99,12 @@ export function UrunStok({ urunler, malzemeler, secilebilir, yazar, stokIsi, bug
         </div>
 
         <div className="overflow-hidden rounded-2xl bg-card shadow-kabarik-kucuk">
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 border-b border-[#E7E4DD] bg-[#FAF9F6] px-4 py-2 t-yan md:grid-cols-[minmax(0,1fr)_72px_96px_72px_150px_auto]" aria-hidden>
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 border-b border-border bg-tile px-4 py-2 t-yan md:grid-cols-[minmax(0,1fr)_72px_96px_72px_150px_auto]" aria-hidden>
             <span>Ürün</span><span className="text-right max-md:hidden">Depoda</span><span className="text-right max-md:hidden">Kullanılabilir</span><span className="text-right max-md:hidden">Üretimde</span><span className="pl-3 max-md:hidden">Durum</span><span />
           </div>
           <ul>
             {L.map((x) => (
-              <li key={x.urun_id} className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 border-b border-[#F1EFEA] py-2.5 pr-3 pl-4 last:border-0 md:grid-cols-[minmax(0,1fr)_72px_96px_72px_150px_auto]">
+              <li key={x.urun_id} className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 border-b border-border/70 py-2.5 pr-3 pl-4 last:border-0 md:grid-cols-[minmax(0,1fr)_72px_96px_72px_150px_auto]">
                 <i aria-hidden className="absolute inset-y-2 left-0 w-1 rounded-r" style={{ background: katHex(x.katalog) }} />
                 <span className="min-w-0">
                   <span className="block truncate font-medium"><span className="sayi mr-1.5 text-primary">{x.kod}</span>{x.ad}</span>
@@ -123,7 +123,7 @@ export function UrunStok({ urunler, malzemeler, secilebilir, yazar, stokIsi, bug
                 <span className="min-w-0 pl-3 max-md:hidden">
                   <span className="inline-flex rounded-lg px-2 py-0.5 text-sm font-medium whitespace-nowrap" style={{ background: x.d.zemin, color: x.d.renk }}>{x.d.ad}</span>
                   {x.en_az != null ? (
-                    <span className="mt-1 flex items-center gap-2"><span className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#ECEBE6]"><i className="block h-full rounded-full" style={{ width: `${Math.min(100, (100 * Math.max(0, x.kul)) / Math.max(1, x.en_az * 1.6))}%`, background: x.d.renk }} /></span><span className="t-kucuk whitespace-nowrap">en az <span className="sayi">{sayi(x.en_az)}</span></span></span>
+                    <span className="mt-1 flex items-center gap-2"><span className="h-1.5 flex-1 overflow-hidden rounded-full bg-cubuk"><i className="block h-full rounded-full" style={{ width: `${Math.min(100, (100 * Math.max(0, x.kul)) / Math.max(1, x.en_az * 1.6))}%`, background: x.d.renk }} /></span><span className="t-kucuk whitespace-nowrap">en az <span className="sayi">{sayi(x.en_az)}</span></span></span>
                   ) : null}
                 </span>
                 <span className="flex items-center justify-end gap-1">{takipBtn(x)}{islemBtn(x, "giris")}{islemBtn(x, "sayim")}{isBtn(x) ?? (yazar && stokIsi ? <span className="size-9 shrink-0 max-md:hidden" aria-hidden /> : null)}</span>
@@ -146,14 +146,14 @@ export function UrunStok({ urunler, malzemeler, secilebilir, yazar, stokIsi, bug
           {panel.map((x) => {
             const eksik = Math.ceil(Math.max(0, x.enAz - x.kul - x.uretimde));
             return (
-              <div key={x.k} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-b border-[#F1EFEA] px-4 py-3 last:border-0">
+              <div key={x.k} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-b border-border/70 px-4 py-3 last:border-0">
                 <span className="min-w-0">
                   <b className="block truncate font-medium">{x.ad}</b>
                   <span className="t-kucuk">Kullanılabilir <b className="sayi" style={{ color: x.d.renk }}>{sayi(x.kul)}</b> / en az <span className="sayi">{sayi(x.enAz)}</span> {x.birim}{x.uretimde ? <> · üretimde <span className="sayi">+{sayi(x.uretimde)}</span></> : null}{!x.urun ? " · malzeme" : ""}</span>
                 </span>
                 <span className="inline-flex justify-self-end rounded-lg px-2 py-0.5 text-sm font-medium" style={{ background: x.d.zemin, color: x.d.renk }}>{x.d.ad}</span>
                 <span className="col-span-2 flex items-center gap-3">
-                  <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#ECEBE6]"><i className="block h-full rounded-full" style={{ width: `${Math.min(100, (100 * Math.max(0, x.kul)) / Math.max(1, x.enAz))}%`, background: x.d.renk }} /></span>
+                  <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-cubuk"><i className="block h-full rounded-full" style={{ width: `${Math.min(100, (100 * Math.max(0, x.kul)) / Math.max(1, x.enAz))}%`, background: x.d.renk }} /></span>
                   {x.urun && x.d === D.kritik && eksik ? isBtn(x.urun, true, eksik) : null}
                 </span>
               </div>

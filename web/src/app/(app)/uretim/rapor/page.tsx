@@ -100,10 +100,10 @@ async function Icerik({ sp }: { sp: Sorgu }) {
             <span className="flex items-center gap-2.5"><span className={cn("sayi grid h-7 min-w-9 place-items-center rounded-lg px-1.5 text-xs font-medium", sikisik(k) ? "bg-navy text-white" : "bg-navy-soft text-foreground")}>{k.kod}</span><span className="truncate font-medium">{baslik(k.ad)}</span></span>
             <span className="flex items-baseline gap-2"><b className="sayi text-[28px] leading-none font-medium">{k.toplam}</b><span className="t-yan">açık adım</span><span className={cn("ml-auto sayi text-sm", k.gecikmis ? "text-late" : "text-muted-foreground")}>{k.gecikmis} gecikmiş</span></span>
             <span aria-hidden className="grid h-12 grid-cols-5 items-end gap-1.5">
-              {k.yuk.map((y, i) => <i key={y.ad} className={cn("block rounded-t-[5px]", i === 0 ? "bg-late/35" : "bg-[#C9CFD6]")} style={{ height: `${y.n ? Math.max(8, (y.n / ust) * 100) : 4}%` }} title={`${y.ad}: ${y.n}`} />)}
+              {k.yuk.map((y, i) => <i key={y.ad} className={cn("block rounded-t-[5px]", i === 0 ? "bg-late/35" : "bg-cubuk-orta")} style={{ height: `${y.n ? Math.max(8, (y.n / ust) * 100) : 4}%` }} title={`${y.ad}: ${y.n}`} />)}
             </span>
             <span aria-hidden className="-mt-1.5 grid grid-cols-5 gap-1.5 text-center text-xs text-muted-foreground">{k.yuk.map((y) => <span key={y.ad} className="truncate">{y.ad}</span>)}</span>
-            <span className="border-t border-[#E7E4DD] pt-2 t-yan">
+            <span className="border-t border-border pt-2 t-yan">
               {k.en ? <>En çok geciken: <b className="sayi font-medium text-foreground">{k.en.no}</b> · <span className="sayi">{k.en.gun}</span> gün</> : <>Bu hafta <b className="sayi font-medium text-foreground">{k.bu}</b> adım bitti · geçen hafta <span className="sayi">{k.gecen}</span></>}
             </span>
           </Link>

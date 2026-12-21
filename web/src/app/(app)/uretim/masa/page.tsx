@@ -17,7 +17,7 @@ export const metadata = { title: "Haftalık Masa · AtOlye 2.0" };
 type Sorgu = Promise<{ h?: string }>;
 
 const GUN_AD = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
-const RENK: Record<Risk, string> = { gecikti: "#B3261E", riskli: "#A86A0C", yolunda: "#2E7D4F", terminsiz: "#9AA3AD" };
+const RENK: Record<Risk, string> = { gecikti: "var(--late)", riskli: "var(--warn)", yolunda: "var(--done)", terminsiz: "#9AA3AD" };
 const gunYaz = (d: string | null) => (d ? new Date(d + "T12:00:00Z").toLocaleDateString("tr-TR", { day: "numeric", month: "short", timeZone: "UTC" }) : "—");
 const virgul = (n: number) => n.toLocaleString("tr-TR", { maximumFractionDigits: 1 });
 const isoHafta = (d: string) => { const t = new Date(d + "T00:00:00Z"); t.setUTCDate(t.getUTCDate() + 3 - ((t.getUTCDay() + 6) % 7)); const y = new Date(Date.UTC(t.getUTCFullYear(), 0, 4)); return 1 + Math.round(((+t - +y) / 86400000 - 3 + ((y.getUTCDay() + 6) % 7)) / 7); };
@@ -25,7 +25,7 @@ const isoHafta = (d: string) => { const t = new Date(d + "T00:00:00Z"); t.setUTC
 type Satir = Is & { t: Tahmin };
 
 function Kutu({ ikon: I, ad, sayi, birim, alt, ton, href }: { ikon: LucideIcon; ad: string; sayi: number; birim: string; alt: React.ReactNode; ton: "duz" | "yesil" | "sari" | "kirmizi"; href: string }) {
-  const zemin = { duz: "bg-[#EEF1F5] text-navy", yesil: "bg-[#E6F2EA] text-[#2E7D4F]", sari: "bg-[#FBF1DC] text-[#A86A0C]", kirmizi: "bg-late-soft text-late" }[ton];
+  const zemin = { duz: "bg-tile text-navy", yesil: "bg-done-soft text-done", sari: "bg-warn-soft text-warn", kirmizi: "bg-late-soft text-late" }[ton];
   return (
     <Link href={href} className="flex items-center gap-3.5 rounded-2xl bg-card px-4 py-3.5 shadow-kabarik-kucuk outline-none hover:ring-1 hover:ring-border focus-visible:ring-2 focus-visible:ring-navy">
       <span className={cn("grid size-11 shrink-0 place-items-center rounded-xl", zemin)}><I className="size-5" aria-hidden /></span>
@@ -124,7 +124,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
       </div>
 
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-5">
-        <Kutu ikon={Factory} ad="Üretimde" sayi={uretim.length} birim="iş" ton="duz" href="/uretim" alt={<><span className="text-late">{gecikti.length} gecikti</span> · <span className="text-[#A86A0C]">{riskli.length} riskli</span></>} />
+        <Kutu ikon={Factory} ad="Üretimde" sayi={uretim.length} birim="iş" ton="duz" href="/uretim" alt={<><span className="text-late">{gecikti.length} gecikti</span> · <span className="text-warn">{riskli.length} riskli</span></>} />
         <Kutu ikon={CalendarCheck} ad="Bu Hafta Bitecek" sayi={haftada.length} birim="iş" ton="yesil" href="#hafta-plani" alt="tahmini bitişe göre" />
         <Kutu ikon={Package} ad="Sevke Hazır" sayi={sevkHazir.length} birim="iş" ton="sari" href="/sevk" alt={`${bekleyenParca} parça bekliyor`} />
         <Kutu ikon={Truck} ad="Teslimi Girilmeyen" sayi={y3.length} birim="sevkiyat" ton={y3.length ? "kirmizi" : "duz"} href="/sevk?g=yolda" alt="3 günü geçti" />
@@ -159,15 +159,15 @@ async function Icerik({ sp }: { sp: Sorgu }) {
                 <thead><tr className="border-b text-left t-yan"><th className="py-1.5 font-medium">Bölüm</th><th className="py-1.5 text-right font-medium">Açık Adım</th><th className="py-1.5 text-right font-medium">Sipariş</th><th className="py-1.5 text-right font-medium">Günde</th><th className="py-1.5 text-right font-medium">Bu Hafta Planlı</th><th className="w-[32%] py-1.5 pl-4 font-medium">İş Yükü</th></tr></thead>
                 <tbody>
                   {yuk.map((y) => (
-                    <tr key={y.bid} className="border-b border-[#F1EFEA] last:border-0">
+                    <tr key={y.bid} className="border-b border-border/70 last:border-0">
                       <td className="py-2">{y.ad}</td><td className="sayi py-2 text-right">{y.acik}</td><td className="sayi py-2 text-right">{y.sip}</td><td className="sayi py-2 text-right">{y.gunluk}</td><td className="sayi py-2 text-right">{y.planli || "—"}</td>
-                      <td className="py-2 pl-4"><span className="flex items-center gap-2"><span className="h-2 flex-1 overflow-hidden rounded-full bg-[#ECEBE6]"><i className="block h-full rounded-full" style={{ width: `${(100 * y.gun) / enCok}%`, background: y.gun > 6 ? "#B3261E" : y.gun > 3 ? "#A86A0C" : "#8A96A6" }} /></span><span className={cn("sayi w-14 text-right", y.gun > 6 && "text-late")}>{virgul(y.gun)} g</span></span></td>
+                      <td className="py-2 pl-4"><span className="flex items-center gap-2"><span className="h-2 flex-1 overflow-hidden rounded-full bg-cubuk"><i className="block h-full rounded-full" style={{ width: `${(100 * y.gun) / enCok}%`, background: y.gun > 6 ? "var(--late)" : y.gun > 3 ? "var(--warn)" : "#8A96A6" }} /></span><span className={cn("sayi w-14 text-right", y.gun > 6 && "text-late")}>{virgul(y.gun)} g</span></span></td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            <p className="mt-2 flex items-center gap-1.5 text-[13px] text-[#A86A0C]"><AlertTriangle className="size-4 shrink-0" aria-hidden />Ürün kartlarında süre, bölümlerde kapasite girilmedi; yük saat yerine adım hızıyla hesaplanıyor.</p>
+            <p className="mt-2 flex items-center gap-1.5 text-[13px] text-warn"><AlertTriangle className="size-4 shrink-0" aria-hidden />Ürün kartlarında süre, bölümlerde kapasite girilmedi; yük saat yerine adım hızıyla hesaplanıyor.</p>
           </Bolum>
         </div>
 
@@ -175,7 +175,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
           {gundem.length ? (
             <ol className="grid gap-3">
               {gundem.map((g, i) => (
-                <li key={i} className="grid grid-cols-[22px_minmax(0,1fr)] border-b border-[#F1EFEA] pb-3 last:border-0 last:pb-0">
+                <li key={i} className="grid grid-cols-[22px_minmax(0,1fr)] border-b border-border/70 pb-3 last:border-0 last:pb-0">
                   <span className="sayi pt-0.5 text-sm text-muted-foreground">{i + 1}.</span>
                   <span className="min-w-0">
                     <b className="block text-[15px] font-medium">{g.baslik}</b>
@@ -216,12 +216,12 @@ function RiskTablo({ L, bolumAd, fark, bugun }: { L: Satir[]; bolumAd: Map<numbe
             const g = fark ? gunFarki(x.termin!, x.t.tahmini) : gunFarki(x.termin!, bugun);
             const B = x.t.bolumler.map((b) => bolumAd.get(b) ?? "");
             return (
-              <tr key={x.siparis_id} className="border-b border-[#F1EFEA] last:border-0">
+              <tr key={x.siparis_id} className="border-b border-border/70 last:border-0">
                 <td className="py-2"><Sip x={x} /></td>
                 <td className="max-w-[260px] truncate py-2">{kisaAd(x.bayi)}{x.il ? <span className="text-muted-foreground"> · {baslik(x.il)}</span> : null}</td>
                 <td className="sayi py-2 text-right">{gunYaz(x.termin)}</td>
                 <td className="sayi py-2 text-right">{gunYaz(x.t.tahmini)}{x.t.planli ? <span className="ml-1 text-[11px] text-muted-foreground">planlı</span> : null}</td>
-                <td className={cn("sayi py-2 text-right", fark ? "text-[#A86A0C]" : "text-late")}>+{g} g</td>
+                <td className={cn("sayi py-2 text-right", fark ? "text-warn" : "text-late")}>+{g} g</td>
                 <td className="py-2 pl-4 text-muted-foreground">{B.length > 3 ? `${B.slice(0, 2).join(", ")} +${B.length - 2}` : B.join(", ")}</td>
               </tr>
             );

@@ -8,7 +8,7 @@ import { TESLIM_AD, baslik, bugunTr, durum, kalanGun, katHex, kisaAd, sendenMi, 
 export const ASAMA_IKON: Record<string, LucideIcon> = { survey: CalendarCheck, onay: BadgeCheck, uretim: Factory, sevk: Truck, montaj: Wrench, kargo: PackageCheck, hakedis: Banknote };
 
 export function IsListesi({ children }: { children: React.ReactNode }) {
-  return <ul className="overflow-hidden rounded-2xl bg-[#FFFFFF] shadow-kabarik">{children}</ul>;
+  return <ul className="overflow-hidden rounded-2xl bg-card shadow-kabarik">{children}</ul>;
 }
 
 /**
@@ -54,7 +54,7 @@ export function IsSatiri({ is: x, etiket, termin, yer, children }: { is: Is; eti
         {gun ? (
           <>
             <span className="sayi block text-sm font-medium">{tarih(gun)}</span>
-            {kalan !== null ? <span className={cn("block t-yan", kalan < 0 ? "text-late" : kalan <= 3 && "text-[#A86A0C]")}>{kalan < 0 ? `${-kalan} gün gecikti` : kalan === 0 ? "bugün" : `${kalan} gün`}</span> : null}
+            {kalan !== null ? <span className={cn("block t-yan", kalan < 0 ? "text-late" : kalan <= 3 && "text-warn")}>{kalan < 0 ? `${-kalan} gün gecikti` : kalan === 0 ? "bugün" : `${kalan} gün`}</span> : null}
           </>
         ) : <span className="t-yan">Termin yok</span>}
       </div>

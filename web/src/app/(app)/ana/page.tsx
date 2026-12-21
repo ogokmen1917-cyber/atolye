@@ -73,7 +73,7 @@ async function YoneticiGorunumu({ ad, sb }: { ad: string; sb: Sb }) {
       </div>
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="min-w-0">
-          {dikkat.length ? <Grup renk="#B42318" ad="Dikkat İsteyenler" sayi={`${dikkat.length} konu`}><ul className="grid gap-1.5">{dikkat}</ul></Grup> : null}
+          {dikkat.length ? <Grup renk="var(--late)" ad="Dikkat İsteyenler" sayi={`${dikkat.length} konu`}><ul className="grid gap-1.5">{dikkat}</ul></Grup> : null}
           <Grup renk="#D9D5CA" ad="Bölümlerde Durum" sayi="iş nerede bekliyor">
             <ul className="grid gap-1.5">
               <Konu ikon={CalendarCheck} ton="yesil" baslik="Satış" alt={`${say(tum, "survey")} survey, ${say(tum, "kargo")} kargo, ${say(tum, "hakedis")} hakediş aşamasında`} kim="Müşteri temsilcileri" etiket={{ ton: bekleyen ? "turuncu" : "gri", ad: `${bekleyen} Bekleyen` }} href="/ana" />
