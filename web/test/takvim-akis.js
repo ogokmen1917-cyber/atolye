@@ -34,13 +34,13 @@ await gun(16).getByRole('link',{name:/gününü aç/}).click();await p.waitForUR
 await sg.getByRole('button',{name:/tarihi değiştir/}).click();await d.locator('#i-gun').fill('2026-12-17');await d.getByRole('button',{name:'Kaydet'}).click();await d.waitFor({state:'hidden'});assert.match(await son(/PATCH gorev/),/\{"tarih":"2026-12-17"\}/);
 await sg.getByRole('button',{name:/görevi tamamlandı/}).click();await p.getByText('Görev tamamlandı').waitFor();assert.match(await son(/PATCH gorev/),/\{"yapildi":true\}/);
 // ── Görev ekle: seçili güne, kişiye ve siparişe bağlı
-await p.getByRole('button',{name:'Görev Ekle'}).click();assert.equal(await d.locator('#i-gun').inputValue(),'2026-12-16');await d.getByRole('button',{name:'Ekle'}).click();assert.equal(await d.isVisible(),true,'boş görev eklenmez');
+await p.getByRole('button',{name:'Görev Ekle',exact:true}).click();assert.equal(await d.locator('#i-gun').inputValue(),'2026-12-16');await d.getByRole('button',{name:'Ekle'}).click();assert.equal(await d.isVisible(),true,'boş görev eklenmez');
 await d.locator('#i-baslik').fill('Hakediş evraklarını topla');await d.locator('#i-kisi').selectOption('2');await d.locator('#i-no').fill('15826');await d.getByRole('button',{name:'Ekle'}).click();await d.waitFor({state:'hidden'});
 assert.match(await son(/POST gorev/),/"baslik":"Hakediş evraklarını topla","tarih":"2026-12-16","tip":"arama","atanan_id":2,"siparis_id":1/);
 // ── Tür süzgeci, ay değiştirme, hafta ve ajanda
 await p.getByRole('group',{name:'Türler'}).getByRole('button',{name:/Termin/}).first().click();await p.waitForURL(/gizle=termin/);await p.waitForTimeout(300);assert.doesNotMatch(await gun(10).innerText(),/15831/);
 await p.getByRole('group',{name:'Türler'}).getByRole('button',{name:/^Termin/}).click();await p.waitForURL((u)=>!u.search.includes('gizle'));
-await p.getByRole('link',{name:'Önceki ay'}).click();await p.getByRole('heading',{name:'Kasım 2026'}).waitFor();await p.getByRole('link',{name:'Bugün'}).click();await p.getByRole('heading',{name:'Aralık 2026'}).waitFor();
+await p.getByRole('link',{name:'Önceki ay'}).click();await p.getByRole('heading',{name:'Kasım 2026'}).waitFor();await p.getByRole('link',{name:'Bugün',exact:true}).click();await p.getByRole('heading',{name:'Aralık 2026'}).waitFor();
 await p.getByRole('navigation',{name:'Görünüm'}).getByRole('link',{name:'Hafta'}).click();await p.waitForURL(/g=hafta/);await p.getByRole('heading',{name:/7 Aralık – 13 Aralık 2026|Aralık – \d+ Aralık 2026/}).waitFor();assert.equal(await p.getByRole('list',{name:'Günler'}).getByRole('listitem').count(),7);
 await p.getByRole('navigation',{name:'Görünüm'}).getByRole('link',{name:'Ajanda'}).click();await p.waitForURL(/g=ajanda/);await p.getByRole('heading',{name:/16 Aralık Çarşamba/}).waitFor();assert.match(await p.locator('main').innerText(),/4 Aralık Cuma[\s\S]*10 Aralık Perşembe[\s\S]*24 Aralık Perşembe/);
 // Ana Ekran'dan ve paletten açılır
@@ -48,7 +48,7 @@ await p.goto(U+'/ana',{waitUntil:'networkidle'});await p.getByRole('link',{name:
 await p.keyboard.press('Control+k');await p.getByRole('dialog',{name:'Komut paleti'}).getByRole('combobox').fill('takvim');await p.keyboard.press('Enter');await p.waitForURL('**/takvim');
 // ── Yetki: usta tarih değiştiremez, görev ekleyemez
 await fetch(S+'/__rol?rol=usta&kisi=1');await p.goto(U+'/takvim?t=2026-12-13&gun=2026-12-16',{waitUntil:'networkidle'});await p.getByRole('heading',{name:'Aralık 2026'}).waitFor();
-assert.equal(await p.getByRole('button',{name:'Görev Ekle'}).count(),0);assert.equal(await gun(4).getByRole('link',{name:/15826/}).getAttribute('draggable'),'false');assert.equal(await p.getByRole('button',{name:/tarihi değiştir|tarih ver/}).count(),0);
+assert.equal(await p.getByRole('button',{name:/görev ekle/i}).count(),0);assert.equal(await gun(4).getByRole('link',{name:/15826/}).getAttribute('draggable'),'false');assert.equal(await p.getByRole('button',{name:/tarihi değiştir|tarih ver/}).count(),0);
 await fetch(S+'/__rol?rol=yonetici&kisi=1');
 console.log('masaüstü hata',p.hatalar);assert.deepEqual(p.hatalar,[]);
 const YOL=['/takvim?t=2026-12-13&gun=2026-12-16','/takvim?g=hafta&t=2026-12-13','/takvim?g=ajanda&t=2026-12-13'];const SET=[12,14,16,18,20,28];

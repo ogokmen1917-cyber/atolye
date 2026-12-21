@@ -2,7 +2,8 @@
 // Gün seçilince sağda o günün işleri açılır; taşınabilir işin tarihi sürükleyerek ya da Tarihi Değiştir ile değişir.
 import { Suspense } from "react";
 import Link from "next/link";
-import { CalendarClock, CalendarDays, ChevronLeft, ChevronRight, Fuel, Lock, Phone, Plus, TriangleAlert, User } from "lucide-react";
+import { AlarmClock, CalendarClock, CalendarDays, CalendarRange, ChevronLeft, ChevronRight, Fuel, Lock, Phone, Plus, TriangleAlert, User } from "lucide-react";
+import { TakvimTus } from "@/components/takvim-tus";
 import { Islem, type Alan } from "@/components/islem";
 import { Acilir, AcilirSecenek, Sayfalama } from "@/components/parca";
 import { YazdirDugme } from "@/components/rapor-arac";
@@ -79,6 +80,16 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const secili = f.gun && f.gun >= A.bas && f.gun <= A.bit ? f.gun : V.bugun >= A.bas && V.bugun <= A.bit ? V.bugun : A.ilk;
   const hucreler: Hucre[] = g === "ajanda" ? [] : gunler(A.bas, A.bit).map((d) => ({ gun: d, disAy: g === "ay" && (d < A.ilk || d > A.son), bugun: d === V.bugun, secili: d === secili, href: git({ gun: d }), olaylar: gorunen.filter((o) => o.gun === d) }));
   const gunun = gorunen.filter((o) => o.gun === secili);
+  const gun7 = new Date(Date.parse(V.bugun + "T00:00:00Z") + 7 * 864e5).toISOString().slice(0, 10);
+  const acik = V.olaylar.filter((o) => !gizli.has(o.tip) && !o.bitti);
+  const geciken = acik.filter((o) => o.gec).sort((a, b) => a.gun.localeCompare(b.gun));
+  const bugunku = acik.filter((o) => o.gun === V.bugun);
+  const yaklasan = acik.filter((o) => o.gun > V.bugun && o.gun <= gun7);
+  const ozet: [typeof AlarmClock, string, number, string, string][] = [
+    [CalendarDays, "Bugün", bugunku.length, git({ t: undefined, gun: V.bugun, g: f.g }), ""],
+    [CalendarRange, "Önümüzdeki 7 Gün", yaklasan.length, "#yaklasan", ""],
+    [AlarmClock, "Tarihi Geçen", geciken.length, "#geciken", geciken.length ? "text-late" : ""],
+  ];
   const sayfa = Math.max(1, +(f.sayfa ?? 1) || 1), ajanda = gorunen.slice((sayfa - 1) * AJANDA, sayfa * AJANDA);
   const gorevAlan: Alan[] = [
     { k: "baslik", etiket: "Görev", zorunlu: true, ipucu: "Ege Market'i ara, randevuyu teyit et" }, { k: "gun", etiket: "Tarih", tip: "date", zorunlu: true, ilk: secili },
@@ -90,7 +101,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   return (
     <>
       <header className="mb-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-        <div className="min-w-0"><h1 className="t-sayfa">Takvim</h1><p className="t-yan">Terminler, iç terminler, surveyler, sevk günleri, montaj randevuları ve görevler tek yerde<span className="max-md:hidden"> · sürükleyerek tarih değiştir</span></p></div>
+        <div className="min-w-0"><h1 className="t-sayfa">Takvim</h1><p className="t-yan">Terminler, iç terminler, surveyler, sevk günleri, montaj randevuları ve görevler tek yerde<span className="max-lg:hidden"> · sürükleyerek tarih değiştir · klavyede ← → ileri geri, T bugün</span></p></div>
         <div className="flex flex-wrap items-center gap-2 print:hidden">
           {V.yazar.gorev ? <Islem gorunum="ikincil" className="h-9 rounded-[10px] px-3.5" baslik="Görev Ekle" aciklama="Görev takvimde seçtiğin güne yazılır; atanan kişi kendi takviminde görür." alanlar={gorevAlan} onay="Ekle" islem={gorevEkle}><Plus aria-hidden />Görev Ekle</Islem> : null}
           <YazdirDugme />
@@ -112,6 +123,16 @@ async function Icerik({ sp }: { sp: Sorgu }) {
         </div>
         <Acilir ikon={Fuel} etiket="Müşteri" deger={f.kat ?? "Tümü"}><AcilirSecenek href={git({ kat: undefined })} secili={!f.kat}>Tüm Müşteriler</AcilirSecenek>{V.kategoriler.map((k) => <AcilirSecenek key={k} href={git({ kat: k })} secili={f.kat === k}>{k}</AcilirSecenek>)}</Acilir>
         {V.kisiler.length ? <Acilir ikon={User} etiket="Kimin" deger={f.sor ? (f.sor === "-" ? "Atanmamış" : baslik(f.sor)) : "Herkes"}><AcilirSecenek href={git({ sor: undefined })} secili={!f.sor}>Herkes</AcilirSecenek>{[...V.kisiler, "-"].map((k) => <AcilirSecenek key={k} href={git({ sor: k })} secili={f.sor === k}>{k === "-" ? "Atanmamış" : baslik(k)}</AcilirSecenek>)}</Acilir> : null}
+      </div>
+
+      <TakvimTus onceki={git({ t: A.onceki, gun: undefined, sayfa: undefined })} sonraki={git({ t: A.sonraki, gun: undefined, sayfa: undefined })} bugun={git({ t: undefined, gun: undefined, sayfa: undefined })} />
+      <div className="mb-3 grid grid-cols-3 gap-2 print:hidden">
+        {ozet.map(([Ikon, ad, n, href, ton]) => (
+          <Link key={ad} href={href} className="flex min-w-0 items-center gap-2.5 rounded-2xl bg-card px-3 py-2.5 shadow-kabarik-kucuk outline-none hover:bg-[#FAF9F6] focus-visible:ring-2 focus-visible:ring-navy">
+            <Ikon className={cn("size-5 shrink-0 text-navy max-sm:hidden", ton)} aria-hidden />
+            <span className="min-w-0"><span className={cn("sayi block text-xl leading-tight font-semibold", ton)}>{n}</span><span className="block truncate t-kucuk">{ad}</span></span>
+          </Link>
+        ))}
       </div>
 
       <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_312px]">
@@ -142,13 +163,30 @@ async function Icerik({ sp }: { sp: Sorgu }) {
           )}
         </section>
 
-        <div className="grid min-w-0 gap-3 print:hidden [&>*]:min-w-0">
+        <div className="grid min-w-0 items-start gap-3 print:hidden md:max-lg:grid-cols-2 [&>*]:min-w-0">
           {g !== "ajanda" ? (
             <section aria-label="Seçili gün" className="rounded-2xl bg-yuz px-3.5 py-3 shadow-kabarik-kucuk">
-              <h2 className="mb-1 flex items-center gap-1.5 text-sm font-semibold"><CalendarDays className="size-4 text-navy" aria-hidden />{uzun(secili)}<span className="ml-auto t-kucuk font-normal"><span className="sayi">{gunun.length}</span> iş</span></h2>
+              <h2 className="mb-1 flex items-center gap-1.5 text-sm font-semibold"><CalendarDays className="size-4 text-navy" aria-hidden />{uzun(secili)}<span className="ml-auto t-kucuk font-normal"><span className="sayi">{gunun.length}</span> iş</span>
+                {V.yazar.gorev ? <Islem gorunum="ikincil" className="size-8 h-8 rounded-full px-0 shadow-none" baslik="Bu Güne Görev Ekle" aciklama={`${uzun(secili)} gününe görev yazılır.`} alanlar={gorevAlan} onay="Ekle" islem={gorevEkle}><Plus aria-hidden /><span className="sr-only">Bu güne görev ekle</span></Islem> : null}</h2>
               {gunun.length ? <ul>{gunun.map((o) => <OlaySatiri key={o.k} o={o} islemli />)}</ul> : <p className="py-3 t-yan">Bu güne düşen iş yok.{V.yazar.gorev ? " Görev Ekle ile yazabilirsin." : ""}</p>}
             </section>
           ) : null}
+          {geciken.length ? (
+            <section id="geciken" aria-label="Tarihi geçenler" className="scroll-mt-24 rounded-2xl bg-yuz px-3.5 py-3 shadow-kabarik-kucuk">
+              <h2 className="mb-1 flex items-center gap-1.5 text-sm font-semibold text-late"><AlarmClock className="size-4" aria-hidden />Tarihi Geçenler<span className="ml-auto t-kucuk font-normal"><span className="sayi">{geciken.length}</span> iş</span></h2>
+              <ul>{geciken.slice(0, 6).map((o) => <OlaySatiri key={o.k} o={o} islemli />)}</ul>
+              {geciken.length > 6 ? <Link href={git({ g: "ajanda", t: geciken[0].gun, gun: undefined, sayfa: undefined })} className="mt-1 inline-block px-1 t-kucuk hover:text-foreground">+{geciken.length - 6} daha · Ajanda’da gör</Link> : null}
+            </section>
+          ) : null}
+          <section id="yaklasan" aria-label="Önümüzdeki 7 gün" className="scroll-mt-24 rounded-2xl bg-yuz px-3.5 py-3 shadow-kabarik-kucuk">
+            <h2 className="mb-1 flex items-center gap-1.5 text-sm font-semibold"><CalendarRange className="size-4 text-navy" aria-hidden />Önümüzdeki 7 Gün<span className="ml-auto t-kucuk font-normal"><span className="sayi">{yaklasan.length}</span> iş</span></h2>
+            {yaklasan.length ? [...Map.groupBy(yaklasan.sort((a, b) => a.gun.localeCompare(b.gun)), (o) => o.gun)].map(([d, L]) => (
+              <div key={d} className="mt-1.5 first-of-type:mt-0">
+                <Link href={git({ t: d, gun: d, sayfa: undefined })} className="t-kucuk font-medium hover:text-foreground">{uzun(d)}</Link>
+                <ul>{L.map((o) => <OlaySatiri key={o.k} o={o} islemli />)}</ul>
+              </div>
+            )) : <p className="py-2 t-yan">Önümüzdeki 7 günde iş görünmüyor.</p>}
+          </section>
           {V.tarihsiz.length ? (
             <section aria-label="Tarihi olmayanlar" className="rounded-2xl bg-yuz px-3.5 py-3 shadow-kabarik-kucuk">
               <h2 className="mb-2 flex items-center gap-1.5 text-sm font-semibold"><TriangleAlert className="size-4 text-navy" aria-hidden />Tarihi Olmayanlar<span className="ml-auto t-kucuk font-normal max-md:hidden">güne sürükle</span></h2>

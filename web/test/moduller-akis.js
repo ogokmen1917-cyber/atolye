@@ -42,21 +42,21 @@ assert.ok(await son(/DELETE urun_rota/));L=await son(/POST urun_rota/);assert.ma
 await p.goto(U+'/urun',{waitUntil:'networkidle'});await p.getByRole('button',{name:'Yeni Ürün Kartı'}).click();await d.locator('#i-kod').fill('OP9999');await d.locator('#i-ad').fill('Deneme Standı');await d.getByRole('button',{name:'Kartı Aç'}).click();await d.waitFor({state:'hidden'});
 assert.match(await son(/POST urun /),/"kod":"OP9999","ad":"Deneme Standı"/);
 // ── Depo: kritik malzeme, giriş, yeni malzeme, sevk bekleyen ürün, hareketler
-await p.goto(U+'/depo',{waitUntil:'networkidle'});const dt=p.getByRole('table',{name:'Malzemeler'});await dt.waitFor();
+await p.goto(U+'/depo?g=malzeme',{waitUntil:'networkidle'});const dt=p.getByRole('table',{name:'Malzemeler'});await dt.waitFor();
 assert.match((await dt.getByRole('row').nth(1).innerText()),/VDA-8[\s\S]*En Azın Altında/,'kritik malzeme üstte');
 await dt.getByRole('button',{name:'SAC-2 giriş'}).click();await d.locator('#i-miktar').fill('12,5');await d.getByRole('button',{name:'Kaydet'}).click();await d.waitFor({state:'hidden'});
 assert.match(await son(/rpc\/malzeme_islem/),/"p_malzeme":1,"p_tip":"giris","p_miktar":12.5/);
 await p.getByRole('button',{name:'Yeni Malzeme'}).click();await d.locator('#i-kod').fill('BOYA-1');await d.locator('#i-ad').fill('Toz Boya RAL 9016');await d.locator('#i-birim').fill('kg');await d.getByRole('button',{name:'Kartı Aç'}).click();await d.waitFor({state:'hidden'});
 assert.match(await son(/POST malzeme /),/"kod":"BOYA-1".*"grup":"hammadde","birim":"kg"/);
-await p.getByRole('link',{name:/Sevk Bekleyen Ürün/}).click();const bt=p.getByRole('table',{name:'Sevk bekleyen ürünler'});await bt.waitFor();assert.match(await bt.innerText(),/SIP-15834[\s\S]*3[\s\S]*2/);
-await p.getByRole('link',{name:/Son Hareketler/}).click();await p.getByRole('table',{name:'Son hareketler'}).waitFor();assert.match(await p.getByRole('table').innerText(),/İrsaliye 1182/);
+await p.getByRole('link',{name:/^Sevk Bekleyen\s*\d+$/}).click();const bt=p.getByRole('table',{name:'Sevk bekleyen ürünler'});await bt.waitFor();assert.match(await bt.innerText(),/SIP-15834[\s\S]*3[\s\S]*2/);
+await p.getByRole('link',{name:/^Hareketler/}).click();await p.getByRole('table',{name:'Son hareketler'}).waitFor();assert.match(await p.getByRole('table').innerText(),/İrsaliye 1182/);
 // ── Satış: Kargo ve Kapalı sekmeleri
 await p.goto(U+'/kargo',{waitUntil:'networkidle'});await p.getByRole('table',{name:'Kargo işleri'}).waitFor();assert.match(await p.getByRole('table').innerText(),/Kargo No Bekliyor/);
 assert.equal(await p.getByRole('navigation',{name:'Satış ekranları'}).getByRole('link',{name:'Kargo'}).getAttribute('aria-current'),'page');
 await p.goto(U+'/kapali',{waitUntil:'networkidle'});await p.getByRole('heading',{name:'Kapalı Siparişler'}).waitFor();assert.equal(await p.getByRole('navigation',{name:'Aşama'}).count(),0);
 await p.goto(U+'/satis?il=ANTALYA',{waitUntil:'networkidle'});await p.getByRole('table',{name:'Açık siparişler'}).waitFor();assert.equal(await p.locator("main [role=table] a[href^='/siparis/']").count(),1);
 console.log('masaüstü hata',p.hatalar);assert.deepEqual(p.hatalar,[]);
-const YOL=['/sevk','/sevk?g=kargo','/sevk?g=giden','/montaj','/montaj?g=ekip','/urun','/urun/100','/depo','/depo?g=urun','/depo?g=hareket','/kargo','/kapali'];
+const YOL=['/sevk','/sevk?g=kargo','/sevk?g=giden','/montaj','/montaj?g=ekip','/urun','/urun/100','/depo','/depo?g=malzeme','/depo?g=urun','/depo?g=hareket','/kargo','/kapali'];
 const SET=[12,14,16,18,20,28];
 for(const yol of YOL){await p.goto(U+yol,{waitUntil:'networkidle'});await p.waitForTimeout(300);
  const boy=await p.evaluate(()=>[...new Set([...document.querySelectorAll('header *, main *')].filter(e=>[...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim())).map(e=>parseFloat(getComputedStyle(e).fontSize)))]);

@@ -213,7 +213,7 @@ export function MontajPano({ isler, ekipler, bugun, planlar, kapatir }: { isler:
               {!gruplar.length ? <p className="rounded-2xl bg-card px-4 py-8 text-center t-yan shadow-kabarik-kucuk">{bekleyenHepsi.length ? "Bu süzgeçte iş yok." : "Ekip bekleyen iş yok."}</p> : null}
             </div>
           )}
-          {planlar && bekleyenHepsi.length ? <p className="mt-2 t-kucuk">İşi ya da il başlığını tutup sağdaki ekibin üstüne bırak. Aynı ildeki işleri tek ekibe vermek ekibi bir kez yola çıkarmak demek.</p> : null}
+          {planlar && bekleyenHepsi.length ? <p className="mt-2 t-kucuk"><span className="max-lg:hidden">İşi ya da il başlığını tutup sağdaki ekibin üstüne bırak. </span><span className="lg:hidden">Ekibe vermek için işin yanındaki düğmeye dokun. </span>Aynı ildeki işleri tek ekibe vermek ekibi bir kez yola çıkarmak demek.</p> : null}
         </section>
 
         <section aria-label="Ekipler" className="min-w-0 lg:sticky lg:top-24">

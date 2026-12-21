@@ -129,7 +129,13 @@ Object.assign(D, {
   masa_karar: [{ id: 1, hafta: (() => { const d = new Date(Date.parse(PZT + "T00:00:00Z") - 7 * 86400000); return d.toISOString().slice(0, 10); })(), metin: "Ahşap tezgahlarına cumartesi mesaisi", sorumlu: "Abdullah", tarih: "2026-12-01", durum: "devam" }],
   urun_rota: [{ urun_id: 200, sira: 1, bolum_id: 0, plan_dk: null }, { urun_id: 200, sira: 2, bolum_id: 10, plan_dk: null }, { urun_id: 100, sira: 1, bolum_id: 1, plan_dk: 30 }, { urun_id: 100, sira: 2, bolum_id: 5, plan_dk: null }, { urun_id: 100, sira: 3, bolum_id: 10, plan_dk: 15 }],
   rota_sablon: [{ ad: "İstasyon mobilyası", rota: "MB>AH>YP", sira: 1 }, { ad: "Folyo/baskı", rota: "FB", sira: 2 }],
-  stok_hareket: [], montaj_masraf: [],
+  stok_hareket: [{ id: 1, urun_id: 200, tip: "giris", miktar: 4, fark: 4, at: "2026-12-12T09:00:00+03:00", urun: { kod: "KK0101", ad: "FİYAT PANOSU", birim: "adet" }, kisi: { ad: "APO" } }], montaj_masraf: [],
+  depo_urun: [
+    { urun_id: 200, kod: "KK0101", ad: "FİYAT PANOSU", katalog: "OPET Kurumsal Kimlik", tur: "uretim", birim: "adet", eldeki: 4, ayrilan: 1, uretimde: 0, isler: null, takip: true, en_az: 10, kullanim_90: 24 },
+    { urun_id: 201, kod: "GND-80", ad: "İNCE GONDOL 80", katalog: "OPET", tur: "uretim", birim: "adet", eldeki: 6, ayrilan: 0, uretimde: 6, isler: "STK-0001", takip: true, en_az: 10, kullanim_90: 12 },
+    { urun_id: 202, kod: "LED-12", ad: "LED SÜRÜCÜ 12V", katalog: null, tur: "hazir", birim: "adet", eldeki: 30, ayrilan: 2, uretimde: 0, isler: null, takip: true, en_az: 10, kullanim_90: 40 },
+    { urun_id: 100, kod: "OP0003", ad: "SERGİ STANDI 3", katalog: "OPET Market", tur: "uretim", birim: "adet", eldeki: 3, ayrilan: 0, uretimde: 0, isler: null, takip: false, en_az: null, kullanim_90: 0 },
+  ],
   gorev: [{ id: 1, siparis_id: 1, tip: "arama", baslik: "Kızılay yetkilisini ara", tarih: "2026-12-16", yapildi: false, atanan_id: 2, atanan: { ad: "DERYA" } }],
 });
 D.malzeme_durum = [
@@ -218,6 +224,20 @@ http.createServer((q, r) => {
       for (const x of L) { x.adet -= n; x.stok_bos -= n; }
       for (let i = D.plan_kart.length - 1; i >= 0; i--) if (D.plan_kart[i].adet <= 0) D.plan_kart.splice(i, 1);
       return yaz(200, { ok: true, adet: n });
+    }
+    if (yol.endsWith("/rpc/stok_takip_ayarla")) {
+      if (!["yonetici", "uretim_mudur", "sevkiyat"].includes(AYAR.rol)) return yaz(400, { message: "Yetki yok" });
+      const a = JSON.parse(body || "{}"), u = D.depo_urun.find((x) => x.urun_id === a.p_urun); if (!u) return yaz(400, { message: "Ürün bulunamadı" });
+      u.takip = a.p_en_az != null; u.en_az = a.p_en_az == null ? null : Number(a.p_en_az);
+      return yaz(200, { ok: true, takip: u.takip });
+    }
+    if (yol.endsWith("/rpc/hazir_stok_islem")) {
+      if (!["yonetici", "uretim_mudur", "sevkiyat"].includes(AYAR.rol)) return yaz(400, { message: "Yetki yok" });
+      const a = JSON.parse(body || "{}"); let u = D.depo_urun.find((x) => x.urun_id === a.p_urun);
+      if (!u) { const k = D.urun.find((x) => x.id === a.p_urun); if (!k) return yaz(400, { message: "Ürün bulunamadı" }); u = { urun_id: k.id, kod: k.kod, ad: k.ad, katalog: k.katalog, tur: k.tur ?? "uretim", birim: "adet", eldeki: 0, ayrilan: 0, uretimde: 0, isler: null, takip: false, en_az: null, kullanim_90: 0 }; D.depo_urun.push(u); }
+      const m = Number(a.p_miktar), f = a.p_tip === "giris" ? m : m - u.eldeki; u.eldeki += f;
+      D.stok_hareket.unshift({ id: D.stok_hareket.length + 1, urun_id: u.urun_id, tip: a.p_tip, miktar: m, fark: f, at: new Date().toISOString(), urun: { kod: u.kod, ad: u.ad, birim: "adet" }, kisi: { ad: "TEST" } });
+      return yaz(200, { ok: true, eldeki: u.eldeki });
     }
     if (yol.endsWith("/rpc/masa_karar_ekle")) {
       if (!["yonetici", "uretim_mudur"].includes(AYAR.rol)) return yaz(400, { message: "Yetki yok" });

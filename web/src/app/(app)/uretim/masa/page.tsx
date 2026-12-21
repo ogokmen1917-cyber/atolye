@@ -40,7 +40,7 @@ function Kutu({ ikon: I, ad, sayi, birim, alt, ton, href }: { ikon: LucideIcon; 
 
 function Bolum({ baslik: b, sag, ikon: I, children, className }: { baslik: React.ReactNode; sag?: React.ReactNode; ikon: LucideIcon; children: React.ReactNode; className?: string }) {
   return (
-    <section className={cn("rounded-2xl bg-card p-4 shadow-kabarik-kucuk break-inside-avoid", className)}>
+    <section className={cn("min-w-0 rounded-2xl bg-card p-4 shadow-kabarik-kucuk break-inside-avoid", className)}>
       <header className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 text-base font-semibold"><I className="size-4.5" aria-hidden />{b}</h2>
         {sag ? <span className="t-yan">{sag}</span> : null}

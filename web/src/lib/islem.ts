@@ -129,6 +129,41 @@ export async function stokIsiAc(k: { urun: number; adet: number; gun: string | n
     (d) => { const x = d as { no?: string; parca?: number } | null; return `${x?.no ?? "Stok işi"} açıldı · ${x?.parca ?? k.adet} parça ${k.gun ? "planlandı" : "havuzda"}`; });
 }
 
+/** Depo: ürünü kritik takibe alır (en az adet), değiştirir ya da boş bırakılınca takipten çıkarır. */
+export async function stokTakipAyarla(urun: number, f: Form): Promise<Sonuc> {
+  const e = oku(f.enaz ?? "", MIKTAR);
+  if (e.tip === "hata") return { hata: e.neden };
+  const enAz = e.tip === "sayi" ? sayiya(e.v, MIKTAR) : null;
+  if (enAz !== null && Number(enAz) < 0) return { hata: "En az adet eksi olamaz." };
+  return rpc("stok_takip_ayarla", { p_urun: urun, p_en_az: enAz }, f, enAz === null ? "Takipten çıkarıldı" : "Kritik takibe alındı");
+}
+
+/** Depo: üretilmiş ya da hazır alım ürünün stoğuna giriş ya da sayım. */
+export async function urunStokIslem(urun: number, tip: "giris" | "sayim", f: Form): Promise<Sonuc> {
+  const m = oku(f.miktar ?? "", MIKTAR);
+  if (m.tip === "hata") return { hata: m.neden };
+  if (m.tip === "bos" || (tip === "giris" && m.v <= 0n)) return { hata: "Adedi yaz." };
+  return rpc("hazir_stok_islem", { p_urun: urun, p_tip: tip, p_miktar: sayiya(m.v, MIKTAR), p_aciklama: bos(f.aciklama) }, f, tip === "giris" ? "Stoğa girildi" : "Sayım kaydedildi");
+}
+
+/** Depo: ürün seçme penceresinden gelen birden çok ürünü tek seferde stoğa girer. */
+export async function topluStokGiris(L: { urun: number; miktar: string }[], islem: string): Promise<Sonuc> {
+  if (!L.length) return { hata: "Ürün seç." };
+  let n = 0;
+  for (const [i, x] of L.entries()) {
+    const r = await urunStokIslem(x.urun, "giris", { miktar: x.miktar, islem: uuid(`${islem}-${i}`) });
+    if (r.hata) return { hata: n ? `${n} ürün girildi, sonra hata: ${r.hata}` : r.hata };
+    n++;
+  }
+  return { mesaj: `${n} ürün stoğa girildi` };
+}
+
+/** Depo'dan stok işi: adet ve isteğe bağlı ilk adım günü. */
+export async function stokIsiAcForm(urun: number, f: Form): Promise<Sonuc> {
+  const adet = Number.parseInt(f.adet ?? "", 10);
+  return stokIsiAc({ urun, adet, gun: bos(f.gun) ?? null, aciklama: f.aciklama ?? "Depo kritik stok" }, uuid(f.islem));
+}
+
 export async function stokIsiIptal(sid: number, islem: string): Promise<Sonuc> {
   return rpc("stok_isi_iptal", { p_siparis: sid }, { islem }, "Stok işi iptal edildi");
 }
