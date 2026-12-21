@@ -2,6 +2,7 @@
 // Komut paleti (Ctrl K): tek kutudan sipariş, istasyon, ekran ve rapor. Yazılan cümle bir rapora uyuyorsa
 // ("bu ay ankara geciken") rapor süzülmüş açılır. Sipariş dizini palet ilk açıldığında bir kez okunur.
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { ChartLine, CornerDownLeft, FileText, LayoutGrid, Package, Plus, QrCode, Search, type LucideIcon } from "lucide-react";
 import { paletVeri, type PaletVeri } from "@/lib/palet";
@@ -66,15 +67,23 @@ export function Palet({ ekranlar }: { ekranlar: PaletEkran[] }) {
   }, [q, veri, ekranlar]);
 
   const kapat = () => { setAcik(false); if (once.current instanceof HTMLElement) once.current.focus(); };
+  // Esc, odak kutudan çıkmış olsa da kapatır.
+  useEffect(() => {
+    if (!acik) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { e.preventDefault(); setAcik(false); if (once.current instanceof HTMLElement) once.current.focus(); } };
+    window.addEventListener("keydown", esc);
+    return () => window.removeEventListener("keydown", esc);
+  }, [acik]);
   const git = (s: Satir | undefined) => { if (!s) return; setAcik(false); router.push(s.href); };
   if (!acik) return null;
   const secili = Math.min(sec, L.length - 1);
-  return (
+  // Gövdeye taşınır: üst bardaki backdrop-blur, içindeki "fixed" katmanı başlık kutusuna hapsediyordu
+  // (boş alana tıklayınca kapanmıyor, odak dışarı kaçınca Esc çalışmıyordu).
+  return createPortal(
     <div className="fixed inset-0 z-[60] flex items-start justify-center bg-[rgb(31_42_68/0.28)] px-3 pt-[12dvh] backdrop-blur-[2px] print:hidden" onMouseDown={(e) => { if (e.target === e.currentTarget) kapat(); }}>
       <div role="dialog" aria-modal="true" aria-label="Komut paleti" className="w-full max-w-[600px] overflow-hidden rounded-2xl bg-card shadow-kabarik"
         onKeyDown={(e) => {
-          if (e.key === "Escape") { e.preventDefault(); kapat(); }
-          else if (e.key === "ArrowDown") { e.preventDefault(); setSec((secili + 1) % L.length); }
+          if (e.key === "ArrowDown") { e.preventDefault(); setSec((secili + 1) % L.length); }
           else if (e.key === "ArrowUp") { e.preventDefault(); setSec((secili - 1 + L.length) % L.length); }
           else if (e.key === "Enter") { e.preventDefault(); git(L[secili]); }
           else if (e.key === "Tab") e.preventDefault(); // odak kutuda kalır; liste ok tuşlarıyla gezilir
@@ -101,6 +110,7 @@ export function Palet({ ekranlar }: { ekranlar: PaletEkran[] }) {
         </ul>
         <p className="flex flex-wrap gap-x-4 border-t border-background px-4 py-2 t-kucuk max-sm:hidden"><span><kbd className="sayi">↑ ↓</kbd> gez</span><span><kbd className="sayi">Enter</kbd> aç</span><span><kbd className="sayi">Ctrl K</kbd> her ekrandan açar</span>{!veri ? <span className="ml-auto">Siparişler okunuyor…</span> : <span className="sayi ml-auto">{veri.siparis.length} sipariş</span>}</p>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
