@@ -21,14 +21,16 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
   const id = +(await params).id;
   if (!Number.isInteger(id)) notFound();
   const [ben, sb] = await Promise.all([benKimim(), sunucuSb()]);
-  const [UR, R, B, SB, K, KT] = await Promise.all([
+  const [UR, R, B, SB, K, KT, RC] = await Promise.all([
     sb.from("urun").select("id,kod,ad,katalog,tur,birim,toplam_sure_dk,aktif,olcu,malzeme,boya,isikli").eq("id", id).maybeSingle(),
     sb.from("urun_rota").select("sira,bolum_id,plan_dk").eq("urun_id", id).order("sira"),
     sb.from("bolum").select("id,kod,ad").order("id"),
     sb.from("rota_sablon").select("ad,rota").order("sira"),
     sb.from("kalem").select("id,miktar,siparis!inner(id,no,durum,bayi(ad))").eq("urun_id", id).eq("siparis.durum", "onayli").order("id", { ascending: false }).limit(12),
     sb.from("urun").select("katalog").eq("aktif", true),
+    sb.from("urun_recete").select("sira,malzeme,grup,olcu,miktar,birim,kaynak,kontrol").eq("urun_id", id).order("sira"),
   ]);
+  const recete = (RC.data ?? []) as { sira: number; malzeme: string; grup: string | null; olcu: string | null; miktar: number | null; birim: string | null; kaynak: string | null; kontrol: boolean }[];
   const u = UR.data as U | null;
   if (!u) notFound();
   const duzenler = ["yonetici", "uretim_mudur", "cizim"].includes(ben?.rol ?? "");
@@ -87,6 +89,31 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
           {kullanim.length === 12 ? <p className="px-5 py-2.5 t-kucuk">Son 12 sipariş gösteriliyor.</p> : null}
         </section>
       </div>
+      <section aria-label="Reçete" className="mt-4 overflow-hidden rounded-2xl bg-yuz shadow-kabarik">
+        <h2 className="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-5 py-3 t-bolum">Reçete
+          <span className="t-yan">{recete.length ? <><span className="sayi">{recete.length}</span> malzeme · <span className="sayi">{recete.filter((r) => r.miktar != null).length}</span> tanesinin miktarı var</> : "henüz malzeme listesi yok"}</span>
+          {recete.some((r) => !r.kontrol) ? <span className="ml-auto inline-flex rounded-lg bg-[#FBF1DC] px-2 py-0.5 text-sm font-medium text-[#A86A0C]">Kontrol bekliyor</span> : null}
+        </h2>
+        {recete.length ? (
+          <div className="overflow-x-auto border-t border-background">
+            <table className="w-full min-w-[720px] text-sm">
+              <thead><tr className="text-left t-kucuk"><th className="px-5 py-2 font-medium">Malzeme</th><th className="px-3 py-2 font-medium">Grup</th><th className="px-3 py-2 font-medium">Ölçü</th><th className="px-3 py-2 text-right font-medium">Miktar</th><th className="px-5 py-2 font-medium">Kaynak</th></tr></thead>
+              <tbody>
+                {recete.map((r) => (
+                  <tr key={r.sira} className="border-t border-background align-top">
+                    <td className="max-w-[340px] px-5 py-2 font-medium">{r.malzeme}</td>
+                    <td className="px-3 py-2 text-muted-foreground">{r.grup ?? "—"}</td>
+                    <td className="px-3 py-2 whitespace-nowrap">{r.olcu ?? "—"}</td>
+                    <td className="px-3 py-2 text-right whitespace-nowrap">{r.miktar == null ? <span className="text-[#A86A0C]">bilinmiyor</span> : <><span className="sayi">{Number(r.miktar).toLocaleString("tr-TR")}</span> <span className="text-muted-foreground">{r.birim}</span></>}</td>
+                    <td className="max-w-[300px] px-5 py-2 t-kucuk"><span className="line-clamp-2" title={r.kaynak ?? undefined}>{r.kaynak}</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : null}
+        {recete.length ? <p className="border-t border-background px-5 py-2.5 t-kucuk">Şartname ve listelerden çıkarıldı; atölye kontrol edene kadar üretim, satın alma ve fiyatta kullanılmaz.</p> : null}
+      </section>
     </>
   );
 }

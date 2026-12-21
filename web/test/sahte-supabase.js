@@ -127,6 +127,7 @@ Object.assign(D, {
   malzeme_hareket: [{ id: 1, tip: "giris", miktar: 40, sonra: 52, aciklama: "İrsaliye 1182", at: "2026-12-11T10:00:00+03:00", malzeme: { kod: "SAC-2", ad: "2 mm DKP Sac", birim: "plaka" }, kisi: { ad: "BURAK" } }],
   stok: [{ urun_id: 200, eldeki: 4, ayrilan: 0 }],
   masa_karar: [{ id: 1, hafta: (() => { const d = new Date(Date.parse(PZT + "T00:00:00Z") - 7 * 86400000); return d.toISOString().slice(0, 10); })(), metin: "Ahşap tezgahlarına cumartesi mesaisi", sorumlu: "Abdullah", tarih: "2026-12-01", durum: "devam" }],
+  urun_recete: [{ urun_id: 100, sira: 1, malzeme: "18 mm vizon MDFLam", grup: "Ahşap / MDF / sunta", olcu: "146*38 CM", miktar: 2, birim: "adet", kaynak: "R02 s. 154", kontrol: false }, { urun_id: 100, sira: 2, malzeme: "Pingo ayak", grup: "Diğer", olcu: null, miktar: null, birim: null, kaynak: "R02 s. 154", kontrol: false }],
   urun_rota: [{ urun_id: 200, sira: 1, bolum_id: 0, plan_dk: null }, { urun_id: 200, sira: 2, bolum_id: 10, plan_dk: null }, { urun_id: 100, sira: 1, bolum_id: 1, plan_dk: 30 }, { urun_id: 100, sira: 2, bolum_id: 5, plan_dk: null }, { urun_id: 100, sira: 3, bolum_id: 10, plan_dk: 15 }],
   rota_sablon: [{ ad: "İstasyon mobilyası", rota: "MB>AH>YP", sira: 1 }, { ad: "Folyo/baskı", rota: "FB", sira: 2 }],
   stok_hareket: [{ id: 1, urun_id: 200, tip: "giris", miktar: 4, fark: 4, at: "2026-12-12T09:00:00+03:00", urun: { kod: "KK0101", ad: "FİYAT PANOSU", birim: "adet" }, kisi: { ad: "APO" } }], montaj_masraf: [],
