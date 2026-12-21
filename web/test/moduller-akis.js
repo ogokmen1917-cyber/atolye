@@ -29,7 +29,7 @@ await p.goto(U+'/montaj',{waitUntil:'networkidle'});const mt=p.getByRole('region
 await mt.getByRole('listitem').filter({hasText:'SIP-15834'}).dragTo(p.getByRole('article',{name:'Ekip 2'}));await p.waitForTimeout(800);assert.match(await son(/PATCH montaj_isi/),/"ekip_id":2/);
 await mt.getByRole('button',{name:'Ekip Ata'}).click();await d.getByRole('combobox').selectOption('2');await d.locator('#i-randevu').fill('2026-12-22');await d.getByRole('button',{name:'Kaydet'}).click();await d.waitFor({state:'hidden'});
 assert.match(await son(/PATCH montaj_isi/),/"ekip_id":2,"randevu":"2026-12-22"/);
-const e1=p.getByRole('article',{name:'Ekip 1'});assert.match(await e1.innerText(),/Kızılay/i);
+const e1=p.getByRole('article',{name:'Ekip 1'});await e1.getByRole('button',{name:/Ekip 1/}).click();assert.match(await e1.innerText(),/Kızılay/i);
 await e1.getByRole('button',{name:'Sahaya Çıkar'}).click();await d.getByRole('button',{name:'Sahaya Çıkar'}).click();await d.waitFor({state:'hidden'});assert.match(await son(/PATCH montaj_isi/),/"sahada_bas":"20/);
 await p.getByRole('link',{name:'Biten İşler'}).click();await p.waitForURL('**g=biten');await p.getByRole('table',{name:'Biten işler'}).waitFor();
 // ── Ürün Kartları: liste, rota, kart, şablonla rota

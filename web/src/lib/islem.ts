@@ -484,6 +484,19 @@ export async function montajEkipAta(sid: number, f: Form): Promise<Sonuc> {
   revalidatePath("/", "layout");
   return { mesaj: "Montaj ekibi kaydedildi" };
 }
+/** Bir ildeki (ya da seçilen) birden çok işi tek seferde aynı ekibe verir; gün girilmişse hepsine yazılır, girilmemişse eski günler korunur. */
+export async function montajTopluAta(sids: number[], f: Form): Promise<Sonuc> {
+  if (!+f.ekip) return { hata: "Ekip seç." };
+  if (!sids.length) return { hata: "Atanacak iş yok." };
+  const sb = await sunucuSb();
+  const deger: Record<string, unknown> = { ekip_id: +f.ekip };
+  if (bos(f.randevu)) deger.randevu = f.randevu;
+  const { data, error } = await sb.from("montaj_isi").update(deger).in("siparis_id", sids).is("kapandi_at", null).select("id");
+  if (error) return { hata: cevir(error) };
+  if (!data?.length) return { hata: "Bu işlerin açık montaj kaydı yok; ekip atanamadı." };
+  revalidatePath("/", "layout");
+  return { mesaj: `${data.length} iş ekibe atandı` };
+}
 /** Ekibin sahaya çıktığı günü işaretler (bugün). */
 export async function montajSahaya(sid: number, f: Form): Promise<Sonuc> {
   const sb = await sunucuSb();

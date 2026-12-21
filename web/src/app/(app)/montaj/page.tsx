@@ -1,4 +1,4 @@
-// Montaj: 1.0 kurgusu. Ekipler sekmesinde solda ekip bekleyen işler, sağda ekipler ve iş sıraları (sürükle bırak).
+// Montaj: Ekipler sekmesinde solda (üçte iki) ekip bekleyen işler ile göre gruplu, sağda ekipler ve gidecekleri iller (sürükle bırak).
 // Biten İşler sekmesi kapanan montajları listeler. Günler Sevk ve Montaj Planı ile aynı veridir.
 import { Suspense } from "react";
 import Link from "next/link";
@@ -9,7 +9,6 @@ import { adres } from "@/lib/liste";
 import { IS_SUTUN, baslik, bugunTr, katHex, kisaAd, tarih, type Is } from "@/lib/satis";
 import { hepsi } from "@/lib/supabase/hepsi";
 import { benKimim, sunucuSb } from "@/lib/supabase/server";
-import { cn } from "@/lib/utils";
 import { MontajPano, type PIs } from "./pano";
 
 export const metadata = { title: "Montaj · AtOlye 2.0" };
@@ -35,7 +34,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const isler: PIs[] = tum.map((x) => { const m = mi.get(x.siparis_id); return {
     sid: x.siparis_id, mid: m?.id ?? null, no: x.no, ad: kisaAd(x.bayi), il: baslik(x.il) || "İl yok", kat: katHex(x.kategori), asama: x.asama,
     ekipId: m?.ekip_id ?? null, randevu: m?.randevu ?? null, bitis: m?.plan_bitis ?? null, sahada: m?.sahada_bas ?? null, sevk: m?.sevk_plan ?? null,
-    hazir: x.parca_toplam ? `hazır ${x.parca_hazir ?? 0}/${x.parca_toplam}` : "",
+    hazir: x.parca_toplam ? `hazır ${x.parca_hazir ?? 0}/${x.parca_toplam}` : "", termin: x.termin ?? null, parca: x.parca_toplam ?? 0,
   }; });
   const ekipsiz = isler.filter((x) => !x.ekipId), sahada = new Set(isler.filter((x) => x.sahada && x.asama === "montaj").map((x) => x.ekipId)).size;
   const bos = ekipler.filter((e) => !isler.some((x) => x.ekipId === e.id)).length;
