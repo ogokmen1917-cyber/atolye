@@ -10,7 +10,7 @@ async function Oturumlu({ children }: { children: React.ReactNode }) {
   if (!ben) redirect("/giris");
   return (
     <>
-      <UstMenu ad={ben.ad} rol={ben.rol} />
+      <UstMenu ad={ben.ad} rol={ben.rol} yetki={ben.yetki} />
       <Canli />
       <main className="mx-auto w-full max-w-[1252px] flex-1 px-4 py-4 lg:px-9">{children}</main>
     </>

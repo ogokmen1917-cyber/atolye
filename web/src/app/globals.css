@@ -141,6 +141,16 @@
   color-scheme: light;
 }
 
+/* İnsan Kaynakları modülü: nötr zemin, koyu düğme; bordo yalnız AtOlye yazısında kalır. Koyu ve yüksek kontrast temada geçerli değildir. */
+:root:not(.koyu):not(.kontrast):has(header[data-modul="ik"]) {
+  --background: #F5F3EE; --foreground: #26221E; --card: #FFFEFC; --card-foreground: #26221E; --popover: #FFFEFC; --popover-foreground: #26221E;
+  --secondary: #EEE9E0; --secondary-foreground: #26221E; --muted: #EEE9E0; --muted-foreground: #6F685F; --accent: #F3EFE6; --accent-foreground: #26221E;
+  --border: #E7E1D7; --input: #D8D0C4; --ring: #2F2A25; --ink: #26221E; --tile: #F8F6F1; --row: #FFFEFC; --yuz: #FFFEFC;
+  --cizgi: #E7E1D7; --satir-acik: #F8F6F1; --satir-secili: #F3EFE6; --cubuk: #E8E3D9; --navy: #2F2A25; --navy-soft: #ECE8DF;
+  --anahtar-zemin: #EBE6DC; --anahtar-secili: #FFFEFC; --golge: rgb(60 50 35 / 0.06); --golge-kenar: rgb(60 50 35 / 0.07);
+}
+:root:not(.koyu):not(.kontrast) header[data-modul="ik"] a[aria-label="AtOlye ana ekran"] { color: #7A1F33; }
+
 /* Koyu tema: lacivert zemin, bordo vurgu. Kullanıcı menüden seçer, bu cihazda saklanır. */
 .koyu {
   --background: #0E1726;

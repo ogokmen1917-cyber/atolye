@@ -21,3 +21,4 @@ node test/hakedis-akis.js      # Hakediş kalemleri
 - `takvim-akis.js`: takvimin ay, hafta ve ajanda görünümü; gün seçme; sürükleyerek tarih değiştirme (montaj, iç termin, survey); tarihi olmayana tarih verme; görev ekleme, taşıma, bitirme; yetkisiz kullanıcı; telefon.
 - `plan-akis.js`: Sevk ve Montaj Planı; hücreye yazma (proje türü, açıklama, ekip, sevk ve montaj günleri), Excel'den yapıştırma önizlemesi ve aktarım, e-posta için kopyalama, salt okuma rolü, Sevkiyat ve Takvim'e yansıma, telefon notu.
 - `plan.test.ts` (birim): yapıştırılan tarih biçimleri, hafta aralığı, Excel satırlarının okunması.
+- `ik-akis.js` — İnsan Kaynakları ve SEÇ-G: bütün ekranlar (bilgisayar ve telefon), rol kapıları, mesai girişi, KVKK kilidi. Verisi `sahte-ik.js`; isimler uydurmadır. Boş hâl için `/__rol?rol=yonetici&kisi=1&bos=1`.

@@ -23,13 +23,13 @@ export async function sunucuSb() {
   });
 }
 
-export type Kisi = { id: number; ad: string; rol: string };
+export type Kisi = { id: number; ad: string; rol: string; yetki: string[] | null };
 
 /** Giriş yapan kişinin AtOlye kaydı; yoksa null. */
 export async function benKimim(): Promise<Kisi | null> {
   const sb = await sunucuSb();
   const { data: u } = await sb.auth.getUser();
   if (!u.user) return null;
-  const { data } = await sb.from("kisi").select("id,ad,rol").eq("auth_id", u.user.id).maybeSingle();
+  const { data } = await sb.from("kisi").select("id,ad,rol,yetki").eq("auth_id", u.user.id).maybeSingle();
   return (data as Kisi) ?? null;
 }

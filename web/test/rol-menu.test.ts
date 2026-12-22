@@ -19,6 +19,13 @@ test("yönetici her şeyi görür, satış fiyatı görür, montaj yalnız kendi
   assert.equal(ekranGorur("uretim_mudur", "/rapor/hakedis"), false);
 });
 
+test("İnsan Kaynakları: şefler yalnız mesai girer, SEÇ-G yetkisi rolden ayrı açılır", () => {
+  for (const r of ["usta", "montaj", "uretim_mudur"]) { assert.equal(ekranGorur(r, "/ik/mesai"), true, r); for (const h of ["/ik", "/ik/personel", "/ik/maliyet", "/secg", "/secg/dokuman"]) assert.equal(ekranGorur(r, h), false, r + h); }
+  for (const h of ["/ik/personel", "/secg/olay"]) assert.equal(ekranGorur("satis", h), false, h);
+  assert.equal(ekranGorur("saha", "/secg", ["secg"]), true); assert.equal(ekranGorur("saha", "/ik/personel", ["secg"]), false);
+  assert.equal(ekranGorur("ik", "/ik/personel"), true); assert.equal(ekranGorur("ik", "/fiyat"), false); assert.equal(acilisEkrani("ik"), "/ik");
+});
+
 test("açılış ekranları rolün işine göre", () => {
   assert.equal(acilisEkrani("yonetici"), "/ana");
   assert.equal(acilisEkrani("montaj"), "/montaj");
