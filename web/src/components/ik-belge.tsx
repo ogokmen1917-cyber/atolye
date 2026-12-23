@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { belgeIzni, belgeKaydet } from "@/lib/ik-islem";
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase/config";
 
-export function BelgeGir({ pid, kisi, tur, bugun, alindi, bitis, var: varMi }: { pid: number; kisi: string; tur: { id: number; ad: string; sureli: boolean; dosya: boolean }; bugun: string; alindi?: string; bitis?: string | null; var: boolean }) {
+export function BelgeGir({ pid, kisi, tur, bugun, alindi, bitis, var: varMi, yazi }: { yazi?: boolean; pid: number; kisi: string; tur: { id: number; ad: string; sureli: boolean; dosya: boolean }; bugun: string; alindi?: string; bitis?: string | null; var: boolean }) {
   const router = useRouter();
   const [acik, setAcik] = useState(false), [hata, setHata] = useState(""), [bekliyor, baslat] = useTransition();
   const gonder = (fd: FormData) => baslat(async () => {
@@ -34,7 +34,7 @@ export function BelgeGir({ pid, kisi, tur, bugun, alindi, bitis, var: varMi }: {
   });
   return (
     <>
-      <button type="button" aria-label={`${kisi}, ${tur.ad}: ${varMi ? "güncelle" : "gir"}`} title={varMi ? "Güncelle" : "Gir"} onClick={() => { setHata(""); setAcik(true); }} className="grid size-9 place-items-center rounded-xl text-foreground outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy">{varMi ? <Pencil className="size-4 text-muted-foreground" aria-hidden /> : <Upload className="size-[18px]" aria-hidden />}</button>
+      {yazi ? <button type="button" onClick={() => { setHata(""); setAcik(true); }} className="inline-flex h-10 items-center justify-center gap-2 rounded-[10px] bg-navy px-2 text-sm font-medium whitespace-nowrap text-white outline-none hover:bg-navy/85 focus-visible:ring-2 focus-visible:ring-navy"><Upload className="size-4" aria-hidden />{varMi ? "Yenisini Gir" : "Belgeyi Gir"}</button> : <button type="button" aria-label={`${kisi}, ${tur.ad}: ${varMi ? "güncelle" : "gir"}`} title={varMi ? "Güncelle" : "Gir"} onClick={() => { setHata(""); setAcik(true); }} className="grid size-9 place-items-center rounded-xl text-foreground outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy">{varMi ? <Pencil className="size-4 text-muted-foreground" aria-hidden /> : <Upload className="size-[18px]" aria-hidden />}</button>}
       <Dialog open={acik} onOpenChange={setAcik}>
         <DialogContent className="sm:max-w-md">
           <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); gonder(new FormData(e.currentTarget)); }}>

@@ -167,6 +167,7 @@ D.hesap_bekleyen = [
 ];
 let D_KOLON = new Set();
 require("./sahte-ik.js")(D);
+const eys = require("./sahte-eys.js")(D, () => AYAR.rol);
 const suz = (rows, url) => {
   D_KOLON = new Set(rows.flatMap((r) => Object.keys(r)));
   for (const [k, v] of url.searchParams) {
@@ -176,9 +177,9 @@ const suz = (rows, url) => {
     else if (v.startsWith("neq.")) rows = rows.filter((r) => String(r[k] ?? "") !== v.slice(4));
     else if (v.startsWith("in.(")) { const s = v.slice(4, -1).split(",").map((x) => x.replace(/"/g, "")); rows = rows.filter((r) => s.includes(String(r[k] ?? ""))); }
     else if (v.startsWith("not.in.(")) { const s = v.slice(8, -1).split(","); rows = rows.filter((r) => !s.includes(String(r[k] ?? ""))); }
-    else if (url.pathname.includes("/ik_") && v === "is.null") rows = rows.filter((r) => r[k] == null);
-    else if (url.pathname.includes("/ik_") && v.startsWith("gte.")) rows = rows.filter((r) => String(r[k]) >= v.slice(4));
-    else if (url.pathname.includes("/ik_") && v.startsWith("lte.")) rows = rows.filter((r) => String(r[k]) <= v.slice(4));
+    else if (/\/(ik_|makine|saha_|eys_|montaj_isi)/.test(url.pathname) && v === "is.null") rows = rows.filter((r) => r[k] == null);
+    else if (/\/(ik_|makine|saha_|eys_|montaj_isi)/.test(url.pathname) && v.startsWith("gte.")) rows = rows.filter((r) => String(r[k]) >= v.slice(4));
+    else if (/\/(ik_|makine|saha_|eys_|montaj_isi)/.test(url.pathname) && v.startsWith("lte.")) rows = rows.filter((r) => String(r[k]) <= v.slice(4));
     else if (v === "not.is.null") rows = rows.filter((r) => r[k] != null);
   }
   const or = url.searchParams.get("or");
@@ -202,7 +203,7 @@ http.createServer((q, r) => {
     if (yol.startsWith("/storage/")) return yaz(200, {});
     // Başka bir kullanıcının işlemini taklit eder: yeni olay kaydı ekler ve bir işin adını değiştirir (canlı güncelleme testi).
     if (yol === "/__olay") { D.olay.unshift({ id: 9000 + D.olay.length, siparis_id: 3, at: new Date().toISOString(), tip: "miktar", kisi_id: 2 }); const ad = url.searchParams.get("ad"); if (ad) D.satis_liste[2].bayi = ad; return yaz(200, { n: D.olay[0].id }); }
-    if (yol === "/__rol") { AYAR.rol = url.searchParams.get("rol") || "yonetici"; if (url.searchParams.get("kisi")) D.kisi[0].rol = AYAR.rol; if (url.searchParams.get("bos")) { D.ik_personel = []; D.ik_ayar = []; } return yaz(200, AYAR); }
+    if (yol === "/__rol") { AYAR.rol = url.searchParams.get("rol") || "yonetici"; if (url.searchParams.get("kisi")) D.kisi[0].rol = AYAR.rol; if (url.searchParams.get("bos")) { D.ik_personel = []; D.ik_ayar = []; D.saha_dosya = []; D.makine_plan = []; D.ik_olay = []; } return yaz(200, AYAR); }
     if (yol.includes("/rpc/kisi_id")) return yaz(200, 1);
     if (yol.endsWith("/rpc/rol")) return yaz(200, AYAR.rol);
     if (yol.endsWith("/rpc/yetkili")) return yaz(200, AYAR.rol !== "usta");
@@ -298,6 +299,7 @@ http.createServer((q, r) => {
       return yaz(200, { ok: true });
     }
     if (yol.endsWith("/rpc/ik_kisiler")) return yaz(200, D.ik_personel.filter((p) => !p.cikis && (AYAR.rol !== "usta" || p.bolum_id === 2) && (AYAR.rol !== "montaj" || p.yer === "saha")));
+    { const r = eys(m, tb, yol, body, url); if (r) return yaz(r[0], r[1]); }
     if (yol.includes("/rpc/")) return body.includes("HATA") ? yaz(400, { message: "Yetki yok" }) : yaz(200, {});
     if (m === "POST" && tb === "siparis") return body.includes("DUP") ? yaz(409, { code: "23505", message: "dup" }) : yaz(200, { id: 3 });
     if (m === "POST" && tb === "musteri") return yaz(200, { id: 77 });

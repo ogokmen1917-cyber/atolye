@@ -367,7 +367,7 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
               <Satir ad="Sipariş Tarihi">{tarih(S.siparis_tarihi ?? S.olusturma, true)}</Satir>
               <Satir ad="Müşteri Onayı" bos="bekleniyor">{onay ? `${baslik(onay.onaylayan)}${onay.onay_tarihi ? ` · ${tarih(onay.onay_tarihi)}` : ""}` : null}</Satir>
               <Satir ad="Çizimci" bos={montajli ? "atanmadı" : "gerekmiyor"}>{kisi.get(S.cizimci_id ?? 0)}</Satir>
-              {montajli ? (<><Satir ad="Montaj Ekibi" bos="atanmadı">{baslik(x.montaj_ekip)}</Satir><Satir ad="Montaj Randevusu" bos="verilmedi">{tarih(x.montaj_randevu, true)}</Satir></>) : (<><Satir ad="Kargo Firması">{kargo?.firma}</Satir><Satir ad="Kargo No">{kargo?.kargo_no ?? x.kargo_no}</Satir></>)}
+              {montajli ? (<><Satir ad="Montaj Ekibi" bos="atanmadı">{baslik(x.montaj_ekip)}</Satir><Satir ad="Montaj Randevusu" bos="verilmedi">{tarih(x.montaj_randevu, true)}</Satir><Satir ad="Saha Dosyası"><Link href={`/saha/${id}`} className="underline underline-offset-4">Aç</Link></Satir></>) : (<><Satir ad="Kargo Firması">{kargo?.firma}</Satir><Satir ad="Kargo No">{kargo?.kargo_no ?? x.kargo_no}</Satir></>)}
               <Satir ad="Hakediş" bos="bekleniyor">{hk ? `${HAKEDIS_AD[hk.durum] ?? hk.durum}${hk.fatura_no ? ` · Fatura ${hk.fatura_no}` : ""}` : null}</Satir>
               <Satir ad="Hakediş Tutarı" bos="fiyat girilmedi">{hk?.tutar != null ? `${Number(hk.tutar).toLocaleString("tr-TR")} ₺` : null}</Satir>
             </dl>

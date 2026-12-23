@@ -5,7 +5,7 @@ import { OnizlemeSeridi } from "@/components/onizleme";
 import { ROL_AD } from "@/lib/hesap";
 import { Canli } from "@/components/canli";
 import { UstMenu } from "@/components/ust-menu";
-import { benKimim } from "@/lib/supabase/server";
+import { benKimim, sunucuSb } from "@/lib/supabase/server";
 
 // Oturum çerezden okunur; okunurken iskelet görünür, sayfa bloklanmaz.
 async function Oturumlu({ children }: { children: React.ReactNode }) {
@@ -14,10 +14,12 @@ async function Oturumlu({ children }: { children: React.ReactNode }) {
   // Yönetici "Bu rolle bak" dediyse menü o rolün gözünden görünür (veri yetkisi değişmez).
   const onizle = ben.rol === "yonetici" ? (await cookies()).get("onizle_rol")?.value : undefined;
   const rol = onizle && ROL_AD[onizle] ? onizle : ben.rol;
+  // Menüdeki kırmızı sayılar. Okunamazsa menü sayısız açılır.
+  const { data: sayac } = await (await sunucuSb()).rpc("eys_sayac");
   return (
     <>
       {rol !== ben.rol ? <OnizlemeSeridi rol={ROL_AD[rol]} /> : null}
-      <UstMenu ad={ben.ad} rol={rol} yetki={rol !== ben.rol ? [] : ben.yetki} />
+      <UstMenu ad={ben.ad} rol={rol} yetki={rol !== ben.rol ? [] : ben.yetki} sayac={(sayac ?? {}) as Record<string, number>} />
       <Canli />
       <main className="mx-auto w-full max-w-[1252px] flex-1 px-4 py-4 lg:px-9">{children}</main>
     </>
@@ -39,7 +41,7 @@ function Iskelet() {
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <p className="pt-1.5 text-center t-kucuk">Test sürümü · 1.x ile aynı veritabanı ve dosya deposu</p>
+      <p className="pt-1.5 text-center t-kucuk print:hidden">Test sürümü · 1.x ile aynı veritabanı ve dosya deposu</p>
       <Suspense fallback={<Iskelet />}>
         <Oturumlu>{children}</Oturumlu>
       </Suspense>

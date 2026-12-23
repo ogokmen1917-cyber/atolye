@@ -151,6 +151,10 @@
 }
 :root:not(.koyu):not(.kontrast) header[data-modul="ik"] a[aria-label="AtOlye ana ekran"] { color: #7A1F33; }
 
+/* Çok sütunlu ekranlar geniş monitörde yana açılır. */
+:root:has(header[data-modul="ik"]) :is(main, header[data-modul="ik"] > div) { max-width: 1600px; }
+:root:has(header[data-modul="ik"]) header[data-modul="ik"] > div { max-width: 1528px; }
+
 /* Koyu tema: lacivert zemin, bordo vurgu. Kullanıcı menüden seçer, bu cihazda saklanır. */
 .koyu {
   --background: #0E1726;

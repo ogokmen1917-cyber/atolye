@@ -50,7 +50,7 @@ assert.match(await p.locator('main').innerText(),/Boş bölümler:.*Folyo ve Bas
 await mb.getByRole('link',{name:/Mobilya Kesim Merkezi/}).click();await p.waitForURL('**/uretim/bolum/1');
 // Usta Ekranı (Metal Kesim): miktar bildirme
 await p.goto(U+'/uretim/bolum/0',{waitUntil:'networkidle'});const it=p.getByRole('table',{name:/işleri/});await it.waitFor();assert.equal(await it.getByRole('row').count(),3);
-assert.equal(await p.getByRole('navigation',{name:'Bölüm'}).getByRole('link').count(),5);
+assert.equal(await p.getByRole('navigation',{name:'Bölüm'}).getByRole('link').count(),8);
 await it.getByRole('button',{name:/KANOPİ ALIN KAPLAMA/}).last().click();await d.getByRole('textbox').fill('1,25');await d.getByRole('button',{name:'Bildir'}).click();await d.waitFor({state:'hidden'});
 L=await log();assert.deepEqual([L.at(-1).p_adim,L.at(-1).p_miktar],[503,1.25]);
 assert.equal(await it.getByRole('link',{name:/iş kartı/}).first().getAttribute('href'),'/uretim/is/3');

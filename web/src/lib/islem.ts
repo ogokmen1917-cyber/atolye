@@ -11,6 +11,7 @@ type Form = Record<string, string>;
 
 const HATA: Record<string, string> = {
   "Yetki yok": "Bu işlem için yetkin yok.",
+  "Saha formu onaylanmadan ekip sahaya çıkamaz": "Saha formu onaylanmadan ekip sahaya çıkamaz. Saha Dosyaları ekranından formu tamamla.",
   "Sipariş taslak değil": "Sipariş artık taslak değil.",
   "Müşteri onayı kaydedilmemiş": "Önce müşteri onayını kaydet.",
   "Survey tamamlanmadı veya atlanmadı": "Önce survey tamamlanmalı ya da atlanmalı.",

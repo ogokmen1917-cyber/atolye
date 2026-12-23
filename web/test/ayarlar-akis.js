@@ -65,7 +65,7 @@ const GORSEL = process.env.GORSEL || '/tmp/ayar';
   await p.waitForLoadState('networkidle');
   assert.match(await p.locator('form', { hasText: 'rolüyle bakıyorsun' }).innerText(), /İK rolüyle bakıyorsun/);
   const moduller = await p.getByRole('navigation', { name: 'Modüller' }).innerText();
-  assert.doesNotMatch(moduller, /Satış|Üretim|Ayarlar/); assert.match(moduller, /İnsan Kaynakları/);
+  assert.doesNotMatch(moduller, /Depo|Sevkiyat|Ayarlar/); assert.match(moduller, /İnsan Kaynakları/);
   await p.getByRole('button', { name: 'Önizlemeden Çık' }).click();
   await p.waitForURL('**/ayarlar');
   assert.match(await p.getByRole('navigation', { name: 'Modüller' }).innerText(), /Ayarlar/);

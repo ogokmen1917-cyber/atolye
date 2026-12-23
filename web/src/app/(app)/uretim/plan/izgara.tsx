@@ -5,7 +5,7 @@
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Boxes, CalendarArrowUp, PackagePlus, ChevronLeft, ChevronRight, ClockAlert, Gauge, Inbox, Search, TriangleAlert, Undo2 } from "lucide-react";
+import { Boxes, CalendarArrowUp, PackagePlus, ChevronLeft, ChevronRight, ClockAlert, Gauge, Inbox, Search, TriangleAlert, Undo2, Wrench } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -17,6 +17,8 @@ import { cn } from "@/lib/utils";
 export type PKart = { kalem_id: number; bolum_id: number; sira: number; plan_gun: string | null; siparis_id: number; no: string; katalog: string | null; termin: string | null; urun_kod: string | null; urun: string | null; adet: number; calisiyor: boolean; tur?: string; stok_bos?: number };
 export type StokUrun = Urun & { eldeki: number };
 export type PBolum = { id: number; ad: string; gunluk: number };
+/** Bakım ya da arıza: saat, bölümün o günkü kapasitesinden düşer. */
+export type PBakim = { bolum_id: number; gun: string; ad: string; saat: number; ariza: boolean };
 type Risk = "gecikti" | "riskli" | "yolunda" | "yok";
 type Tasima = { kart: PKart; hedef: string | null | undefined };
 
@@ -30,7 +32,7 @@ const urunAd = (s: string | null) => (s ?? "Ürün").toLocaleLowerCase("tr").rep
 const RISK_RENK: Record<Risk, string> = { gecikti: "var(--late)", riskli: "var(--warn)", yolunda: "var(--done)", yok: "#9AA3AD" };
 const RISK_AD: Record<Risk, string> = { gecikti: "termini geçti", riskli: "termin riski", yolunda: "yolunda", yok: "termin yok" };
 
-export function PlanIzgara({ kartlar, bolumler, gunler, bugun, kayma, duzenler, stokUrun = [] }: { kartlar: PKart[]; bolumler: PBolum[]; gunler: string[]; bugun: string; kayma: number; duzenler: boolean; stokUrun?: StokUrun[] }) {
+export function PlanIzgara({ kartlar, bolumler, gunler, bugun, kayma, duzenler, stokUrun = [], bakim = [], makineSay = {} }: { bakim?: PBakim[]; makineSay?: Record<string, number>; kartlar: PKart[]; bolumler: PBolum[]; gunler: string[]; bugun: string; kayma: number; duzenler: boolean; stokUrun?: StokUrun[] }) {
   const router = useRouter();
   const [surukle, setSurukle] = useState<PKart | null>(null);
   const [hedef, setHedef] = useState<string | null>(null);
@@ -64,7 +66,11 @@ export function PlanIzgara({ kartlar, bolumler, gunler, bugun, kayma, duzenler, 
     return { risk, hata };
   }, [kartlar, bugun]);
 
-  const kap = (b: PBolum, gun: string) => (gunler.indexOf(gun) === 5 ? Math.max(1, Math.ceil(b.gunluk / 2)) : b.gunluk);
+  // Cumartesi yarım gündür. Bakımdaki makinenin payı düşer: 3 makineden biri 9 saatlik günde 3 saat bakımdaysa kapasite dokuzda bir azalır.
+  const kap = (b: PBolum, gun: string) => {
+    const tam = gunler.indexOf(gun) === 5 ? Math.max(1, Math.ceil(b.gunluk / 2)) : b.gunluk, sa = bakim.filter((x) => x.bolum_id === b.id && x.gun === gun).reduce((t, x) => t + x.saat, 0);
+    return sa ? Math.max(1, Math.round(tam * (1 - Math.min(1, sa / 9 / (makineSay[b.id] ?? 1))))) : tam;
+  };
   const hucre = useMemo(() => {
     const m = new Map<string, PKart[]>();
     for (const k of kartlar) if (k.plan_gun && k.plan_gun >= ilk && k.plan_gun <= sonGun) m.set(`${k.bolum_id}|${k.plan_gun}`, [...(m.get(`${k.bolum_id}|${k.plan_gun}`) ?? []), k]);
@@ -239,6 +245,7 @@ export function PlanIzgara({ kartlar, bolumler, gunler, bugun, kayma, duzenler, 
                         <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-cubuk"><i className="block h-full rounded-full" style={{ width: `${Math.min(oran, 1) * 100}%`, background: oran > 1 ? "var(--late)" : oran > 0.8 ? "var(--warn)" : "var(--done)" }} /></span>
                         <span className="sayi">{d}/{c}</span>
                       </span>
+                      {bakim.filter((x) => x.bolum_id === b.id && x.gun === g).map((x) => <Link key={x.ad} href="/makine?t=takvim" title={x.ad} className={cn("mb-1.5 flex items-center gap-1 rounded-md px-1.5 py-1 text-xs leading-tight hover:underline", x.ariza ? "bg-late-soft text-late" : "bg-warn-soft text-warn")}><Wrench className="size-3 shrink-0" aria-hidden /><span className="truncate">{x.ad}</span></Link>)}
                       <ul className="grid gap-1.5">{L.map((k) => <Kart key={anahtar(k)} k={k} />)}</ul>
                     </div>
                   );

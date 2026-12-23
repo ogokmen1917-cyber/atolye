@@ -77,10 +77,12 @@ export async function belgeKaydet(pid: number, tid: number, f: Form): Promise<So
   if (t.sureli && !tarihMi(f.bitis)) return { hata: "Bitiş tarihini seç." };
   if (t.sureli && f.bitis < alindi) return { hata: "Bitiş tarihi, alındığı tarihten önce olamaz." };
   if (f.yol && !f.yol.startsWith(`${t.grup}/${+pid}/${+tid}-`)) return { hata: "Dosya yolu geçersiz." };
-  const { data: eski } = await sb.from("ik_belge").select("yol").eq("personel_id", pid).eq("tur_id", tid).maybeSingle();
-  const { error } = await sb.from("ik_belge").upsert({ personel_id: pid, tur_id: tid, alindi, bitis: t.sureli ? f.bitis : null, yol: f.yol || eski?.yol || null }, { onConflict: "personel_id,tur_id" });
+  const { data: eski } = await sb.from("ik_belge").select("yol,alindi,bitis").eq("personel_id", pid).eq("tur_id", tid).maybeSingle();
+  const bitis = t.sureli ? f.bitis : null;
+  const { error } = await sb.from("ik_belge").upsert({ personel_id: pid, tur_id: tid, alindi, bitis, yol: f.yol || eski?.yol || null }, { onConflict: "personel_id,tur_id" });
   if (error) return { hata: cevir(error) };
-  if (f.yol && eski?.yol && eski.yol !== f.yol) await sb.storage.from(KOVA).remove([eski.yol]);
+  // Tarih değiştiyse bu yeni belgedir, eskisi geçmişte durur. Yalnız dosya değiştiyse yanlış yüklenen silinir.
+  if (f.yol && eski?.yol && eski.yol !== f.yol && eski.alindi === alindi && (eski.bitis ?? null) === bitis) await sb.storage.from(KOVA).remove([eski.yol]);
   return yenile("Belge kaydedildi");
 }
 /** Dosyayı açmak için bir dakikalık bağlantı verir. */
@@ -140,29 +142,10 @@ export async function maliyetYaz(f: Form): Promise<Sonuc> {
   return rpc("ik_maliyet_yaz", { p_bolum: +f.bolum, p_ay: f.ay + "-01", p_maliyet: m, p_saat: s, p_mesai_maliyet: mm, p_mesai_saat: ms }, f.islem, "İşçilik maliyeti kaydedildi");
 }
 
-export async function olayBildir(f: Form): Promise<Sonuc> {
-  const [sb, ben] = await Promise.all([sunucuSb(), benKimim()]);
-  if (!ben) return { hata: "Oturumun kapanmış. Yeniden giriş yap." };
-  if ((f.aciklama ?? "").trim().length < 5) return { hata: "Ne olduğunu birkaç kelimeyle yaz." };
-  const z = new Date((f.zaman ?? "") + ":00+03:00");
-  if (Number.isNaN(+z) || +z > Date.now() + 60000) return { hata: "Olay zamanı ileri bir tarih olamaz." };
-  const { error } = await sb.from("ik_olay").insert({ tur: f.tur, zaman: z.toISOString(), yer: bos(f.yer), aciklama: f.aciklama.trim(), ekip_id: +f.ekip || null, bildiren_id: ben.id });
-  return error ? { hata: cevir(error) } : yenile(f.tur === "kaza" ? "Kaza bildirildi, yasal bildirim işleri açıldı" : "Bildirildi, teşekkürler");
-}
-export async function olayDuzelt(id: number, f: Form): Promise<Sonuc> {
-  if (!tarihMi(f.son)) return { hata: "Son günü seç." };
-  const sb = await sunucuSb();
-  return dokundu(await sb.from("ik_olay").update({ duzeltme: bos(f.duzeltme), sorumlu: bos(f.sorumlu), son_gun: f.son }).eq("id", id).select("id"), "Düzeltici faaliyet kaydedildi");
-}
-export async function olayKapat(id: number): Promise<Sonuc> {
-  const sb = await sunucuSb();
-  return dokundu(await sb.from("ik_olay").update({ kapandi_at: new Date().toISOString() }).eq("id", id).not("duzeltme", "is", null).select("id"), "Olay kapatıldı");
-}
-
 export async function dokumanYaz(id: number | null, f: Form): Promise<Sonuc> {
   const sb = await sunucuSb();
   if (f.yayin && !tarihMi(f.yayin)) return { hata: "Yayın tarihi geçersiz." };
-  const v = { kod: bos(f.kod), ad: f.ad.trim(), tur: f.tur.trim(), durum: f.durum, yayin: bos(f.yayin), oncelik: f.durum === "eksik" || f.durum === "hazirlaniyor" ? +f.oncelik || 2 : null, aciklama: bos(f.aciklama) };
+  const v = { kod: bos(f.kod), ad: f.ad.trim(), tur: f.tur.trim(), durum: f.durum, yayin: bos(f.yayin), oncelik: f.durum === "eksik" || f.durum === "hazirlaniyor" ? +f.oncelik || 2 : null, aciklama: bos(f.aciklama), rev: bos(f.rev), herkes: f.herkes === "evet" };
   if (id === null) { const { error } = await sb.from("ik_dokuman").insert(v); return error ? { hata: cevir(error) } : yenile("Doküman eklendi"); }
   return dokundu(await sb.from("ik_dokuman").update(v).eq("id", id).select("id"), "Doküman güncellendi");
 }

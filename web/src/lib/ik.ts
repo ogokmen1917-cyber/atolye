@@ -4,17 +4,17 @@ import { bugunTr } from "./satis.ts";
 export type Yer = "fabrika" | "saha" | "ofis";
 export type Personel = { id: number; ad: string; gorev: string | null; yer: Yer; bolum_id: number | null; ekip_id: number | null; ise_giris: string; cikis: string | null; izin_bakiye: number; izin_bakiye_tarih: string; telefon: string | null; beden: string | null; ayakkabi: string | null; ehliyet: string | null };
 export type KisaKisi = Pick<Personel, "id" | "ad" | "gorev" | "yer" | "bolum_id" | "ekip_id">;
-export type BelgeTur = { id: number; ad: string; grup: "ozluk" | "secg"; zorunlu: "hepsi" | "saha" | "istege"; sureli: boolean; dosya: boolean; marka: string | null; sira: number };
+export type BelgeTur = { id: number; ad: string; grup: "ozluk" | "secg"; zorunlu: "hepsi" | "saha" | "istege"; sureli: boolean; dosya: boolean; marka: string | null; sira: number; kisa?: string | null; sutun?: "ozluk" | "secg" | "meslek" };
 export type Belge = { id: number; personel_id: number; tur_id: number; alindi: string; bitis: string | null; yol: string | null };
 export type Izin = { id: number; personel_id: number; tur: string; bas: string; bit: string; gun: number };
 export type Mesai = { id: number; personel_id: number; gun: string; saat: number; siparis_id: number | null; durum: "bekliyor" | "onayli" | "red" };
 export type Gorev = { id: number; grup: "resmi" | "giris" | "cikis" | "secg" | "plan"; ad: string; konu: string | null; personel_id: number | null; sorumlu: string | null; kanit: string | null; son_gun: string; yapildi_at: string | null; kaynak: string | null };
 
 export const PERSONEL_SUTUN = "id,ad,gorev,yer,bolum_id,ekip_id,ise_giris,cikis,izin_bakiye,izin_bakiye_tarih,telefon,beden,ayakkabi,ehliyet";
+export const TUR_SUTUN = "id,ad,grup,zorunlu,sureli,dosya,marka,sira,kisa,sutun";
 export const BELGE_SUTUN = "id,personel_id,tur_id,alindi,bitis,yol";
 export const GOREV_SUTUN = "id,grup,ad,konu,personel_id,sorumlu,kanit,son_gun,yapildi_at,kaynak";
 export const IZIN_AD: Record<string, string> = { yillik: "Yıllık İzin", rapor: "Rapor", mazeret: "Mazeret İzni", ucretsiz: "Ücretsiz İzin" };
-export const OLAY_AD: Record<string, string> = { ramak: "Ramak Kala", kaza: "Kaza", tehlike: "Tehlikeli Durum", cevre: "Çevre Olayı" };
 export const YER_AD: Record<Yer, string> = { fabrika: "Fabrika", saha: "Montaj", ofis: "Ofis" };
 export const MESAI_SINIR = 270;
 /** Belgenin bitmesine bu kadar gün kala uyarı başlar. */

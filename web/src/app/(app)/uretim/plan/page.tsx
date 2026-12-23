@@ -6,7 +6,9 @@ import { hafta } from "@/lib/plan-ortak";
 import { bugunTr } from "@/lib/satis";
 import { hepsi } from "@/lib/supabase/hepsi";
 import { benKimim, sunucuSb } from "@/lib/supabase/server";
-import { PlanIzgara, type PKart, type PBolum, type StokUrun } from "./izgara";
+import { makineAdlari } from "@/lib/makine-veri";
+import { planGunleri } from "@/lib/eys";
+import { PlanIzgara, type PBakim, type PKart, type PBolum, type StokUrun } from "./izgara";
 
 export const metadata = { title: "Üretim Planı · AtOlye 2.0" };
 type Sorgu = Promise<{ h?: string }>;
@@ -30,6 +32,14 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const bolumler: PBolum[] = ((B.data ?? []) as { id: number; ad: string }[])
     .filter((b) => acik.has(b.id) || (hiz.get(b.id) ?? 1) > 1)
     .map((b) => ({ id: b.id, ad: b.ad, gunluk: hiz.get(b.id) ?? 1 }));
+  // O hafta bakımı ya da açık arızası olan makineler: hücrede görünür, süresi bölümün kapasitesinden düşer.
+  const [BP, MK, AR] = await Promise.all([sb.from("makine_plan").select("makine_id,ad,tekrar,sonraki,saat").not("sonraki", "is", null).lte("sonraki", gunler[5]), sb.from("makine").select("id,ad,bolum_id,marka,model,demirbas_kodu").neq("durum", "kullanim_disi").eq("tur", "uretim"), sb.from("makine_ariza").select("makine_id,acildi_at").eq("durdu", true).is("kapandi_at", null)]);
+  const mk = makineAdlari((MK.data ?? []) as { id: number; ad: string; bolum_id: number | null; marka: string | null; model: string | null; demirbas_kodu: string | null }[]);
+  const bakim: PBakim[] = [
+    ...((BP.data ?? []) as { makine_id: number; ad: string; tekrar: string; sonraki: string; saat: number | null }[]).flatMap((x) => { const m = mk.find((k) => k.id === x.makine_id); return m?.bolum_id == null ? [] : planGunleri(x, gunler[0], gunler[5]).map((g) => ({ bolum_id: m.bolum_id!, gun: g.gun, ad: `${m.ad}: ${x.ad}`, saat: Number(x.saat ?? 0), ariza: false })); }),
+    ...((AR.data ?? []) as { makine_id: number; acildi_at: string }[]).flatMap((x) => { const m = mk.find((k) => k.id === x.makine_id); return m?.bolum_id == null ? [] : gunler.filter((g) => g >= x.acildi_at.slice(0, 10) && g === bugun).map((g) => ({ bolum_id: m.bolum_id!, gun: g, ad: `${m.ad}: arızalı`, saat: 9, ariza: true })); }),
+  ];
+  const makineSay = Object.fromEntries([...new Set(mk.map((m) => m.bolum_id))].filter((b) => b != null).map((b) => [b, mk.filter((m) => m.bolum_id === b).length]));
   const duzenler = ben?.rol === "yonetici" || ben?.rol === "uretim_mudur";
   // Stok işi açılabilen ürünler: rotası olan üretim ürünleri, depodaki adetleriyle.
   let stokUrun: StokUrun[] = [];
@@ -42,7 +52,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
     const rotali = new Set(R.map((r) => r.urun_id)), depo = new Map(S.map((x) => [x.urun_id, +x.eldeki]));
     stokUrun = U.filter((u) => rotali.has(u.id)).map((u) => ({ ...u, katalog: u.katalog ?? "Diğer", eldeki: depo.get(u.id) ?? 0 }));
   }
-  return <PlanIzgara kartlar={K} bolumler={bolumler} gunler={gunler} bugun={bugun} kayma={kayma} duzenler={duzenler} stokUrun={stokUrun} />;
+  return <PlanIzgara kartlar={K} bolumler={bolumler} gunler={gunler} bugun={bugun} kayma={kayma} duzenler={duzenler} stokUrun={stokUrun} bakim={bakim} makineSay={makineSay} />;
 }
 
 export default function UretimPlani({ searchParams }: { searchParams: Sorgu }) {

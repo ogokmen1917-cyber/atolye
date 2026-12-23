@@ -1,4 +1,4 @@
-// İnsan Kaynakları ve SEÇ-G: ekranlar açılır, taşma ve hata yok; mesai yazılır ve onaylanır; roller yalnız kendi ekranını görür; KVKK kilidi.
+// İnsan Kaynakları, saha dosyaları ve makineler: ekranlar açılır, taşma ve hata yok; mesai yazılır ve onaylanır; roller yalnız kendi ekranını görür; KVKK kilidi.
 // Sahte sunucu (9999) ve uygulama (3111) açık olmalı. RESIM=klasör verilirse ekran görüntüsü alır.
 const assert = require('assert');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/npm-tools/node_modules/playwright');
@@ -12,7 +12,7 @@ async function sayfa(b, rol, gen = 1240, ek = '') {
   p.on('pageerror', (e) => hata.push(rol + ' ' + p.url() + ' ' + e)); p.on('console', (m) => { if (m.type() === 'error') hata.push(rol + ' ' + p.url() + ' ' + m.text()); });
   return p;
 }
-const YOL = { bugun: '/ik', personel: '/ik/personel?s=2', dosya: '/ik/personel/2', izin: '/ik/izin?s=2', mesai: '/ik/mesai', resmi: '/ik/resmi', maliyet: '/ik/maliyet', belge: '/secg', saha: '/secg/saha', olay: '/secg/olay', plan: '/secg/plan', dokuman: '/secg/dokuman' };
+const YOL = { bugun: '/ik', personel: '/ik/personel?s=2&b=13', kart: '/ik/personel/2', izin: '/ik/izin?s=2', mesai: '/ik/mesai', olay: '/ik/olay?s=3', plan: '/ik/plan', dokuman: '/ik/dokuman?s=1', denetim: '/ik/denetim', iscilik: '/rapor/iscilik', saha: '/saha?s=1', sahatakvim: '/saha?t=takvim', sahaform: '/saha/1/form', sahadosya: '/saha/1', makine: '/makine?s=5', maktakvim: '/makine?t=takvim', makkart: '/makine/5', etiket: '/makine/etiket' };
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' });
   for (const gen of [1240, 390]) {
@@ -37,18 +37,18 @@ const YOL = { bugun: '/ik', personel: '/ik/personel?s=2', dosya: '/ik/personel/2
   await p.getByRole('button', { name: 'Onayla' }).first().click(); await p.getByText('Mesai onaylandı').waitFor();
   // Menü düğmesi yalnız kendi ekranında durur; modülden çıkınca bordo tema döner.
   await p.getByRole('link', { name: 'Personel', exact: true }).click(); await p.getByRole('button', { name: 'Yeni Personel' }).waitFor();
-  await p.getByRole('link', { name: 'İzin Takvimi' }).click(); await p.getByRole('button', { name: 'İzin Ekle' }).waitFor();
+  await p.getByRole('link', { name: 'İzin ve Mesai' }).click(); await p.getByRole('button', { name: 'İzin Ekle' }).waitFor();
   assert.equal(await p.getByRole('button', { name: 'Yeni Personel' }).count(), 0);
   await p.getByRole('link', { name: 'Depo', exact: true }).click(); await p.waitForURL('**/depo');
   assert.equal((await zemin()).toUpperCase(), '#7A1F33');
-  for (const [rol, y, git] of [['usta', '/ik/personel', '/oku'], ['usta', '/ik/mesai', null], ['montaj', '/ik/maliyet', '/montaj'], ['satis', '/ik', '/ana'], ['satis', '/secg/dokuman', '/ana'], ['uretim_mudur', '/secg', '/uretim'], ['montaj', '/secg/olay', null], ['ik', '/ik/personel', null], ['ik', '/ik/maliyet', null]]) {
+  for (const [rol, y, git] of [['usta', '/ik/personel', '/oku'], ['usta', '/ik/mesai', null], ['usta', '/makine', null], ['usta', '/saha', '/oku'], ['montaj', '/rapor/iscilik', '/montaj'], ['montaj', '/saha', null], ['satis', '/ik', '/ana'], ['satis', '/saha', null], ['satis', '/ik/dokuman', null], ['satis', '/ik/denetim', '/ana'], ['uretim_mudur', '/ik/denetim', '/uretim'], ['uretim_mudur', '/makine', null], ['montaj', '/secg/olay', '/ik/olay'], ['ik', '/ik/personel', null], ['ik', '/ik/resmi', '/ik'], ['ik', '/rapor/iscilik', null]]) {
     const q = await sayfa(b, rol); await q.goto(KOK + y, { waitUntil: 'networkidle' });
     assert.equal(new URL(q.url()).pathname, git ?? y, `${rol} ${y}`);
-    if (rol === 'ik' && y.endsWith('maliyet')) assert.match(await q.locator('main').innerText(), /Tutarları Yalnız Yönetici Görür/);
+    if (rol === 'ik' && y.endsWith('iscilik')) assert.match(await q.locator('main').innerText(), /Tutarları Yalnız Yönetici Görür/);
     await q.context().close();
   }
   const k = await sayfa(b, 'yonetici', 1240, '&bos=1');
-  for (const [ad, y] of Object.entries(YOL)) { if (ad === 'dosya') continue; await k.goto(KOK + y, { waitUntil: 'networkidle' }); if (process.env.RESIM) await k.screenshot({ path: `${process.env.RESIM}/bos-${ad}.png` }); }
+  for (const [ad, y] of Object.entries(YOL)) { if (ad === 'kart') continue; await k.goto(KOK + y, { waitUntil: 'networkidle' }); if (process.env.RESIM) await k.screenshot({ path: `${process.env.RESIM}/bos-${ad}.png` }); }
   await k.goto(KOK + '/ik/personel', { waitUntil: 'networkidle' });
   assert.match(await k.locator('main').innerText(), /KVKK Adımını Bekliyor/); assert.equal(await k.getByRole('button', { name: 'Yeni Personel' }).count(), 0);
   assert.deepEqual(hata, []);

@@ -30,7 +30,7 @@ await mt.getByRole('listitem').filter({hasText:'SIP-15834'}).dragTo(p.getByRole(
 await mt.getByRole('button',{name:'Ekip Ata'}).click();await d.getByRole('combobox').selectOption('2');await d.locator('#i-randevu').fill('2026-12-22');await d.getByRole('button',{name:'Kaydet'}).click();await d.waitFor({state:'hidden'});
 assert.match(await son(/PATCH montaj_isi/),/"ekip_id":2,"randevu":"2026-12-22"/);
 const e1=p.getByRole('article',{name:'Ekip 1'});await e1.getByRole('button',{name:/Ekip 1/}).click();assert.match(await e1.innerText(),/Kızılay/i);
-await e1.getByRole('button',{name:'Sahaya Çıkar'}).click();await d.getByRole('button',{name:'Sahaya Çıkar'}).click();await d.waitFor({state:'hidden'});assert.match(await son(/PATCH montaj_isi/),/"sahada_bas":"20/);
+assert.equal(await e1.getByRole('button',{name:'Sahaya Çıkar'}).count(),0);await e1.getByRole('link',{name:'Saha Formu'}).waitFor();await fetch('http://localhost:9999/rest/v1/__onayli');await p.reload({waitUntil:'networkidle'});await e1.getByRole('button',{name:/Ekip 1/}).click();await e1.getByRole('button',{name:'Sahaya Çıkar'}).click();await d.getByRole('button',{name:'Sahaya Çıkar'}).click();await d.waitFor({state:'hidden'});assert.match(await son(/PATCH montaj_isi/),/"sahada_bas":"20/);
 await p.getByRole('link',{name:'Biten İşler'}).click();await p.waitForURL('**g=biten');await p.getByRole('table',{name:'Biten işler'}).waitFor();
 // ── Ürün Kartları: liste, rota, kart, şablonla rota
 await p.goto(U+'/urun?k=OPET%20Market',{waitUntil:'networkidle'});const ut=p.getByRole('table',{name:'Ürün kartları'});await ut.waitFor();

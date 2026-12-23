@@ -19,11 +19,17 @@ test("yönetici her şeyi görür, satış fiyatı görür, montaj yalnız kendi
   assert.equal(ekranGorur("uretim_mudur", "/rapor/hakedis"), false);
 });
 
-test("İnsan Kaynakları: şefler yalnız mesai girer, SEÇ-G yetkisi rolden ayrı açılır", () => {
-  for (const r of ["usta", "montaj", "uretim_mudur"]) { assert.equal(ekranGorur(r, "/ik/mesai"), true, r); for (const h of ["/ik", "/ik/personel", "/ik/maliyet", "/secg", "/secg/dokuman"]) assert.equal(ekranGorur(r, h), false, r + h); }
-  for (const h of ["/ik/personel", "/secg/olay"]) assert.equal(ekranGorur("satis", h), false, h);
-  assert.equal(ekranGorur("saha", "/secg", ["secg"]), true); assert.equal(ekranGorur("saha", "/ik/personel", ["secg"]), false);
+test("İnsan Kaynakları: şefler yalnız mesai, kayıt ve doküman görür; SEÇ-G yetkisi rolden ayrı açılır", () => {
+  for (const r of ["usta", "montaj", "uretim_mudur"]) { for (const h of ["/ik/mesai", "/ik/olay", "/ik/dokuman"]) assert.equal(ekranGorur(r, h), true, r + h); for (const h of ["/ik", "/ik/personel", "/ik/denetim", "/rapor/iscilik"]) assert.equal(ekranGorur(r, h), false, r + h); }
+  for (const h of ["/ik/personel", "/ik/denetim", "/rapor/iscilik", "/makine"]) assert.equal(ekranGorur("satis", h), false, h);
+  assert.equal(ekranGorur("saha", "/ik/personel", ["secg"]), true); assert.equal(ekranGorur("saha", "/ik/izin", ["secg"]), false); assert.equal(ekranGorur("saha", "/ik/personel"), false);
   assert.equal(ekranGorur("ik", "/ik/personel"), true); assert.equal(ekranGorur("ik", "/fiyat"), false); assert.equal(acilisEkrani("ik"), "/ik");
+});
+
+test("saha dosyasını satış, montaj ve İK görür; makineyi fabrika görür", () => {
+  for (const r of ["satis", "montaj", "saha", "ik", "yonetici"]) assert.equal(ekranGorur(r, "/saha"), true, r);
+  for (const r of ["usta", "uretim_mudur", "sevkiyat", "cizim"]) assert.equal(ekranGorur(r, "/saha"), false, r);
+  for (const r of ["usta", "uretim_mudur", "ik"]) assert.equal(ekranGorur(r, "/makine"), true, r);
 });
 
 test("açılış ekranları rolün işine göre", () => {

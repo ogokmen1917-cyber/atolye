@@ -7,18 +7,21 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { eysYukle } from "@/lib/eys-yukle";
 import { urunAra, type Sonuc } from "@/lib/islem";
 import { cn } from "@/lib/utils";
 
 export type Alan = {
   k: string;
   etiket: string;
-  tip?: "text" | "tel" | "date" | "time" | "datetime-local" | "number" | "textarea" | "select" | "olcu" | "urun";
+  tip?: "text" | "tel" | "date" | "time" | "datetime-local" | "number" | "textarea" | "select" | "olcu" | "urun" | "dosya";
   secenek?: [string, string][];
   zorunlu?: boolean;
   ilk?: string;
   ipucu?: string;
   katalog?: string | null;
+  /** Yalnız dosya alanında: yükleneceği yer, ör. "makine/12". */
+  yer?: string;
 };
 
 const GORUNUM = {
@@ -87,6 +90,24 @@ function UrunAra({ k, katalog }: { k: string; katalog?: string | null }) {
   );
 }
 
+/** Dosya seçilince hemen yüklenir; forma yalnız yolu yazılır. */
+function DosyaAlani({ k, yer }: { k: string; yer: string }) {
+  const [yol, setYol] = useState(""), [durum, setDurum] = useState("");
+  return (
+    <div className="grid gap-1.5">
+      <input type="hidden" name={k} value={yol} />
+      <input id={"i-" + k} type="file" accept="image/*,.pdf,.docx,.xlsx" className={cn(KUTU, "h-11 pt-2.5")} onChange={async (e) => {
+        const d = e.target.files?.[0];
+        setYol(""); if (!d) { setDurum(""); return; }
+        setDurum("Yükleniyor…");
+        const r = await eysYukle(yer, d);
+        setYol(r.yol ?? ""); setDurum(r.hata ?? "Yüklendi");
+      }} />
+      {durum ? <p role="status" className={cn("text-xs", yol ? "text-done" : durum === "Yükleniyor…" ? "text-muted-foreground" : "text-late")}>{durum}</p> : null}
+    </div>
+  );
+}
+
 /** Tek işlemlik düğme: basınca pencere açar, alanları toplar, sunucu işlemini çağırır, sonucu bildirir. */
 export function Islem({ children, baslik, aciklama, alanlar = [], onay = "Kaydet", islem, gorunum = "ikincil", className, buyuk }: {
   children: React.ReactNode; baslik: string; aciklama?: string; alanlar?: Alan[]; onay?: string;
@@ -137,6 +158,8 @@ export function Islem({ children, baslik, aciklama, alanlar = [], onay = "Kaydet
                   <select id={"i-" + a.k} name={a.k} defaultValue={a.ilk ?? ""} className={cn(KUTU, "h-11")}>
                     {(a.secenek ?? []).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                   </select>
+                ) : a.tip === "dosya" ? (
+                  <DosyaAlani k={a.k} yer={a.yer ?? ""} />
                 ) : a.tip === "olcu" ? (
                   <Olcu k={a.k} />
                 ) : a.tip === "urun" ? (

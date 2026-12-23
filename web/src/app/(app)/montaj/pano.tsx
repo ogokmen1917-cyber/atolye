@@ -6,13 +6,13 @@
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CalendarClock, Camera, CheckCheck, ChevronDown, Coffee, Factory, GripVertical, HardHat, List, ListFilter, MapPin, PackageCheck, Receipt, Route, Search, Truck, UserPlus, UserRoundX, Users, X, type LucideIcon } from "lucide-react";
+import { CalendarClock, Camera, CheckCheck, ChevronDown, Coffee, Factory, GripVertical, HardHat, List, ListFilter, Lock, MapPin, PackageCheck, Receipt, Route, Search, Truck, UserPlus, UserRoundX, Users, X, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Islem, type Alan } from "@/components/islem";
 import { montajEkipAta, montajKapat, montajMasraf, montajSahaya, montajTopluAta } from "@/lib/islem";
 import { cn } from "@/lib/utils";
 
-export type PIs = { sid: number; mid: number | null; no: string; ad: string; il: string; kat: string; asama: string; ekipId: number | null; randevu: string | null; bitis: string | null; sahada: string | null; sevk: string | null; hazir: string; termin: string | null; parca: number };
+export type PIs = { sid: number; mid: number | null; no: string; ad: string; il: string; kat: string; asama: string; ekipId: number | null; randevu: string | null; bitis: string | null; sahada: string | null; sevk: string | null; hazir: string; termin: string | null; parca: number; saha?: string | null };
 export type PEkip = { id: number; ad: string; il: string | null };
 const MASRAF: [string, string][] = ["Yakıt", "Konaklama", "Yemek", "Malzeme", "Diğer"].map((x) => [x, x]);
 const DURUM: Record<string, { ad: string; ikon: LucideIcon; renk: string; zemin: string }> = {
@@ -261,11 +261,13 @@ export function MontajPano({ isler, ekipler, bugun, planlar, kapatir }: { isler:
                             </span>
                             <span className="flex items-center gap-1">
                               {kapatir && x.asama === "montaj" && x.sahada ? <Islem gorunum="yesil" className="h-8 px-2.5" baslik="Montajı Bitir" aciklama={`${x.no} teslim edildi olarak kapanır ve hakedişe düşer. Teslim tutanağı kapanışı engellemez; fotoğraf düğmesinden yüklenir.`} alanlar={[{ k: "ta", etiket: "Teslim Alan Kişi", zorunlu: true }]} onay="Montajı Kapat" islem={montajKapat.bind(null, x.sid)}><CheckCheck aria-hidden />Bitir</Islem>
+                                : kapatir && x.asama === "montaj" && x === ilk && !["onayli", "sahada"].includes(x.saha ?? "") ? <Link href={`/saha?s=${x.sid}`} title="Saha formu onaylanmadan ekip sahaya çıkamaz" className="inline-flex h-8 items-center gap-1.5 rounded-[10px] bg-late-soft px-2.5 text-sm font-medium whitespace-nowrap text-late hover:underline"><Lock className="size-4" aria-hidden />Saha Formu</Link>
                                 : kapatir && x.asama === "montaj" && x === ilk ? <Islem gorunum="ikincil" className="h-8 px-2.5" baslik="Sahaya Çıkar" aciklama={`${x.no} · ${e.ad} montaja başlıyor olarak işaretlenir.`} alanlar={[{ k: "gun", etiket: "Sahaya Çıkış Günü", tip: "date", ilk: bugun }]} onay="Sahaya Çıkar" islem={montajSahaya.bind(null, x.sid)}><Truck aria-hidden />Sahaya Çıkar</Islem> : null}
                               <details className="relative">
                                 <summary aria-label={`${x.no} diğer işlemler`} className="grid size-8 cursor-pointer list-none place-items-center rounded-lg text-muted-foreground hover:bg-tile [&::-webkit-details-marker]:hidden"><ChevronDown className="size-4" aria-hidden /></summary>
                                 <div className="absolute right-0 z-20 mt-1 grid w-52 gap-1 rounded-xl bg-card p-1.5 shadow-kabarik">
                                   <Link href={`/siparis/${x.sid}#foto`} className="flex h-9 items-center gap-2 rounded-lg px-2 text-sm hover:bg-tile"><Camera className="size-4" aria-hidden />Fotoğraf ve tutanak</Link>
+                                  <Link href={`/saha?s=${x.sid}`} className="flex h-9 items-center gap-2 rounded-lg px-2 text-sm hover:bg-tile"><HardHat className="size-4" aria-hidden />Saha dosyası</Link>
                                   {planlar && x.mid ? <Islem gorunum="ikincil" className="h-9 justify-start px-2 shadow-none" baslik="Montaj Masrafı" aciklama={`${x.no} · işe bağlı masraf. Yalnız yönetici ve montaj sorumlusu görür.`}
                                     alanlar={[{ k: "tur", etiket: "Masraf Türü", tip: "select", zorunlu: true, secenek: MASRAF }, { k: "tutar", etiket: "Tutar (TL)", zorunlu: true }, { k: "tarih", etiket: "Tarih", tip: "date", ilk: bugun }, { k: "aciklama", etiket: "Açıklama" }]} islem={montajMasraf.bind(null, x.mid)}><Receipt aria-hidden />Masraf ekle</Islem> : null}
                                   {planlar && !x.sahada && x.mid ? <Islem gorunum="ikincil" className="h-9 justify-start px-2 shadow-none" baslik="Montaj Ekibi" aciklama={`${x.no} · ${x.ad}: ekibi ya da sahaya çıkış gününü değiştir.`} alanlar={ekipAlan(x)} islem={montajEkipAta.bind(null, x.sid)}><UserPlus aria-hidden />Ekibi ya da günü değiştir</Islem> : null}

@@ -20,7 +20,11 @@ const nextConfig: NextConfig = {
     ];
   },
   async redirects() {
-    return [{ source: "/rapor", destination: "/rapor/satis", permanent: false }];
+    return [
+      { source: "/rapor", destination: "/rapor/satis", permanent: false },
+      // Aralık 2026'daki yeni düzenden önceki İnsan Kaynakları ve SEÇ-G adresleri.
+      ...([["/secg", "/ik/personel"], ["/secg/saha", "/saha"], ["/secg/olay", "/ik/olay"], ["/secg/dokuman", "/ik/dokuman"], ["/secg/plan", "/ik/plan"], ["/ik/resmi", "/ik?g=resmi"], ["/ik/maliyet", "/rapor/iscilik"]] as const).map(([source, destination]) => ({ source, destination, permanent: false })),
+    ];
   },
   /* config options here */
   cacheComponents: true,
