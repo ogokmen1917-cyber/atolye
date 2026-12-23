@@ -1,0 +1,1 @@
+-- Önceki sürüm: 20261223090000_bayi_uhk.sql içindeki bir_bayi_aktar yeniden uygulanır.

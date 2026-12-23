@@ -12,7 +12,15 @@ const D = {
     { id: 3, ad: "BSH SIEMENS", aktif: true, ust_musteri_id: null },
   ],
   bayi: [
-    { id: 10, ad: "KIZILAY İSTASYONU 3", musteri_id: 1, il: "ANKARA", ilce: "ÇANKAYA", adres: "Atatürk Bulvarı 112", yetkili: "Ali Veli", telefon: "0532 000 00 00" },
+    { id: 300, ad: "ÖRNEK AKARYAKIT - ÇANKAYA", musteri_id: 1, uhk_kodu: "8000001000", il: "ANKARA", ilce: "ÇANKAYA" },
+    { id: 301, ad: "ÖRNEK AKARYAKIT - MAMAK", musteri_id: 1, uhk_kodu: "8000001037", il: "ANKARA", ilce: "MAMAK" },
+    { id: 302, ad: "DENEME ENERJİ PETROL", musteri_id: 1, uhk_kodu: "8000001074", il: "ANKARA", ilce: "YENİMAHALLE" },
+    { id: 303, ad: "TEST PETROL - ETİMESGUT", musteri_id: 1, uhk_kodu: "8000001111", il: "ANKARA", ilce: "ETİMESGUT" },
+    { id: 304, ad: "KALECİK DENEME AKARYAKIT", musteri_id: 1, uhk_kodu: "8000001148", il: "ANKARA", ilce: "KALECİK" },
+    { id: 305, ad: "KEÇİÖREN ÖRNEK PETROL", musteri_id: 1, uhk_kodu: "8000001185", il: "ANKARA", ilce: "KEÇİÖREN" },
+    { id: 306, ad: "YAYLA DENEME PETROL", musteri_id: 1, uhk_kodu: "8000001222", il: "BOLU", ilce: "YENİÇAĞA" },
+    { id: 307, ad: "OVA ÖRNEK PETROL", musteri_id: 1, uhk_kodu: "8000001259", il: "BURSA", ilce: "YILDIRIM" },
+    { id: 10, ad: "KIZILAY İSTASYONU 3", musteri_id: 1, uhk_kodu: "8000000001", il: "ANKARA", ilce: "ÇANKAYA", adres: "Atatürk Bulvarı 112", yetkili: "Ali Veli", telefon: "0532 000 00 00" },
     { id: 11, ad: "ATAPET GÖLBAŞI", musteri_id: 2, il: "ANKARA", ilce: "GÖLBAŞI" },
     { id: 12, ad: "KARTAL DTM", musteri_id: 3, il: "İSTANBUL" },
   ],
@@ -229,6 +237,12 @@ http.createServer((q, r) => {
       for (const x of L) { x.adet -= n; x.stok_bos -= n; }
       for (let i = D.plan_kart.length - 1; i >= 0; i--) if (D.plan_kart[i].adet <= 0) D.plan_kart.splice(i, 1);
       return yaz(200, { ok: true, adet: n });
+    }
+    if (yol.endsWith("/rpc/istasyon_listesi_aktar")) {
+      if (!["yonetici", "satis"].includes(AYAR.rol)) return yaz(400, { message: "Yetki yok" });
+      const a = JSON.parse(body || "{}"), L = a.p_satirlar || []; let yeni = 0, es = 0;
+      for (const x of L) { const b = D.bayi.find((y) => y.uhk_kodu && y.uhk_kodu === x.uhk); if (b) { es++; continue; } yeni++; D.bayi.push({ id: 5000 + D.bayi.length, ad: x.ad.toUpperCase(), musteri_id: /sunpet/i.test(x.tip) ? 3 : 1, uhk_kodu: x.uhk, bayi_kodu: x.bayi_kodu, il: x.il, ilce: x.ilce, adres: x.adres }); }
+      return yaz(200, { ok: true, yeni, guncellenen: 0, eslesen: es });
     }
     if (yol.endsWith("/rpc/stok_takip_ayarla")) {
       if (!["yonetici", "uretim_mudur", "sevkiyat"].includes(AYAR.rol)) return yaz(400, { message: "Yetki yok" });

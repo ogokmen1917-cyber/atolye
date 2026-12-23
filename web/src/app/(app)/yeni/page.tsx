@@ -14,7 +14,7 @@ async function Form() {
   const [ben, M, B, U, son] = await Promise.all([
     benKimim(),
     hepsi<{ id: number; ad: string; ust_musteri_id: number | null; vergi_dairesi: string | null; vergi_no: string | null; fatura_adresi: string | null }>((s) => s.from("musteri").select("id,ad,ust_musteri_id,vergi_dairesi,vergi_no,fatura_adresi").eq("aktif", true).order("ad"), sb),
-    hepsi<{ id: number; ad: string; musteri_id: number | null; il: string | null; ilce: string | null; adres: string | null; yetkili: string | null; telefon: string | null }>((s) => s.from("bayi").select("id,ad,musteri_id,il,ilce,adres,yetkili,telefon").order("ad"), sb),
+    hepsi<{ id: number; ad: string; musteri_id: number | null; uhk_kodu: string | null; il: string | null; ilce: string | null; adres: string | null; yetkili: string | null; telefon: string | null }>((s) => s.from("bayi").select("id,ad,musteri_id,uhk_kodu,il,ilce,adres,yetkili,telefon").order("ad"), sb),
     hepsi<{ id: number; kod: string; ad: string; katalog: string | null; birim: string | null; tur: string | null }>((s) => s.from("urun").select("id,kod,ad,katalog,birim,tur").eq("aktif", true).order("id"), sb),
     hepsi<{ no: string | null }>((s) => s.from("siparis").select("no").order("id"), sb),
   ]);
@@ -22,7 +22,7 @@ async function Form() {
   const mx = Math.max(0, ...son.flatMap((x) => String(x.no ?? "").split("/").map((p) => +(/^\s*SIP-(\d{1,7})\s*$/i.exec(p)?.[1] ?? 0))));
   const musteriler: Musteri[] = M.map((m) => ({ id: m.id, ad: baslik(m.ad), ust: m.ust_musteri_id, vd: m.vergi_dairesi ?? "", vn: m.vergi_no ?? "", fa: m.fatura_adresi ?? "" }));
   // İl ve ilçe veritabanındaki haliyle gelir: kayıtta geri yazıldığı için biçimi değiştirilmez.
-  const istasyonlar: Istasyon[] = B.filter((b) => b.musteri_id).map((b) => ({ id: b.id, ad: baslik(b.ad), musteri: b.musteri_id!, il: b.il ?? "", ilce: b.ilce ?? "", adres: b.adres ?? "", yetkili: b.yetkili ?? "", telefon: b.telefon ?? "" }));
+  const istasyonlar: Istasyon[] = B.filter((b) => b.musteri_id).map((b) => ({ id: b.id, ad: baslik(b.ad), musteri: b.musteri_id!, uhk: b.uhk_kodu ?? "", il: b.il ?? "", ilce: b.ilce ?? "", adres: b.adres ?? "", yetkili: b.yetkili ?? "", telefon: b.telefon ?? "" }));
   const urunler: Urun[] = U.filter((u) => u.katalog).map((u) => ({ id: u.id, kod: u.kod, ad: baslik(u.ad), katalog: u.katalog!, tur: u.tur ?? "uretim", birim: BIRIM[u.birim ?? ""] ?? baslik(u.birim) }));
   return <YeniForm temsilci={baslik(ben?.ad ?? "")} onerilenNo={"SIP-" + (mx + 1)} bugun={new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Istanbul" })} musteriler={musteriler} istasyonlar={istasyonlar} urunler={urunler} />;
 }

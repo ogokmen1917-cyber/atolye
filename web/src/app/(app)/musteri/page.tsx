@@ -11,11 +11,12 @@ import { baslik, bugunTr, kisaAd, tarih } from "@/lib/satis";
 import { hepsi } from "@/lib/supabase/hepsi";
 import { benKimim, sunucuSb } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
+import { IstasyonAktar } from "./istasyon-aktar";
 
 export const metadata = { title: "Müşteriler · AtOlye 2.0" };
 type Arama = Promise<{ m?: string; q?: string; il?: string; goster?: string; mk?: string; sayfa?: string }>;
 type M = { id: number; ad: string; ust_musteri_id: number | null; vergi_dairesi: string | null; vergi_no: string | null; fatura_adresi: string | null; garanti_yil: number | null };
-type B = { id: number; ad: string; il: string | null; ilce: string | null; adres: string | null; yetkili: string | null; telefon: string | null; musteri_id: number | null };
+type B = { id: number; ad: string; uhk_kodu: string | null; bayi_kodu: string | null; il: string | null; ilce: string | null; adres: string | null; yetkili: string | null; telefon: string | null; musteri_id: number | null };
 type Ist = B & { acik: number; toplam: number; geciken: number; son: string | null; marka: string | null };
 const SAYFA = 20;
 const adres = (p: Record<string, string | undefined>) => {
@@ -24,13 +25,18 @@ const adres = (p: Record<string, string | undefined>) => {
 };
 const HAP = "inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-yuz px-3.5 text-sm font-medium whitespace-nowrap text-muted-foreground shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy";
 
+async function AktarDugmesi() {
+  const ben = await benKimim();
+  return ben?.rol === "yonetici" || ben?.rol === "satis" ? <IstasyonAktar /> : null;
+}
+
 async function Icerik({ sp }: { sp: Arama }) {
   const { m, q, il, goster, mk, sayfa: sy } = await sp;
   const sb = await sunucuSb();
   const [ben, MM, BB, IS, SP] = await Promise.all([
     benKimim(),
     hepsi<M>((s) => s.from("musteri").select("id,ad,ust_musteri_id,vergi_dairesi,vergi_no,fatura_adresi,garanti_yil").order("ad"), sb),
-    hepsi<B>((s) => s.from("bayi").select("id,ad,il,ilce,adres,yetkili,telefon,musteri_id").order("ad"), sb),
+    hepsi<B>((s) => s.from("bayi").select("id,ad,uhk_kodu,bayi_kodu,il,ilce,adres,yetkili,telefon,musteri_id").order("ad"), sb),
     hepsi<{ siparis_id: number; bayi_id: number; asama: string; termin: string | null }>((s) => s.from("satis_liste").select("siparis_id,bayi_id,asama,termin").order("siparis_id"), sb),
     hepsi<{ id: number; siparis_tarihi: string | null; olusturma: string | null }>((s) => s.from("siparis").select("id,siparis_tarihi,olusturma").order("id"), sb),
   ]);
@@ -56,7 +62,7 @@ async function Icerik({ sp }: { sp: Arama }) {
     return { f, markalar: MM.filter((x) => x.ust_musteri_id && kok(x).id === f.id), I, acik: t("acik"), toplam: t("toplam"), geciken: t("geciken"), son: I.reduce<string | null>((a, b) => (b.son && (!a || b.son > a) ? b.son : a), null), eksik: I.filter((b) => !b.yetkili || !b.telefon).length };
   }).sort((a, b) => b.acik - a.acik || b.I.length - a.I.length);
   const ara = (q ?? "").trim().toLocaleLowerCase("tr");
-  const uyar = (b: Ist) => !ara || [b.ad, b.il, b.ilce, b.yetkili, b.telefon].join(" ").toLocaleLowerCase("tr").includes(ara);
+  const uyar = (b: Ist) => !ara || [b.ad, b.uhk_kodu, b.bayi_kodu, b.il, b.ilce, b.yetkili, b.telefon].join(" ").toLocaleLowerCase("tr").includes(ara);
   // Müşteri seçilmeden arama yapıldıysa, aranan istasyonun müşterisi açılır.
   const sec = gruplar.find((g) => String(g.f.id) === m) ?? (ara ? gruplar.find((g) => g.I.some(uyar)) : undefined) ?? gruplar[0];
   if (!sec) return <p className="rounded-2xl bg-yuz px-5 py-12 text-center shadow-kabarik t-yan">Müşteri yok. İlk müşteri Yeni Kayıt ekranından eklenir.</p>;
@@ -70,7 +76,7 @@ async function Icerik({ sp }: { sp: Arama }) {
   const git = (d: Record<string, string | undefined>) => adres({ m: String(sec.f.id), q, il, goster, mk, ...d, sayfa: d.sayfa });
 
   const sutunlar: Sutun<Ist>[] = [
-    { k: "ad", ad: "İstasyon", en: "minmax(220px,1.4fr)", hucre: (b) => <><span className="block truncate font-medium" title={baslik(b.ad)}>{kisaAd(b.ad)}</span>{b.marka ? <span className="block truncate t-kucuk">{baslik(b.marka)}</span> : null}</> },
+    { k: "ad", ad: "İstasyon", en: "minmax(220px,1.4fr)", hucre: (b) => <><span className="block truncate font-medium" title={baslik(b.ad)}>{kisaAd(b.ad)}</span>{b.marka || b.uhk_kodu ? <span className="block truncate t-kucuk">{[b.marka && baslik(b.marka), b.uhk_kodu && `UHK ${b.uhk_kodu}`].filter(Boolean).join(" · ")}</span> : null}</> },
     { k: "il", ad: "İl / İlçe", en: "150px", hucre: (b) => b.il ? <span className="block truncate text-sm">{[baslik(b.il), baslik(b.ilce)].filter(Boolean).join(" / ")}</span> : <span className="inline-flex items-center gap-1 text-sm text-late"><TriangleAlert className="size-3.5" aria-hidden />İl yok</span> },
     { k: "yetkili", ad: "Yetkili", en: "minmax(150px,1fr)", hucre: (b) => b.yetkili ? <span className="flex min-w-0 items-center gap-1.5 text-sm"><UserRound className="size-4 shrink-0 text-navy" aria-hidden /><span className="truncate">{baslik(b.yetkili)}</span></span> : <span className="inline-flex items-center gap-1 text-sm text-late"><TriangleAlert className="size-3.5" aria-hidden />Yetkili yok</span> },
     { k: "tel", ad: "Telefon", en: "170px", hucre: (b) => b.telefon
@@ -134,7 +140,7 @@ async function Icerik({ sp }: { sp: Arama }) {
           {goster ? <input type="hidden" name="goster" value={goster} /> : null}
           <div className="relative w-full sm:w-72">
             <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <input name="q" defaultValue={q ?? ""} aria-label="İstasyon ara" placeholder="İstasyon, İl, Yetkili ya da Telefon" className="h-10 w-full rounded-[10px] bg-yuz pr-4 pl-10 text-base shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy md:text-sm" />
+            <input name="q" defaultValue={q ?? ""} aria-label="İstasyon ara" placeholder="İstasyon, UHK kodu, İl, Yetkili ya da Telefon" className="h-10 w-full rounded-[10px] bg-yuz pr-4 pl-10 text-base shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy md:text-sm" />
           </div>
           <select name="il" defaultValue={il ?? ""} aria-label="İl" className="h-10 rounded-[10px] bg-yuz px-3 text-sm shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy">
             <option value="">Tüm İller</option>
@@ -167,7 +173,7 @@ async function Icerik({ sp }: { sp: Arama }) {
 export default function Musteri({ searchParams }: { searchParams: Arama }) {
   return (
     <>
-      <SayfaBasi baslik="Müşteriler" alt="Müşteri seç; istasyonları, yetkilileri ve işleri altında açılır" />
+      <SayfaBasi baslik="Müşteriler" alt="Müşteri seç; istasyonları, yetkilileri ve işleri altında açılır"><Suspense fallback={null}><AktarDugmesi /></Suspense></SayfaBasi>
       <Suspense fallback={<div aria-busy="true" className="h-[60dvh] animate-pulse rounded-2xl bg-yuz" />}>
         <Icerik sp={searchParams} />
       </Suspense>

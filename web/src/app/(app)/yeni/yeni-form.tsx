@@ -9,10 +9,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import { IstasyonAra } from "./istasyon-ara";
 import { istasyonEkle, kaydet, markaEkle, type KayitDurum } from "./actions";
 
 export type Musteri = { id: number; ad: string; ust: number | null; vd?: string; vn?: string; fa?: string };
-export type Istasyon = { id: number; ad: string; musteri: number; il?: string; ilce?: string; adres?: string; yetkili?: string; telefon?: string };
+export type Istasyon = { id: number; ad: string; musteri: number; uhk?: string; il?: string; ilce?: string; adres?: string; yetkili?: string; telefon?: string };
 import { UrunSec, type Urun } from "@/components/urun-sec";
 export type { Urun };
 
@@ -172,10 +173,7 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler, onerilenN
               </fieldset>
               <div className="grid content-start gap-2 sm:col-span-2">
                 <Label htmlFor="ist">İstasyon</Label>
-                <Select value={ist} onValueChange={setIst} items={istListe.map((i) => ({ value: String(i.id), label: i.ad }))}>
-                  <SelectTrigger id="ist" aria-invalid={!!hata.ist} className={SECIM}><SelectValue placeholder={marka ? "İstasyon seç" : "Önce marka seç"} /></SelectTrigger>
-                  <SelectContent>{istListe.map((i) => <SelectItem key={i.id} value={String(i.id)}>{i.ad}</SelectItem>)}</SelectContent>
-                </Select>
+                <IstasyonAra liste={istListe} secili={secIst ?? null} sec={setIst} hata={!!hata.ist} kapali={!marka} />
                 {hata.ist ? <p className="text-xs text-late">{hata.ist}</p> : null}
                 {marka ? <Button type="button" variant="ghost" className="h-9 justify-self-start px-2 text-done" onClick={() => { setPHata(""); setPencere("ist"); }}><Plus aria-hidden /> Yeni İstasyon</Button> : null}
               </div>

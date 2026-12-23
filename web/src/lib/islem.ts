@@ -147,6 +147,18 @@ export async function urunStokIslem(urun: number, tip: "giris" | "sayim", f: For
 }
 
 /** Depo: ürün seçme penceresinden gelen birden çok ürünü tek seferde stoğa girer. */
+export type IstasyonSatiri = { uhk: string; bayi_kodu: string; ad: string; adres: string; il: string; ilce: string; tip: string };
+/** Müşteriler: OPET/Sunpet aktif istasyon listesini (Excel'den okunmuş satırlar) 2.0'a aktarır. */
+export async function istasyonListesiAktar(L: IstasyonSatiri[], islem: string): Promise<Sonuc> {
+  if (!L.length) return { hata: "Listede istasyon yok." };
+  if (L.length > 5000) return { hata: "Tek seferde en çok 5.000 istasyon aktarılır." };
+  const temiz = L.map((x) => ({ uhk: String(x.uhk ?? "").trim().slice(0, 20), bayi_kodu: String(x.bayi_kodu ?? "").trim().slice(0, 20), ad: String(x.ad ?? "").trim().slice(0, 200), adres: String(x.adres ?? "").trim().slice(0, 400), il: String(x.il ?? "").trim().slice(0, 60), ilce: String(x.ilce ?? "").trim().slice(0, 60), tip: String(x.tip ?? "").trim().slice(0, 30) }));
+  return rpc("istasyon_listesi_aktar", { p_satirlar: temiz }, { islem }, (d) => {
+    const r = d as { yeni?: number; guncellenen?: number; eslesen?: number };
+    return `${r.yeni ?? 0} yeni istasyon eklendi, ${r.eslesen ?? 0} kayıtlı istasyon eşleşti (${r.guncellenen ?? 0} tanesinin eksikleri dolduruldu)`;
+  });
+}
+
 export async function topluStokGiris(L: { urun: number; miktar: string }[], islem: string): Promise<Sonuc> {
   if (!L.length) return { hata: "Ürün seç." };
   let n = 0;
