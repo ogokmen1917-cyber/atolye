@@ -288,3 +288,7 @@
 .kontrast .bg-late-soft.text-late { background: #9B1C10; color: #FFFFFF; }
 .kontrast a:focus-visible,
 .kontrast button:focus-visible { outline: 3px solid #26323E; outline-offset: 2px; }
+
+/* TV modu (Atölye): menü ve düğmeler gizlenir, sayfa tüm genişliği kullanır. */
+html.tv header.sticky, html.tv [data-tv-gizle] { display: none !important; }
+html.tv main { max-width: none; }

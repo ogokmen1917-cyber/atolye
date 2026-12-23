@@ -35,11 +35,11 @@ async function sayfa(b, rol, gen = 1440) {
   // Stoktan karşılama (plan)
   await p.goto('http://localhost:3111/uretim/plan', { waitUntil: 'networkidle' });
   assert.ok(await p.locator('aside li').filter({ hasText: 'depoda 2' }).count() >= 1);
-  await p.getByRole('button', { name: /^Taşı: SIP-15493 .*Mobilya/ }).click();
-  await p.getByRole('dialog').getByRole('button', { name: /Stoktan Karşıla/ }).click();
+  await p.locator('aside li').filter({ hasText: 'SIP-15493' }).locator('button').click();
+  await p.getByRole('dialog').getByRole('button', { name: /Stoktan Karşıla \(2\)/ }).click();
   await p.waitForTimeout(1500);
-  const kalan = await p.locator('aside li').filter({ hasText: 'Mobilya kesim merkezi' }).first().innerText();
-  assert.match(kalan, /4\s*parça/);
+  const kalan = await p.locator('aside li').filter({ hasText: 'SIP-15493' }).first().innerText();
+  assert.match(kalan, /8\s*adım/);
   assert.deepStrictEqual(p.kon, []);
   await p.context().close();
   // Satış: görür ama yazamaz

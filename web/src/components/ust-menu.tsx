@@ -2,7 +2,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpenCheck, Calculator, CalendarCheck, ClipboardCheck, Clock, Cog, HardHat, ShieldAlert, Boxes, CalendarClock, CalendarDays, CalendarRange, ChartColumn, ChartLine, Gauge, PackageOpen, QrCode, CircleCheck, Factory, Home, Layers, List, LogOut, MapPin, Package, Plus, Receipt, Search, Tag, Truck, Users, Wrench, type LucideIcon, Presentation, UserCog } from "lucide-react";
+import { BookOpenCheck, Calculator, CalendarCheck, ClipboardCheck, Clock, Cog, HardHat, ShieldAlert, Boxes, CalendarClock, CalendarDays, CalendarRange, ChartColumn, ChartLine, Gauge, PackageOpen, CircleCheck, Factory, Home, Layers, List, LogOut, MapPin, Package, Plus, Receipt, Search, Tag, Truck, Users, Wrench, type LucideIcon, Presentation, UserCog } from "lucide-react";
 import { cikisYap } from "@/app/giris/actions";
 import { Palet, paletAc } from "@/components/palet";
 import { KontrastDugmesi } from "@/components/kontrast";
@@ -28,12 +28,10 @@ const TUM_MODUL: { ad: string; kok: string; sekme: Sekme[] }[] = [
     { href: "/fiyat", ad: "Fiyatlar", ikon: Tag },
   ] },
   { ad: "Üretim", kok: "/uretim", sekme: [
-    { href: "/uretim", ad: "Üretim", ikon: Factory, ek: ["/uretim/bolum", "/uretim/is"], tam: true },
-    { href: "/uretim/plan", ad: "Plan", ikon: CalendarRange },
-    { href: "/uretim/masa", ad: "Haftalık Masa", ikon: Presentation },
+    { href: "/uretim", ad: "Atölye", ikon: Factory, ek: ["/uretim/bolum", "/uretim/is", "/oku"], tam: true },
+    { href: "/uretim/plan", ad: "Plan Tahtası", ikon: CalendarRange },
     { href: "/makine", ad: "Makineler", ikon: Cog, sayac: "makine" },
     { href: "/uretim/rapor", ad: "Rapor", ikon: ChartColumn },
-    { href: "/oku", ad: "QR Oku", ikon: QrCode },
   ] },
   { ad: "Sevkiyat", kok: "/sevk", sekme: [{ href: "/sevk/plan", ad: "Plan", ikon: CalendarRange }, { href: "/sevk", ad: "Sevkiyat", ikon: Truck, tam: true, ek: ["/sevk/yukle", "/sevk/liste"] }] },
   { ad: "Montaj", kok: "/montaj", sekme: [{ href: "/montaj", ad: "Montaj", ikon: Wrench }] },
@@ -50,6 +48,7 @@ const TUM_MODUL: { ad: string; kok: string; sekme: Sekme[] }[] = [
     { href: "/rapor/hakedis", ad: "Hakediş", ikon: Receipt },
     { href: "/rapor/termin", ad: "Termin", ikon: CalendarClock },
     { href: "/rapor/iscilik", ad: "İşçilik", ikon: Calculator },
+    { href: "/uretim/masa", ad: "Haftalık Masa", ikon: Presentation },
   ] },
   { ad: IK, kok: "/ik", sekme: [
     { href: "/ik", ad: "Bugün", ikon: Home, tam: true, sayac: "bugun" },

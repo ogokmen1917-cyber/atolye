@@ -2,7 +2,7 @@
 // Satış işlemleri. Her biri kullanıcının kendi oturumuyla çalışır; rol kontrolünü veritabanı fonksiyonu yapar.
 import { createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
-import { MIKTAR, PARA, oku, sayidan, sayiya, topla, yaz } from "@/lib/para";
+import { MIKTAR, PARA, kutu, oku, sayidan, sayiya, topla, yaz } from "@/lib/para";
 import { KOVA } from "@/lib/supabase/config";
 import { sunucuSb } from "@/lib/supabase/server";
 
@@ -699,4 +699,41 @@ export async function gorevBitir(id: number, _f: Form): Promise<Sonuc> { // esli
   if (!data?.length) return { hata: "Görevi yalnız yönetici ve satış kapatır." };
   revalidatePath("/", "layout");
   return { mesaj: "Görev tamamlandı" };
+}
+
+/**
+ * Atölye: siparişin bir bölümde bekleyen bütün kalemlerini bitmiş bildirir; kalemler sıradaki bölüme geçer.
+ * Her kalemin bildirimi kendi işlem numarasıyla gider; yetkiyi ve sınırı veritabanı denetler.
+ */
+export async function siparisBolumBitir(sid: number, bolum: number, islem: string): Promise<Sonuc> {
+  const { uretimKalemleri } = await import("@/lib/uretim");
+  const sb = await sunucuSb();
+  const K = await uretimKalemleri(sb, sid);
+  const isler = K.map((k) => ({ k, r: k.rota.find((r) => r.yap > 0n && r.bolum === bolum) })).filter((x) => x.r);
+  if (!isler.length) return { hata: "Bu bölümde bitirilecek kalem kalmamış; sayfayı yenile." };
+  const kok = uuid(islem);
+  let n = 0;
+  for (const { k, r } of isler) {
+    const sonuc = await adimMiktarBildir(r!.adimlar, { miktar: kutu(r!.yap, MIKTAR), islem: altIslem(kok, k.id) });
+    if (sonuc.hata) return { hata: n ? `${n} kalem geçti, kalanı geçemedi. ${sonuc.hata}` : sonuc.hata };
+    n++;
+  }
+  return { mesaj: `${n} kalem sıradaki bölüme geçti` };
+}
+
+/**
+ * Plan Tahtası: bir siparişin ya da bir çubuğun bütün kartlarını tek seferde taşır.
+ * Her kart kendi işlem numarasıyla gider; biri hata verirse o ana kadar taşınanlar kalır ve hangisinde durduğu söylenir.
+ */
+export async function planToplu(L: { kalem: number; bolum: number; sira: number; kaynak: string | null; hedef: string | null; adet: number }[], islem: string): Promise<Sonuc> {
+  if (!L.length) return { hata: "Taşınacak parça yok." };
+  const sb = await sunucuSb(), kok = uuid(islem);
+  let n = 0, parca = 0;
+  for (const [i, k] of L.entries()) {
+    const { data, error } = await sb.rpc("plan_tasi", { p_kalem: k.kalem, p_bolum: k.bolum, p_sira: k.sira, p_kaynak: k.kaynak, p_hedef: k.hedef, p_adet: k.adet, p_islem: altIslem(kok, i * 100000 + k.kalem) });
+    if (error) { revalidatePath("/", "layout"); return { hata: n ? `${n} adım planlandı, kalanı planlanamadı. ${cevir(error)}` : cevir(error) }; }
+    n++; parca += (data as { adet?: number } | null)?.adet ?? k.adet;
+  }
+  revalidatePath("/", "layout");
+  return { mesaj: L.every((k) => k.hedef === null) ? `${parca} parça havuza alındı` : `${parca} parça planlandı` };
 }

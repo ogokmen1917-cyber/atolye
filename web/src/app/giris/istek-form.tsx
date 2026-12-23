@@ -17,7 +17,7 @@ export function IstekForm() {
       <span className="grid size-12 place-items-center rounded-full bg-warn-soft text-warn"><Hourglass className="size-5" aria-hidden /></span>
       <h2 className="text-lg font-semibold">E-postanı Kontrol Et</h2>
       <p className="text-sm text-muted-foreground">Gönderdiğimiz bağlantıya bas; e-postan doğrulanınca istek yöneticiye düşer. Onaylanınca bu e-posta ve şifreyle girersin.</p>
-      <p className="t-kucuk">Gelmediyse spam klasörüne bak. 1.0'da hesabın varsa e-posta gelmez: o hesapla girmeyi dene, yönetici 2.0'a bağlayabilir.</p>
+      <p className="t-kucuk">Gelmediyse spam klasörüne bak. 1.0&apos;da hesabın varsa e-posta gelmez: o hesapla girmeyi dene, yönetici 2.0&apos;a bağlayabilir.</p>
     </div>
   );
   return (

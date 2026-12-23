@@ -1,19 +1,18 @@
 // Üretim ana ekranı. Siparişe Göre: sipariş kartları, kart yerinde açılır ve kalemler oradan ilerletilir.
-// Bölüme Göre: her bölümün altında o an iş yapılabilen siparişler.
+// Atölye (varsayılan): her sipariş tek satır, rota noktaları ve tek ok. Bölüme Göre: her bölümün altında o an iş yapılabilen siparişler.
 import { Fragment, Suspense } from "react";
 import Link from "next/link";
-import { Check, ChevronDown, ChevronRight, FileText, Fuel, List, Paperclip, Search, TriangleAlert } from "lucide-react";
+import { Check, FileText, QrCode, Search, TriangleAlert } from "lucide-react";
+import { BolumBitir, KalemMini, TvDugme, TvModu } from "@/components/atolye";
 import { YalnizMasaustu } from "@/components/masaustu";
-import { AcilirSecenek, KatIkon, Sayfalama } from "@/components/parca";
-import { ExcelDugme, YazdirDugme } from "@/components/rapor-arac";
+import { Sayfalama } from "@/components/parca";
 import { UretimBasi } from "@/components/uretim-basi";
-import { KalemIslem, type BolumAd } from "@/components/uretim-kalem";
+import type { BolumAd } from "@/components/uretim-kalem";
 import { adres } from "@/lib/liste";
-import { MIKTAR, yaz } from "@/lib/para";
-import type { Sat, Sut } from "@/lib/rapor";
-import { IS_SUTUN, baslik, bugunTr, kalanGun, katHex, kisaAd, tarih, type Is } from "@/lib/satis";
+import { MIKTAR, kutu, yaz } from "@/lib/para";
+import { IS_SUTUN, baslik, bugunTr, kalanGun, katHex, kisaAd, type Is } from "@/lib/satis";
 import { KOVA } from "@/lib/supabase/config";
-import { DOSYA_TIP, dosyaAdi } from "@/lib/uretim";
+import { dosyaAdi } from "@/lib/uretim";
 import { hepsi } from "@/lib/supabase/hepsi";
 import { benKimim, sunucuSb } from "@/lib/supabase/server";
 import { uretimKalemleri } from "@/lib/uretim";
@@ -21,7 +20,7 @@ import { SipNo } from "@/components/tablo";
 import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Üretim · AtOlye 2.0" };
-type Sorgu = Promise<{ g?: string; kat?: string; q?: string; gec?: string; grup?: string; ac?: string; sayfa?: string }>;
+type Sorgu = Promise<{ g?: string; q?: string; gec?: string; sira?: string; ac?: string; sayfa?: string; tv?: string }>;
 type AcikBolum = { siparis_id: number; bolum_id: number; ad: string; adim: number };
 type Bolum = { id: number; kod: string; ad: string };
 const SAYFA = 20;
@@ -94,197 +93,191 @@ async function Icerik({ sp }: { sp: Sorgu }) {
     );
   }
 
-  // ── Siparişe Göre: her sipariş tek satır, her bölüm tek sütun.
-  const kategoriler = [...new Set(tum.map((x) => x.kategori ?? "Diğer"))].sort((a, b) => a.localeCompare(b, "tr"));
+  // ── Atölye: her sipariş tek satır; rota noktaları, şu anki bölüm, iç termin ve tek ok.
+  const tv = p.tv === "1";
   const q = (p.q ?? "").trim().toLocaleLowerCase("tr");
-  const gruplu = p.grup !== "yok";
-  const katSira = new Map([...Map.groupBy(tum, (x) => x.kategori ?? "Diğer")].sort((a, b) => b[1].length - a[1].length).map(([k], i) => [k, i]));
-  const L = tum.filter((x) => (!p.kat || (x.kategori ?? "Diğer") === p.kat) && (!p.gec || gec(x)) && (!q || `${x.no} ${x.bayi} ${x.il ?? ""}`.toLocaleLowerCase("tr").includes(q)))
-    .sort((a, b) => (gruplu ? katSira.get(a.kategori ?? "Diğer")! - katSira.get(b.kategori ?? "Diğer")! : 0) || (termin(a) ?? "9999").localeCompare(termin(b) ?? "9999") || a.siparis_id - b.siparis_id);
-  const git = (d: Record<string, string | undefined>) => adres("/uretim", { kat: p.kat, q: p.q, gec: p.gec, grup: p.grup, ac: p.ac, ...d, sayfa: d.sayfa });
+  const gelis = p.sira === "gelis";
+  const L = tum.filter((x) => (!p.gec || gec(x)) && (!q || `${x.no} ${x.bayi} ${x.il ?? ""}`.toLocaleLowerCase("tr").includes(q)))
+    .sort((a, b) => gelis ? a.siparis_id - b.siparis_id : (termin(a) ?? "9999").localeCompare(termin(b) ?? "9999") || a.siparis_id - b.siparis_id);
+  const git = (d: Record<string, string | undefined>) => adres("/uretim", { q: p.q, gec: p.gec, sira: p.sira, ac: p.ac, tv: p.tv, ...d, sayfa: d.sayfa });
   const acikId = +(p.ac ?? 0);
-  // Açık satır başka sayfada kalmışsa onun sayfası gösterilir.
+  const boy = tv ? 14 : SAYFA;
   const yer = L.findIndex((x) => x.siparis_id === acikId);
-  const sayfa = p.sayfa ? Math.max(1, +p.sayfa || 1) : yer >= 0 ? Math.floor(yer / SAYFA) + 1 : 1;
-  const gorunen = L.slice((sayfa - 1) * SAYFA, sayfa * SAYFA);
-  const acikSiparis = gorunen.find((x) => x.siparis_id === acikId);
+  const sayfa = p.sayfa ? Math.max(1, +p.sayfa || 1) : yer >= 0 ? Math.floor(yer / boy) + 1 : 1;
+  const gorunen = L.slice((sayfa - 1) * boy, sayfa * boy);
+  const acikSiparis = tv ? undefined : gorunen.find((x) => x.siparis_id === acikId);
 
-  // Bölüm sütunları için: her siparişin her bölümdeki adımları (toplam ve biten). Parça hazırsa bütün adımları bitmiş sayılır.
-  const ids = L.map((x) => x.siparis_id);
+  // Her siparişin rotası: hangi bölümlerden geçiyor, hangisi bitti, şu an nerede.
+  const ids = gorunen.map((x) => x.siparis_id);
   const KL = ids.length ? await hepsi<{ id: number; siparis_id: number }>((s) => s.from("kalem").select("id,siparis_id").in("siparis_id", ids).order("id"), sb) : [];
   const kalemSip = new Map(KL.map((k) => [k.id, k.siparis_id]));
-  const PR = KL.length ? await hepsi<{ kalem_id: number; durum: string; adim: { bolum_id: number; durum: string }[] | null }>((s) => s.from("parca").select("kalem_id,durum,adim(bolum_id,durum)").in("kalem_id", KL.map((k) => k.id)).order("id"), sb) : [];
-  const adimlar = new Map<string, { top: number; biten: number }>();
+  const PR = KL.length ? await hepsi<{ kalem_id: number; durum: string; adim: { bolum_id: number; sira: number; durum: string }[] | null }>((s) => s.from("parca").select("kalem_id,durum,adim(bolum_id,sira,durum)").in("kalem_id", KL.map((k) => k.id)).order("id"), sb) : [];
+  const rota = new Map<number, Map<number, { top: number; biten: number; sira: number }>>();
   for (const pr of PR) {
     const sid = kalemSip.get(pr.kalem_id);
     if (!sid || pr.durum === "iptal") continue;
     const hazirParca = pr.durum !== "bekliyor" && pr.durum !== "uretimde";
-    for (const a of pr.adim ?? []) { const k = `${sid}:${a.bolum_id}`, v = adimlar.get(k) ?? { top: 0, biten: 0 }; v.top++; if (hazirParca || a.durum === "bitti") v.biten++; adimlar.set(k, v); }
+    const R = rota.get(sid) ?? new Map();
+    for (const a of pr.adim ?? []) { const v = R.get(a.bolum_id) ?? { top: 0, biten: 0, sira: a.sira }; v.top++; v.sira = Math.min(v.sira, a.sira); if (hazirParca || a.durum === "bitti") v.biten++; R.set(a.bolum_id, v); }
+    rota.set(sid, R);
   }
   const kalemSayisi = new Map<number, number>();
   for (const k of KL) kalemSayisi.set(k.siparis_id, (kalemSayisi.get(k.siparis_id) ?? 0) + 1);
-  /** Siparişin bir bölümdeki yeri: bitti, burada (bekleyen adım sayısıyla), sırada ya da rotada yok. */
-  const yeri = (sid: number, bid: number): "bitti" | "sirada" | number | null => {
-    const v = adimlar.get(`${sid}:${bid}`), burada = acik.find((a) => a.siparis_id === sid && a.bolum_id === bid)?.adim ?? 0;
-    if (!v) return burada || null;
-    return v.biten >= v.top ? "bitti" : burada || "sirada";
+  const satirRota = (sid: number) => {
+    const R = [...(rota.get(sid) ?? new Map()).entries()].sort((a, b) => a[1].sira - b[1].sira || a[0] - b[0]);
+    const burada = acik.filter((a) => a.siparis_id === sid).sort((a, b) => b.adim - a.adim);
+    const su = burada[0]?.bolum_id ?? null;
+    return { R: R.map(([bid, v]) => ({ bid, durum: v.biten >= v.top ? "bitti" as const : burada.some((a) => a.bolum_id === bid) ? "burada" as const : "sirada" as const })), su, suAdim: burada[0]?.adim ?? 0 };
   };
-  const yuk = new Map(((Y.data ?? []) as { bolum_id: number; acik_adim: number }[]).map((y) => [y.bolum_id, Number(y.acik_adim)]));
-  const yogun = new Set([...yuk].filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([id]) => id));
+  const yuk = ((Y.data ?? []) as { bolum_id: number; acik_adim: number }[]).map((y) => ({ b: bolumAd.get(y.bolum_id), n: Number(y.acik_adim) })).filter((y) => y.b && y.n > 0).sort((a, b) => b.n - a.n);
+  const enCok = Math.max(1, ...yuk.map((y) => y.n));
+  const bugunPlus30 = new Date(Date.parse(bugun + "T00:00:00Z") + 30 * 864e5).toISOString().slice(0, 10);
+  const MK = ((await sb.from("makine").select("id,ad,model,durum,periyodik_sonraki").or(`durum.neq.calisiyor,periyodik_sonraki.lte.${bugunPlus30}`).order("id")).data ?? []) as { id: number; ad: string; model: string | null; durum: string; periyodik_sonraki: string | null }[];
+  const { count: makineSay } = await sb.from("makine").select("id", { count: "exact", head: true }).eq("tur", "uretim").eq("durum", "calisiyor");
 
-  const [kalemler, S, D] = acikSiparis ? await Promise.all([
+  const [kalemler, D, O] = acikSiparis ? await Promise.all([
     uretimKalemleri(sb, acikSiparis.siparis_id),
-    sb.from("siparis").select("onay_at").eq("id", acikSiparis.siparis_id).maybeSingle(),
-    sb.from("dosya").select("id,tip,yol,surum").eq("siparis_id", acikSiparis.siparis_id).neq("tip", "montaj_foto").order("at", { ascending: false }),
+    sb.from("dosya").select("id,tip,yol,surum").eq("siparis_id", acikSiparis.siparis_id).eq("tip", "cizim").order("at", { ascending: false }),
+    sb.from("olay").select("at,tip,kisi(ad)").eq("siparis_id", acikSiparis.siparis_id).order("at", { ascending: false }).limit(1),
   ]) : [[], null, null];
-  const dosyalar = (D?.data ?? []) as { id: number; tip: string; yol: string; surum: number | null }[];
-  const imzaR = dosyalar.length ? await sb.storage.from(KOVA).createSignedUrls(dosyalar.map((d) => d.yol), 3600) : { data: [] as { path: string | null; signedUrl: string }[] };
+  const cizimler = (D?.data ?? []) as { id: number; tip: string; yol: string; surum: number | null }[];
+  const imzaR = cizimler.length ? await sb.storage.from(KOVA).createSignedUrls(cizimler.map((d) => d.yol), 3600) : { data: [] as { path: string | null; signedUrl: string }[] };
   const imza = new Map((imzaR.data ?? []).filter((z) => z.path && z.signedUrl).map((z) => [z.path as string, z.signedUrl]));
+  const sonOlay = ((O?.data ?? []) as unknown as { at: string; tip: string; kisi: { ad: string } | null }[])[0];
 
-  // Excel: ekrandaki tablonun tamamı (yalnız görünen sayfa değil).
-  const xSut: Sut[] = [
-    { k: "no", ad: "Sip No", tip: "sip", en: "" }, { k: "ad", ad: "Bayi", en: "" }, { k: "il", ad: "İl", en: "" }, { k: "kalem", ad: "Kalem", tip: "sayi", en: "" },
-    ...bolumler.map((b) => ({ k: `b${b.id}`, ad: baslik(b.ad), tip: "sayi", en: "" }) as Sut),
-    { k: "ic", ad: "İç Termin", tip: "tarih", en: "" }, { k: "gecikme", ad: "Gecikme Gün", tip: "sayi", en: "" }, { k: "hazir", ad: "Hazır Parça", tip: "sayi", en: "" }, { k: "toplam", ad: "Toplam Parça", tip: "sayi", en: "" },
-  ];
-  const xSat: Sat[] = L.map((x) => { const g = kalanGun(termin(x), bugun); return { id: String(x.siparis_id), h: { no: x.no, ad: kisaAd(x.bayi), il: baslik(x.il), kalem: kalemSayisi.get(x.siparis_id) ?? 0, ic: termin(x), gecikme: g !== null && g < 0 ? -g : 0, hazir: x.parca_hazir ?? 0, toplam: x.parca_toplam ?? 0,
-    ...Object.fromEntries(bolumler.map((b) => { const y = yeri(x.siparis_id, b.id); return [`b${b.id}`, y === "bitti" ? "bitti" : y === "sirada" ? "sırada" : y]; })) } }; });
-
-  const sutunSayi = 8 + bolumler.length;
-  const gecSayi = tum.filter(gec).length, sevkBekleyen = tum.reduce((a, x) => a + Math.max(0, (x.parca_hazir ?? 0) - (x.parca_sevk ?? 0)), 0);
-  const KOYU = "flex h-8 shrink-0 items-center gap-1.5 rounded-[10px] px-2.5 text-sm font-medium whitespace-nowrap text-foreground outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy";
-  const HUCRE = "h-8 border-t border-border px-2 whitespace-nowrap";
+  const gecSayi = tum.filter(gec).length;
+  const SEKME = "rounded-full px-3 py-1 text-sm outline-none focus-visible:ring-2 focus-visible:ring-navy";
   return (
     <YalnizMasaustu ad="Üretim" yerine={[{ href: "/uretim/bolum", ad: "Usta Ekranı" }, { href: "/oku", ad: "QR Oku" }]}>
-      <header className="mb-3"><h1 className="t-sayfa">Üretim</h1><p className="t-yan">Her sipariş tek satır, her bölüm tek sütun: iş nerede, ne bekliyor bir bakışta</p></header>
-      <div className="rounded-xl bg-card shadow-kabarik-kucuk">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 rounded-t-xl bg-tile px-2.5 py-2 print:hidden">
-          <form action="/uretim" role="search" className="relative w-48">
-            {p.kat ? <input type="hidden" name="kat" value={p.kat} /> : null}{p.gec ? <input type="hidden" name="gec" value="1" /> : null}{p.grup ? <input type="hidden" name="grup" value={p.grup} /> : null}
+      <TvModu acik={tv} />
+      <header className="mb-3 flex flex-wrap items-end justify-between gap-3">
+        <div><h1 className="t-sayfa">Atölyede Şu An</h1>
+          <p className="t-yan"><span className="sayi">{tum.length}</span> iş üretimde · <span className={cn("sayi", gecSayi && "text-late")}>{gecSayi}</span> iç termini geçti{MK.some((m) => m.durum !== "calisiyor") ? <> · <span className="sayi">{MK.filter((m) => m.durum !== "calisiyor").length}</span> makine çalışmıyor</> : null}</p></div>
+        <div className="flex items-center gap-2 print:hidden" data-tv-gizle>
+          <form action="/uretim" role="search" className="relative w-full sm:w-64">
+            {p.sira ? <input type="hidden" name="sira" value={p.sira} /> : null}{p.gec ? <input type="hidden" name="gec" value="1" /> : null}
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <input name="q" defaultValue={p.q ?? ""} aria-label="Sipariş ara" placeholder="Bayi, No ya da İl" className="h-8 w-full rounded-[10px] bg-card shadow-gomuk pr-3 pl-9 text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-navy" />
+            <input name="q" defaultValue={p.q ?? ""} aria-label="Sipariş ara" placeholder="SIP, bayi ya da il" className="h-9 w-full rounded-[10px] border border-input bg-card pr-3 pl-9 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-navy" />
           </form>
-          <nav aria-label="Görünüm" className="anahtar">
-            {([["Siparişe Göre", "/uretim"], ["Bölüme Göre", "/uretim?g=bolum"], ["Usta Ekranı", "/uretim/bolum"]] as const).map(([ad, href], i) => <Link key={href} href={href} aria-current={i === 0 ? "page" : undefined} className="anahtar-oge">{ad}</Link>)}
+          <Link href="/oku" title="QR Oku" aria-label="QR Oku" className="grid size-9 place-items-center rounded-[10px] border border-input bg-card outline-none hover:bg-tile focus-visible:ring-2 focus-visible:ring-navy"><QrCode className="size-4" aria-hidden /></Link>
+        </div>
+        <TvDugme acik={tv} href={git({ tv: tv ? undefined : "1", ac: undefined })} />
+      </header>
+      <div className={cn("grid gap-4", !tv && "xl:grid-cols-[1fr_280px]")}>
+        <section aria-label="Üretimdeki siparişler" className="min-w-0 overflow-hidden rounded-2xl bg-card shadow-kabarik-kucuk">
+          <nav aria-label="Sıralama" data-tv-gizle className="flex items-center gap-1 border-b border-border px-3 py-2.5">
+            <Link href={git({ sira: undefined, sayfa: undefined })} aria-current={!gelis ? "page" : undefined} className={cn(SEKME, !gelis ? "bg-foreground text-background" : "text-muted-foreground hover:bg-tile")}>Termine Göre</Link>
+            <Link href={git({ sira: "gelis", sayfa: undefined })} aria-current={gelis ? "page" : undefined} className={cn(SEKME, gelis ? "bg-foreground text-background" : "text-muted-foreground hover:bg-tile")}>Geliş Sırasına Göre</Link>
+            <Link href="/uretim?g=bolum" className={cn(SEKME, "text-muted-foreground hover:bg-tile")}>Bölüme Göre</Link>
+            <Link href={git({ gec: p.gec ? undefined : "1", sayfa: undefined })} aria-pressed={!!p.gec} className={cn(SEKME, "ml-auto", p.gec ? "bg-late-soft text-late" : "text-muted-foreground hover:bg-tile")}><TriangleAlert className="mr-1 inline size-3.5" aria-hidden />Yalnız Geciken</Link>
           </nav>
-          <details name="arac" className="group relative">
-            <summary className={cn(KOYU, "cursor-pointer list-none [&::-webkit-details-marker]:hidden", p.kat && "bg-navy-soft")}><Fuel className="size-4 text-navy" aria-hidden />{p.kat ?? "Tüm Müşteriler"}<ChevronDown className="size-3.5 transition-transform group-open:rotate-180" aria-hidden /></summary>
-            <div className="absolute top-10 left-0 z-30 grid w-60 gap-0.5 rounded-2xl bg-card p-1.5 shadow-kabarik">
-              <AcilirSecenek href={git({ kat: undefined, ac: undefined })} secili={!p.kat}>Tümü · {tum.length}</AcilirSecenek>
-              {kategoriler.map((k) => <AcilirSecenek key={k} href={git({ kat: k, ac: undefined })} secili={p.kat === k}>{k} · {tum.filter((x) => (x.kategori ?? "Diğer") === k).length}</AcilirSecenek>)}
-            </div>
-          </details>
-          <Link href={git({ gec: p.gec ? undefined : "1", ac: undefined })} role="button" aria-pressed={!!p.gec} className={cn(KOYU, p.gec && "bg-navy-soft")}><TriangleAlert className="size-4 text-navy" aria-hidden />Yalnız Geciken</Link>
-          <Link href={git({ grup: gruplu ? "yok" : undefined, ac: undefined })} role="button" aria-pressed={gruplu} className={cn(KOYU, gruplu && "bg-navy-soft")}><List className="size-4 text-navy" aria-hidden />Müşteriye Göre</Link>
-          <span className="ml-auto flex items-center gap-1">
-            <ExcelDugme koyu ad="Üretim Siparişe Göre" sutunlar={xSut} satirlar={xSat} />
-            <YazdirDugme koyu />
-          </span>
-        </div>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-b border-border px-3.5 py-2 t-kucuk">
-          <span><b className="sayi mr-1 text-sm font-medium text-foreground">{tum.length}</b>sipariş üretimde</span>
-          <span><b className={cn("sayi mr-1 text-sm font-medium", gecSayi ? "text-late" : "text-foreground")}>{gecSayi}</b>iç termini geçti</span>
-          <span><b className="sayi mr-1 text-sm font-medium text-done">{sevkBekleyen}</b>parça hazır, sevk bekliyor</span>
-          {L.length !== tum.length ? <span><b className="sayi mr-1 text-sm font-medium text-foreground">{L.length}</b>gösteriliyor</span> : null}
-          <span aria-hidden className="ml-auto flex flex-wrap items-center gap-x-4 gap-y-1 print:hidden">
-            <span className="inline-flex items-center gap-1.5"><Nokta y="bitti" />bölüm bitti</span><span className="inline-flex items-center gap-2"><Nokta y={4} />iş burada, sayı bekleyen adım</span>
-            <span className="inline-flex items-center gap-2"><Nokta y={4} gec />burada ve gecikmiş</span><span className="inline-flex items-center gap-1.5"><Nokta y="sirada" />sırada</span>
-          </span>
-        </div>
-        <div className="overflow-x-auto rounded-b-xl">
-          <table aria-label="Üretimdeki siparişler" className="w-full min-w-[1100px] table-fixed border-collapse text-xs">
-            <colgroup><col className="w-[30px]" /><col className="w-[92px]" /><col /><col className="w-[58px]" />{bolumler.map((b) => <col key={b.id} className="w-[31px]" />)}<col className="w-[76px]" /><col className="w-[108px]" /><col className="w-[122px]" /><col className="w-[40px]" /></colgroup>
-            <thead>
-              <tr className="bg-tile text-left align-bottom text-muted-foreground [&>th]:pt-3 [&>th]:pb-2 [&>th]:font-medium">
-                <th scope="col" className="h-[132px]"><span className="sr-only">Kalemleri Aç</span></th><th scope="col" className="px-2">Sip No</th><th scope="col" className="px-2">Bayi</th><th scope="col" className="px-2 text-right">Kalem</th>
-                {bolumler.map((b, i) => (
-                  <th key={b.id} scope="col" className={cn("px-0 text-center", i === 0 && "border-l border-border")} title={`${baslik(b.ad)}: ${yuk.get(b.id) ?? 0} açık adım`}>
-                    <Link href={`/uretim/bolum/${b.id}`} className="inline-flex flex-col items-center gap-1 outline-none focus-visible:ring-2 focus-visible:ring-navy">
-                      <span className="rotate-180 font-medium whitespace-nowrap text-muted-foreground [writing-mode:vertical-rl]">{kisaBolum(b.ad)}</span>
-                      <b className={cn("sayi grid h-5 w-[26px] place-items-center rounded-md font-medium", yogun.has(b.id) ? "bg-navy text-white" : "bg-navy-soft text-foreground")}>{b.kod}</b>
-                      <span className={cn("sayi font-normal", yogun.has(b.id) ? "font-medium text-foreground" : "text-muted-foreground")}>{yuk.get(b.id) ?? 0}</span>
+          <ul>
+            {gorunen.map((x) => {
+              const ac = x.siparis_id === acikId && !tv, t = termin(x), g = kalanGun(t, bugun), gecik = g !== null && g < 0;
+              const { R, su, suAdim } = satirRota(x.siparis_id);
+              const suB = su !== null ? bolumAd.get(su) : null;
+              const suI = R.findIndex((r) => r.bid === su), sonraki = suI >= 0 && R[suI + 1] ? bolumAd.get(R[suI + 1].bid) : null;
+              const href = git({ ac: ac ? undefined : String(x.siparis_id) });
+              return (
+                <li key={x.siparis_id} id={`s${x.siparis_id}`} className={cn("scroll-mt-28 border-b border-border last:border-b-0", ac && "bg-tile")}>
+                  <div className="relative flex flex-wrap items-center gap-x-4 gap-y-2 py-3 pr-4 pl-5 md:flex-nowrap">
+                    <i aria-hidden className="absolute inset-y-2.5 left-0 w-[3px] rounded-r" style={{ background: katHex(x.kategori) }} />
+                    <Link href={href} scroll={false} aria-expanded={ac} className="w-full min-w-0 outline-none md:w-[300px] md:shrink-0 focus-visible:ring-2 focus-visible:ring-navy">
+                      <span className="flex items-baseline gap-2"><SipNo no={x.no} /><b className="truncate font-semibold">{kisaAd(x.bayi)}</b></span>
+                      <span className="block truncate t-kucuk">{baslik(x.il)}{x.kategori ? ` · ${x.kategori}` : ""} · <span className="sayi">{kalemSayisi.get(x.siparis_id) ?? 0}</span> kalem</span>
                     </Link>
-                  </th>
-                ))}
-                <th scope="col" className="border-l border-border px-2">İç Termin</th><th scope="col" className="px-2">Durum</th><th scope="col" className="px-2">Hazır Parça</th><th scope="col"><span className="sr-only">İş Kartı</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              {gorunen.map((x, n) => {
-                const ac = x.siparis_id === acikId, t = termin(x), g = kalanGun(t, bugun), gecik = g !== null && g < 0;
-                const hazir = x.parca_hazir ?? 0, top = x.parca_toplam ?? 0, oran = top ? hazir / top : 0;
-                const kat = x.kategori ?? "Diğer", grupBasi = gruplu && (n === 0 || (gorunen[n - 1].kategori ?? "Diğer") !== kat);
-                const ayni = L.filter((y) => (y.kategori ?? "Diğer") === kat), href = git({ ac: ac ? undefined : String(x.siparis_id) });
-                const zemin = ac ? "bg-satir-secili" : n % 2 ? "bg-tile" : "";
-                return (
-                  <Fragment key={x.siparis_id}>
-                    {grupBasi ? <tr><th scope="rowgroup" colSpan={sutunSayi} className="h-[30px] border-t border-border px-3 text-left font-semibold text-foreground">{kat}<span className="ml-2 font-normal tracking-normal text-muted-foreground"><span className="sayi">{ayni.length}</span> sipariş{ayni.some(gec) ? <> · <span className="sayi">{ayni.filter(gec).length}</span> gecikti</> : null}</span></th></tr> : null}
-                    <tr id={`s${x.siparis_id}`} className={cn("scroll-mt-28", zemin)}>
-                      <td className={cn(HUCRE, "px-0 text-center")}><Link href={href} scroll={false} aria-expanded={ac} aria-label={`${kisaAd(x.bayi)} ${x.no}, kalemleri ${ac ? "kapat" : "aç"}`} className="inline-grid size-7 place-items-center rounded-lg text-navy outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy">{ac ? <ChevronDown className="size-4" aria-hidden /> : <ChevronRight className="size-4" aria-hidden />}</Link></td>
-                      <td className={cn(HUCRE, "sayi font-medium text-primary")}><Link href={href} scroll={false} tabIndex={-1} aria-hidden><SipNo no={x.no} /></Link></td>
-                      <td className={cn(HUCRE, "truncate")} title={baslik(x.bayi)}><span className="flex min-w-0 items-center gap-2"><KatIkon kat={x.kategori} kucuk /><b className="truncate font-semibold">{kisaAd(x.bayi)}</b>{x.il ? <span className="shrink-0 text-muted-foreground">{baslik(x.il)}</span> : null}{dosyaSayi.get(x.siparis_id) ? <span className="ml-auto flex shrink-0 items-center gap-0.5 text-navy" title={`${dosyaSayi.get(x.siparis_id)} dosya`}><Paperclip className="size-3.5" aria-hidden /><span className="sayi">{dosyaSayi.get(x.siparis_id)}</span><span className="sr-only"> dosya</span></span> : null}</span></td>
-                      <td className={cn(HUCRE, "sayi text-right")}>{kalemSayisi.get(x.siparis_id) ?? 0}</td>
-                      {bolumler.map((b, i) => <td key={b.id} className={cn(HUCRE, "px-0 text-center", i === 0 && "border-l border-l-[#E7E4DD]", yogun.has(b.id) && "bg-navy/[0.07]")}><Nokta y={yeri(x.siparis_id, b.id)} gec={gecik} ad={baslik(b.ad)} /></td>)}
-                      <td className={cn(HUCRE, "sayi border-l border-l-[#E7E4DD]")}>{tarih(t) ?? "—"}</td>
-                      <td className={HUCRE}><span className={cn("inline-flex items-center gap-1.5 font-medium whitespace-nowrap", g === null ? "text-muted-foreground" : gecik ? "text-late" : g <= 3 ? "text-warn" : "text-done")}><i aria-hidden className="size-[7px] rounded-full bg-current" />{g === null ? "termin yok" : gecik ? `${-g} gün gecikti` : g === 0 ? "bugün" : g <= 3 ? `${g} gün kaldı` : "zamanında"}</span></td>
-                      <td className={HUCRE}><span className="relative block h-5 overflow-hidden rounded-[3px] bg-cubuk"><i aria-hidden className={cn("absolute inset-y-0 left-0 block", oran >= 0.66 ? "bg-cubuk-tam" : "bg-cubuk-orta")} style={{ width: `${oran * 100}%` }} /><b className="sayi relative block px-1.5 leading-5 font-medium">{hazir} / {top}</b></span></td>
-                      <td className={cn(HUCRE, "px-0 text-center")}><Link href={`/uretim/is/${x.siparis_id}`} aria-label={`${x.no} iş kartı`} title="İş Kartı" className="inline-grid size-[22px] place-items-center rounded-md bg-navy-soft text-navy outline-none hover:bg-navy hover:text-white focus-visible:ring-2 focus-visible:ring-navy"><FileText className="size-3.5" aria-hidden /></Link></td>
-                    </tr>
-                    {ac ? (
-                      <>
-                        <tr className="bg-tile"><td colSpan={sutunSayi} className="border-t border-border px-3 py-2">
-                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                            <span className="t-kucuk">{S?.data?.onay_at ? <>Onay <span className="sayi">{tarih(String(S.data.onay_at).slice(0, 10))}</span> · </> : null}İç termin <span className="sayi">{tarih(t) ?? "yok"}</span> · Müşteri termini <span className="sayi">{tarih(x.termin) ?? "yok"}</span> · <span className="sayi">{kalemler.length}</span> kalem · <span className="sayi">{kalemler.filter((k) => k.su < 0).length}</span> hazır</span>
-                            <span className="flex items-center gap-1 t-kucuk font-medium"><Paperclip className="size-3.5 text-navy" aria-hidden />Dosyalar</span>
-                            {dosyalar.map((d) => (
-                              <a key={d.id} href={imza.get(d.yol) ?? undefined} target="_blank" rel="noopener noreferrer" aria-disabled={!imza.get(d.yol)} title={`${DOSYA_TIP[d.tip] ?? d.tip}${d.surum ? ` · sürüm ${d.surum}` : ""}`}
-                                className="flex h-7 max-w-64 items-center gap-1.5 rounded-lg bg-card px-2 font-medium text-foreground shadow-[inset_0_0_0_1px_#D8D4CC] outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy aria-disabled:pointer-events-none aria-disabled:opacity-60">
-                                <FileText className="size-3.5 shrink-0 text-navy" aria-hidden /><span className="truncate">{dosyaAdi(d.yol)}</span><span className="shrink-0 font-normal text-muted-foreground">{DOSYA_TIP[d.tip] ?? d.tip}</span>
-                              </a>
-                            ))}
-                            {!dosyalar.length ? <span className="t-kucuk">Bu siparişe dosya eklenmemiş. Çizim ve iş kağıdını Satış, sipariş sayfasından ekler.</span> : null}
-                          </div>
-                        </td></tr>
-                        {kalemler.map((k) => {
-                          const su = k.su >= 0 ? k.rota[k.su] : null;
-                          return (
-                            <tr key={k.id} className="bg-tile">
-                              <td className="border-t border-border" />
-                              <td className="sayi truncate border-t border-border px-2 text-primary" title={k.kod}>{k.kod}</td>
-                              <td className="truncate border-t border-border px-2" title={k.ad}>{k.ad}</td>
-                              <td className="sayi border-t border-border px-2 text-right whitespace-nowrap" title={`${yaz(k.miktar, MIKTAR)} ${k.birim}`}>{yaz(k.miktar, MIKTAR)}</td>
-                              {bolumler.map((b, i) => { const ri = k.rota.findIndex((r) => r.bolum === b.id && r.biten < r.hedef), r = ri >= 0 ? k.rota[ri] : k.rota.find((z) => z.bolum === b.id); return <td key={b.id} className={cn("border-t border-border px-0 text-center", i === 0 && "border-l border-l-[#E7E4DD]", yogun.has(b.id) && "bg-navy/[0.07]")}><Nokta y={!r ? null : r.biten >= r.hedef ? "bitti" : ri === k.su ? 0 : "sirada"} ad={baslik(b.ad)} /></td>; })}
-                              <td className="sayi border-t border-l border-border border-l-[#E7E4DD] px-2 whitespace-nowrap">{su ? <>{yaz(su.biten, MIKTAR)} / {yaz(su.hedef, MIKTAR)}</> : <span className="font-sans font-medium text-done">hazır</span>}</td>
-                              <td colSpan={3} className="border-t border-border px-2 py-1"><span className="flex items-center justify-end gap-1.5 [&_button]:h-7 [&_button]:text-xs"><KalemIslem k={k} bolum={bolumAd} no={x.no} yonetir={yonetir} /></span></td>
-                            </tr>
-                          );
-                        })}
-                        {!kalemler.length ? <tr className="bg-tile"><td colSpan={sutunSayi} className="border-t border-border px-3 py-3 t-kucuk">Bu siparişte üretim kalemi yok. Hizmet ve hazır ürünler üretime girmez.</td></tr> : null}
-                      </>
-                    ) : null}
-                  </Fragment>
-                );
-              })}
-              {!gorunen.length ? <tr><td colSpan={sutunSayi} className="px-5 py-12 text-center t-yan">{q || p.kat || p.gec ? "Bu süzgece uyan sipariş yok." : "Üretimde iş yok. Satış bir siparişi onayladığında burada görünür."}</td></tr> : null}
-            </tbody>
-          </table>
-        </div>
+                    <ol aria-label="Rota" className="hidden min-w-0 flex-1 items-center md:flex">
+                      {R.map((r, i) => { const b = bolumAd.get(r.bid); return (
+                        <li key={r.bid} className="flex min-w-0 items-center">
+                          {i ? <i aria-hidden className={cn("h-0.5 w-3 lg:w-7", R[i - 1].durum === "bitti" ? "bg-done" : "bg-border")} /> : null}
+                          <span title={baslik(b?.ad ?? "")} className={cn("sayi grid size-[30px] shrink-0 place-items-center rounded-full text-xs font-medium",
+                            r.durum === "bitti" ? "bg-done text-white" : r.bid === su ? "bg-navy text-white shadow-[0_0_0_4px_var(--navy-soft)]" : r.durum === "burada" ? "bg-navy-soft text-navy" : "border border-dashed border-input text-muted-foreground")}>
+                            {r.durum === "bitti" ? <Check className="size-3.5" strokeWidth={2.6} aria-hidden /> : b?.kod}
+                            <span className="sr-only"> {baslik(b?.ad ?? "")}: {r.durum === "bitti" ? "bitti" : r.durum === "burada" ? "iş burada" : "sırada"}</span>
+                          </span>
+                        </li>); })}
+                    </ol>
+                    <span className="min-w-0 flex-1 leading-tight md:w-[190px] md:flex-none md:shrink-0">
+                      {suB ? <><b className="block truncate font-medium">{baslik(suB.ad)}</b><span className="t-kucuk"><span className="sayi">{suAdim}</span> adım bekliyor</span></> : <span className="font-medium text-done">Hazır, sevk bekliyor</span>}
+                    </span>
+                    <span className="w-[86px] shrink-0">
+                      <span className={cn("sayi inline-block rounded-full px-2 py-0.5 text-xs font-medium", g === null ? "text-muted-foreground" : gecik ? "bg-late-soft text-late" : g <= 2 ? "bg-warn-soft text-warn" : "bg-done-soft text-done")}>{g === null ? "termin yok" : gecik ? `${-g} gün geçti` : g === 0 ? "bugün" : `${g} gün`}</span>
+                    </span>
+                    {su !== null && suB ? <BolumBitir sid={x.siparis_id} no={x.no} bolum={su} bolumAd={baslik(suB.ad)} kalem={suAdim} sonraki={sonraki ? baslik(sonraki.ad) : null} acil={gecik || (g !== null && g <= 1)} /> : <span className="size-[34px] shrink-0" />}
+                  </div>
+                  {ac ? (
+                    <div className="grid gap-5 overflow-x-auto border-t border-border px-5 pt-2 pb-4 lg:grid-cols-[1.6fr_1fr]">
+                      <table className="w-full text-sm">
+                        <thead><tr className="text-left t-kucuk [&>th]:py-2 [&>th]:font-normal"><th>Kalem</th><th className="text-right">Miktar</th><th className="pl-4">Şu An</th><th className="text-right">Biten</th><th><span className="sr-only">İşlem</span></th></tr></thead>
+                        <tbody>
+                          {kalemler.map((k) => {
+                            const s2 = k.su >= 0 ? k.rota[k.su] : null, yap = k.rota.find((r) => r.yap > 0n), sb2 = s2 ? bolumAd.get(s2.bolum) : null;
+                            return (
+                              <tr key={k.id} className="border-t border-border">
+                                <td className="py-2 pr-2"><b className="font-medium">{k.ad}</b> <span className="sayi t-kucuk">{k.kod}</span></td>
+                                <td className="sayi text-right">{yaz(k.miktar, MIKTAR)}</td>
+                                <td className="pl-4">{sb2 ? <span className="sayi rounded-full bg-navy-soft px-2 py-0.5 text-xs font-medium text-navy">{sb2.kod}</span> : <span className="rounded-full bg-done-soft px-2 py-0.5 text-xs font-medium text-done">hazır</span>}</td>
+                                <td className="sayi text-right">{s2 ? <>{yaz(s2.biten, MIKTAR)} / {yaz(s2.hedef, MIKTAR)}</> : "—"}</td>
+                                <td className="py-1.5 pl-3 text-right">{yap ? <KalemMini ad={k.ad} adimlar={yap.adimlar} kalan={kutu(yap.yap, MIKTAR)} bolumAd={baslik(bolumAd.get(yap.bolum)?.ad ?? "")} /> : null}</td>
+                              </tr>
+                            );
+                          })}
+                          {!kalemler.length ? <tr><td colSpan={5} className="py-3 t-kucuk">Bu siparişte üretim kalemi yok.</td></tr> : null}
+                        </tbody>
+                      </table>
+                      <div className="grid content-start gap-2 text-sm">
+                        <span className="t-kucuk">Üretim Çizimi</span>
+                        <div className="flex flex-wrap gap-2">
+                          {cizimler.slice(0, 2).map((d, i) => (
+                            <a key={d.id} href={imza.get(d.yol) ?? undefined} target="_blank" rel="noopener noreferrer" className="inline-flex h-8 max-w-full items-center gap-1.5 rounded-[10px] border border-input bg-card px-2.5 font-medium outline-none hover:bg-tile focus-visible:ring-2 focus-visible:ring-navy">
+                              <FileText className="size-4 shrink-0 text-navy" aria-hidden /><span className="truncate">{dosyaAdi(d.yol)}</span>{d.surum ? <span className="sayi t-kucuk">rev {d.surum}</span> : null}{i ? <span className="t-kucuk">eski</span> : null}
+                            </a>
+                          ))}
+                          {!cizimler.length ? <span className="t-kucuk">Çizim eklenmemiş; Satış sipariş sayfasından ekler.</span> : null}
+                        </div>
+                        {sonOlay ? <><span className="mt-2 t-kucuk">Son Hareket</span><span>{OLAY_AD[sonOlay.tip] ?? "İşlem"}{sonOlay.kisi?.ad ? <> · {baslik(sonOlay.kisi.ad)}</> : null} · <span className="sayi">{saatYaz(sonOlay.at)}</span></span></> : null}
+                        <span className="mt-2 flex gap-3 t-kucuk"><Link href={`/uretim/is/${x.siparis_id}`} className="underline-offset-4 hover:underline">İş Kartı</Link>{yonetir ? <span>Geri alma ve elle ilerletme İş Kartı&apos;nda</span> : null}</span>
+                      </div>
+                    </div>
+                  ) : null}
+                </li>
+              );
+            })}
+            {!gorunen.length ? <li className="px-5 py-12 text-center t-yan">{q || p.gec ? "Bu süzgece uyan sipariş yok." : "Üretimde iş yok. Satış bir siparişi onayladığında burada görünür."}</li> : null}
+          </ul>
+        </section>
+        {!tv ? (
+          <aside className="grid content-start gap-4">
+            <section aria-label="Bölümlerde yük" className="rounded-2xl bg-card p-4 shadow-kabarik-kucuk">
+              <h2 className="mb-2 font-semibold">Bölümlerde Yük</h2>
+              {yuk.map(({ b, n }) => (
+                <Link key={b!.kod} href={`/uretim/bolum/${[...bolumAd].find(([, v]) => v === b)?.[0]}`} className="grid grid-cols-[30px_1fr_44px] items-center gap-2 py-1.5 outline-none hover:text-navy focus-visible:ring-2 focus-visible:ring-navy">
+                  <span className="sayi t-kucuk">{b!.kod}</span>
+                  <span className="min-w-0"><span className="block truncate text-sm">{baslik(b!.ad)}</span><span className="block h-1.5 overflow-hidden rounded bg-cubuk"><i className={cn("block h-full", n / enCok > 0.85 ? "bg-late" : n / enCok > 0.6 ? "bg-warn" : "bg-navy")} style={{ width: `${(n / enCok) * 100}%` }} /></span></span>
+                  <span className="sayi text-right t-kucuk">{n} adım</span>
+                </Link>
+              ))}
+              {!yuk.length ? <p className="t-kucuk">Bölümlerde bekleyen adım yok.</p> : null}
+            </section>
+            <section aria-label="Makine durumu" className="rounded-2xl bg-card p-4 shadow-kabarik-kucuk">
+              <h2 className="mb-2 font-semibold"><Link href="/makine" className="hover:text-navy">Makine Durumu</Link></h2>
+              {MK.map((m) => { const per = m.periyodik_sonraki ? kalanGun(m.periyodik_sonraki, bugun) : null; return (
+                <div key={m.id} className="flex items-center justify-between gap-2 py-1 text-sm"><span className="truncate">{baslik(m.ad)}{m.model ? <span className="t-kucuk"> · {m.model}</span> : null}</span>
+                  {m.durum !== "calisiyor" ? <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-medium", m.durum === "arizali" ? "bg-late-soft text-late" : "bg-warn-soft text-warn")}>{MAKINE_DURUM[m.durum]}</span>
+                    : <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-medium", per !== null && per < 0 ? "bg-late-soft text-late" : "bg-warn-soft text-warn")}>Periyodik {per !== null && per < 0 ? "geçti" : `${per} gün`}</span>}</div>); })}
+              <p className="mt-1 t-kucuk"><span className="sayi">{makineSay ?? 0}</span> üretim makinesi çalışıyor</p>
+            </section>
+          </aside>
+        ) : null}
       </div>
-      <div className="print:hidden"><Sayfalama sayfa={sayfa} toplam={L.length} boy={SAYFA} git={(n) => git({ sayfa: String(n), ac: undefined })} /></div>
+      <div className="print:hidden" data-tv-gizle><Sayfalama sayfa={sayfa} toplam={L.length} boy={boy} git={(n) => git({ sayfa: String(n), ac: undefined })} /></div>
     </YalnizMasaustu>
   );
 }
 
-/** Bölüm adının dik başlığa sığan kısa hali: "Metal Kesim Merkezi" → "Metal Kesim". */
-const kisaBolum = (ad: string) => baslik(ad).replace(/ (Merkezi|Tezgahları|Hattı)$/, "").replace(/ ve Paketleme$/, "");
-/** Bölüm hücresindeki işaret: yeşil tik bitti, sayı iş burada (gecikmişse kırmızı), boş halka sırada. Sayı 0 ise yalnız nokta. */
-function Nokta({ y, gec, ad }: { y: "bitti" | "sirada" | number | null; gec?: boolean; ad?: string }) {
-  const on = ad ? `${ad}: ` : "";
-  if (y === null) return null;
-  if (y === "bitti") return <span className="inline-grid size-[18px] place-items-center rounded-full bg-done align-middle text-white"><Check className="size-[11px]" strokeWidth={3.2} aria-hidden /><span className="sr-only">{on}bitti</span></span>;
-  if (y === "sirada") return <span className="inline-block size-[18px] rounded-full align-middle shadow-[inset_0_0_0_1.5px_#B4C0CE]"><span className="sr-only">{on}sırada</span></span>;
-  return <span className={cn("sayi hale inline-grid h-[18px] min-w-[18px] place-items-center rounded-full px-1 align-middle text-xs leading-none font-medium text-white", gec ? "bg-late" : "bg-navy")} style={{ "--hale-renk": gec ? "#B42318" : "#2F3A45" } as React.CSSProperties}>{y || ""}<span className="sr-only">{on}{y ? `${y} adım burada` : "burada"}{gec ? ", gecikmiş" : ""}</span></span>;
-}
+const OLAY_AD: Record<string, string> = { adim_bildir: "Bölümde miktar bildirildi", adim_miktar: "Bölümde miktar bildirildi", adim_geri_al: "Miktar geri alındı", adim_elle: "Elle ilerletildi", plan_tasi: "Plan değişti", sevk: "Sevk edildi", dosya: "Dosya eklendi" };
+const MAKINE_DURUM: Record<string, string> = { arizali: "Arızalı", bakimda: "Bakımda", kullanim_disi: "Kullanım dışı", calisiyor: "Çalışıyor" };
+const saatYaz = (at: string) => new Date(at).toLocaleString("tr-TR", { timeZone: "Europe/Istanbul", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 export default function Uretim({ searchParams }: { searchParams: Sorgu }) {
   return <Suspense fallback={<div aria-busy="true" className="h-[70dvh] animate-pulse rounded-2xl bg-yuz" />}><Icerik sp={searchParams} /></Suspense>;
