@@ -25,7 +25,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
   // Sıfırlama bağlantısı oturum açtıktan sonra da yeni şifre ekranında kalmalı.
-  const sifreYolu = /^\/giris\/(kod|yeni-sifre)(\/|$)/.test(request.nextUrl.pathname);
+  const sifreYolu = /^\/giris\/(kod|yeni-sifre|dogrula|cikis)(\/|$)/.test(request.nextUrl.pathname);
   if (data.user && giris && !sifreYolu) {
     const url = request.nextUrl.clone();
     url.pathname = "/ana";

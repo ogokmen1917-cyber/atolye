@@ -160,6 +160,11 @@ if (process.env.SAHTE === "gercek") { const G = require("./gercek-olcek.js"); D.
   // Gerçek veride görülen uç durumlar: birleşik sipariş numarası ve SIP ile başlamayan numara.
   for (const [id, no] of [[2, "SIP-15426/SIP-15582"], [4, "2026-0004"]]) for (const T of [D.satis_liste, D.siparis]) { const x = T.find((y) => (y.siparis_id ?? y.id) === id); if (x) x.no = no; } }
 const AYAR = { rol: "yonetici" };
+D.hesap_bekleyen = [
+  { auth_id: "a-1", eposta: "ayse.d@ornek.com", ad: "Ayşe Demir", neden: "İK personel ve izin takibi", kaynak: "istek", dogrulandi: true, olustu: new Date().toISOString(), son_giris: null },
+  { auth_id: "a-2", eposta: "murat.k@ornek.com", ad: "Murat Kaya", neden: null, kaynak: "istek", dogrulandi: false, olustu: new Date().toISOString(), son_giris: null },
+  { auth_id: "a-3", eposta: "derya@ornek.com", ad: null, neden: null, kaynak: "1.0", dogrulandi: true, olustu: "2026-11-11T09:00:00Z", son_giris: "2026-12-20T09:00:00Z" },
+];
 let D_KOLON = new Set();
 require("./sahte-ik.js")(D);
 const suz = (rows, url) => {
@@ -189,6 +194,8 @@ http.createServer((q, r) => {
     if (m === "OPTIONS") return yaz(200, {});
     if (yol === "/__log") return yaz(200, log);
     if (m !== "GET") log.push(m + " " + yol.replace(/^\/(rest|storage)\/v1\//, "") + " " + body.slice(0, 1500));
+    if (yol.endsWith("/auth/v1/signup")) { const a = JSON.parse(body); D.kayit = a; return yaz(200, { id: "yeni", aud: "authenticated", email: a.email, user_metadata: a.data }); }
+    if (yol === "/__kayit") return yaz(200, D.kayit ?? null);
     if (yol.includes("/auth/v1/user")) return yaz(200, { id: "u1", aud: "authenticated", email: "a@b.c", role: "authenticated" });
     if (yol.startsWith("/storage/v1/object/upload/sign/")) return m === "POST" ? yaz(200, { url: yol.replace("/storage/v1", "") + "?token=sahte" }) : yaz(200, { Key: yol });
     if (yol.startsWith("/storage/v1/object/sign/")) return yaz(200, (JSON.parse(body || "{}").paths || []).map((p) => ({ path: p, signedURL: `/object/sign/dosyalar/${p}?token=sahte`, error: null })));
@@ -237,6 +244,23 @@ http.createServer((q, r) => {
       for (const x of L) { x.adet -= n; x.stok_bos -= n; }
       for (let i = D.plan_kart.length - 1; i >= 0; i--) if (D.plan_kart[i].adet <= 0) D.plan_kart.splice(i, 1);
       return yaz(200, { ok: true, adet: n });
+    }
+    if (yol.endsWith("/rpc/hesap_bekleyen")) return AYAR.rol === "yonetici" ? yaz(200, D.hesap_bekleyen) : yaz(400, { message: "Yetki yok" });
+    if (yol.endsWith("/rpc/kullanicilar")) return yaz(200, D.kisi.map((k) => ({ id: k.id, ad: k.ad, rol: k.rol, yetki: k.yetki ?? [], aktif: k.aktif, auth_id: k.auth_id ?? null, eposta: k.auth_id ? (k.eposta ?? "osman@ornek.com") : null, son_giris: k.auth_id ? new Date().toISOString() : null })));
+    if (yol.endsWith("/rpc/hesap_durumum")) return yaz(200, "bekliyor");
+    if (yol.endsWith("/rpc/hesap_onayla")) {
+      const a = JSON.parse(body); const b = D.hesap_bekleyen.find((x) => x.auth_id === a.p_auth);
+      if (!a.p_rol) return yaz(400, { message: "Rol seç" });
+      if (!b?.dogrulandi) return yaz(400, { message: "E-posta doğrulanmadı: kişi e-postasındaki bağlantıya basmalı" });
+      D.hesap_bekleyen = D.hesap_bekleyen.filter((x) => x !== b);
+      if (a.p_kisi_id) Object.assign(D.kisi.find((k) => k.id === a.p_kisi_id), { auth_id: a.p_auth, eposta: b.eposta, rol: a.p_rol, yetki: a.p_yetki });
+      else D.kisi.push({ id: 50 + D.kisi.length, auth_id: a.p_auth, eposta: b.eposta, ad: a.p_ad, rol: a.p_rol, yetki: a.p_yetki, aktif: true });
+      return yaz(200, 1);
+    }
+    if (yol.endsWith("/rpc/hesap_reddet")) { const a = JSON.parse(body); D.hesap_bekleyen = D.hesap_bekleyen.filter((x) => x.auth_id !== a.p_auth); return yaz(200, null); }
+    if (yol.endsWith("/rpc/kullanici_guncelle")) {
+      const a = JSON.parse(body); if (a.p_kisi_id === 1) return yaz(400, { message: "Kendi rolünü ya da durumunu değiştiremezsin" });
+      Object.assign(D.kisi.find((k) => k.id === a.p_kisi_id), { rol: a.p_rol, yetki: a.p_yetki, aktif: a.p_aktif }); return yaz(200, null);
     }
     if (yol.endsWith("/rpc/istasyon_listesi_aktar")) {
       if (!["yonetici", "satis"].includes(AYAR.rol)) return yaz(400, { message: "Yetki yok" });

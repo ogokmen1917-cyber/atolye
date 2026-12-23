@@ -2,7 +2,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpenCheck, Calculator, CalendarCheck, Clock, HardHat, IdCard, Landmark, ShieldAlert, Boxes, CalendarClock, CalendarDays, CalendarRange, ChartColumn, ChartLine, Gauge, PackageOpen, QrCode, CircleCheck, Factory, Home, Layers, List, LogOut, MapPin, Package, Plus, Receipt, Search, Tag, Truck, Users, Wrench, type LucideIcon, Presentation } from "lucide-react";
+import { BookOpenCheck, Calculator, CalendarCheck, Clock, HardHat, IdCard, Landmark, ShieldAlert, Boxes, CalendarClock, CalendarDays, CalendarRange, ChartColumn, ChartLine, Gauge, PackageOpen, QrCode, CircleCheck, Factory, Home, Layers, List, LogOut, MapPin, Package, Plus, Receipt, Search, Tag, Truck, Users, Wrench, type LucideIcon, Presentation, UserCog } from "lucide-react";
 import { cikisYap } from "@/app/giris/actions";
 import { Palet, paletAc } from "@/components/palet";
 import { KontrastDugmesi } from "@/components/kontrast";
@@ -59,6 +59,8 @@ const TUM_MODUL: { ad: string; kok: string; sekme: Sekme[] }[] = [
     { href: "/secg/plan", ad: "Yıllık Plan", ikon: CalendarCheck, birim: SECG },
     { href: "/secg/dokuman", ad: "Dokümanlar", ikon: BookOpenCheck, birim: SECG },
   ] },
+  // Yalnız yönetici: diğer rollerin listelerinde /ayarlar yok.
+  { ad: "Ayarlar", kok: "/ayarlar", sekme: [{ href: "/ayarlar", ad: "Kullanıcılar", ikon: UserCog }] },
 ];
 
 // Rolün göremediği sekmeler ve sekmesi kalmayan modüller menüden çıkar.
