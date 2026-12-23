@@ -21,7 +21,7 @@ async function Oturumlu({ children }: { children: React.ReactNode }) {
       {rol !== ben.rol ? <OnizlemeSeridi rol={ROL_AD[rol]} /> : null}
       <UstMenu ad={ben.ad} rol={rol} yetki={rol !== ben.rol ? [] : ben.yetki} sayac={(sayac ?? {}) as Record<string, number>} />
       <Canli />
-      <main className="mx-auto w-full max-w-[1252px] flex-1 px-4 py-4 lg:px-9">{children}</main>
+      <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-4 lg:px-9">{children}</main>
     </>
   );
 }
@@ -29,8 +29,8 @@ async function Oturumlu({ children }: { children: React.ReactNode }) {
 function Iskelet() {
   return (
     <>
-      <div className="px-3 pt-3 pb-2 lg:px-9 lg:pt-5"><div className="mx-auto h-14 max-w-[1180px] animate-pulse rounded-2xl bg-yuz md:h-[60px]" /></div>
-      <div className="mx-auto w-full max-w-[1252px] px-4 py-5 lg:px-9" aria-busy="true">
+      <div className="px-3 pt-3 pb-2 lg:px-9 lg:pt-5"><div className="mx-auto h-14 max-w-[1328px] animate-pulse rounded-2xl bg-yuz md:h-[60px]" /></div>
+      <div className="mx-auto w-full max-w-[1400px] px-4 py-5 lg:px-9" aria-busy="true">
         <div className="h-9 w-40 animate-pulse rounded-lg bg-border" />
         <div className="mt-6 h-64 animate-pulse rounded-2xl bg-yuz" />
       </div>

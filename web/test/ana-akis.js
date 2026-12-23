@@ -14,7 +14,7 @@ const bekleyen=+(await kart('Senden Bekleyen').locator('b.sayi').first().innerTe
 const altToplam=(await kart('Senden Bekleyen').locator('span b.sayi').allInnerTexts()).reduce((a,x)=>a+ +x,0);
 assert.equal(bekleyen,altToplam,'senden bekleyen sayısı alt satırdaki sayıların toplamına eşit olmalı');
 // kibar düzen: içerik dar orta sütunda, büyük rakam 28, üst bar 56 (tek satır; alt sekme satırı yalnız çok ekranlı modülde)
-assert.ok((await p.locator('main').boundingBox()).width<=1252);assert.equal(await kart('Geciken').locator('b.sayi').first().evaluate(e=>getComputedStyle(e).fontSize),'28px');
+assert.ok((await p.locator('main').boundingBox()).width<=1400);assert.equal(await kart('Geciken').locator('b.sayi').first().evaluate(e=>getComputedStyle(e).fontSize),'28px');
 assert.equal(Math.round((await p.locator('header > div').first().boundingBox()).height),56);
 const tablo=p.getByRole('table',{name:'Siparişler'});
 assert.match(await tablo.innerText(),new RegExp('Senden Bekleyen · '+bekleyen));

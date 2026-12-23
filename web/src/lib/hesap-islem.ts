@@ -1,13 +1,13 @@
 "use server";
 // Hesap isteği, onay, ret, rol ve pasife alma. Yetki kontrolünü veritabanı fonksiyonları yapar (yalnız yönetici).
 import { cookies, headers } from "next/headers";
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { sunucuSb, benKimim } from "@/lib/supabase/server";
 import { acilisEkrani } from "@/lib/rol-menu";
 import { ROL_AD } from "@/lib/hesap";
 
-export type Sonuc = { hata?: string; mesaj?: string };
+import { cevirici, rpcKur, uuid, type Sonuc } from "@/lib/islem-ortak";
+export type { Sonuc };
 export type IstekDurum = { hata?: string; tamam?: boolean };
 
 const HATA: Record<string, string> = {
@@ -21,16 +21,7 @@ const HATA: Record<string, string> = {
   "Son yönetici düşürülemez": "Son yönetici düşürülemez; önce başka birini yönetici yap.",
   "Bu hesap bir kişiye bağlı; reddetmek yerine pasife al": "Bu hesap bağlanmış; reddetmek yerine pasife al.",
 };
-const cevir = (e: { message?: string }) => HATA[e.message ?? ""] ?? (e.message?.startsWith("E-posta doğrulanmadı") ? "Kişi henüz e-postasındaki doğrulama bağlantısına basmadı." : `İşlem yapılamadı: ${e.message}`);
-const uuid = (v?: string) => (/^[0-9a-f-]{36}$/i.test(v ?? "") ? v! : crypto.randomUUID());
-
-async function rpc(fn: string, args: Record<string, unknown>, islem: string | undefined, mesaj: string): Promise<Sonuc> {
-  const sb = await sunucuSb();
-  const { error } = await sb.rpc(fn, { ...args, p_islem: uuid(islem) });
-  if (error) return { hata: cevir(error) };
-  revalidatePath("/", "layout");
-  return { mesaj };
-}
+const cevir = cevirici(HATA, [[/^E-posta doğrulanmadı/, "Kişi henüz e-postasındaki doğrulama bağlantısına basmadı."]]), rpc = rpcKur(cevir);
 
 export async function hesapOnayla(a: { auth: string; kisi: number | null; ad: string; rol: string; yetki: string[]; islem?: string }): Promise<Sonuc> {
   if (!a.rol) return { hata: "Önce rol seç." };

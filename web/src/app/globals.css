@@ -73,43 +73,43 @@
 }
 
 :root {
-  /* AtOlye 2.0 varsayılan teması "Bordo" (Aralık 2026): krem zemin, bordo vurgu, bakır SIP numarası.
-     Renk = anlam: yeşil yürüyor, hardal bekliyor, kırmızı yalnız gecikme. Önceki varsayılan "Atölye Beyazı" kaldırıldı. */
-  --background: #F5EFEA;
-  --foreground: #2A1418;
-  --card: #FFFDFB;
-  --card-foreground: #2A1418;
-  --popover: #FFFDFB;
-  --popover-foreground: #2A1418;
+  /* AtOlye 2.0 varsayılan teması "Mimari Beyaz" (Aralık 2026): kırık beyaz zemin, beyaz kart, antrasit vurgu, bakır SIP numarası.
+     Renk = anlam: yeşil yürüyor, hardal bekliyor, kırmızı yalnız gecikme. Çam Yeşili, Çelik Mavi ve Bordo menüden seçilir. */
+  --background: #F4F4F1;
+  --foreground: #1B1F22;
+  --card: #FFFFFF;
+  --card-foreground: #1B1F22;
+  --popover: #FFFFFF;
+  --popover-foreground: #1B1F22;
   --primary: #A85A1E;
   --primary-foreground: #FFFFFF;
-  --secondary: #F8F2EE;
-  --secondary-foreground: #2A1418;
-  --muted: #F1E8E2;
-  --muted-foreground: #74615C;
-  --accent: #F1E8E2;
-  --accent-foreground: #2A1418;
+  --secondary: #FAFAF8;
+  --secondary-foreground: #1B1F22;
+  --muted: #ECEDE9;
+  --muted-foreground: #666C6E;
+  --accent: #ECEDE9;
+  --accent-foreground: #1B1F22;
   --destructive: #B42318;
-  --border: #E8D9D2;
-  --input: #DCC8C0;
-  --ring: #7A1F33;
+  --border: #E1E2DD;
+  --input: #C6C9C5;
+  --ring: #232B31;
   --chart-1: #A85A1E;
   --chart-2: #2F7A57;
   --chart-3: #E0B640;
-  --chart-4: #74615C;
-  --chart-5: #2A1418;
+  --chart-4: #666C6E;
+  --chart-5: #1B1F22;
   --radius: 0.75rem;
-  --sidebar: #2A1418;
+  --sidebar: #1B1F22;
   --sidebar-foreground: #FFFFFF;
-  --sidebar-primary: #7A1F33;
+  --sidebar-primary: #232B31;
   --sidebar-primary-foreground: #FFFFFF;
   --sidebar-accent: #1F7A55;
   --sidebar-accent-foreground: #FFFFFF;
   --sidebar-border: #3A2228;
-  --sidebar-ring: #7A1F33;
-  --ink: #2A1418;
-  --tile: #FAF4F0;
-  --row: #FFFDFB;
+  --sidebar-ring: #232B31;
+  --ink: #1B1F22;
+  --tile: #FAFAF8;
+  --row: #FFFFFF;
   --done: #2F7A57;
   --done-soft: #E4F0E9;
   --warn: #A86A0C;
@@ -117,20 +117,137 @@
   --late: #B42318;
   --late-soft: #FBE7E4;
   --font-sans: "Inter Tight Variable", "Inter Tight", Arial, sans-serif;
-  /* Vurgu rengi bordo (değişken adı navy olarak kaldı). */
-  --cizgi: #E8D9D2;
-  --satir-acik: #FBF6F2;
-  --satir-secili: #F4E7E3;
-  --cubuk: #EFE2DC;
-  --cubuk-orta: #D3C2BB;
+  /* Vurgu rengi temaya göre değişir (değişken adı navy olarak kaldı). */
+  --cizgi: #E1E2DD;
+  --satir-acik: #FAFAF8;
+  --satir-secili: #EEF0EE;
+  --cubuk: #E6E7E3;
+  --cubuk-orta: #C6C9C5;
   --cubuk-tam: #BFDCCB;
-  --yazi-koyu: #2A1418;
+  --yazi-koyu: #1B1F22;
   --kat-kurumsal: #8FA9C4;
   --kat-market: #B3A6D4;
   --kat-siemens: #CDB57E;
   --kat-kurumsal-soft: #E3EAF1;
   --kat-market-soft: #ECE8F5;
   --kat-siemens-soft: #F4EDDC;
+  --yuz: #FFFFFF;
+  --navy: #232B31;
+  --navy-soft: #E6E9E8;
+  --anahtar-zemin: #ECEDE9;
+  --anahtar-secili: #FFFFFF;
+  --golge: rgb(30 36 40 / 0.07);
+  --golge-kenar: rgb(30 36 40 / 0.06);
+  color-scheme: light;
+}
+
+/* Seçmeli açık temalar: <html> sınıfıyla açılır, bu cihazda saklanır. */
+.yesil {
+  --background: #F3F1E8;
+  --foreground: #1C241F;
+  --card: #FFFEFA;
+  --card-foreground: #1C241F;
+  --popover: #FFFEFA;
+  --popover-foreground: #1C241F;
+  --secondary: #FAF8F1;
+  --secondary-foreground: #1C241F;
+  --muted: #ECE9DC;
+  --muted-foreground: #666A5C;
+  --accent: #ECE9DC;
+  --accent-foreground: #1C241F;
+  --border: #E2DFD1;
+  --input: #C8C6B4;
+  --ring: #1F4D3A;
+  --ink: #1C241F;
+  --tile: #FAF8F1;
+  --row: #FFFEFA;
+  --cizgi: #E2DFD1;
+  --satir-acik: #FAF8F1;
+  --satir-secili: #EAEEE3;
+  --cubuk: #E7E4D6;
+  --cubuk-orta: #C8C6B4;
+  --yazi-koyu: #1C241F;
+  --yuz: #FFFEFA;
+  --navy: #1F4D3A;
+  --navy-soft: #DCE8E0;
+  --anahtar-zemin: #ECE9DC;
+  --anahtar-secili: #FFFEFA;
+  --sidebar: #1C241F;
+  --sidebar-primary: #1F4D3A;
+  --sidebar-ring: #1F4D3A;
+  --chart-5: #1C241F;
+  --chart-4: #666A5C;
+  --golge: rgb(31 60 45 / 0.07);
+  --golge-kenar: rgb(31 60 45 / 0.06);
+}
+.mavi {
+  --background: #F2F4F6;
+  --foreground: #18222C;
+  --card: #FFFFFF;
+  --card-foreground: #18222C;
+  --popover: #FFFFFF;
+  --popover-foreground: #18222C;
+  --secondary: #F8FAFB;
+  --secondary-foreground: #18222C;
+  --muted: #E9EDF1;
+  --muted-foreground: #5F6B77;
+  --accent: #E9EDF1;
+  --accent-foreground: #18222C;
+  --border: #DDE2E8;
+  --input: #C2CBD4;
+  --ring: #1F4B73;
+  --ink: #18222C;
+  --tile: #F8FAFB;
+  --row: #FFFFFF;
+  --cizgi: #DDE2E8;
+  --satir-acik: #F8FAFB;
+  --satir-secili: #E9EFF5;
+  --cubuk: #E3E8ED;
+  --cubuk-orta: #C2CBD4;
+  --yazi-koyu: #18222C;
+  --yuz: #FFFFFF;
+  --navy: #1F4B73;
+  --navy-soft: #DEE8F2;
+  --anahtar-zemin: #E9EDF1;
+  --anahtar-secili: #FFFFFF;
+  --sidebar: #18222C;
+  --sidebar-primary: #1F4B73;
+  --sidebar-ring: #1F4B73;
+  --chart-5: #18222C;
+  --chart-4: #5F6B77;
+  --golge: rgb(24 50 80 / 0.07);
+  --golge-kenar: rgb(24 50 80 / 0.06);
+}
+.bordo {
+  --background: #F5EFEA;
+  --foreground: #2A1418;
+  --card: #FFFDFB;
+  --card-foreground: #2A1418;
+  --popover: #FFFDFB;
+  --popover-foreground: #2A1418;
+  --secondary: #F8F2EE;
+  --secondary-foreground: #2A1418;
+  --muted: #F1E8E2;
+  --muted-foreground: #74615C;
+  --accent: #F1E8E2;
+  --accent-foreground: #2A1418;
+  --border: #E8D9D2;
+  --input: #DCC8C0;
+  --ring: #7A1F33;
+  --chart-4: #74615C;
+  --chart-5: #2A1418;
+  --sidebar: #2A1418;
+  --sidebar-primary: #7A1F33;
+  --sidebar-ring: #7A1F33;
+  --ink: #2A1418;
+  --tile: #FAF4F0;
+  --row: #FFFDFB;
+  --cizgi: #E8D9D2;
+  --satir-acik: #FBF6F2;
+  --satir-secili: #F4E7E3;
+  --cubuk: #EFE2DC;
+  --cubuk-orta: #D3C2BB;
+  --yazi-koyu: #2A1418;
   --yuz: #FFFDFB;
   --navy: #7A1F33;
   --navy-soft: #F3E1E3;
@@ -138,22 +255,7 @@
   --anahtar-secili: #FFFDFB;
   --golge: rgb(74 30 36 / 0.07);
   --golge-kenar: rgb(74 30 36 / 0.06);
-  color-scheme: light;
 }
-
-/* İnsan Kaynakları modülü: nötr zemin, koyu düğme; bordo yalnız AtOlye yazısında kalır. Koyu ve yüksek kontrast temada geçerli değildir. */
-:root:not(.koyu):not(.kontrast):has(header[data-modul="ik"]) {
-  --background: #F5F3EE; --foreground: #26221E; --card: #FFFEFC; --card-foreground: #26221E; --popover: #FFFEFC; --popover-foreground: #26221E;
-  --secondary: #EEE9E0; --secondary-foreground: #26221E; --muted: #EEE9E0; --muted-foreground: #6F685F; --accent: #F3EFE6; --accent-foreground: #26221E;
-  --border: #E7E1D7; --input: #D8D0C4; --ring: #2F2A25; --ink: #26221E; --tile: #F8F6F1; --row: #FFFEFC; --yuz: #FFFEFC;
-  --cizgi: #E7E1D7; --satir-acik: #F8F6F1; --satir-secili: #F3EFE6; --cubuk: #E8E3D9; --navy: #2F2A25; --navy-soft: #ECE8DF;
-  --anahtar-zemin: #EBE6DC; --anahtar-secili: #FFFEFC; --golge: rgb(60 50 35 / 0.06); --golge-kenar: rgb(60 50 35 / 0.07);
-}
-:root:not(.koyu):not(.kontrast) header[data-modul="ik"] a[aria-label="AtOlye ana ekran"] { color: #7A1F33; }
-
-/* Çok sütunlu ekranlar geniş monitörde yana açılır. */
-:root:has(header[data-modul="ik"]) :is(main, header[data-modul="ik"] > div) { max-width: 1600px; }
-:root:has(header[data-modul="ik"]) header[data-modul="ik"] > div { max-width: 1528px; }
 
 /* Koyu tema: lacivert zemin, bordo vurgu. Kullanıcı menüden seçer, bu cihazda saklanır. */
 .koyu {
@@ -220,8 +322,8 @@
   }
 }
 /* Yazı seti: beş boy, üç ağırlık. Ekranlar bu sınıfları kullanır, elle boy verilmez. */
-@utility t-sayfa { font-size: 20px; line-height: 1.25; font-weight: 600; }
-@utility t-bolum { font-size: 16px; line-height: 1.3; font-weight: 600; }
+@utility t-sayfa { font-size: 20px; line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; color: var(--navy); @media (min-width: 768px) { font-size: 28px; } }
+@utility t-bolum { font-size: 18px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; }
 @utility t-etiket { font-size: 14px; line-height: 1.5; font-weight: 500; color: var(--muted-foreground); }
 @utility t-yan { font-size: 14px; line-height: 1.5; color: var(--muted-foreground); }
 @utility t-kucuk { font-size: 12px; line-height: 1.4; color: var(--muted-foreground); }
@@ -292,3 +394,12 @@
 /* TV modu (Atölye): menü ve düğmeler gizlenir, sayfa tüm genişliği kullanır. */
 html.tv header.sticky, html.tv [data-tv-gizle] { display: none !important; }
 html.tv main { max-width: none; }
+
+/* Ortak başlık takımı: her ekranda bölüm başlığı ve tablo başlığı aynı görünür. Kağıt çıktıları (.kagit) dışında. */
+@media screen {
+  main h2:not(.kagit *, .sr-only) { font-size: 18px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; color: var(--foreground); }
+  main h2:not(.kagit *, .sr-only, :has(svg))::before { content: ""; display: inline-block; width: 4px; height: 16px; margin-right: 8px; border-radius: 2px; background: var(--navy); vertical-align: -2px; flex: none; }
+  main h2:not(.kagit *) svg { color: var(--navy); }
+  main :is(thead th, [role="row"]:has(> [role="columnheader"])):not(.kagit *) { background: var(--navy-soft); color: var(--navy); font-size: 12px; font-weight: 600; }
+  main :is(thead th, [role="columnheader"]):not(.kagit *) :is(button, span, a) { color: inherit; font-weight: inherit; }
+}

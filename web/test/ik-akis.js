@@ -29,18 +29,18 @@ const YOL = { bugun: '/ik', personel: '/ik/personel?s=2&b=13', kart: '/ik/person
   const p = await sayfa(b, 'yonetici');
   await p.goto(KOK + '/ik/mesai', { waitUntil: 'networkidle' });
   const zemin = () => p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--navy').trim());
-  assert.equal((await zemin()).toUpperCase(), '#2F2A25');
+  assert.equal((await zemin()).toUpperCase(), '#232B31');
   // Mesai: geçersiz saat kaydettirmez, geçerli saat gönderilir.
   const kutu = p.locator('table input:not([disabled])').first(), kaydet = p.locator('section button', { hasText: 'Kaydet' });
   await kutu.fill('2,3'); assert.ok(await kaydet.isDisabled());
   await kutu.fill('2,5'); await kaydet.click(); await p.getByText('Mesai kaydedildi').waitFor();
   await p.getByRole('button', { name: 'Onayla' }).first().click(); await p.getByText('Mesai onaylandı').waitFor();
-  // Menü düğmesi yalnız kendi ekranında durur; modülden çıkınca bordo tema döner.
+  // Menü düğmesi yalnız kendi ekranında durur; İnsan Kaynakları da ortak temayı kullanır.
   await p.getByRole('link', { name: 'Personel', exact: true }).click(); await p.getByRole('button', { name: 'Yeni Personel' }).waitFor();
   await p.getByRole('link', { name: 'İzin ve Mesai' }).click(); await p.getByRole('button', { name: 'İzin Ekle' }).waitFor();
   assert.equal(await p.getByRole('button', { name: 'Yeni Personel' }).count(), 0);
-  await p.getByRole('link', { name: 'Depo', exact: true }).click(); await p.waitForURL('**/depo');
-  assert.equal((await zemin()).toUpperCase(), '#7A1F33');
+  await p.getByRole('link', { name: 'Depo ve Ürünler', exact: true }).click(); await p.waitForURL('**/depo');
+  assert.equal((await zemin()).toUpperCase(), '#232B31');
   for (const [rol, y, git] of [['usta', '/ik/personel', '/oku'], ['usta', '/ik/mesai', null], ['usta', '/makine', null], ['usta', '/saha', '/oku'], ['montaj', '/rapor/iscilik', '/montaj'], ['montaj', '/saha', null], ['satis', '/ik', '/ana'], ['satis', '/saha', null], ['satis', '/ik/dokuman', null], ['satis', '/ik/denetim', '/ana'], ['uretim_mudur', '/ik/denetim', '/uretim'], ['uretim_mudur', '/makine', null], ['montaj', '/secg/olay', '/ik/olay'], ['ik', '/ik/personel', null], ['ik', '/ik/resmi', '/ik'], ['ik', '/rapor/iscilik', null]]) {
     const q = await sayfa(b, rol); await q.goto(KOK + y, { waitUntil: 'networkidle' });
     assert.equal(new URL(q.url()).pathname, git ?? y, `${rol} ${y}`);

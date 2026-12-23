@@ -264,7 +264,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
               {MK.map((m) => { const per = m.periyodik_sonraki ? kalanGun(m.periyodik_sonraki, bugun) : null; return (
                 <div key={m.id} className="flex items-center justify-between gap-2 py-1 text-sm"><span className="truncate">{baslik(m.ad)}{m.model ? <span className="t-kucuk"> · {m.model}</span> : null}</span>
                   {m.durum !== "calisiyor" ? <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-medium", m.durum === "arizali" ? "bg-late-soft text-late" : "bg-warn-soft text-warn")}>{MAKINE_DURUM[m.durum]}</span>
-                    : <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-medium", per !== null && per < 0 ? "bg-late-soft text-late" : "bg-warn-soft text-warn")}>Periyodik {per !== null && per < 0 ? "geçti" : `${per} gün`}</span>}</div>); })}
+                    : per === null ? null : <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-medium", per < 0 ? "bg-late-soft text-late" : "bg-warn-soft text-warn")}>Periyodik {per < 0 ? "geçti" : `${per} gün`}</span>}</div>); })}
               <p className="mt-1 t-kucuk"><span className="sayi">{makineSay ?? 0}</span> üretim makinesi çalışıyor</p>
             </section>
           </aside>

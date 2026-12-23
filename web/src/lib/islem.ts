@@ -6,7 +6,8 @@ import { MIKTAR, PARA, kutu, oku, sayidan, sayiya, topla, yaz } from "@/lib/para
 import { KOVA } from "@/lib/supabase/config";
 import { sunucuSb } from "@/lib/supabase/server";
 
-export type Sonuc = { hata?: string; mesaj?: string };
+import { bos, cevirici, rpcKur, uuid, type Sonuc } from "@/lib/islem-ortak";
+export type { Sonuc };
 type Form = Record<string, string>;
 
 const HATA: Record<string, string> = {
@@ -44,17 +45,8 @@ const HATA: Record<string, string> = {
   "Fiyat en çok 2 ondalık basamak olabilir": "Fiyat en çok 2 ondalık basamak olabilir.",
   "Ürün bu listenin kataloğunda değil": "Ürün bu listenin kataloğunda değil.",
 };
-const cevir = (e: { message?: string } | null) => HATA[e?.message ?? ""] ?? (e?.message ? `İşlem yapılamadı: ${e.message}` : "İşlem yapılamadı.");
-const uuid = (v: string | undefined) => (/^[0-9a-f-]{36}$/i.test(v ?? "") ? v! : crypto.randomUUID());
-const bos = (v: string | undefined) => (v && v.trim() ? v.trim() : null);
-
-async function rpc(fn: string, args: Record<string, unknown>, f: Form, mesaj: string | ((d: unknown) => string)): Promise<Sonuc> {
-  const sb = await sunucuSb();
-  const { data, error } = await sb.rpc(fn, { ...args, p_islem: uuid(f.islem) });
-  if (error) return { hata: cevir(error) };
-  revalidatePath("/", "layout");
-  return { mesaj: typeof mesaj === "function" ? mesaj(data) : mesaj };
-}
+const cevir = cevirici(HATA), rpcOrtak = rpcKur(cevir);
+const rpc = (fn: string, args: Record<string, unknown>, f: Form, mesaj: string | ((d: unknown) => string)) => rpcOrtak(fn, args, f.islem, mesaj);
 
 export async function musteriOnayKaydet(sid: number, f: Form): Promise<Sonuc> {
   if (!bos(f.kim)) return { hata: "Onaylayan kişiyi yaz." };

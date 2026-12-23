@@ -1,31 +1,35 @@
 "use client";
-// Üst menüdeki tema seçici: Bordo (varsayılan), Koyu ve Yüksek kontrast. Seçim bu cihazda saklanır.
+// Üst menüdeki tema seçici: Mimari Beyaz (varsayılan), Çam Yeşili, Çelik Mavi, Bordo, Koyu ve Yüksek kontrast. Seçim bu cihazda saklanır.
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Check, Contrast, Moon, Palette, Sun } from "lucide-react";
+import { Check, Contrast, Droplet, Leaf, Moon, Palette, Sun, Wine } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { TEMA_ANAHTAR, type Tema } from "@/lib/tema";
+import { TEMA_ANAHTAR, TEMA_SINIF, VARSAYILAN_TEMA, type Tema } from "@/lib/tema";
 
 const SECENEK: [Tema, string, string, typeof Sun][] = [
-  ["bordo", "Bordo", "Krem zemin, bordo vurgu", Sun],
+  ["beyaz", "Mimari Beyaz", "Beyaz zemin, antrasit vurgu", Sun],
+  ["yesil", "Çam Yeşili", "Krem zemin, koyu yeşil vurgu", Leaf],
+  ["mavi", "Çelik Mavi", "Soğuk beyaz zemin, mavi vurgu", Droplet],
+  ["bordo", "Bordo", "Krem zemin, bordo vurgu", Wine],
   ["koyu", "Koyu", "Lacivert zemin, gece ve atölye için", Moon],
   ["kontrast", "Yüksek kontrast", "Beyaz zemin, kalın siyah çizgiler", Contrast],
 ];
-const oku = (): Tema => { const c = document.documentElement.classList; return c.contains("koyu") ? "koyu" : c.contains("kontrast") ? "kontrast" : "bordo"; };
+const gecerli = (t: string | null): Tema => (TEMA_SINIF as readonly string[]).includes(t ?? "") ? (t as Tema) : VARSAYILAN_TEMA;
+const oku = (): Tema => TEMA_SINIF.find((t) => document.documentElement.classList.contains(t)) ?? VARSAYILAN_TEMA;
 function uygula(t: Tema) {
   const c = document.documentElement.classList;
-  c.toggle("koyu", t === "koyu"); c.toggle("kontrast", t === "kontrast");
+  for (const k of TEMA_SINIF) c.toggle(k, t === k);
 }
 // <html> sınıfı değişince düğme kendini günceller (başka sekmede değişirse de).
 function izle(degisti: () => void) {
   const g = new MutationObserver(degisti);
   g.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-  const depo = (e: StorageEvent) => { if (e.key === TEMA_ANAHTAR) uygula((e.newValue as Tema) || "bordo"); };
+  const depo = (e: StorageEvent) => { if (e.key === TEMA_ANAHTAR) uygula(gecerli(e.newValue)); };
   window.addEventListener("storage", depo);
   return () => { g.disconnect(); window.removeEventListener("storage", depo); };
 }
 
 export function KontrastDugmesi({ className }: { className?: string }) {
-  const tema = useSyncExternalStore(izle, oku, () => "bordo" as Tema);
+  const tema = useSyncExternalStore(izle, oku, () => VARSAYILAN_TEMA);
   const [acik, setAcik] = useState(false);
   const kutu = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -37,7 +41,7 @@ export function KontrastDugmesi({ className }: { className?: string }) {
   }, [acik]);
   const sec = (t: Tema) => {
     uygula(t); setAcik(false);
-    try { if (t === "bordo") localStorage.removeItem(TEMA_ANAHTAR); else localStorage.setItem(TEMA_ANAHTAR, t); } catch { /* saklanamazsa yalnız bu sayfada kalır */ }
+    try { if (t === VARSAYILAN_TEMA) localStorage.removeItem(TEMA_ANAHTAR); else localStorage.setItem(TEMA_ANAHTAR, t); } catch { /* saklanamazsa yalnız bu sayfada kalır */ }
   };
   return (
     <div ref={kutu} className="relative">

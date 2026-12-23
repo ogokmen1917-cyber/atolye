@@ -55,7 +55,7 @@ const YOL=['/takvim?t=2026-12-13&gun=2026-12-16','/takvim?g=hafta&t=2026-12-13',
 for(const yol of YOL){await p.goto(U+yol,{waitUntil:'networkidle'});await p.waitForTimeout(300);
  const boy=await p.evaluate(()=>[...new Set([...document.querySelectorAll('header *, main *')].filter(e=>[...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim())).map(e=>parseFloat(getComputedStyle(e).fontSize)))]);
  const dis=boy.filter(b=>!SET.includes(b));assert.deepEqual(dis,[],yol+' set dışı yazı boyu: '+dis);assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,yol+' masaüstünde taşmamalı');
- assert.equal(await p.evaluate(()=>[...document.querySelectorAll('main section')].some(e=>e.getBoundingClientRect().right>innerWidth-100)),false,yol+' yan kutu sayfa genişliğini aşmamalı');
+ assert.equal(await p.evaluate(()=>[...document.querySelectorAll('main section')].some(e=>e.getBoundingClientRect().right>document.querySelector('main').getBoundingClientRect().right+1)),false,yol+' yan kutu sayfa genişliğini aşmamalı');
  await p.screenshot({path:'/tmp/tk'+yol.replace(/\W+/g,'_').slice(0,30)+'.jpg',type:'jpeg',quality:72});}
 for(const yol of YOL){const t=await ac(390,844);await t.goto(U+yol,{waitUntil:'networkidle'});await t.waitForTimeout(300);
  assert.equal(await t.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,yol+' telefonda taşmamalı');assert.deepEqual(t.hatalar,[]);await t.screenshot({path:'/tmp/tt'+yol.replace(/\W+/g,'_').slice(0,30)+'.jpg',type:'jpeg',quality:72});await t.context().close()}

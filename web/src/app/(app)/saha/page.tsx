@@ -55,7 +55,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const bas = <ListeBasi sag={<Sekmeler ad="Görünüm" L={[{ href: git({ t: undefined, ay: undefined }), ad: "Liste", secili: !takvim }, { href: git({ t: "takvim", s: undefined }), ad: "Takvim", secili: takvim }]} />}><Sekmeler ad="Süzgeç" L={([["yaklasan", "Yaklaşan"], ["benim", "Benim İşlerim"], ["onay", "Onay Bekleyen"], ["sahada", "Sahada"], ["kapanan", "Kapanan"]] as const).map(([k, a]) => ({ href: git({ g: k === "yaklasan" ? undefined : k, s: undefined }), ad: a, secili: g === k, sayi: k === "kapanan" && !kapanan ? undefined : kapanan && k !== "kapanan" ? undefined : S.filter(uyar[k]).length }))} /></ListeBasi>;
   const ay = ayMi(p.ay) ? p.ay : bugun.slice(0, 7), ilk = ay + "-01", gunSay = gunAz(ilk, ayEkle(ay, 1) + "-01");
   return (
-    <><h1 className="sr-only">Saha Dosyaları</h1>
+    <><h1 className="t-sayfa mb-3">Saha Dosyaları</h1>
       <Ikili secildi={!!p.s} sol={takvim ? <>{bas}
         <div className="flex items-center gap-1 px-4 pb-2"><h2 className="mr-1 t-bolum">{AY_AD[+ay.slice(5) - 1]} {ay.slice(0, 4)}</h2><Link href={git({ ay: ayEkle(ay, -1) })} aria-label="Önceki ay" className="grid size-9 place-items-center rounded-xl hover:bg-navy-soft"><ChevronLeft className="size-[18px]" aria-hidden /></Link><Link href={git({ ay: ayEkle(ay, 1) })} aria-label="Sonraki ay" className="grid size-9 place-items-center rounded-xl hover:bg-navy-soft"><ChevronRight className="size-[18px]" aria-hidden /></Link></div>
         <div className="overflow-x-auto"><div className="grid min-w-[700px] grid-cols-7 border-t border-border">{GUN_AD.map((a) => <span key={a} className="border-b border-border px-2 py-1.5 t-kucuk">{a.slice(0, 3)}</span>)}

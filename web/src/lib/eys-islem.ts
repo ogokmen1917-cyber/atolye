@@ -1,30 +1,20 @@
 "use server";
 // Saha dosyası, makine, olay ve doküman işlemleri. Hepsi kullanıcının kendi oturumuyla çalışır; yetkiyi veritabanı denetler.
-import { revalidatePath } from "next/cache";
 import { markaBul, riskSorulari, sahaBelgeleri, SORULAR, ALANLAR, YONTEMLER, type Cevap } from "@/lib/eys";
 import { gunEkle, tarihMi } from "@/lib/ik";
 import { bugunTr } from "@/lib/satis";
 import { benKimim, sunucuSb } from "@/lib/supabase/server";
-import type { Sonuc } from "@/lib/islem";
+import { bos, cevirici, dokunduKur, rpcKur, uuid, yenile, type Kalip, type Sonuc } from "@/lib/islem-ortak";
 
 type Form = Record<string, string>;
-const HATA: [RegExp, string][] = [
+const HATA: Kalip[] = [
   [/^Yetki yok|row-level security|permission denied/, "Bu işlem için yetkin yok ya da kayıt bu aşamada değişmez."],
   [/Failed to fetch|fetch failed/, "Bağlantı kurulamadı. Tekrar dene."],
   [/violates|duplicate key/, "Bilgilerden biri geçersiz. Alanları kontrol et."],
 ];
-const cevir = (e: { message?: string } | null) => { const m = e?.message ?? ""; for (const [k, v] of HATA) if (k.test(m)) return v; return m ? `${m}.`.replace(/\.\.$/, ".") : "İşlem yapılamadı."; };
-const uuid = (v: string | undefined) => (/^[0-9a-f-]{36}$/i.test(v ?? "") ? v! : crypto.randomUUID());
-const bos = (v: string | undefined) => (v && v.trim() ? v.trim() : null);
+const cevir = cevirici({}, HATA, true), rpc = rpcKur(cevir), dokundu = dokunduKur(cevir);
 /** "1,5" ve "1.5" okunur. Boş null, okunamazsa NaN. */
 const sayi = (v: string | undefined) => { const t = (v ?? "").trim().replace(",", "."); return !t ? null : /^\d{1,5}(\.\d)?$/.test(t) ? +t : NaN; };
-const yenile = (mesaj: string): Sonuc => { revalidatePath("/", "layout"); return { mesaj }; };
-async function rpc(fn: string, args: Record<string, unknown>, islem: string | undefined, mesaj: string): Promise<Sonuc> {
-  const { error } = await (await sunucuSb()).rpc(fn, { ...args, p_islem: uuid(islem) });
-  return error ? { hata: cevir(error) } : yenile(mesaj);
-}
-const dokundu = (r: { data: unknown[] | null; error: { message?: string } | null }, mesaj: string): Sonuc =>
-  r.error ? { hata: cevir(r.error) } : !r.data?.length ? { hata: "Kayıt bulunamadı ya da yetkin yok." } : yenile(mesaj);
 
 // Dosya: tek kullanımlık yükleme izni ve kısa süreli açma bağlantısı ---------------
 const YER = /^(makine|saha|olay|dokuman)\/\d{1,9}$/;

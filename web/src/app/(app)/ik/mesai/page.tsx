@@ -22,7 +22,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const bugun = bugunTr(), pzt = pazartesi(tarihMi(p.h) ? p.h : bugun), gunler = Array.from({ length: 7 }, (_, i) => gunEkle(pzt, i));
   const [K, Y] = await Promise.all([sb.rpc("ik_kisiler"), yerler(sb)]);
   const P = (K.data ?? []) as KisaKisi[];
-  if (!P.length) return <><h1 className="sr-only">Mesai Girişi</h1>{ik ? <nav aria-label="Görünüm" className="anahtar mb-3">{[["/ik/izin", "İzin Takvimi"], ["/ik/mesai", "Mesai Girişi"]].map(([h, a]) => <Link key={h} href={h} aria-current={h === "/ik/mesai" ? "true" : undefined} className="anahtar-oge">{a}</Link>)}</nav> : null}<BosDurum baslik="Mesai Girilecek Personel Yok">{ik ? "Personel girilince haftalık tablo burada açılır." : "Bölümünün personeli henüz İnsan Kaynakları listesine girilmedi."}</BosDurum></>;
+  if (!P.length) return <><h1 className="t-sayfa mb-3">Mesai Girişi</h1>{ik ? <nav aria-label="Görünüm" className="anahtar mb-3">{[["/ik/izin", "İzin Takvimi"], ["/ik/mesai", "Mesai Girişi"]].map(([h, a]) => <Link key={h} href={h} aria-current={h === "/ik/mesai" ? "true" : undefined} className="anahtar-oge">{a}</Link>)}</nav> : null}<BosDurum baslik="Mesai Girilecek Personel Yok">{ik ? "Personel girilince haftalık tablo burada açılır." : "Bölümünün personeli henüz İnsan Kaynakları listesine girilmedi."}</BosDurum></>;
   const varolan = new Set(P.map(yerAnahtar)), grup = p.e && varolan.has(p.e) ? p.e : yerAnahtar(P[0]), E = P.filter((x) => yerAnahtar(x) === grup);
   const [M, S, O] = await Promise.all([
     sb.from("ik_mesai").select("id,personel_id,gun,saat,siparis_id,durum").in("personel_id", E.map((x) => x.id)).gte("gun", pzt).lte("gun", gunler[6]),
@@ -33,7 +33,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const onay = P.flatMap((x) => { const L = O.filter((m) => m.personel_id === x.id); return L.length ? [{ x, L }] : []; });
   const mesai = (M.data ?? []) as Mesai[];
   return (
-    <><h1 className="sr-only">Mesai Girişi</h1>{ik ? <nav aria-label="Görünüm" className="anahtar mb-3">{[["/ik/izin", "İzin Takvimi"], ["/ik/mesai", "Mesai Girişi"]].map(([h, a]) => <Link key={h} href={h} aria-current={h === "/ik/mesai" ? "true" : undefined} className="anahtar-oge">{a}</Link>)}</nav> : null}
+    <><h1 className="t-sayfa mb-3">Mesai Girişi</h1>{ik ? <nav aria-label="Görünüm" className="anahtar mb-3">{[["/ik/izin", "İzin Takvimi"], ["/ik/mesai", "Mesai Girişi"]].map(([h, a]) => <Link key={h} href={h} aria-current={h === "/ik/mesai" ? "true" : undefined} className="anahtar-oge">{a}</Link>)}</nav> : null}
       <div className={cn("grid items-start gap-3", onay.length && "xl:grid-cols-[minmax(0,1fr)_300px]")}>
         <section className={cn(KART, "min-w-0")}>
           <header className="flex min-h-14 flex-wrap items-center gap-1 border-b border-border px-3.5 py-2"><h2 className="mr-2 t-bolum">{tarih(pzt, true)} – {tarih(gunler[6], true)}</h2><Link href={git({ h: gunEkle(pzt, -7) })} aria-label="Önceki hafta" className={OK}><ChevronLeft className="size-[18px]" aria-hidden /></Link>{gunEkle(pzt, 7) <= bugun ? <Link href={git({ h: gunEkle(pzt, 7) })} aria-label="Sonraki hafta" className={OK}><ChevronRight className="size-[18px]" aria-hidden /></Link> : null}

@@ -1,37 +1,21 @@
 "use server";
 // İnsan Kaynakları ve SEÇ-G işlemleri. Her biri kullanıcının kendi oturumuyla çalışır; yetkiyi veritabanı kuralları denetler.
-import { revalidatePath } from "next/cache";
 import { bugunTr } from "@/lib/satis";
 import { benKimim, sunucuSb } from "@/lib/supabase/server";
 import { ayMi, gunAz, isGunu, tarihMi } from "@/lib/ik";
-import type { Sonuc } from "@/lib/islem";
+import { bos, cevirici, dokunduKur, rpcKur, uuid, yenile, type Kalip, type Sonuc } from "@/lib/islem-ortak";
 
 type Form = Record<string, string>;
 const KOVA = "ozluk";
-const HATA: [RegExp, string][] = [
+const HATA: Kalip[] = [
   [/^Yetki yok|row-level security|permission denied/, "Bu işlem için yetkin yok."],
   [/^KVKK adımı/, "Personel girişi kapalı. Önce yönetici Personel ekranında KVKK adımını tamamlamalı."],
   [/ik_personel.*check|violates check/, "Bilgilerden biri geçersiz. Alanları kontrol et."],
 ];
-const cevir = (e: { message?: string } | null) => {
-  const m = e?.message ?? "";
-  for (const [k, v] of HATA) if (k.test(m)) return v;
-  return m ? `İşlem yapılamadı: ${m}` : "İşlem yapılamadı.";
-};
-const uuid = (v: string | undefined) => (/^[0-9a-f-]{36}$/i.test(v ?? "") ? v! : crypto.randomUUID());
-const bos = (v: string | undefined) => (v && v.trim() ? v.trim() : null);
 /** "1.234,50" ve "1234,5" okunur; okunamazsa NaN. */
 const para = (v: string | undefined) => { const t = (v ?? "").replace(/[₺\s]/g, ""); return !t ? 0 : /^\d{1,3}(\.\d{3})*(,\d{1,2})?$|^\d+(,\d{1,2})?$/.test(t) ? +t.replace(/\./g, "").replace(",", ".") : NaN; };
-const yenile = (mesaj: string): Sonuc => { revalidatePath("/", "layout"); return { mesaj }; };
+const cevir = cevirici({}, HATA), rpc = rpcKur(cevir), dokundu = dokunduKur(cevir);
 
-async function rpc(fn: string, args: Record<string, unknown>, islem: string | undefined, mesaj: string): Promise<Sonuc> {
-  const sb = await sunucuSb();
-  const { error } = await sb.rpc(fn, { ...args, p_islem: uuid(islem) });
-  return error ? { hata: cevir(error) } : yenile(mesaj);
-}
-/** Güncelleme hiçbir satıra dokunmadıysa kullanıcıya "kaydedildi" denmez. */
-const dokundu = (r: { data: unknown[] | null; error: { message?: string } | null }, mesaj: string): Sonuc =>
-  r.error ? { hata: cevir(r.error) } : !r.data?.length ? { hata: "Kayıt bulunamadı ya da yetkin yok." } : yenile(mesaj);
 
 export async function kvkkTamam(f: Form): Promise<Sonuc> { return rpc("ik_kvkk_tamam", {}, f.islem, "KVKK adımı tamamlandı, personel girişi açıldı"); }
 
