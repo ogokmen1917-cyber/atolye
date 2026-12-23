@@ -48,7 +48,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const siraGun = (a: PlanSatir, b: PlanSatir) => (a.sevk ?? "").localeCompare(b.sevk ?? "") || (a.randevu ?? "9999").localeCompare(b.randevu ?? "9999") || a.no.localeCompare(b.no, "tr", { numeric: true });
   const gitmedi = (x: PlanSatir) => x.sevkEdilen < x.toplam || x.toplam === 0;
   // Sevke hazır ya da yakında hazır olacak ama günü verilmemiş işler (haftalık görünümde gösterilir).
-  const tarihsizHazir = (x: PlanSatir) => !x.sevk && (x.toplam > 0 && x.hazir === x.toplam);
+  const tarihsizHazir = (x: PlanSatir) => !x.sevk && (x.toplam > 0 && x.hazir === x.toplam && x.sevkEdilen < x.toplam);
 
   const gruplar: Grup[] = [];
   const gunlereBol = (L: PlanSatir[]) => {

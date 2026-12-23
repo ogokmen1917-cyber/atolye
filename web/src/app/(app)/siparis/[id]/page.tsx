@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CalendarClock, Check, ChevronLeft, FileText, ImagePlus, PackageCheck, Pencil, Phone, Plus, Send, Upload, UserRoundPen } from "lucide-react";
+import { CalendarClock, Check, ChevronLeft, FileText, ImagePlus, MessageSquare, PackageCheck, Pencil, Phone, Plus, Send, Upload, UserRoundPen } from "lucide-react";
 import { Islem, type Alan } from "@/components/islem";
 import { Yukle } from "@/components/yukle";
 import type { Urun } from "@/components/urun-sec";
@@ -183,7 +183,7 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
             <h1 className="sayi mt-1 t-sayfa text-primary">{x.no}</h1>
             <p className="mt-1 text-base font-medium">{baslik(x.bayi)}{x.il ? <span className="font-normal text-foreground/70"> · {baslik(x.il)}</span> : null}</p>
           </div>
-          <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:[&>button]:flex-1">{islemler}</div>
+          <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:[&>button]:flex-1"><Link href={`/mesaj?s=${x.siparis_id}`} className="flex h-10 items-center gap-2 rounded-[10px] border border-border bg-card px-3.5 text-sm font-medium hover:bg-tile"><MessageSquare className="size-4" aria-hidden />Mesajlar</Link>{islemler}</div>
         </div>
         <dl className="grid grid-cols-2 divide-x divide-y border-t md:grid-cols-5 md:divide-y-0">
           {[

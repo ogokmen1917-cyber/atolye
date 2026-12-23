@@ -95,7 +95,7 @@ export async function AnaEkran({ ad, yonetici, sb }: { ad: string; yonetici: boo
       <div className="mb-3 grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Ozet ikon={Flame} ikonRenk="bg-warn-soft text-warn" ad="Senden Bekleyen" href="/satis" n={bekleyen.length} renk={bekleyen.length ? "text-warn" : undefined}
           alt={bekleyenSatir.length ? bekleyenSatir.map((s, i) => <span key={s.ad}>{i ? " · " : ""}<b className="sayi font-medium text-foreground">{s.n}</b> {s.ad.toLocaleLowerCase("tr")}</span>) : "senden adım bekleyen iş yok"} />
-        <Ozet ikon={TriangleAlert} ikonRenk="bg-late-soft text-late" ad="Geciken" href="/satis" n={geciken.length} renk={geciken.length ? "text-late" : undefined}
+        <Ozet ikon={TriangleAlert} ikonRenk="bg-late-soft text-late" ad="Geciken" href="/satis?gecik=1" n={geciken.length} renk={geciken.length ? "text-late" : undefined}
           alt={geciken[0] ? <>en eskisi <b className="font-medium text-foreground">{gecikme(geciken[0], bugun)} gün</b> · <span className="sayi">{geciken[0].no}</span> {baslik(geciken[0].il)}</> : "termini geçen iş yok"} />
         <Ozet ikon={List} ikonRenk="bg-navy-soft text-navy" ad="Açık Sipariş" href="/satis" n={tum.length}
           ek={<div aria-hidden className="mt-1.5 flex h-[5px] gap-px overflow-hidden rounded-full">{kategori.map(([k, n]) => <i key={k} style={{ width: `${(n / Math.max(1, tum.length)) * 100}%`, background: katHex(k) }} />)}</div>}

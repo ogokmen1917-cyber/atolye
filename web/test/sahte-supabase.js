@@ -4,6 +4,8 @@ const log = [];
 const is = (o) => ({ durum: "onayli", bayi_id: 10, musteri: "OPET PETROLCÜLÜK A.Ş.", onay_kayitli: true, survey_gerekli: true, yetkili: "ALİ VELİ", telefon: "0532 000 00 00", ...o });
 const PZT = (() => { const d = new Date(); const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); t.setUTCDate(t.getUTCDate() - ((t.getUTCDay() + 6) % 7) + (t.getUTCDay() === 0 ? 7 : 0)); return t.toISOString().slice(0, 10); })();
 const D = {
+  mesaj_kanal: [{ id: 1, tur: "genel", ad: "Genel", son_at: "2026-12-20T09:00:00+03:00" }, { id: 2, tur: "ozel", ad: "DERYA", son_at: "2026-12-23T10:00:00+03:00" }],
+  mesaj: [{ id: 1, kanal_id: 2, kisi_id: 2, metin: "Kızılay işinin çizimi geldi mi?", at: "2026-12-23T10:00:00+03:00" }], bildirim: [],
   kisi: [{ id: 1, auth_id: "u1", ad: "OSMAN G", rol: "yonetici", aktif: true }, { id: 2, ad: "DERYA", rol: "satis", aktif: true }, { id: 3, ad: "KEMAL ARSLAN", rol: "cizim", aktif: true }],
   ekip: [{ id: 1, ad: "EKİP 1", il: "ANKARA" }, { id: 2, ad: "EKİP 2", il: null }],
   musteri: [
@@ -247,6 +249,13 @@ http.createServer((q, r) => {
       return yaz(200, { ok: true, adet: n });
     }
     if (yol.endsWith("/rpc/hesap_bekleyen")) return AYAR.rol === "yonetici" ? yaz(200, D.hesap_bekleyen) : yaz(400, { message: "Yetki yok" });
+    // Mesajlar: tek kişi gözünden basit kanal ve mesaj deposu.
+    if (yol.endsWith("/rpc/mesaj_ozet")) return yaz(200, D.mesaj_kanal.map((k) => { const M = D.mesaj.filter((m) => m.kanal_id === k.id), s = M.at(-1); return { kanal_id: k.id, tur: k.tur, ad: k.ad, siparis_id: k.siparis_id ?? null, son_at: s?.at ?? k.son_at, son_metin: s?.metin ?? null, son_kim: s ? D.kisi.find((x) => x.id === s.kisi_id)?.ad ?? null : null, okunmamis: M.filter((m) => m.kisi_id !== 1 && m.at > (k.okundu ?? "")).length }; }));
+    if (yol.endsWith("/rpc/mesaj_gonder")) { const a = JSON.parse(body || "{}"); D.mesaj.push({ id: D.mesaj.length + 1, kanal_id: a.p_kanal, kisi_id: 1, metin: a.p_metin, at: new Date().toISOString() }); return yaz(200, { ok: true }); }
+    if (yol.endsWith("/rpc/mesaj_okundu")) { const a = JSON.parse(body || "{}"); const k = D.mesaj_kanal.find((x) => x.id === a.p_kanal); if (k) k.okundu = new Date().toISOString(); return yaz(204, null); }
+    if (yol.endsWith("/rpc/mesaj_siparis_kanal")) { const a = JSON.parse(body || "{}"); let k = D.mesaj_kanal.find((x) => x.siparis_id === a.p_siparis); if (!k) { k = { id: D.mesaj_kanal.length + 1, tur: "siparis", ad: D.satis_liste.find((x) => x.siparis_id === a.p_siparis)?.no ?? "SIP", siparis_id: a.p_siparis, son_at: new Date().toISOString() }; D.mesaj_kanal.push(k); } return yaz(200, k.id); }
+    if (yol.endsWith("/rpc/mesaj_ozel_kanal")) { const a = JSON.parse(body || "{}"); const ad = D.kisi.find((x) => x.id === a.p_kisi)?.ad ?? "?"; let k = D.mesaj_kanal.find((x) => x.tur === "ozel" && x.ad === ad); if (!k) { k = { id: D.mesaj_kanal.length + 1, tur: "ozel", ad, son_at: new Date().toISOString() }; D.mesaj_kanal.push(k); } return yaz(200, k.id); }
+    if (yol.endsWith("/rpc/bildirim_okundu")) { D.bildirim = []; return yaz(204, null); }
     if (yol.endsWith("/rpc/kullanicilar")) return yaz(200, D.kisi.map((k) => ({ id: k.id, ad: k.ad, rol: k.rol, yetki: k.yetki ?? [], aktif: k.aktif, auth_id: k.auth_id ?? null, eposta: k.auth_id ? (k.eposta ?? "osman@ornek.com") : null, son_giris: k.auth_id ? new Date().toISOString() : null })));
     if (yol.endsWith("/rpc/hesap_durumum")) return yaz(200, "bekliyor");
     if (yol.endsWith("/rpc/hesap_onayla")) {

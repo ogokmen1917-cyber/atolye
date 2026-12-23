@@ -2,7 +2,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpenCheck, Calculator, CalendarCheck, ClipboardCheck, Clock, Cog, HardHat, ShieldAlert, Boxes, CalendarClock, CalendarDays, CalendarRange, ChartColumn, ChartLine, Gauge, PackageOpen, CircleCheck, Factory, Home, Layers, List, LogOut, MapPin, Package, Plus, Receipt, Search, Tag, Truck, Users, Wrench, type LucideIcon, Presentation, UserCog } from "lucide-react";
+import { BookOpenCheck, Calculator, CalendarCheck, ClipboardCheck, Clock, Cog, HardHat, ShieldAlert, Boxes, CalendarClock, CalendarDays, CalendarRange, ChartColumn, ChartLine, Gauge, PackageOpen, CircleCheck, Factory, Home, Layers, List, LogOut, MapPin, MessageSquare, Package, Plus, Receipt, Search, Tag, Truck, Users, Wrench, type LucideIcon, Presentation, UserCog } from "lucide-react";
 import { cikisYap } from "@/app/giris/actions";
 import { Palet, paletAc } from "@/components/palet";
 import { KontrastDugmesi } from "@/components/kontrast";
@@ -84,6 +84,8 @@ export function UstMenu({ ad, rol, yetki, sayac = {} }: { ad: string; rol: strin
   const icinde = (h: string) => yol === h || yol.startsWith(h + "/");
   const sekmeAcik = (s: Sekme) => (s.tam ? yol === s.href : icinde(s.href)) || !!s.ek?.some(icinde);
   const modul = MODUL.find((m) => m.sekme.some(sekmeAcik)) ?? MODUL[0];
+  // Mesajlar hiçbir modüle ait değildir: açıkken üst satırda modül seçili görünmez.
+  const serbest = icinde("/mesaj");
   const bas = ad.split(" ").map((x) => x[0]).join("").slice(0, 2).toLocaleUpperCase("tr");
   const yeniKayit = modul.ad === "Satış" && (rol === "yonetici" || rol === "satis");
 
@@ -95,7 +97,7 @@ export function UstMenu({ ad, rol, yetki, sayac = {} }: { ad: string; rol: strin
           <Link href={acilisEkrani(rol)} aria-label="AtOlye ana ekran" className="flex h-12 items-center text-base font-semibold tracking-tight max-xl:flex-1">AtOlye</Link>
           <nav aria-label="Modüller" className="-mx-1 flex min-w-0 flex-1 gap-0.5 overflow-x-auto px-1 py-1 [scrollbar-width:none] max-xl:order-3 max-xl:basis-full max-xl:pb-2">
             {MODUL.map((m) => {
-              const secili = m === modul;
+              const secili = m === modul && !serbest;
               return (
                 <Link key={m.ad} href={m.kok} aria-current={secili ? "true" : undefined}
                   className={cn("flex h-9 shrink-0 items-center rounded-[10px] px-3 text-sm font-medium whitespace-nowrap text-muted-foreground outline-none hover:bg-navy-soft hover:text-foreground focus-visible:ring-2 focus-visible:ring-navy",
@@ -106,6 +108,11 @@ export function UstMenu({ ad, rol, yetki, sayac = {} }: { ad: string; rol: strin
           <div className="flex items-center gap-2">
             {/* Arama komut paletini açar (Ctrl K). Betik çalışmıyorsa bağlantı arama sayfasına gider. */}
             <Link href="/ara" onClick={(e) => { e.preventDefault(); paletAc(); }} aria-label="Ara ya da komut yaz" aria-keyshortcuts="Control+K" title="Ara (Ctrl K)" className="grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-navy-soft hover:text-foreground"><Search className="size-[18px]" aria-hidden /></Link>
+            <Link href="/mesaj" aria-label={sayac.mesaj ? `Mesajlar, ${sayac.mesaj} okunmamış` : "Mesajlar"} title="Mesajlar" aria-current={icinde("/mesaj") ? "page" : undefined}
+              className={cn("relative grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-navy-soft hover:text-foreground", icinde("/mesaj") && "bg-navy-soft text-foreground")}>
+              <MessageSquare className="size-[18px]" aria-hidden />
+              {(sayac.mesaj ?? 0) + (sayac.bildirim ?? 0) > 0 ? <span aria-hidden className="sayi absolute -top-0.5 -right-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-late px-1 text-xs leading-none font-semibold text-white">{Math.max(sayac.mesaj ?? 0, sayac.bildirim ?? 0)}</span> : null}
+            </Link>
             <KontrastDugmesi />
             <form action={cikisYap} className="flex items-center gap-1">
               <span className="grid size-9 max-sm:hidden place-items-center rounded-full bg-navy-soft text-xs font-semibold text-foreground" title={ad}>{bas}</span>
@@ -113,7 +120,7 @@ export function UstMenu({ ad, rol, yetki, sayac = {} }: { ad: string; rol: strin
             </form>
           </div>
         </div>
-        {modul.sekme.length > 1 || yeniKayit ? (
+        {!serbest && (modul.sekme.length > 1 || yeniKayit) ? (
           <div className="flex items-center gap-3 border-t border-border px-3.5 lg:px-4">
             <nav aria-label={`${modul.ad} ekranları`} className="-mx-1 flex min-w-0 flex-1 items-center gap-1 overflow-x-auto px-1 [scrollbar-width:none]">
               {modul.sekme.map((s) => {
