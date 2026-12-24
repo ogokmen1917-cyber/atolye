@@ -6,6 +6,7 @@ import { CalendarRange, CheckCheck, ChevronRight, Factory, Users } from "lucide-
 import { SayfaBasi, Sayfalama } from "@/components/parca";
 import { IlSuzgec, ilSuz } from "@/components/il-suzgec";
 import { Tablo, sirali, type Sutun } from "@/components/tablo";
+import { TelListe, type TelSatir } from "@/components/tel-liste";
 import { adres } from "@/lib/liste";
 import { IS_SUTUN, baslik, bugunTr, katHex, kisaAd, tarih, type Is } from "@/lib/satis";
 import { hepsi } from "@/lib/supabase/hepsi";
@@ -123,11 +124,28 @@ async function Icerik({ sp }: { sp: Sorgu }) {
     );
   }
 
+  // Telefon: hazır olanlar (bütün parçası hazır ya da sahada) ve hazır olmayanlar, montaj gününe göre.
+  const ekipAdi = new Map(ekipler.map((e) => [e.id, e.ad]));
+  const hazirMi = (x: Is) => x.asama !== "uretim" || ((x.parca_toplam ?? 0) > 0 && (x.parca_hazir ?? 0) >= (x.parca_toplam ?? 0));
+  const telSira = (a: Is, b: Is) => (mi.get(a.siparis_id)?.randevu ?? "9999").localeCompare(mi.get(b.siparis_id)?.randevu ?? "9999") || (a.termin ?? "9999").localeCompare(b.termin ?? "9999");
+  const telHazir = tum.filter(hazirMi).sort(telSira), telDegil = tum.filter((x) => !hazirMi(x)).sort(telSira);
+  const telSatir = (x: Is, hazir: boolean): TelSatir => { const m = mi.get(x.siparis_id); return {
+    id: x.siparis_id, href: `/siparis/${x.siparis_id}`, no: x.no, ad: kisaAd(x.bayi),
+    alt: [baslik(x.il), m?.ekip_id ? ekipAdi.get(m.ekip_id) : null, m?.randevu ? `montaj ${tarih(m.randevu)}` : x.termin ? `termin ${tarih(x.termin)}` : null].filter(Boolean).join(" · "),
+    uyari: !m?.ekip_id ? "Ekip atanmadı" : undefined,
+    sayi: `${x.parca_hazir ?? 0} / ${x.parca_toplam ?? 0}`, sayiAd: "parça hazır",
+    eylem: hazir && x.asama === "montaj" && kapatir ? { href: `/montaj/ziyaret/${x.siparis_id}`, ad: "Ziyaret Yaz" } : undefined,
+  }; };
+
   return (
     <>
       <SayfaBasi baslik="Montaj" alt={<><span className="sayi">{sahada}</span> ekip sahada, <span className="sayi">{bos}</span> ekip boşta{ekipsiz.length ? <span className="text-late"> · <span className="sayi">{ekipsiz.length}</span> iş ekip bekliyor, ekipsiz sevk edilmez</span> : null}</>} />
       {sekmeler}
-      <MontajPano isler={isler} ekipler={ekipler} bugun={bugun} planlar={planlar} kapatir={kapatir} />
+      <TelListe gruplar={[
+        { baslik: "Hazır · Malzeme Tamam", ton: "hazir", bos: "Montaja hazır iş yok.", satirlar: telHazir.map((x) => telSatir(x, true)) },
+        { baslik: "Hazır Değil · Üretimde", ton: "degil", bos: "Üretimde bekleyen iş yok.", satirlar: telDegil.map((x) => telSatir(x, false)) },
+      ]} />
+      <div className="max-md:hidden"><MontajPano isler={isler} ekipler={ekipler} bugun={bugun} planlar={planlar} kapatir={kapatir} /></div>
     </>
   );
 }

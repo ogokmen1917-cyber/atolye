@@ -41,7 +41,7 @@ function Iskelet() {
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <p className="pt-1.5 text-center t-kucuk print:hidden">Test sürümü · 1.x ile aynı veritabanı ve dosya deposu</p>
+      <p className="pt-1.5 text-center t-kucuk max-md:hidden print:hidden">Test sürümü · 1.x ile aynı veritabanı ve dosya deposu</p>
       <Suspense fallback={<Iskelet />}>
         <Oturumlu>{children}</Oturumlu>
       </Suspense>

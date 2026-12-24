@@ -5,6 +5,7 @@ import { Box, CalendarDays, ChevronRight, History, PackageCheck, Truck, Triangle
 import { Islem } from "@/components/islem";
 import { KatIkon, SayfaBasi, Sayfalama } from "@/components/parca";
 import { IlSuzgec, ilSuz } from "@/components/il-suzgec";
+import { TelListe } from "@/components/tel-liste";
 import { Tablo, sirali, type Sutun } from "@/components/tablo";
 import { kargoKapat } from "@/lib/islem";
 import { adres } from "@/lib/liste";
@@ -105,6 +106,8 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   };
   const T0 = ilSuz(bekleyen, p).filter((x) => !p.t || (p.t === "montajli" ? x.teslim === "montajli" : x.teslim !== "montajli"))
     .sort((a, b) => grubu(a)[0].localeCompare(grubu(b)[0]) || (a.termin ?? "9999").localeCompare(b.termin ?? "9999") || a.siparis_id - b.siparis_id);
+  // Telefondaki "Hazır Değil" listesi: üretimi süren, henüz yüklenecek parçası olmayan işler.
+  const hazirDegil = tum.filter((x) => x.asama === "uretim" && (x.parca_toplam ?? 0) > 0 && (x.parca_hazir ?? 0) - (x.parca_sevk ?? 0) <= 0).sort((a, b) => (a.termin ?? "9999").localeCompare(b.termin ?? "9999"));
   const eksikP = (x: Satir) => Math.max(0, (x.parca_toplam ?? 0) - (x.parca_hazir ?? 0));
   const bugunL = bekleyen.filter((x) => x.plan === bugun), kismi = bekleyen.filter((x) => x.yuk > 0 && eksikP(x) > 0), gunsuz = bekleyen.filter((x) => !x.plan && x.asama === "sevk");
   const ozet: [string, number, React.ReactNode, LucideIcon, string][] = [
@@ -141,6 +144,15 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   return (
     <>
       {ust}
+      <TelListe gruplar={[
+        { baslik: "Yüklenecek · Hazır", ton: "hazir", bos: "Yüklenecek hazır parça yok.", satirlar: bekleyen.filter((x) => x.yuk > 0).map((x) => ({ id: x.siparis_id, href: `/uretim/is/${x.siparis_id}`, no: x.no, ad: kisaAd(x.bayi),
+          alt: [baslik(x.il), x.ekip ? baslik(x.ekip) : x.teslim === "montajli" ? null : TESLIM[x.teslim ?? ""], x.plan ? `sevk ${tarih(x.plan)}` : null].filter(Boolean).join(" · "),
+          uyari: x.teslim === "montajli" && !x.ekip ? "Ekip atanmadı, sevk edilemez" : eksikP(x) ? `${eksikP(x)} parça üretimde, kısmi gider` : undefined,
+          sayi: String(x.yuk), sayiAd: "parça hazır", eylem: sevkEder && !(x.teslim === "montajli" && !x.ekip) ? { href: `/sevk/yukle/${x.siparis_id}`, ad: "Yükle" } : undefined })) },
+        { baslik: "Hazır Değil · Üretimde", ton: "degil", bos: "Üretimde bekleyen iş yok.", satirlar: hazirDegil.map((x) => ({ id: x.siparis_id, href: `/uretim/is/${x.siparis_id}`, no: x.no, ad: kisaAd(x.bayi),
+          alt: [baslik(x.il), x.termin ? `termin ${tarih(x.termin)}` : null].filter(Boolean).join(" · "), sayi: `${x.parca_hazir ?? 0} / ${x.parca_toplam ?? 0}`, sayiAd: "parça hazır" })) },
+      ]} />
+      <div className="max-md:hidden">
       <p className="-mt-1 mb-3 t-yan">Bugün ne yüklenecek, sonra ne var. Yükle&apos;ye bas, yükleme ekranı açılır; eksik kalan parça sonraki sevkiyatta gider. Günler <Link href="/sevk/plan" className="text-foreground underline-offset-4 hover:underline">Sevk Planı</Link>&apos;ndan gelir.</p>
       <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {ozet.map(([ad, n, alt, Ikon, renk]) => (
@@ -161,6 +173,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
         bos="Sevke hazır parça yok. Üretimde parça hazır oldukça burada görünür." />
       <Sayfalama sayfa={sayfa} toplam={T.length} boy={40} git={(n) => git({ sayfa: String(n) })} />
       <p className="mt-3 t-yan">Çubukta yeşil giden, gri yüklenmeyi bekleyen parçadır. Üretimi süren işin hazır parçaları da kısmi sevk edilebilir.</p>
+      </div>
     </>
   );
 }

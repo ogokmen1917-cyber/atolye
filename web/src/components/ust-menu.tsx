@@ -97,8 +97,8 @@ export function UstMenu({ ad, rol, yetki, sayac = {} }: { ad: string; rol: strin
     <header ref={kutu} className="sticky top-0 z-40 bg-background/85 print:hidden px-3 pt-2.5 pb-2 backdrop-blur lg:px-9 lg:pt-3">
       <div className="mx-auto max-w-[1328px] rounded-2xl bg-yuz shadow-kabarik">
         <div className="flex flex-wrap items-center gap-x-3 px-3.5 lg:px-4 xl:h-14 xl:flex-nowrap">
-          <Link href={acilisEkrani(rol)} aria-label="AtOlye ana ekran" className="flex h-12 items-center text-base font-semibold tracking-tight max-xl:flex-1">AtOlye</Link>
-          <nav aria-label="Modüller" className="-mx-1 flex min-w-0 flex-1 gap-0.5 overflow-x-auto px-1 py-1 [scrollbar-width:none] max-xl:order-3 max-xl:basis-full max-xl:pb-2">
+          <Link href={acilisEkrani(rol)} aria-label="AtOlye ana ekran" className="flex h-12 items-center text-base font-semibold tracking-tight max-xl:flex-1 max-md:hidden">AtOlye</Link>
+          <nav aria-label="Modüller" className="-mx-1 flex min-w-0 flex-1 gap-0.5 overflow-x-auto px-1 py-1 [scrollbar-width:none] max-xl:order-3 max-xl:basis-full max-xl:pb-2 max-md:order-none max-md:basis-0 max-md:py-1.5">
             {MODUL.map((m) => {
               const secili = m === modul && !serbest;
               return (
