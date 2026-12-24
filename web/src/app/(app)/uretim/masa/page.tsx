@@ -2,7 +2,7 @@
 // Tahmini bitiş Üretim Planı'ndan gelir (planlı adımlar) ya da bölüm kuyruğu ve son 4 haftanın hızıyla hesaplanır.
 import { Suspense } from "react";
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, CalendarCheck, ChevronLeft, ChevronRight, ClockAlert, Factory, Gauge, ListChecks, Package, Truck, UserPlus, type LucideIcon } from "lucide-react";
+import { AlertTriangle, ArrowRight, CalendarCheck, ChevronLeft, ChevronRight, ClockAlert, Factory, Gauge, ListChecks, Package, UserPlus, type LucideIcon } from "lucide-react";
 import { SayfaBasi } from "@/components/parca";
 import { gunFarki, tahminEt, type MasaKart, type Risk, type Tahmin } from "@/lib/masa";
 import { hafta } from "@/lib/plan-ortak";
@@ -57,12 +57,11 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const kayma = Math.max(-4, Math.min(4, Number.parseInt(p.h ?? "0", 10) || 0));
   const [ben, sb] = await Promise.all([benKimim(), sunucuSb()]);
   const duzenler = ben?.rol === "yonetici" || ben?.rol === "uretim_mudur";
-  const [tum, K, B, H, Y, KR] = await Promise.all([
+  const [tum, K, B, H, KR] = await Promise.all([
     hepsi<Is>((s) => s.from("satis_liste").select(IS_SUTUN).not("asama", "in", "(tamam,iptal)").order("siparis_id"), sb),
     hepsi<MasaKart>((s) => s.from("plan_kart").select("kalem_id,bolum_id,sira,plan_gun,siparis_id,termin,adet,calisiyor,tur").order("kalem_id").order("bolum_id").order("sira").order("plan_gun", { nullsFirst: true }), sb),
     sb.from("bolum").select("id,ad").order("id"),
     sb.from("bolum_hiz").select("bolum_id,gunluk"),
-    hepsi<{ id: number; at: string }>((s) => s.from("sevk").select("id,at").is("teslim_at", null).gt("at", "2020-01-01").order("id"), sb),
     hepsi<Karar>((s) => s.from("masa_karar").select("id,hafta,metin,sorumlu,tarih,durum").order("hafta").order("id"), sb),
   ]);
   const bugun = bugunTr();
@@ -83,7 +82,6 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const haftada = uretim.filter((x) => x.t.tahmini >= gunler[0] && x.t.tahmini <= cmt);
   const sevkHazir = tum.filter((x) => (x.parca_hazir ?? 0) > (x.parca_sevk ?? 0));
   const bekleyenParca = sevkHazir.reduce((a, x) => a + (x.parca_hazir ?? 0) - (x.parca_sevk ?? 0), 0);
-  const y3 = Y.filter((v) => gunFarki(v.at.slice(0, 10), bugun) > 3);
   const montaj = tum.filter((x) => x.asama === "montaj");
   const ekipsiz = montaj.filter((x) => !x.montaj_ekip);
 
@@ -102,7 +100,6 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   if (riskli.length) gundem.push({ baslik: `${riskli.length} iş termini kaçırabilir`, alt: `En büyük fark ${riskli[0].no} ${kisaAd(riskli[0].bayi)}: termin ${gunYaz(riskli[0].termin)}, tahmini ${gunYaz(riskli[0].t.tahmini)}.`, kim: "Üretim", href: "#termin-riski", link: "Riskli işler" });
   if (darbogaz && darbogaz.gun >= 2) gundem.push({ baslik: `${darbogaz.ad} ${darbogaz.sip} siparişle en yüklü bölüm`, alt: `${darbogaz.acik} açık adım, günlük hızıyla ${virgul(darbogaz.gun)} günlük iş. Bu hafta planlanan ${darbogaz.planli}.`, kim: "Üretim", href: "/uretim/plan", link: "Plana git" });
   if (ekipsiz.length) gundem.push({ baslik: `${ekipsiz.length} montaj işine ekip atanmadı`, alt: `Montaj aşamasındaki ${montaj.length} işin ${montaj.length - ekipsiz.length} tanesi planlı. Bu hafta hangi ekip nereye?`, kim: "Montaj", href: "/satis?asama=montaj&ekip=yok", link: "Ekipsiz montaj" });
-  if (y3.length) gundem.push({ baslik: `${y3.length} sevkiyatın teslimi girilmedi`, alt: "3 günden uzun süredir yolda görünüyor; çoğu teslim edilmiş olabilir. Sevkiyatçı Yolda sekmesinden kapatsın.", kim: "Sevkiyat", href: "/sevk?g=yolda", link: "Yolda" });
   const plansiz = K.filter((k) => !k.plan_gun && k.tur !== "stok").reduce((a, k) => a + k.adet, 0);
   if (plansiz) gundem.push({ baslik: `${plansiz} parça adımı henüz planlanmadı`, alt: "Plan ekranında bölüm ve güne yerleşince tahmini bitişler plandan hesaplanır.", kim: "Üretim", href: "/uretim/plan", link: "Plan" });
 
@@ -127,7 +124,6 @@ async function Icerik({ sp }: { sp: Sorgu }) {
         <Kutu ikon={Factory} ad="Üretimde" sayi={uretim.length} birim="iş" ton="duz" href="/uretim" alt={<><span className="text-late">{gecikti.length} gecikti</span> · <span className="text-warn">{riskli.length} riskli</span></>} />
         <Kutu ikon={CalendarCheck} ad="Bu Hafta Bitecek" sayi={haftada.length} birim="iş" ton="yesil" href="#hafta-plani" alt="tahmini bitişe göre" />
         <Kutu ikon={Package} ad="Sevke Hazır" sayi={sevkHazir.length} birim="iş" ton="sari" href="/sevk" alt={`${bekleyenParca} parça bekliyor`} />
-        <Kutu ikon={Truck} ad="Teslimi Girilmeyen" sayi={y3.length} birim="sevkiyat" ton={y3.length ? "kirmizi" : "duz"} href="/sevk?g=yolda" alt="3 günü geçti" />
         <Kutu ikon={UserPlus} ad="Ekipsiz Montaj" sayi={ekipsiz.length} birim="iş" ton={ekipsiz.length ? "kirmizi" : "duz"} href="/satis?asama=montaj&ekip=yok" alt={`${montaj.length - ekipsiz.length} iş planlı`} />
       </div>
 
