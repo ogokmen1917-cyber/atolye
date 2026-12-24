@@ -49,7 +49,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
     { k: "tur", ad: "Tür", en: "110px", sirala: (u) => TUR_AD[u.tur] ?? u.tur, hucre: (u) => <span className="text-sm">{TUR_AD[u.tur] ?? u.tur}</span> },
     { k: "birim", ad: "Birim", en: "76px", sirala: (u) => u.birim, hucre: (u) => <span className="t-yan">{BIRIM.find(([k]) => k === u.birim)?.[1] ?? u.birim}</span> },
     { k: "rota", ad: "Rota", en: "minmax(220px,1.2fr)", hucre: (u) => u.rota.length
-      ? <span className="flex flex-wrap items-center gap-y-1">{u.rota.map((b, i) => <span key={i} className="flex items-center">{i ? <i aria-hidden className="h-px w-1.5 bg-input" /> : null}<span className="sayi grid h-6 min-w-9 place-items-center rounded-lg bg-navy-soft px-1.5 text-xs font-medium text-foreground">{b}</span></span>)}</span>
+      ? <span className="flex flex-wrap items-center gap-y-1">{u.rota.map((b, i) => <span key={i} className="flex items-center">{i ? <i aria-hidden className="h-px w-1.5 bg-input" /> : null}<span className="sayi rozet min-w-9 justify-center bg-navy-soft text-foreground">{b}</span></span>)}</span>
       : u.tur === "uretim" ? <span className="inline-flex items-center gap-1 text-sm text-late"><TriangleAlert className="size-3.5" aria-hidden />Rota yok, üretime düşmez</span> : <span className="t-yan">Üretime girmez</span> },
     { k: "sure", ad: "Süre (dk)", en: "104px", tip: "sayi", sirala: (u) => (u.toplam_sure_dk ? Number(u.toplam_sure_dk) : null), hucre: (u) => u.toplam_sure_dk ? Number(u.toplam_sure_dk).toLocaleString("tr-TR") : <span className="text-muted-foreground">—</span> },
     { k: "ok", ad: "", en: "20px", hucre: () => <ChevronRight className="size-5 text-muted-foreground" aria-hidden /> },
@@ -62,7 +62,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
           alanlar={[{ k: "kod", etiket: "Ürün Kodu", zorunlu: true }, { k: "ad", etiket: "Ürün Adı", zorunlu: true }, { k: "katalog", etiket: "Katalog", tip: "select", ilk: katalog, secenek: kataloglar.map((k) => [k, k]) },
             { k: "tur", etiket: "Tür", tip: "select", zorunlu: true, ilk: "uretim", secenek: Object.entries(TUR_AD) }, { k: "birim", etiket: "Birim", tip: "select", zorunlu: true, ilk: "adet", secenek: BIRIM }]} onay="Kartı Aç" islem={urunEkle}><Plus aria-hidden />Yeni Ürün Kartı</Islem> : null}
       </SayfaBasi>
-      <nav aria-label="Katalog" className="mb-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
+      <nav aria-label="Katalog" className="mb-3 flex gap-2 -mx-px -mt-px overflow-x-auto px-px pt-px pb-1 [scrollbar-width:none]">
         {kataloglar.map((k) => {
           const on = !q && k === katalog;
           return (

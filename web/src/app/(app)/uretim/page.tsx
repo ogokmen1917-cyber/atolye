@@ -151,7 +151,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const sonOlay = ((O?.data ?? []) as unknown as { at: string; tip: string; kisi: { ad: string } | null }[])[0];
 
   const gecSayi = tum.filter(gec).length;
-  const SEKME = "rounded-full px-3 py-1 text-sm outline-none focus-visible:ring-2 focus-visible:ring-navy";
+  const SEKME = "anahtar-oge";
   return (
     <YalnizMasaustu ad="Üretim" yerine={[{ href: "/uretim/bolum", ad: "Usta Ekranı" }, { href: "/oku", ad: "QR Oku" }]}>
       <TvModu acik={tv} />
@@ -170,12 +170,12 @@ async function Icerik({ sp }: { sp: Sorgu }) {
       </header>
       <div className={cn("grid gap-4", !tv && "xl:grid-cols-[1fr_280px]")}>
         <section aria-label="Üretimdeki siparişler" className="min-w-0 overflow-hidden rounded-2xl bg-card shadow-kabarik-kucuk">
-          <nav aria-label="Sıralama" data-tv-gizle className="flex items-center gap-1 border-b border-border px-3 py-2.5">
-            <Link href={git({ sira: undefined, sayfa: undefined })} aria-current={sira === "kategori" ? "page" : undefined} className={cn(SEKME, sira === "kategori" ? "bg-foreground text-background" : "text-muted-foreground hover:bg-tile")}>Kategoriye Göre</Link>
-            <Link href={git({ sira: "termin", sayfa: undefined })} aria-current={sira === "termin" ? "page" : undefined} className={cn(SEKME, sira === "termin" ? "bg-foreground text-background" : "text-muted-foreground hover:bg-tile")}>Termine Göre</Link>
-            <Link href={git({ sira: "gelis", sayfa: undefined })} aria-current={gelis ? "page" : undefined} className={cn(SEKME, gelis ? "bg-foreground text-background" : "text-muted-foreground hover:bg-tile")}>Geliş Sırasına Göre</Link>
-            <Link href="/uretim?g=bolum" className={cn(SEKME, "text-muted-foreground hover:bg-tile")}>Bölüme Göre</Link>
-            <Link href={git({ gec: p.gec ? undefined : "1", sayfa: undefined })} aria-pressed={!!p.gec} className={cn(SEKME, "ml-auto", p.gec ? "bg-late-soft text-late" : "text-muted-foreground hover:bg-tile")}><TriangleAlert className="mr-1 inline size-3.5" aria-hidden />Yalnız Geciken</Link>
+          <nav aria-label="Sıralama" data-tv-gizle className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2.5"><div className="anahtar">
+            <Link href={git({ sira: undefined, sayfa: undefined })} aria-current={sira === "kategori" ? "page" : undefined} className={SEKME}>Kategoriye Göre</Link>
+            <Link href={git({ sira: "termin", sayfa: undefined })} aria-current={sira === "termin" ? "page" : undefined} className={SEKME}>Termine Göre</Link>
+            <Link href={git({ sira: "gelis", sayfa: undefined })} aria-current={gelis ? "page" : undefined} className={SEKME}>Geliş Sırasına Göre</Link>
+            <Link href="/uretim?g=bolum" className={SEKME}>Bölüme Göre</Link></div>
+            <Link href={git({ gec: p.gec ? undefined : "1", sayfa: undefined })} aria-pressed={!!p.gec} className={cn("ml-auto inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-navy", p.gec ? "bg-late-soft text-late" : "text-muted-foreground hover:bg-tile")}><TriangleAlert className="size-3.5" aria-hidden />Yalnız Geciken</Link>
           </nav>
           <ul>
             {gorunen.map((x, sn) => {
@@ -209,7 +209,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
                       {suB ? <><b className="block truncate font-medium">{baslik(suB.ad)}</b><span className="t-kucuk"><span className="sayi">{suAdim}</span> adım bekliyor</span></> : <span className="font-medium text-done">Hazır, sevk bekliyor</span>}
                     </span>
                     <span className="w-[86px] shrink-0">
-                      <span className={cn("sayi inline-block rounded-full px-2 py-0.5 text-xs font-medium", g === null ? "text-muted-foreground" : gecik ? "bg-late-soft text-late" : g <= 2 ? "bg-warn-soft text-warn" : "bg-done-soft text-done")}>{g === null ? "termin yok" : gecik ? `${-g} gün geçti` : g === 0 ? "bugün" : `${g} gün`}</span>
+                      <span className={cn("sayi rozet", g === null ? "text-muted-foreground" : gecik ? "bg-late-soft text-late" : g <= 2 ? "bg-warn-soft text-warn" : "bg-done-soft text-done")}>{g === null ? "termin yok" : gecik ? `${-g} gün geçti` : g === 0 ? "bugün" : `${g} gün`}</span>
                     </span>
                     {su !== null && suB ? <BolumBitir sid={x.siparis_id} no={x.no} bolum={su} bolumAd={baslik(suB.ad)} kalem={suAdim} sonraki={sonraki ? baslik(sonraki.ad) : null} acil={gecik || (g !== null && g <= 1)} /> : <span className="size-[34px] shrink-0" />}
                   </div>
@@ -224,7 +224,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
                               <tr key={k.id} className="border-t border-border">
                                 <td className="py-2 pr-2"><b className="font-medium">{k.ad}</b> <span className="sayi t-kucuk">{k.kod}</span></td>
                                 <td className="sayi text-right">{yaz(k.miktar, MIKTAR)}</td>
-                                <td className="pl-4">{sb2 ? <span className="sayi rounded-full bg-navy-soft px-2 py-0.5 text-xs font-medium text-navy">{sb2.kod}</span> : <span className="rounded-full bg-done-soft px-2 py-0.5 text-xs font-medium text-done">hazır</span>}</td>
+                                <td className="pl-4">{sb2 ? <span className="sayi rozet bg-navy-soft text-foreground">{sb2.kod}</span> : <span className="rozet bg-done-soft text-done">hazır</span>}</td>
                                 <td className="sayi text-right">{s2 ? <>{yaz(s2.biten, MIKTAR)} / {yaz(s2.hedef, MIKTAR)}</> : "—"}</td>
                                 <td className="py-1.5 pl-3 text-right">{yap ? <KalemMini ad={k.ad} adimlar={yap.adimlar} kalan={kutu(yap.yap, MIKTAR)} bolumAd={baslik(bolumAd.get(yap.bolum)?.ad ?? "")} /> : null}</td>
                               </tr>
@@ -271,8 +271,8 @@ async function Icerik({ sp }: { sp: Sorgu }) {
               <h2 className="mb-2 font-semibold"><Link href="/makine" className="hover:text-navy">Makine Durumu</Link></h2>
               {MK.map((m) => { const per = m.periyodik_sonraki ? kalanGun(m.periyodik_sonraki, bugun) : null; return (
                 <div key={m.id} className="flex items-center justify-between gap-2 py-1 text-sm"><span className="truncate">{baslik(m.ad)}{m.model ? <span className="t-kucuk"> · {m.model}</span> : null}</span>
-                  {m.durum !== "calisiyor" ? <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-medium", m.durum === "arizali" ? "bg-late-soft text-late" : "bg-warn-soft text-warn")}>{MAKINE_DURUM[m.durum]}</span>
-                    : per === null ? null : <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-medium", per < 0 ? "bg-late-soft text-late" : "bg-warn-soft text-warn")}>Periyodik {per < 0 ? "geçti" : `${per} gün`}</span>}</div>); })}
+                  {m.durum !== "calisiyor" ? <span className={cn("shrink-0 rozet", m.durum === "arizali" ? "bg-late-soft text-late" : "bg-warn-soft text-warn")}>{MAKINE_DURUM[m.durum]}</span>
+                    : per === null ? null : <span className={cn("shrink-0 rozet", per < 0 ? "bg-late-soft text-late" : "bg-warn-soft text-warn")}>Periyodik {per < 0 ? "geçti" : `${per} gün`}</span>}</div>); })}
               <p className="mt-1 t-kucuk"><span className="sayi">{makineSay ?? 0}</span> üretim makinesi çalışıyor</p>
             </section>
           </aside>

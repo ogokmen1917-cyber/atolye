@@ -33,7 +33,7 @@ const DAIRE = "grid size-8 shrink-0 place-items-center rounded-full bg-card text
 function OlaySatiri({ o, islemli }: { o: Olay; islemli: boolean }) {
   const Ikon = TIP_IKON[o.tip];
   return (
-    <li className="flex items-start gap-2.5 border-t border-background py-2 first:border-t-0">
+    <li className="flex items-start gap-2.5 border-t border-(--satir-cizgi) py-2 first:border-t-0">
       <span aria-hidden className={cn("grid size-7 shrink-0 place-items-center rounded-md bg-navy-soft text-navy", o.gec && "bg-late-soft text-late")} style={{ boxShadow: `inset 3px 0 0 ${katHex(o.kat)}` }}><Ikon className="size-[15px]" /></span>
       <div className="min-w-0 flex-1 leading-tight">
         <b className={cn("block truncate text-sm font-medium", o.bitti && "text-muted-foreground line-through")} title={o.ad}>{o.ad}</b>
@@ -146,15 +146,15 @@ async function Icerik({ sp }: { sp: Sorgu }) {
           </div>
           {g === "ajanda" ? (
             gorunen.length ? (
-              <ol className="border-t border-background px-4 pb-2">
+              <ol className="border-t border-(--satir-cizgi) px-4 pb-2">
                 {[...Map.groupBy(ajanda, (o) => o.gun)].map(([d, L]) => (
-                  <li key={d} className="break-inside-avoid border-b border-background py-2 last:border-b-0">
+                  <li key={d} className="break-inside-avoid border-b border-(--satir-cizgi) py-2 last:border-b-0">
                     <h3 className={cn("mb-0.5 flex items-baseline gap-2 text-sm font-semibold", d === V.bugun && "text-navy")}>{uzun(d)}{d === V.bugun ? <span className="t-kucuk">bugün</span> : null}<span className="sayi ml-auto t-kucuk font-normal">{L.length} iş</span></h3>
                     <ul>{L.map((o) => <OlaySatiri key={o.k} o={o} islemli />)}</ul>
                   </li>
                 ))}
               </ol>
-            ) : <p className="border-t border-background px-5 py-10 text-center t-yan">Bu ayda takvime düşen iş yok.</p>
+            ) : <p className="border-t border-(--satir-cizgi) px-5 py-10 text-center t-yan">Bu ayda takvime düşen iş yok.</p>
           ) : (
             <>
               <div aria-hidden className="grid grid-cols-7 bg-yuz t-kucuk font-medium">{GUN_AD.map((a, i) => <span key={a} className="truncate px-2 py-1"><span className="max-md:hidden">{a}</span><span className="md:hidden">{["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"][i]}</span></span>)}</div>

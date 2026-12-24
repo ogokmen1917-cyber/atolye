@@ -25,7 +25,7 @@ export function KisiAdi({ ad, alt, boy }: { ad: string; alt?: string | null; boy
 }
 export function Durum({ ton, children, sayi }: { ton: Ton; children: React.ReactNode; sayi?: boolean }) {
   const I = ton === "done" ? CircleCheck : ton === "warn" ? Clock : ton === "late" ? CircleAlert : null;
-  return <span className={cn("inline-flex items-center gap-1.5 text-sm whitespace-nowrap", YAZI[ton], sayi && "sayi")}>{I ? <I className="size-4 shrink-0" aria-hidden /> : null}{children}</span>;
+  return <span className={cn("durum", YAZI[ton], sayi && "sayi")}>{I ? <I className="size-4 shrink-0" aria-hidden /> : null}{children}</span>;
 }
 export function Cubuk({ dolu, toplam, ton, renk, className }: { dolu: number; toplam: number; ton?: Ton; renk?: string; className?: string }) {
   return <span aria-hidden className={cn("block h-[7px] overflow-hidden rounded-full bg-cubuk", className)}><i className={cn("block h-full rounded-full", ton && DOLGU[ton])} style={{ width: `${toplam ? Math.min(100, (dolu / toplam) * 100) : 0}%`, background: renk }} /></span>;

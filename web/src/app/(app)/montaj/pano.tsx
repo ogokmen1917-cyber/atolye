@@ -42,7 +42,7 @@ function Gecikme({ termin, bugun }: { termin: string | null; bugun: string }) {
   if (!termin) return <span className="t-kucuk">termin yok</span>;
   const g = gunFark(bugun, termin);
   if (g <= 0) return <span className="sayi t-kucuk whitespace-nowrap" title="Termin">{gunAd(termin)}</span>;
-  return <span className={cn("sayi rounded-md px-1.5 py-0.5 text-xs font-medium whitespace-nowrap", g > 14 ? "bg-late-soft text-late" : "bg-warn-soft text-warn")} title={`Termin ${gunAd(termin)}`}>{g} gün</span>;
+  return <span className={cn("sayi rozet", g > 14 ? "bg-late-soft text-late" : "bg-warn-soft text-warn")} title={`Termin ${gunAd(termin)}`}>{g} gün</span>;
 }
 
 export function MontajPano({ isler, ekipler, bugun, planlar, kapatir }: { isler: PIs[]; ekipler: PEkip[]; bugun: string; planlar: boolean; kapatir: boolean }) {
@@ -132,7 +132,7 @@ export function MontajPano({ isler, ekipler, bugun, planlar, kapatir }: { isler:
           {ilGoster || x.il !== anaIl(x.il) ? <span className="flex items-center gap-1 t-kucuk"><MapPin className="size-3.5" aria-hidden />{x.il}</span> : null}
           <span className="mt-0.5 flex items-center gap-2 md:hidden"><span className="inline-flex items-center gap-1 text-xs font-medium" style={{ color: d.renk }}><D className="size-3.5" aria-hidden />{d.ad}</span><Gecikme termin={x.termin} bugun={bugun} /></span>
         </span>
-        <span className="max-md:hidden"><span className="inline-flex items-center gap-1.5 rounded-lg px-2 py-0.5 text-sm font-medium" style={{ background: d.zemin, color: d.renk }}><D className="size-3.5" aria-hidden />{d.ad}</span></span>
+        <span className="max-md:hidden"><span className="rozet" style={{ background: d.zemin, color: d.renk }}><D className="size-3" aria-hidden />{d.ad}</span></span>
         <span className="max-md:hidden"><Gecikme termin={x.termin} bugun={bugun} /></span>
         {planlar && x.mid ? <Islem gorunum="koyu" className="h-8 px-3" baslik="Montaj Ekibi" aciklama={`${x.no} · ${x.ad} için ekip ve sahaya çıkış günü.`} alanlar={ekipAlan(x)} islem={montajEkipAta.bind(null, x.sid)}><UserPlus aria-hidden /><span className="max-sm:sr-only">Ekip Ata</span></Islem> : <span />}
       </li>
@@ -195,7 +195,7 @@ export function MontajPano({ isler, ekipler, bugun, planlar, kapatir }: { isler:
                         <span className="t-yan">· <span className="sayi">{g.L.length}</span> iş{gec > 0 ? <> · en eskisi <span className="sayi text-late">{gec}</span> gün</> : null}</span>
                       </button>
                       {giden.slice(0, 1).map((y) => (
-                        <span key={y.ekip.id} className="inline-flex items-center gap-1.5 rounded-full bg-done-soft px-2.5 py-0.5 text-xs font-medium text-done">
+                        <span key={y.ekip.id} className="rozet bg-done-soft text-done">
                           <Route className="size-3.5" aria-hidden />{y.ekip.ad} {y.gun ? `${gunAd(y.gun)} bu ilde` : `bu ilde ${y.n} işte`}
                         </span>
                       ))}
@@ -241,7 +241,7 @@ export function MontajPano({ isler, ekipler, bugun, planlar, kapatir }: { isler:
                         {I.length ? <Route className="size-3.5 shrink-0" aria-hidden /> : <Coffee className="size-3.5 shrink-0" aria-hidden />}
                         <span className="truncate">{I.length ? rota.join(" → ") : "boşta"}</span>
                       </span>
-                      {durum ? <span className="mt-1 inline-flex rounded-full px-2 py-px text-xs font-medium" style={{ background: durum.z, color: durum.c }}>{durum.ad}</span> : null}
+                      {durum ? <span className="mt-1 rozet" style={{ background: durum.z, color: durum.c }}>{durum.ad}</span> : null}
                     </span>
                     <span className="flex items-center gap-[3px]" role="img" aria-label={`${I.length} iş`}>
                       {Array.from({ length: 5 }, (_, k) => <i key={k} className="h-5 w-[9px] rounded-[3px]" style={{ background: k < I.length ? r : "var(--cubuk)" }} />)}

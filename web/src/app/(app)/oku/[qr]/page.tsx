@@ -51,9 +51,9 @@ async function Icerik({ params }: { params: Promise<{ qr: string }> }) {
             <p className="text-sm"><span className="sayi font-semibold text-primary">{urun?.kod}</span> · <span className="sayi">{yaz(hedef, MIKTAR)}</span> {birim}</p>
           </div>
         </header>
-        <dl className="grid grid-cols-2 border-t border-background">
+        <dl className="grid grid-cols-2 border-t border-(--satir-cizgi)">
           <div className="px-5 py-3"><dt className="t-kucuk">Sipariş</dt><dd className="sayi font-semibold text-primary">{x?.no ?? "—"}</dd></div>
-          <div className="border-l border-background px-5 py-3"><dt className="t-kucuk">İstasyon</dt><dd className="truncate font-medium">{kisaAd(x?.bayi ?? null)}{x?.il ? <span className="ml-1.5 text-sm font-normal text-muted-foreground">{baslik(x.il)}</span> : null}</dd></div>
+          <div className="border-l border-(--satir-cizgi) px-5 py-3"><dt className="t-kucuk">İstasyon</dt><dd className="truncate font-medium">{kisaAd(x?.bayi ?? null)}{x?.il ? <span className="ml-1.5 text-sm font-normal text-muted-foreground">{baslik(x.il)}</span> : null}</dd></div>
         </dl>
       </section>
 

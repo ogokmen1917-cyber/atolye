@@ -34,7 +34,7 @@ export function IsSatiri({ is: x, etiket, termin, yer, children }: { is: Is; eti
   const yerde = nerede(x, yer);
   const Ikon = senden ? (ASAMA_IKON[x.asama] ?? ChevronRight) : x.asama === "montaj" && !x.montaj_ekip ? UserPlus : ChevronRight;
   return (
-    <li className="relative grid min-h-[52px] grid-cols-[6px_minmax(0,1fr)_auto] items-center gap-x-3.5 border-b border-background pr-4 last:border-b-0 hover:bg-yuz md:grid-cols-[6px_112px_minmax(0,1.5fr)_170px_190px_104px_auto] xl:grid-cols-[6px_112px_minmax(0,1.5fr)_170px_190px_104px_minmax(0,1fr)_auto]">
+    <li className="relative grid min-h-[52px] grid-cols-[6px_minmax(0,1fr)_auto] items-center gap-x-3.5 border-b border-(--satir-cizgi) pr-4 last:border-b-0 hover:bg-tile md:grid-cols-[6px_112px_minmax(0,1.5fr)_170px_190px_104px_auto] xl:grid-cols-[6px_112px_minmax(0,1.5fr)_170px_190px_104px_minmax(0,1fr)_auto]">
       <i aria-hidden className="self-stretch" style={{ background: katHex(x.kategori) }} />
       <span className="sayi leading-tight font-semibold text-primary max-md:hidden"><SipNo no={x.no} /></span>
       <div className="min-w-0 py-1.5">

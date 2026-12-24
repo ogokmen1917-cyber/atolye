@@ -46,7 +46,7 @@ async function Icerik({ sp }: { sp: Arama }) {
 
   return (
     <>
-      <nav aria-label="Katalog" className="mb-4 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
+      <nav aria-label="Katalog" className="mb-4 flex gap-2 -mx-px -mt-px overflow-x-auto px-px pt-px pb-1 [scrollbar-width:none]">
         {kataloglar.map((k) => {
           const n = U.filter((u) => (u.katalog ?? "Diğer") === k).length, f = fiyatli(k), on = k === katalog;
           return (

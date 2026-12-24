@@ -60,10 +60,10 @@ async function Liste({ sp }: { sp: Arama }) {
 
   return (
     <>
-      <nav aria-label="Hakediş durumuna göre süz" className="mb-4 flex gap-2 overflow-x-auto [scrollbar-width:none]">
+      <nav aria-label="Hakediş durumuna göre süz" className="-mx-0.5 -mt-0.5 mb-3.5 flex gap-2 overflow-x-auto p-0.5 [scrollbar-width:none]">
         {SEKME.map((k) => (
           <Link key={k} href={git({ d: k === "hazirlanacak" ? undefined : k, sira: undefined })} aria-current={secili === k ? "true" : undefined}
-            className={cn("flex min-h-[84px] min-w-[150px] flex-1 shrink-0 flex-col justify-center rounded-2xl bg-card shadow-kabarik-kucuk px-5 py-2 hover:shadow-kabarik", secili === k && "ring-[1.5px] ring-navy")}>
+            className={cn("flex min-h-[84px] min-w-[150px] flex-1 shrink-0 flex-col justify-center rounded-2xl bg-card shadow-kabarik-kucuk px-5 py-2 hover:shadow-kabarik", secili === k && "ring-2 ring-navy")}>
             <span className="t-yan">{HAKEDIS_AD[k]} · {ALT[k]}</span>
             <b className="text-[28px] leading-none font-normal"><span className="sayi">{tum.filter((x) => durum(x) === k).length}</span> <span className="text-sm font-medium">iş</span></b>
             <span className="t-yan">{toplam(k) ?? "tutar girilmedi"}</span>

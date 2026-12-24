@@ -63,8 +63,8 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
             </span>
           ) : null}
         </header>
-        <dl className="grid grid-cols-2 border-t border-background md:grid-cols-3 xl:grid-cols-6">
-          {BILGI.map(([ad, v]) => <div key={ad} className="border-background px-5 py-3 xl:border-r xl:last:border-r-0"><dt className="t-kucuk">{ad}</dt><dd className="mt-0.5 font-medium">{v || <span className="font-normal text-muted-foreground">girilmedi</span>}</dd></div>)}
+        <dl className="grid grid-cols-2 border-t border-(--satir-cizgi) md:grid-cols-3 xl:grid-cols-6">
+          {BILGI.map(([ad, v]) => <div key={ad} className="border-(--satir-cizgi) px-5 py-3 xl:border-r xl:last:border-r-0"><dt className="t-kucuk">{ad}</dt><dd className="mt-0.5 font-medium">{v || <span className="font-normal text-muted-foreground">girilmedi</span>}</dd></div>)}
         </dl>
       </section>
 
@@ -75,9 +75,9 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
         </section>
         <section aria-label="Açık Siparişlerde Kullanım" className="rounded-2xl bg-yuz shadow-kabarik">
           <h2 className="px-5 py-3 t-bolum">Açık Siparişlerde</h2>
-          <ul className="border-t border-background">
+          <ul className="border-t border-(--satir-cizgi)">
             {kullanim.map((k) => (
-              <li key={k.id} className="border-b border-background last:border-b-0">
+              <li key={k.id} className="border-b border-(--satir-cizgi) last:border-b-0">
                 <Link href={`/uretim/is/${k.siparis.id}`} className="flex items-center gap-3 px-5 py-2 outline-none hover:bg-card focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-inset">
                   <span className="min-w-0 flex-1 leading-tight"><b className="block truncate text-sm font-medium">{kisaAd(k.siparis.bayi?.ad ?? null)}</b><span className="sayi t-kucuk font-semibold text-primary">{k.siparis.no}</span></span>
                   <span className="sayi text-sm">{Number(k.miktar).toLocaleString("tr-TR")} <span className="font-sans text-muted-foreground">{birim}</span></span>
@@ -95,14 +95,14 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
           {recete.some((r) => !r.kontrol) ? <span className="ml-auto inline-flex rounded-lg bg-warn-soft px-2 py-0.5 text-sm font-medium text-warn">Kontrol bekliyor</span> : null}
         </h2>
         {recete.length ? (
-          <div className="overflow-x-auto border-t border-background">
+          <div className="overflow-x-auto border-t border-(--satir-cizgi)">
             <table className="w-full min-w-[720px] text-sm">
               <thead><tr className="text-left t-kucuk"><th className="px-5 py-2 font-medium">Malzeme</th><th className="px-3 py-2 font-medium">Grup</th><th className="px-3 py-2 font-medium">Ölçü</th><th className="px-3 py-2 text-right font-medium">Miktar</th><th className="px-5 py-2 font-medium">Kaynak</th></tr></thead>
               <tbody>
                 {recete.map((r, i) => (
                   <Fragment key={r.sira}>
-                  {r.modul && r.modul !== recete[i - 1]?.modul ? <tr className="border-t border-background bg-tile"><td colSpan={5} className="px-5 py-1.5 text-sm font-semibold">{r.modul}</td></tr> : null}
-                  <tr className="border-t border-background align-top">
+                  {r.modul && r.modul !== recete[i - 1]?.modul ? <tr className="border-t border-(--satir-cizgi) bg-tile"><td colSpan={5} className="px-5 py-1.5 text-sm font-semibold">{r.modul}</td></tr> : null}
+                  <tr className="border-t border-(--satir-cizgi) align-top">
                     <td className="max-w-[340px] px-5 py-2 font-medium">{r.malzeme}</td>
                     <td className="px-3 py-2 text-muted-foreground">{r.grup ?? "—"}</td>
                     <td className="px-3 py-2 whitespace-nowrap">{r.olcu ?? "—"}</td>
@@ -115,7 +115,7 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
             </table>
           </div>
         ) : null}
-        {recete.length ? <p className="border-t border-background px-5 py-2.5 t-kucuk">Şartname ve listelerden çıkarıldı; atölye kontrol edene kadar üretim, satın alma ve fiyatta kullanılmaz.</p> : null}
+        {recete.length ? <p className="border-t border-(--satir-cizgi) px-5 py-2.5 t-kucuk">Şartname ve listelerden çıkarıldı; atölye kontrol edene kadar üretim, satın alma ve fiyatta kullanılmaz.</p> : null}
       </section>
     </>
   );

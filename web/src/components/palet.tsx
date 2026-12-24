@@ -88,7 +88,7 @@ export function Palet({ ekranlar }: { ekranlar: PaletEkran[] }) {
           else if (e.key === "Enter") { e.preventDefault(); git(L[secili]); }
           else if (e.key === "Tab") e.preventDefault(); // odak kutuda kalır; liste ok tuşlarıyla gezilir
         }}>
-        <div className="flex items-center gap-3 border-b border-background px-4">
+        <div className="flex items-center gap-3 border-b border-(--satir-cizgi) px-4">
           <Search className="size-[18px] shrink-0 text-navy" aria-hidden />
           <input ref={kutu} value={q} onChange={(e) => { setQ(e.target.value); setSec(0); }} role="combobox" aria-expanded="true" aria-controls="palet-liste" aria-activedescendant={L[secili] ? `palet-${secili}` : undefined} aria-label="Sipariş, istasyon, ekran ya da rapor ara"
             placeholder="Sipariş, istasyon, ürün kodu, ekran ya da “bu ay ankara geciken”" autoComplete="off" spellCheck={false} className="h-14 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground" />
@@ -108,7 +108,7 @@ export function Palet({ ekranlar }: { ekranlar: PaletEkran[] }) {
             </li>
           ))}
         </ul>
-        <p className="flex flex-wrap gap-x-4 border-t border-background px-4 py-2 t-kucuk max-sm:hidden"><span><kbd className="sayi">↑ ↓</kbd> gez</span><span><kbd className="sayi">Enter</kbd> aç</span><span><kbd className="sayi">Ctrl K</kbd> her ekrandan açar</span>{!veri ? <span className="ml-auto">Siparişler okunuyor…</span> : <span className="sayi ml-auto">{veri.siparis.length} sipariş</span>}</p>
+        <p className="flex flex-wrap gap-x-4 border-t border-(--satir-cizgi) px-4 py-2 t-kucuk max-sm:hidden"><span><kbd className="sayi">↑ ↓</kbd> gez</span><span><kbd className="sayi">Enter</kbd> aç</span><span><kbd className="sayi">Ctrl K</kbd> her ekrandan açar</span>{!veri ? <span className="ml-auto">Siparişler okunuyor…</span> : <span className="sayi ml-auto">{veri.siparis.length} sipariş</span>}</p>
       </div>
     </div>,
     document.body,

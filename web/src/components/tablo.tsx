@@ -25,10 +25,10 @@ export type Sutun<T> = {
  * kenara kadar uzar. Boşluk doğrudan alt ızgara satırına verilirse ilk ve son sütun o kadar daralır. */
 export const STIL = {
   kap: "overflow-x-auto rounded-2xl bg-card text-sm shadow-kabarik-kucuk",
-  bas: "col-span-full grid grid-cols-subgrid items-center gap-x-3 border-b border-background -mx-5 px-5 py-1.5 t-kucuk font-medium",
-  grup: "col-span-full -mx-5 border-b border-background bg-tile px-5 py-1 t-kucuk font-medium",
-  satir: "relative col-span-full grid grid-cols-subgrid items-center gap-x-3 border-b border-background -mx-5 px-5 py-1 last:border-b-0 min-h-10",
-  ayak: "col-span-full grid grid-cols-subgrid items-center gap-x-3 border-t-2 border-background -mx-5 px-5 py-2 font-medium",
+  bas: "col-span-full grid grid-cols-subgrid items-center gap-x-3 border-b border-border -mx-5 px-5 py-2 t-kucuk font-medium",
+  grup: "col-span-full -mx-5 border-b border-(--satir-cizgi) bg-tile px-5 py-1.5 text-xs font-semibold text-foreground",
+  satir: "relative col-span-full grid grid-cols-subgrid items-center gap-x-3 border-b border-(--satir-cizgi) -mx-5 px-5 py-1.5 last:border-b-0 min-h-11",
+  ayak: "col-span-full grid grid-cols-subgrid items-center gap-x-3 border-t border-border bg-tile -mx-5 px-5 py-2.5 font-semibold",
   bos: "col-span-full px-5 py-10 text-center t-yan",
 };
 export const hucreSinif = (tip: Tip | undefined) =>
@@ -93,7 +93,7 @@ export function Tablo<T>({ ad, sutunlar, satirlar, anahtar, href, grup, grupSayi
           return (
             <div key={anahtar(x)} className="contents">
               {baslik ? <div role="row" className={STIL.grup}><span role="cell">{g} · {grupSayi ? grupSayi(g!) : <span className="sayi">{sayim.get(g!)}</span>}</span></div> : null}
-              <div role="row" className={cn(STIL.satir, git && "hover:bg-yuz")}>
+              <div role="row" className={cn(STIL.satir, git && "hover:bg-tile")}>
                 {git ? <Link href={git.yol} aria-label={git.ad} className="absolute inset-0 outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-inset" /> : null}
                 {sutunlar.map((s) => { const v = s.hucre(x); return <span key={s.k} role="cell" className={hucreSinif(s.tip)}>{s.tip === "sip" && typeof v === "string" ? <SipNo no={v} /> : v}</span>; })}
               </div>

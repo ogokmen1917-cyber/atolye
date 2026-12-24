@@ -61,8 +61,8 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
             <span className="flex items-center gap-2 rounded-2xl bg-card/70 px-3 py-2 text-sm"><Printer className="size-4" aria-hidden />Yazdırmak için Ctrl P</span>
           </span>
         </header>
-        <dl className="grid grid-cols-2 border-t border-background md:grid-cols-3 xl:grid-cols-6">
-          {BILGI.map(([ad, v, renk]) => <div key={ad} className="border-background px-5 py-3 xl:border-r xl:last:border-r-0"><dt className="t-kucuk">{ad}</dt><dd className={cn("sayi mt-0.5 font-medium", renk)}>{v}</dd></div>)}
+        <dl className="grid grid-cols-2 border-t border-(--satir-cizgi) md:grid-cols-3 xl:grid-cols-6">
+          {BILGI.map(([ad, v, renk]) => <div key={ad} className="border-(--satir-cizgi) px-5 py-3 xl:border-r xl:last:border-r-0"><dt className="t-kucuk">{ad}</dt><dd className={cn("sayi mt-0.5 font-medium", renk)}>{v}</dd></div>)}
         </dl>
       </section>
 
@@ -74,7 +74,7 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
       <section id="dosyalar" aria-label="Çizimler ve Dosyalar" className="mt-4 scroll-mt-28 rounded-2xl bg-yuz shadow-kabarik print:hidden">
         <h2 className="px-5 py-3 t-bolum">Çizimler ve Dosyalar</h2>
         {dosyalar.length ? (
-          <ul className="grid gap-2 border-t border-background p-4 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid gap-2 border-t border-(--satir-cizgi) p-4 sm:grid-cols-2 xl:grid-cols-3">
             {dosyalar.map((d) => (
               <li key={d.id}>
                 <a href={imza.get(d.yol) ?? undefined} target="_blank" rel="noopener noreferrer" aria-disabled={!imza.get(d.yol)} className="flex items-center gap-3 rounded-2xl bg-card px-3 py-2.5 shadow-kabarik-kucuk outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy aria-disabled:pointer-events-none aria-disabled:opacity-60">
@@ -84,7 +84,7 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
               </li>
             ))}
           </ul>
-        ) : <p className="border-t border-background px-5 py-6 t-yan">Bu siparişe çizim ya da dosya eklenmemiş. Dosyaları Satış, sipariş sayfasından ekler.</p>}
+        ) : <p className="border-t border-(--satir-cizgi) px-5 py-6 t-yan">Bu siparişe çizim ya da dosya eklenmemiş. Dosyaları Satış, sipariş sayfasından ekler.</p>}
       </section>
     </>
   );

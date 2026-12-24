@@ -124,7 +124,7 @@ function durumIkonu(ad: string): Ciz | null {
 export function Etiket({ ton, children, ikon }: { ton: Ton; children: React.ReactNode; ikon?: LucideIcon | null }) {
   const ciz: Ciz | null = ikon ? (c) => { const I = ikon; return <I className={c} aria-hidden />; } : ikon === null ? null : typeof children === "string" ? durumIkonu(children) : null;
   return (
-    <span className="inline-flex min-h-7 items-center gap-1.5 text-sm font-medium whitespace-nowrap text-foreground">
+    <span className="durum min-h-7 font-medium text-foreground">
       {ciz ? ciz(cn("size-4 shrink-0", TON_IKON[ton])) : <i aria-hidden className={cn("size-[7px] shrink-0 rounded-full bg-current", TON_IKON[ton])} />}
       {children}
     </span>

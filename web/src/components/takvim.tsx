@@ -50,7 +50,7 @@ export function TakvimIzgara({ hucreler, hafta }: { hucreler: Hucre[]; /** Hafta
             <li key={h.gun} aria-label={`${uzun(h.gun)}, ${h.olaylar.length} iş`}
               onDragOver={(e) => { if (e.dataTransfer.types.includes(VERI)) { e.preventDefault(); e.dataTransfer.dropEffect = "move"; if (ustunde !== h.gun) setUstunde(h.gun); } }}
               onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setUstunde(null); }} onDrop={(e) => birak(e, h.gun)}
-              className={cn("relative min-w-0 border-t border-l border-background p-1 first:border-l-0 md:px-1.5 [&:nth-child(7n+1)]:border-l-0", hafta ? "min-h-[300px] max-md:min-h-16" : "min-h-[112px] max-md:min-h-14",
+              className={cn("relative min-w-0 border-t border-l border-(--satir-cizgi) p-1 first:border-l-0 md:px-1.5 [&:nth-child(7n+1)]:border-l-0", hafta ? "min-h-[300px] max-md:min-h-16" : "min-h-[112px] max-md:min-h-14",
                 h.disAy && "bg-tile", i % 7 >= 5 && !h.disAy && "bg-tile/60", h.secili && "rounded-[4px] shadow-[inset_0_0_0_2px_var(--navy)]", ustunde === h.gun && "rounded-[4px] bg-done-soft shadow-[inset_0_0_0_2px_var(--done)]")}>
               <Link href={h.href} aria-label={`${uzun(h.gun)} gününü aç`} aria-current={h.secili ? "date" : undefined} className="flex h-[22px] items-center justify-between rounded-md px-0.5 outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy max-md:h-full max-md:flex-col max-md:justify-start max-md:gap-1 max-md:py-1">
                 <span className={cn("sayi text-xs", h.bugun ? "grid h-[22px] min-w-[22px] place-items-center rounded-full bg-navy px-1 text-white" : h.disAy ? "text-muted-foreground" : "font-medium")}>{+h.gun.slice(8)}</span>

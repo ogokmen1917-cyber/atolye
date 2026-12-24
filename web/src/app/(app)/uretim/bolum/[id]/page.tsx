@@ -27,13 +27,13 @@ const m = (v: bigint) => yaz(v, MIKTAR);
 /** Sevk ve Montaj Planı'nda sevk günü verilmiş iş: o güne yetişmesi için öne alındı. */
 function SevkRozet({ gun }: { gun: string | null }) {
   if (!gun) return null;
-  return <span className="mt-1 inline-flex h-5 items-center rounded-[5px] bg-warn-soft px-1.5 text-xs font-medium whitespace-nowrap text-warn" title="Sevk ve Montaj Planı'nda bu güne sevk yazıldı; iş öne alındı">Sevk <span className="sayi ml-1">{tarih(gun)}</span></span>;
+  return <span className="mt-1 rozet bg-warn-soft text-warn" title="Sevk ve Montaj Planı'nda bu güne sevk yazıldı; iş öne alındı">Sevk <span className="sayi ml-1">{tarih(gun)}</span></span>;
 }
 
 /** Üretim Planı'nda bu bölüm için gün verilmiş iş. */
 function PlanRozet({ gun }: { gun: string | null }) {
   if (!gun) return null;
-  return <span className="mt-1 ml-1 inline-flex h-5 items-center rounded-[5px] bg-navy-soft px-1.5 text-xs font-medium whitespace-nowrap text-foreground" title="Üretim Planı'nda bu güne planlandı">Plan <span className="sayi ml-1">{tarih(gun)}</span></span>;
+  return <span className="mt-1 ml-1 rozet bg-navy-soft text-foreground" title="Üretim Planı'nda bu güne planlandı">Plan <span className="sayi ml-1">{tarih(gun)}</span></span>;
 }
 
 async function Icerik({ params, sp }: { params: Promise<{ id: string }>; sp: Sorgu }) {

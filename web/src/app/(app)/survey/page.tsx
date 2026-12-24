@@ -34,7 +34,7 @@ async function Liste({ sp }: { sp: Arama }) {
 
   return (
     <>
-      <nav aria-label="Survey durumuna göre süz" className="mb-4 flex gap-2 overflow-x-auto [scrollbar-width:none]">
+      <nav aria-label="Survey durumuna göre süz" className="mb-4 flex gap-2 -mx-px -mt-px overflow-x-auto px-px py-px [scrollbar-width:none]">
         {SEKME.map((k) => (
           <Link key={k} href={k === "bekliyor" ? "/survey" : `/survey?d=${k}`} aria-current={secili === k ? "true" : undefined}
             className={cn("flex h-[68px] min-w-[120px] flex-1 shrink-0 flex-col justify-center rounded-2xl bg-card shadow-kabarik-kucuk px-5 hover:shadow-kabarik", secili === k && "ring-[1.5px] ring-navy")}>

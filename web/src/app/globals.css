@@ -119,6 +119,7 @@
   /* Vurgu rengi (değişken adı navy olarak kaldı). */
   --cizgi: #CDD1D5;
   --satir-acik: #F7F8F8;
+  --satir-cizgi: #E3E6E9;
   --satir-secili: #E9ECEF;
   --cubuk: #E2E4E6;
   --cubuk-orta: #B4BAC0;
@@ -171,6 +172,7 @@
   --late-soft: #3E2023;
   --cizgi: #323A41;
   --satir-acik: #1A1F23;
+  --satir-cizgi: #262C31;
   --satir-secili: #252B30;
   --cubuk: #2A3137;
   --cubuk-orta: #46505A;
@@ -216,6 +218,11 @@
 @utility t-kucuk { font-size: 12px; line-height: 1.4; color: var(--muted-foreground); }
 /* Sayı, para, tarih ve SIP numarası: aynı yazı tipi, yalnız rakamlar eş genişlikte; haneler alt alta gelir. */
 @utility sayi { font-variant-numeric: tabular-nums; }
+
+/* Durum etiketi: simge + yazı, zemin yok. Etiket ve Durum bileşenleri bunu kullanır. */
+@utility durum { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; line-height: 1.4; white-space: nowrap; & > svg { width: 16px; height: 16px; flex: none; } }
+/* Rozet: kısa bilgi kutucuğu ("3 Gün Gecikti", "Hazır", bölüm adı). Renk sınıfla verilir; biçim hep aynıdır. */
+@utility rozet { display: inline-flex; align-items: center; gap: 4px; min-height: 20px; padding: 0 6px; border-radius: 3px; font-size: 12px; line-height: 1.4; font-weight: 600; white-space: nowrap; }
 
 /* Süzgeç anahtarı (Atölye Beyazı · A): gri yatakta tek parça; seçilen öğe beyaz kalkar. Seçim aria-current ile okunur. */
 @utility anahtar { display: flex; max-width: 100%; width: fit-content; gap: 2px; padding: 3px; border-radius: 6px; background: var(--anahtar-zemin); box-shadow: inset 0 0 0 1px var(--border); overflow-x: auto; scrollbar-width: none; }

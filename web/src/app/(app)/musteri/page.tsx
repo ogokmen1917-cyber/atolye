@@ -102,7 +102,7 @@ async function Icerik({ sp }: { sp: Arama }) {
 
   return (
     <>
-      <nav aria-label="Müşteriler" className="mb-4 flex gap-3 overflow-x-auto pb-2 [scrollbar-width:none]">
+      <nav aria-label="Müşteriler" className="mb-4 flex gap-3 -mx-px -mt-px overflow-x-auto px-px pt-px pb-2 [scrollbar-width:none]">
         {gruplar.map((g) => {
           const on = g.f.id === sec.f.id;
           return (
@@ -126,15 +126,15 @@ async function Icerik({ sp }: { sp: Arama }) {
           {sec.eksik ? <Link href={git({ goster: "eksik" })} className="inline-flex h-7 items-center gap-1 rounded-lg bg-late-soft px-2.5 text-sm font-medium text-late"><TriangleAlert className="size-3.5" aria-hidden /><span className="sayi">{sec.eksik}</span> istasyonda yetkili ya da telefon eksik</Link> : null}
           {vergiGorur ? <span className="ml-auto"><Islem gorunum="hayalet" baslik="Firma Bilgisi" aciklama="Vergi bilgisi yalnız Satış ve Yönetici rolünde görünür." alanlar={[{ k: "vd", etiket: "Vergi Dairesi", ilk: sec.f.vergi_dairesi ?? "" }, { k: "vn", etiket: "Vergi No", ilk: sec.f.vergi_no ?? "" }, { k: "fa", etiket: "Fatura Adresi", tip: "textarea", ilk: sec.f.fatura_adresi ?? "" }]} islem={firmaGuncelle.bind(null, sec.f.id)}><Pencil aria-hidden /> Firma Bilgisi</Islem></span> : null}
         </header>
-        <dl className="grid grid-cols-2 border-t border-background sm:grid-cols-3 lg:grid-cols-5">
+        <dl className="grid grid-cols-2 border-t border-(--satir-cizgi) sm:grid-cols-3 lg:grid-cols-5">
           {KUTU.map(([Ikon, ad, v, renk]) => (
-            <div key={ad} className="flex items-center gap-3 border-background px-5 py-3 lg:border-r lg:last:border-r-0">
+            <div key={ad} className="flex items-center gap-3 border-(--satir-cizgi) px-5 py-3 lg:border-r lg:last:border-r-0">
               <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-xl bg-navy-soft text-navy"><Ikon className="size-[18px]" /></span>
               <div><dt className="t-kucuk">{ad}</dt><dd className={cn("sayi text-base leading-tight font-medium", renk)}>{v}</dd></div>
             </div>
           ))}
         </dl>
-        {vergiGorur ? <p className="border-t border-background px-5 py-2.5 t-yan">Vergi Dairesi <b className="font-medium text-foreground">{sec.f.vergi_dairesi || "girilmedi"}</b> · Vergi No <b className="sayi font-medium text-foreground">{sec.f.vergi_no || "girilmedi"}</b> · Fatura Adresi <b className="font-medium text-foreground">{sec.f.fatura_adresi || "girilmedi"}</b></p> : null}
+        {vergiGorur ? <p className="border-t border-(--satir-cizgi) px-5 py-2.5 t-yan">Vergi Dairesi <b className="font-medium text-foreground">{sec.f.vergi_dairesi || "girilmedi"}</b> · Vergi No <b className="sayi font-medium text-foreground">{sec.f.vergi_no || "girilmedi"}</b> · Fatura Adresi <b className="font-medium text-foreground">{sec.f.fatura_adresi || "girilmedi"}</b></p> : null}
       </section>
 
       <div className="mb-3 flex flex-wrap items-center gap-2">

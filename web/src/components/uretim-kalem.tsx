@@ -73,7 +73,7 @@ export function UretimKalemleri({ kalemler, bolum, no, yonetir }: { kalemler: UK
         {kalemler.map((k) => {
           const su = k.su >= 0 ? k.rota[k.su] : null;
           return (
-            <div role="row" key={k.id} className="items-center gap-x-4 gap-y-2 border-t border-background bg-card px-5 py-1.5 text-sm max-lg:flex max-lg:flex-wrap max-lg:py-3 lg:grid lg:min-h-12 lg:grid-cols-[92px_minmax(0,1fr)_96px_minmax(200px,auto)_190px_196px]">
+            <div role="row" key={k.id} className="items-center gap-x-4 gap-y-2 border-t border-(--satir-cizgi) bg-card px-5 py-1.5 text-sm max-lg:flex max-lg:flex-wrap max-lg:py-3 lg:grid lg:min-h-12 lg:grid-cols-[92px_minmax(0,1fr)_96px_minmax(200px,auto)_190px_196px]">
               <span role="cell" className="sayi font-semibold text-primary">{k.kod}</span>
               <span role="cell" className="text-base max-lg:basis-[calc(100%-7rem)] lg:truncate" title={k.ad}>{k.ad}</span>
               <span role="cell" className="sayi whitespace-nowrap">{m(k.miktar)} <span className="font-sans text-muted-foreground">{k.birim}</span></span>

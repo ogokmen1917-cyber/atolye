@@ -202,7 +202,7 @@ export function PlanTahta({ kartlar, siparisler, bolumler, gunler, bugun, kayma,
                     className={cn("grid w-full gap-1 rounded-xl bg-yuz px-2.5 py-2 text-left outline-none hover:bg-tile focus-visible:ring-2 focus-visible:ring-navy", duzenler && "cursor-grab")}>
                     <span className="flex items-center justify-between gap-2">
                       <span className="sayi text-sm font-semibold text-primary">{s.no}</span>
-                      {t ? <span className={cn("sayi rounded-full px-1.5 text-xs", t < bugun ? "bg-late-soft text-late" : "text-muted-foreground")}>{gunYaz(t)}</span> : null}
+                      {t ? <span className={cn("sayi rozet", t < bugun ? "bg-late-soft text-late" : "text-muted-foreground")}>{gunYaz(t)}</span> : null}
                     </span>
                     <span className="truncate text-sm text-muted-foreground">{s.stok ? "Stok işi" : s.ad ?? urunAd(K[0]?.urun ?? null)}</span>
                     <span className="flex flex-wrap items-center gap-1">
@@ -264,7 +264,7 @@ export function PlanTahta({ kartlar, siparisler, bolumler, gunler, bugun, kayma,
                         className="flex min-w-0 items-center gap-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-navy">
                         <ChevronDown className={cn("size-3.5 shrink-0 text-muted-foreground transition-transform", !ac && "-rotate-90")} aria-hidden />
                         <span className="sayi text-sm font-semibold text-primary">{s.no}</span>
-                        {K.some((k) => !k.plan_gun) ? <span className="rounded-full bg-warn-soft px-1.5 text-xs text-warn">kısmi</span> : null}
+                        {K.some((k) => !k.plan_gun) ? <span className="rozet bg-warn-soft text-warn">kısmi</span> : null}
                       </button>
                     ), alt: <span className="truncate pl-[18px] text-xs text-muted-foreground">{s.stok ? "Stok işi" : s.ad ?? `${kalemler.length} kalem`}</span> })}
                     {ac ? kalemler.map((k) => (

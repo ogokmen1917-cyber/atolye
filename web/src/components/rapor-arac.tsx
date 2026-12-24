@@ -80,7 +80,7 @@ export function GorunumKaydet({ oneri }: { oneri: string }) {
             ))}
           </ul>
         ) : <p className="t-yan">Kayıtlı görünüm yok. Dönemi ve süzgeçleri seç, adını yaz, kaydet.</p>}
-        <form className="grid gap-2 border-t border-background pt-3" onSubmit={(e) => {
+        <form className="grid gap-2 border-t border-(--satir-cizgi) pt-3" onSubmit={(e) => {
           e.preventDefault();
           const a = ad.trim();
           if (!a) { toast.error("Görünüme bir ad yaz."); return; }
