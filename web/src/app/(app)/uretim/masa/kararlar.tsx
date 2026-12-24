@@ -64,7 +64,7 @@ export function Kararlar({ kararlar, pzt, bugun, duzenler }: { kararlar: Karar[]
       </header>
       {kararlar.length ? (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] text-sm">
+          <table className="liste w-full min-w-[640px] text-sm">
             <thead><tr className="border-b text-left t-yan"><th className="py-1.5 font-medium">Hafta</th><th className="py-1.5 font-medium">Karar</th><th className="py-1.5 font-medium">Sorumlu</th><th className="py-1.5 text-right font-medium">Tarih</th><th className="py-1.5 pl-4 font-medium">Durum</th></tr></thead>
             <tbody>
               {kararlar.map((k) => {

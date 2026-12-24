@@ -103,12 +103,12 @@ export function BekleyenListe({ L, baslik, bos, aciklama, hesapsiz, vurgu }: { L
   return (
     <section aria-label={baslik} className={cn(KART, "mb-4 overflow-hidden", vurgu && L.length && "border-l-4 border-warn")}>
       <header className="flex flex-wrap items-center gap-2 px-4 pt-3.5 pb-2">
-        <h2 className="text-[17px] font-semibold">{baslik}</h2>
+        <h2 className="text-lg font-semibold">{baslik}</h2>
         {L.length ? <span className={cn(CIP, "bg-warn-soft text-warn")}>{L.length}</span> : null}
         {aciklama ? <p className="basis-full t-yan">{aciklama}</p> : null}
       </header>
       {L.length ? (
-        <div className="overflow-x-auto"><table className="w-full min-w-[1080px] text-sm">
+        <div className="overflow-x-auto"><table className="liste w-full min-w-[1080px] text-sm">
           <thead><tr className="border-b border-border t-kucuk"><th className="px-3 pb-2 text-left font-normal">{L[0].kaynak === "istek" ? "Ad Soyad" : "Kişi"}</th><th className="px-3 pb-2 text-left font-normal">E-posta</th><th className="px-3 pb-2 text-left font-normal">{L[0].kaynak === "istek" ? "Ne için istiyor" : "1.0"}</th><th className="px-3 pb-2 text-left font-normal">{L[0].kaynak === "istek" ? "İstedi" : "Açıldı"}</th><th className="px-3 pb-2 text-left font-normal">Rol</th><th className="px-3 pb-2 text-left font-normal">Ek yetki</th><th><span className="sr-only">İşlem</span></th></tr></thead>
           <tbody>{L.map((b) => <BekleyenSatir key={b.auth_id} b={b} hesapsiz={hesapsiz} />)}</tbody>
         </table></div>
@@ -160,7 +160,7 @@ export function KullaniciListe({ L, benId, durum, q }: { L: Kullanici[]; benId: 
           <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <input value={ara} onChange={(e) => setAra(e.target.value)} placeholder="Ad, e-posta ya da rol ara" className={cn(SECIM, "w-full pl-8 md:w-72")} /></label>
       </header>
-      <div className="overflow-x-auto"><table className="w-full min-w-[1000px] text-sm">
+      <div className="overflow-x-auto"><table className="liste w-full min-w-[1000px] text-sm">
         <thead><tr className="border-b border-border t-kucuk"><th className="px-3 pb-2 text-left font-normal">Ad Soyad</th><th className="px-3 pb-2 text-left font-normal">E-posta</th><th className="px-3 pb-2 text-left font-normal">Rol</th><th className="px-3 pb-2 text-left font-normal">Ek yetki</th><th className="px-3 pb-2 text-left font-normal">Son giriş</th><th className="px-3 pb-2 text-left font-normal">Durum</th><th><span className="sr-only">İşlem</span></th></tr></thead>
         <tbody>{goster.map((k) => <KullaniciSatir key={k.id} k={k} ben={k.id === benId} />)}</tbody>
       </table></div>

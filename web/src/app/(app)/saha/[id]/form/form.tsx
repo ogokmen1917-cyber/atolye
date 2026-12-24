@@ -14,7 +14,7 @@ import { gunAz, ggaayyyy } from "@/lib/ik";
 import { cn } from "@/lib/utils";
 
 const KUTU = "h-11 w-full rounded-xl bg-yuz px-3 text-base shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy md:h-10 md:text-sm";
-function Baslik({ n, ad, sag }: { n: number; ad: string; sag?: React.ReactNode }) { return <div className="mb-3 flex items-center gap-2.5"><span aria-hidden className="grid size-6 place-items-center rounded-lg bg-navy text-xs font-semibold text-white">{n}</span><h2 className="text-[15px] font-semibold">{ad}</h2>{sag ? <span className="ml-auto inline-flex items-center gap-1.5 t-kucuk">{sag}</span> : null}</div>; }
+function Baslik({ n, ad, sag }: { n: number; ad: string; sag?: React.ReactNode }) { return <div className="mb-3 flex items-center gap-2.5"><span aria-hidden className="grid size-6 place-items-center rounded-lg bg-navy text-xs font-semibold text-white">{n}</span><h2 className="text-base font-semibold">{ad}</h2>{sag ? <span className="ml-auto inline-flex items-center gap-1.5 t-kucuk">{sag}</span> : null}</div>; }
 
 export function SahaForm({ sid, no, yer, marka, is, randevu, bitis, ekip, kisiler, ekler, ilk, yeni, hatirlandi, geri }: { sid: number; no: string; yer: string; marka: Marka; is: string; randevu: string | null; bitis: string | null; ekip: string | null; kisiler: EkipKisi[]; ekler: string[]; ilk: Cevap; yeni: boolean; hatirlandi: boolean; geri: string | null }) {
   const router = useRouter();
@@ -60,8 +60,8 @@ export function SahaForm({ sid, no, yer, marka, is, randevu, bitis, ekip, kisile
           </div>
         </section>
         <aside className={cn(KART, "lg:sticky lg:top-3")}>
-          <section className="p-4"><h2 className="mb-1 text-[15px] font-semibold">Oluşan Belgeler</h2><ul>{belge.map((b) => { const tamam = b.tur === "ek" ? ekler.includes(b.kod) : b.kod === "yontem" ? !!c.yontem : y === 100; return <SatirCizgi key={b.kod} sol={<BelgeAdi>{b.ad}</BelgeAdi>} alt={b.no ? <span className="sayi pl-6">{b.no}</span> : undefined} sag={<Durum ton={tamam ? "done" : b.tur === "ek" ? "late" : "warn"}>{tamam ? "Hazır" : b.tur === "ek" ? "Yok" : "Eksik"}</Durum>} />; })}</ul></section>
-          {eksik.length ? <section className="border-t border-border p-4"><h2 className="mb-1 text-[15px] font-semibold">Göndermeden Önce</h2><ul>{eksik.map((e, i) => <SatirCizgi key={i} sol={<Durum ton="warn"><span className="whitespace-normal text-foreground">{e.ad}</span></Durum>} />)}</ul></section> : null}
+          <section className="p-4"><h2 className="mb-1 text-base font-semibold">Oluşan Belgeler</h2><ul>{belge.map((b) => { const tamam = b.tur === "ek" ? ekler.includes(b.kod) : b.kod === "yontem" ? !!c.yontem : y === 100; return <SatirCizgi key={b.kod} sol={<BelgeAdi>{b.ad}</BelgeAdi>} alt={b.no ? <span className="sayi pl-6">{b.no}</span> : undefined} sag={<Durum ton={tamam ? "done" : b.tur === "ek" ? "late" : "warn"}>{tamam ? "Hazır" : b.tur === "ek" ? "Yok" : "Eksik"}</Durum>} />; })}</ul></section>
+          {eksik.length ? <section className="border-t border-border p-4"><h2 className="mb-1 text-base font-semibold">Göndermeden Önce</h2><ul>{eksik.map((e, i) => <SatirCizgi key={i} sol={<Durum ton="warn"><span className="whitespace-normal text-foreground">{e.ad}</span></Durum>} />)}</ul></section> : null}
           <div className="border-t border-border p-4"><button type="button" disabled={!!eksik.length || bekliyor} onClick={gonder} className={cn(KOYU, "w-full")}><Check aria-hidden />{bekliyor ? "Gönderiliyor…" : "İK Müdürünün Onayına Gönder"}</button><p className="mt-2 text-center t-kucuk">{eksik.length ? `${eksik.length} eksik tamamlanınca gönderilir` : "Onaylanınca çıktısı alınır, sahada ıslak imzalanır"}</p></div>
         </aside>
       </div>

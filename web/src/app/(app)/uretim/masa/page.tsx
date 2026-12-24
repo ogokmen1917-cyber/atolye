@@ -134,10 +134,10 @@ async function Icerik({ sp }: { sp: Sorgu }) {
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
               {gunler.map((g, i) => (
                 <div key={g} className={cn("flex min-h-40 flex-col gap-1.5 rounded-xl bg-yuz p-2", g === bugun && "ring-2 ring-navy")}>
-                  <span className="flex justify-between px-0.5 text-[13px] font-semibold">{GUN_AD[i]}<span className="sayi font-medium text-muted-foreground">{gunYaz(g)}</span></span>
+                  <span className="flex justify-between px-0.5 text-sm font-semibold">{GUN_AD[i]}<span className="sayi font-medium text-muted-foreground">{gunYaz(g)}</span></span>
                   {gunKart[i].slice(0, 6).map((x) => (
-                    <Link key={x.siparis_id} href={`/siparis/${x.siparis_id}`} className="rounded-md border-l-[3px] bg-card px-2 py-1.5 text-[13px] shadow-[0_1px_2px_rgb(0_0_0/0.05)] hover:ring-1 hover:ring-border" style={{ borderLeftColor: RENK[x.t.risk] }}>
-                      <span className="flex items-center justify-between gap-1"><b className="sayi text-[12.5px] font-semibold text-primary">{x.no}</b>{x.t.planli ? <span className="text-[11px] text-muted-foreground">planlı</span> : null}</span>
+                    <Link key={x.siparis_id} href={`/siparis/${x.siparis_id}`} className="rounded-md border-l-[3px] bg-card px-2 py-1.5 text-sm shadow-[0_1px_2px_rgb(0_0_0/0.05)] hover:ring-1 hover:ring-border" style={{ borderLeftColor: RENK[x.t.risk] }}>
+                      <span className="flex items-center justify-between gap-1"><b className="sayi text-xs font-semibold text-primary">{x.no}</b>{x.t.planli ? <span className="text-xs text-muted-foreground">planlı</span> : null}</span>
                       <span className="line-clamp-2 leading-snug">{kisaAd(x.bayi)}{x.il ? <span className="text-muted-foreground"> · {baslik(x.il)}</span> : null}</span>
                     </Link>
                   ))}
@@ -151,19 +151,19 @@ async function Icerik({ sp }: { sp: Sorgu }) {
 
           <Bolum ikon={Gauge} baslik="Bölüm Yükü" sag="son 4 haftanın günlük hızıyla">
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[620px] text-sm">
+              <table className="liste w-full min-w-[620px] text-sm">
                 <thead><tr className="border-b text-left t-yan"><th className="py-1.5 font-medium">Bölüm</th><th className="py-1.5 text-right font-medium">Açık Adım</th><th className="py-1.5 text-right font-medium">Sipariş</th><th className="py-1.5 text-right font-medium">Günde</th><th className="py-1.5 text-right font-medium">Bu Hafta Planlı</th><th className="w-[32%] py-1.5 pl-4 font-medium">İş Yükü</th></tr></thead>
                 <tbody>
                   {yuk.map((y) => (
                     <tr key={y.bid} className="border-b border-border/70 last:border-0">
                       <td className="py-2">{y.ad}</td><td className="sayi py-2 text-right">{y.acik}</td><td className="sayi py-2 text-right">{y.sip}</td><td className="sayi py-2 text-right">{y.gunluk}</td><td className="sayi py-2 text-right">{y.planli || "—"}</td>
-                      <td className="py-2 pl-4"><span className="flex items-center gap-2"><span className="h-2 flex-1 overflow-hidden rounded-full bg-cubuk"><i className="block h-full rounded-full" style={{ width: `${(100 * y.gun) / enCok}%`, background: y.gun > 6 ? "var(--late)" : y.gun > 3 ? "var(--warn)" : "#8A96A6" }} /></span><span className={cn("sayi w-14 text-right", y.gun > 6 && "text-late")}>{virgul(y.gun)} g</span></span></td>
+                      <td className="py-2 pl-4"><span className="flex items-center gap-2"><span className="h-2 flex-1 overflow-hidden rounded-full bg-cubuk"><i className="block h-full rounded-full" style={{ width: `${(100 * y.gun) / enCok}%`, background: y.gun > 6 ? "var(--late)" : y.gun > 3 ? "var(--warn)" : "var(--muted-foreground)" }} /></span><span className={cn("sayi w-14 text-right", y.gun > 6 && "text-late")}>{virgul(y.gun)} g</span></span></td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            <p className="mt-2 flex items-center gap-1.5 text-[13px] text-warn"><AlertTriangle className="size-4 shrink-0" aria-hidden />Ürün kartlarında süre, bölümlerde kapasite girilmedi; yük saat yerine adım hızıyla hesaplanıyor.</p>
+            <p className="mt-2 flex items-center gap-1.5 text-sm text-warn"><AlertTriangle className="size-4 shrink-0" aria-hidden />Ürün kartlarında süre, bölümlerde kapasite girilmedi; yük saat yerine adım hızıyla hesaplanıyor.</p>
           </Bolum>
         </div>
 
@@ -174,9 +174,9 @@ async function Icerik({ sp }: { sp: Sorgu }) {
                 <li key={i} className="grid grid-cols-[22px_minmax(0,1fr)] border-b border-border/70 pb-3 last:border-0 last:pb-0">
                   <span className="sayi pt-0.5 text-sm text-muted-foreground">{i + 1}.</span>
                   <span className="min-w-0">
-                    <b className="block text-[15px] font-medium">{g.baslik}</b>
+                    <b className="block text-base font-medium">{g.baslik}</b>
                     <span className="block text-sm text-muted-foreground">{g.alt}</span>
-                    <span className="mt-1.5 flex flex-wrap items-center gap-2 text-[13px]">
+                    <span className="mt-1.5 flex flex-wrap items-center gap-2 text-sm">
                       <span className="rounded-md bg-yuz px-2 py-0.5">{g.kim}</span>
                       <Link href={g.href} className="inline-flex items-center gap-1 font-medium hover:underline print:hidden">{g.link}<ArrowRight className="size-3.5" aria-hidden /></Link>
                       {duzenler ? <span className="ml-auto"><KararYaz metin={g.baslik} /></span> : null}
@@ -205,7 +205,7 @@ function RiskTablo({ L, bolumAd, fark, bugun }: { L: Satir[]; bolumAd: Map<numbe
   if (!L.length) return <p className="py-4 text-center t-yan">Yok.</p>;
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[640px] text-sm">
+      <table className="liste w-full min-w-[640px] text-sm">
         <thead><tr className="border-b text-left t-yan"><th className="py-1.5 font-medium">Sipariş</th><th className="py-1.5 font-medium">Bayi</th><th className="py-1.5 text-right font-medium">Termin</th><th className="py-1.5 text-right font-medium">Tahmini</th><th className="py-1.5 text-right font-medium">{fark ? "Fark" : "Gecikme"}</th><th className="py-1.5 pl-4 font-medium">Bekleyen Bölüm</th></tr></thead>
         <tbody>
           {L.map((x) => {
@@ -216,7 +216,7 @@ function RiskTablo({ L, bolumAd, fark, bugun }: { L: Satir[]; bolumAd: Map<numbe
                 <td className="py-2"><Sip x={x} /></td>
                 <td className="max-w-[260px] truncate py-2">{kisaAd(x.bayi)}{x.il ? <span className="text-muted-foreground"> · {baslik(x.il)}</span> : null}</td>
                 <td className="sayi py-2 text-right">{gunYaz(x.termin)}</td>
-                <td className="sayi py-2 text-right">{gunYaz(x.t.tahmini)}{x.t.planli ? <span className="ml-1 text-[11px] text-muted-foreground">planlı</span> : null}</td>
+                <td className="sayi py-2 text-right">{gunYaz(x.t.tahmini)}{x.t.planli ? <span className="ml-1 text-xs text-muted-foreground">planlı</span> : null}</td>
                 <td className={cn("sayi py-2 text-right", fark ? "text-warn" : "text-late")}>+{g} g</td>
                 <td className="py-2 pl-4 text-muted-foreground">{B.length > 3 ? `${B.slice(0, 2).join(", ")} +${B.length - 2}` : B.join(", ")}</td>
               </tr>

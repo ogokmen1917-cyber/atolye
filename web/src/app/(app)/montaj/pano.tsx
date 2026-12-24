@@ -278,7 +278,7 @@ export function MontajPano({ isler, ekipler, bugun, planlar, kapatir }: { isler:
                           </li>
                         ))}
                       </ol>
-                    ) : <p className="border-t border-border/70 bg-[repeating-linear-gradient(135deg,#FAF9F7_0_8px,#F5F3EE_8px_16px)] px-4 py-3 text-center t-kucuk">{planlar ? "İşi ya da ili buraya sürükle" : "Atanmış iş yok"}</p>
+                    ) : <p className="border-t border-border/70 bg-[repeating-linear-gradient(135deg,var(--tile)_0_8px,var(--muted)_8px_16px)] px-4 py-3 text-center t-kucuk">{planlar ? "İşi ya da ili buraya sürükle" : "Atanmış iş yok"}</p>
                   ) : null}
                 </article>
               );

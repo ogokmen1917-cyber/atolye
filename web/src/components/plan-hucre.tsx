@@ -8,7 +8,7 @@ import { planYaz, type PlanAlan } from "@/lib/islem";
 import { ekipRengi } from "@/lib/plan-ortak";
 import { cn } from "@/lib/utils";
 
-const KUTU = "h-[26px] w-full min-w-0 rounded-[5px] bg-card px-1.5 text-xs shadow-[inset_0_0_0_1px_#D8D4CC] outline-none hover:shadow-[inset_0_0_0_1px_#8FA9C4] focus-visible:shadow-[inset_0_0_0_2px_var(--navy)] disabled:opacity-60";
+const KUTU = "h-[26px] w-full min-w-0 rounded-[5px] bg-card px-1.5 text-xs shadow-[inset_0_0_0_1px_var(--input)] outline-none hover:shadow-[inset_0_0_0_1px_#8FA9C4] focus-visible:shadow-[inset_0_0_0_2px_var(--navy)] disabled:opacity-60";
 const BOS = "bg-transparent text-muted-foreground";
 
 type Ortak = { sid: number; alan: PlanAlan; deger: string; ad: string };

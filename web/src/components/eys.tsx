@@ -46,14 +46,14 @@ export function Ikili({ sol, sag, secildi, genis }: { sol: React.ReactNode; sag:
 }
 export function ListeBasi({ children, sag }: { children: React.ReactNode; sag?: React.ReactNode }) { return <header className="flex flex-wrap items-center justify-between gap-2 px-3 pt-3 pb-1">{children}{sag ? <span className="flex flex-wrap items-center gap-2">{sag}</span> : null}</header>; }
 export function Bolum({ baslik, sag, children }: { baslik: string; sag?: React.ReactNode; children: React.ReactNode }) {
-  return <section className="border-t border-border p-4 first:border-t-0"><div className="mb-1.5 flex min-h-7 items-center justify-between gap-2"><h3 className="text-[15px] font-semibold">{baslik}</h3>{sag}</div>{children}</section>;
+  return <section className="border-t border-border p-4 first:border-t-0"><div className="mb-1.5 flex min-h-7 items-center justify-between gap-2"><h3 className="text-base font-semibold">{baslik}</h3>{sag}</div>{children}</section>;
 }
 export function SatirCizgi({ sol, sag, alt }: { sol: React.ReactNode; sag?: React.ReactNode; alt?: React.ReactNode }) {
   return <li className="flex min-h-10 items-center justify-between gap-3 border-b border-border py-1.5 text-sm last:border-b-0"><span className="min-w-0"><span className="block leading-snug">{sol}</span>{alt ? <span className="block t-kucuk">{alt}</span> : null}</span>{sag != null ? <span className="shrink-0 text-right">{sag}</span> : null}</li>;
 }
 export function BelgeAdi({ children }: { children: React.ReactNode }) { return <span className="inline-flex min-w-0 items-center gap-2"><FileText className="size-4 shrink-0 text-muted-foreground" aria-hidden /><span className="min-w-0">{children}</span></span>; }
 export function Adimlar({ n }: { n: number }) {
-  return <span className="flex items-center gap-2"><span aria-hidden className="flex gap-[3px]">{[1, 2, 3, 4].map((i) => <i key={i} className={cn("h-1 w-[17px] rounded-full", i <= n ? (n === 4 ? "bg-done" : "bg-[#8A8378]") : "bg-cubuk")} />)}</span><span className="t-kucuk">{ASAMA_AD[n]}</span></span>;
+  return <span className="flex items-center gap-2"><span aria-hidden className="flex gap-[3px]">{[1, 2, 3, 4].map((i) => <i key={i} className={cn("h-1 w-[17px] rounded-full", i <= n ? (n === 4 ? "bg-done" : "bg-muted-foreground") : "bg-cubuk")} />)}</span><span className="t-kucuk">{ASAMA_AD[n]}</span></span>;
 }
 export function Seviye({ n }: { n: number }) { return <span aria-hidden className="inline-flex gap-1">{[1, 2, 3].map((i) => <i key={i} className={cn("size-2 rounded-full", i <= n ? "bg-foreground" : "ring-1 ring-muted-foreground ring-inset")} />)}</span>; }
 export const DUGME = "inline-flex h-10 items-center justify-center gap-2 rounded-md px-4 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-navy disabled:opacity-50 [&_svg]:size-4";

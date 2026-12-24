@@ -191,7 +191,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
                   <div className="relative flex flex-wrap items-center gap-x-4 gap-y-2 py-3 pr-4 pl-5 md:flex-nowrap">
                     <i aria-hidden className="absolute inset-y-2.5 left-0 w-[3px] rounded-r" style={{ background: katHex(x.kategori) }} />
                     <Link href={href} scroll={false} aria-expanded={ac} className="w-full min-w-0 outline-none md:w-[300px] md:shrink-0 focus-visible:ring-2 focus-visible:ring-navy">
-                      <span className="flex items-baseline gap-2"><SipNo no={x.no} /><b className="truncate font-semibold">{kisaAd(x.bayi)}</b></span>
+                      <span className="flex items-baseline gap-2"><span className="sayi font-semibold text-primary"><SipNo no={x.no} /></span><b className="truncate font-semibold">{kisaAd(x.bayi)}</b></span>
                       <span className="block truncate t-kucuk">{baslik(x.il)}{x.kategori ? ` · ${x.kategori}` : ""} · <span className="sayi">{kalemSayisi.get(x.siparis_id) ?? 0}</span> kalem</span>
                     </Link>
                     <ol aria-label="Rota" className="hidden min-w-0 flex-1 items-center md:flex">
@@ -215,7 +215,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
                   </div>
                   {ac ? (
                     <div className="grid gap-5 overflow-x-auto border-t border-border px-5 pt-2 pb-4 lg:grid-cols-[1.6fr_1fr]">
-                      <table className="w-full text-sm">
+                      <table className="liste w-full text-sm">
                         <thead><tr className="text-left t-kucuk [&>th]:py-2 [&>th]:font-normal"><th>Kalem</th><th className="text-right">Miktar</th><th className="pl-4">Şu An</th><th className="text-right">Biten</th><th><span className="sr-only">İşlem</span></th></tr></thead>
                         <tbody>
                           {kalemler.map((k) => {

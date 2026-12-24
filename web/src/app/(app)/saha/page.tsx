@@ -46,7 +46,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const kolon: Kolon<(typeof S)[number]>[] = [
     { k: "no", ad: "Sipariş", en: "104px", hucre: (x) => <span className="sayi truncate font-semibold text-primary">{x.no}</span> },
     { k: "yer", ad: "Yer", en: "minmax(130px,1.3fr)", hucre: (x) => <span className="truncate font-medium" title={x.yer}>{x.yer}</span> },
-    { k: "m", ad: "Montaj", en: "66px", hucre: (x) => { const n = gunAz(bugun, x.randevu); return <span className={cn("sayi text-[13px]", !kapanan && n <= 1 && x.d?.durum !== "onayli" && x.d?.durum !== "sahada" && "text-late")}>{tarih(x.randevu)}</span>; } },
+    { k: "m", ad: "Montaj", en: "66px", hucre: (x) => { const n = gunAz(bugun, x.randevu); return <span className={cn("sayi text-sm", !kapanan && n <= 1 && x.d?.durum !== "onayli" && x.d?.durum !== "sahada" && "text-late")}>{tarih(x.randevu)}</span>; } },
     { k: "e", ad: "Ekip", en: "minmax(80px,.7fr)", hucre: (x) => <span className={cn("truncate", !x.ekip && "text-muted-foreground")}>{x.ekip ?? "Atanmadı"}</span> },
     ...GOZ_AD.map((a, i): Kolon<(typeof S)[number]> => ({ k: a, ad: a, en: i === 6 ? "56px" : "46px", orta: true, cizgi: i === 0, hucre: (x) => <GozSimge g={x.goz[i]} ad={a} /> })),
     { k: "d", ad: "Durum", en: "112px", cizgi: true, hucre: (x) => <DurumYaz d={x.d} y={x.y} /> },

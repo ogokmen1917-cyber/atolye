@@ -96,7 +96,7 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
         </h2>
         {recete.length ? (
           <div className="overflow-x-auto border-t border-(--satir-cizgi)">
-            <table className="w-full min-w-[720px] text-sm">
+            <table className="liste w-full min-w-[720px] text-sm">
               <thead><tr className="text-left t-kucuk"><th className="px-5 py-2 font-medium">Malzeme</th><th className="px-3 py-2 font-medium">Grup</th><th className="px-3 py-2 font-medium">Ölçü</th><th className="px-3 py-2 text-right font-medium">Miktar</th><th className="px-5 py-2 font-medium">Kaynak</th></tr></thead>
               <tbody>
                 {recete.map((r, i) => (
