@@ -39,7 +39,7 @@ export function Sohbet({ kanal, ad, alt, siparis, ben, adlar, mesajlar, okunmami
   };
 
   return (
-    <div className="flex h-[calc(100dvh-190px)] min-h-[420px] flex-col overflow-hidden rounded-2xl bg-card shadow-kabarik-kucuk max-md:h-[calc(100dvh-150px)]">
+    <div className="flex h-[calc(100dvh-190px)] min-h-[420px] flex-col overflow-hidden rounded-2xl bg-card shadow-kabarik-kucuk max-md:h-[calc(100dvh-230px)] max-md:min-h-[320px]">
       <header className="flex items-center gap-2 border-b border-border px-3 py-2.5">
         <Link href="/mesaj" aria-label="Sohbetlere dön" className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-tile md:hidden"><ChevronLeft className="size-5" aria-hidden /></Link>
         <div className="min-w-0 flex-1"><h2 className={cn("truncate t-bolum", siparis && "sayi text-primary")}>{ad}</h2>{alt ? <p className="truncate t-kucuk">{alt}</p> : null}</div>
