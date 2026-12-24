@@ -85,5 +85,5 @@ for(const yol of YOL){await p.goto(U+yol,{waitUntil:'networkidle'});await p.wait
 for(const yol of YOL){const t=await ac(390,844);await t.goto(U+yol,{waitUntil:'networkidle'});await t.waitForTimeout(300);
  assert.equal(await t.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,yol+' telefonda taşmamalı');assert.deepEqual(t.hatalar,[]);await t.screenshot({path:'/tmp/rt'+yol.replace(/\W+/g,'_').slice(0,40)+'.jpg',type:'jpeg',quality:70});await t.context().close()}
 // telefonda palet
-const t=await ac(390,844);await t.goto(U+'/ana',{waitUntil:'networkidle'});await t.getByRole('navigation',{name:'Hızlı erişim'}).getByRole('link',{name:'Ara'}).click();await t.getByRole('dialog',{name:'Komut paleti'}).waitFor();assert.equal(await t.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+const t=await ac(390,844);await t.goto(U+'/ana',{waitUntil:'networkidle'});await t.getByRole('navigation',{name:'Hızlı erişim'}).getByRole('link',{name:'Ara',exact:true}).click();await t.getByRole('dialog',{name:'Komut paleti'}).waitFor();assert.equal(await t.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
 console.log('GEÇTİ: raporlar, palet, QR, canlı güncelleme');await b.close()})().catch(e=>{console.error('KALDI',e.message.slice(0,900));process.exit(1)})
