@@ -168,8 +168,8 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
       {acik && vergiGorur ? (
         <Islem buyuk baslik="Termini Değiştir" aciklama={`${x.no} için müşteri termini. Neden sipariş geçmişine yazılır${x.durum === "onayli" ? ", üretim müdürüne bildirim gider" : ""}.`} alanlar={[{ k: "termin", etiket: "Yeni Termin", tip: "date", zorunlu: true, ilk: x.termin?.slice(0, 10) ?? bugun }, { k: "neden", etiket: "Neden", tip: "textarea", zorunlu: true, ipucu: "ör. Müşteri açılışı erteledi" }]} onay="Termini Kaydet" islem={terminDegistir.bind(null, id)}>Termini Değiştir</Islem>
       ) : null}
-      {x.durum === "taslak" && vergiGorur ? (
-        <Islem buyuk baslik="Siparişi İptal Et" aciklama={`${x.no} iptal edilir, listelerden düşer; kaydı ve nedeni saklanır. Bu işlem geri alınamaz.`} alanlar={[{ k: "neden", etiket: "İptal Nedeni", tip: "textarea", zorunlu: true, ipucu: "ör. Müşteri vazgeçti" }]} onay="İptal Et" islem={siparisIptal.bind(null, id)}>İptal Et</Islem>
+      {acik && vergiGorur ? (
+        <Islem buyuk baslik="Siparişi İptal Et" aciklama={x.durum === "onayli" ? `${x.no} iptal edilir: başlanmamış parçalar üretim kuyruğundan silinir, üretim müdürüne bildirim gider. Başlanmış parçası ya da sevki olan iş iptal edilemez. Bu işlem geri alınamaz.` : `${x.no} iptal edilir, listelerden düşer; kaydı ve nedeni saklanır. Bu işlem geri alınamaz.`} alanlar={[{ k: "neden", etiket: "İptal Nedeni", tip: "textarea", zorunlu: true, ipucu: "ör. Müşteri vazgeçti" }]} onay="İptal Et" islem={siparisIptal.bind(null, id)}>İptal Et</Islem>
       ) : null}
       {x.asama === "kargo" ? (
         <Islem buyuk gorunum="birincil" baslik="Kargo Girişi" aciklama="Kayıttan sonra sipariş kapanır ve hakedişe düşer." alanlar={[{ k: "firma", etiket: "Kargo Firması", tip: "select", zorunlu: true, secenek: KARGO }, { k: "no", etiket: "Kargo / Takip No", zorunlu: true }, { k: "fatura", etiket: "Fatura No" }]} onay="Kargoyu Kapat" islem={kargoKapat.bind(null, id)}><PackageCheck aria-hidden /> Kargoyu Kapat</Islem>
