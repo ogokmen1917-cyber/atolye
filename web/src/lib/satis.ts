@@ -1,13 +1,13 @@
 // Satış ekranlarının ortak kuralları: aşama adları, sıradaki işlem, aciliyet.
 export type Is = {
-  siparis_id: number; no: string; bayi: string | null; il: string | null; kategori: string | null;
+  siparis_id: number; no: string; bayi: string | null; il: string | null; ilce?: string | null; kategori: string | null;
   teslim: string | null; asama: string; termin: string | null; yetkili: string | null; telefon: string | null;
   survey_durum: string | null; montaj_randevu: string | null; kargo_no: string | null; hakedis_durum: string | null;
   parca_toplam: number | null; parca_hazir: number | null; parca_sevk: number | null;
   montaj_ekip?: string | null;
 };
 /** satis_liste görünümünden iş satırı için okunan sütunlar. */
-export const IS_SUTUN = "siparis_id,no,bayi,il,kategori,teslim,asama,termin,yetkili,telefon,survey_durum,montaj_randevu,montaj_ekip,kargo_no,hakedis_durum,parca_toplam,parca_hazir,parca_sevk";
+export const IS_SUTUN = "siparis_id,no,bayi,il,ilce,kategori,teslim,asama,termin,yetkili,telefon,survey_durum,montaj_randevu,montaj_ekip,kargo_no,hakedis_durum,parca_toplam,parca_hazir,parca_sevk";
 
 export const ASAMALAR: [string, string][] = [
   ["survey", "Survey"], ["onay", "Müşteri Onayı"], ["uretim", "Üretim"], ["sevk", "Sevk"],

@@ -159,6 +159,8 @@ for (const p of D.parca) p.qr = `00000000-0000-4000-8000-${String(p.id).padStart
 for (const p of D.parca) p.kalem = { id: p.kalem_id, siparis_id: 3, urun: { kod: { 31: "SM0101", 32: "SM0102", 34: "SM0103" }[p.kalem_id], ad: { 31: "TEŞHİR STANDI", 32: "DUVAR PANELİ", 34: "KASA BANKOSU" }[p.kalem_id] } };
 { const s3 = D.siparis.find((x) => x.id === 3); if (s3) s3.teslim = "montajli"; }
 // SAHTE=gercek: 142 işlik gerçek ölçekli veriyle çalışır (test/gercek-olcek.js).
+// Sipariş listelerinde ilçe süzgeci sınanabilsin diye satırlara ilçe verilir.
+D.satis_liste.forEach((x, i) => { if (x.il && x.ilce === undefined) x.ilce = i % 2 ? "MERKEZ" : "ÇANKAYA"; });
 if (process.env.SAHTE === "gercek") { const G = require("./gercek-olcek.js"); D.satis_liste = G.satis_liste; D.siparis = G.siparis; D.olay = G.aktarim; D.hakedis = []; D.survey = []; D.fark_karti = []; D.siparis_acik_bolum = G.siparis_acik_bolum || []; D.siparis_ic_termin = G.siparis_ic_termin || [];
   // Gerçek veride görülen uç durumlar: birleşik sipariş numarası ve SIP ile başlamayan numara.
   for (const [id, no] of [[2, "SIP-15426/SIP-15582"], [4, "2026-0004"]]) for (const T of [D.satis_liste, D.siparis]) { const x = T.find((y) => (y.siparis_id ?? y.id) === id); if (x) x.no = no; } }

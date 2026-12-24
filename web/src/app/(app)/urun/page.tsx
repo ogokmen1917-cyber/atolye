@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ChevronRight, Plus, Search, TriangleAlert } from "lucide-react";
 import { Islem } from "@/components/islem";
 import { KatIkon, SayfaBasi, Sayfalama } from "@/components/parca";
-import { Tablo, type Sutun } from "@/components/tablo";
+import { Tablo, sirali, type Sutun } from "@/components/tablo";
 import { urunEkle } from "@/lib/islem";
 import { adres } from "@/lib/liste";
 import { hepsi } from "@/lib/supabase/hepsi";
@@ -13,7 +13,7 @@ import { benKimim, sunucuSb } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Ürün Kartları · AtOlye 2.0" };
-type Sorgu = Promise<{ k?: string; q?: string; tur?: string; goster?: string; sayfa?: string }>;
+type Sorgu = Promise<{ k?: string; q?: string; tur?: string; goster?: string; sira?: string; sayfa?: string }>;
 type U = { id: number; kod: string; ad: string; katalog: string | null; tur: string; birim: string; toplam_sure_dk: number | null; aktif: boolean; olcu: string | null };
 type Satir = U & { rota: string[] };
 const SAYFA = 20;
@@ -41,17 +41,17 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const taban: Satir[] = (q ? UU : UU.filter((u) => (u.katalog ?? "Diğer") === katalog)).map((u) => ({ ...u, rota: rota.get(u.id) ?? [] }));
   const rotasiz = (u: Satir) => u.aktif && u.tur === "uretim" && !u.rota.length;
   const L = taban.filter((u) => (p.goster === "pasif" ? !u.aktif : u.aktif) && (!q || `${u.kod} ${u.ad}`.toLocaleLowerCase("tr").includes(q)) && (!p.tur || u.tur === p.tur) && (p.goster !== "rotasiz" || rotasiz(u)));
-  const git = (d: Record<string, string | undefined>) => adres("/urun", { k: p.k, q: p.q, tur: p.tur, goster: p.goster, ...d, sayfa: d.sayfa });
+  const git = (d: Record<string, string | undefined>) => adres("/urun", { k: p.k, q: p.q, tur: p.tur, goster: p.goster, sira: p.sira, ...d, sayfa: d.sayfa });
   const sayfa = Math.max(1, +(p.sayfa ?? 1) || 1);
   const sutunlar: Sutun<Satir>[] = [
-    { k: "kod", ad: "Kod", en: "136px", tip: "sip", hucre: (u) => u.kod },
-    { k: "ad", ad: "Ürün", en: "minmax(260px,1.6fr)", hucre: (u) => <><span className="block truncate" title={u.ad}>{u.ad}</span>{q || u.olcu ? <span className="block truncate t-kucuk">{[q ? u.katalog ?? "Diğer" : null, u.olcu].filter(Boolean).join(" · ")}</span> : null}</> },
-    { k: "tur", ad: "Tür", en: "110px", hucre: (u) => <span className="text-sm">{TUR_AD[u.tur] ?? u.tur}</span> },
-    { k: "birim", ad: "Birim", en: "64px", hucre: (u) => <span className="t-yan">{BIRIM.find(([k]) => k === u.birim)?.[1] ?? u.birim}</span> },
+    { k: "kod", ad: "Kod", en: "136px", tip: "sip", sirala: (u) => u.kod, hucre: (u) => u.kod },
+    { k: "ad", ad: "Ürün", en: "minmax(260px,1.6fr)", sirala: (u) => u.ad, hucre: (u) => <><span className="block truncate" title={u.ad}>{u.ad}</span>{q || u.olcu ? <span className="block truncate t-kucuk">{[q ? u.katalog ?? "Diğer" : null, u.olcu].filter(Boolean).join(" · ")}</span> : null}</> },
+    { k: "tur", ad: "Tür", en: "110px", sirala: (u) => TUR_AD[u.tur] ?? u.tur, hucre: (u) => <span className="text-sm">{TUR_AD[u.tur] ?? u.tur}</span> },
+    { k: "birim", ad: "Birim", en: "76px", sirala: (u) => u.birim, hucre: (u) => <span className="t-yan">{BIRIM.find(([k]) => k === u.birim)?.[1] ?? u.birim}</span> },
     { k: "rota", ad: "Rota", en: "minmax(220px,1.2fr)", hucre: (u) => u.rota.length
       ? <span className="flex flex-wrap items-center gap-y-1">{u.rota.map((b, i) => <span key={i} className="flex items-center">{i ? <i aria-hidden className="h-px w-1.5 bg-input" /> : null}<span className="sayi grid h-6 min-w-9 place-items-center rounded-lg bg-navy-soft px-1.5 text-xs font-medium text-foreground">{b}</span></span>)}</span>
       : u.tur === "uretim" ? <span className="inline-flex items-center gap-1 text-sm text-late"><TriangleAlert className="size-3.5" aria-hidden />Rota yok, üretime düşmez</span> : <span className="t-yan">Üretime girmez</span> },
-    { k: "sure", ad: "Süre (dk)", en: "92px", tip: "sayi", hucre: (u) => u.toplam_sure_dk ? Number(u.toplam_sure_dk).toLocaleString("tr-TR") : <span className="text-muted-foreground">—</span> },
+    { k: "sure", ad: "Süre (dk)", en: "104px", tip: "sayi", sirala: (u) => (u.toplam_sure_dk ? Number(u.toplam_sure_dk) : null), hucre: (u) => u.toplam_sure_dk ? Number(u.toplam_sure_dk).toLocaleString("tr-TR") : <span className="text-muted-foreground">—</span> },
     { k: "ok", ad: "", en: "20px", hucre: () => <ChevronRight className="size-5 text-muted-foreground" aria-hidden /> },
   ];
 
@@ -86,7 +86,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
           <Link href={git({ goster: p.goster === "pasif" ? undefined : "pasif" })} aria-pressed={p.goster === "pasif"} className={cn(HAP, p.goster === "pasif" && "bg-navy-soft text-foreground shadow-none")}>Kullanımdan Kalkanlar</Link>
         </div>
       </div>
-      <Tablo ad="Ürün kartları" sutunlar={sutunlar} satirlar={L.slice((sayfa - 1) * SAYFA, sayfa * SAYFA)} anahtar={(u) => u.id} enAz={1040} href={(u) => ({ yol: `/urun/${u.id}`, ad: `${u.kod} ${u.ad} ürün kartı` })} bos={q || p.tur || p.goster ? "Bu süzgece uyan ürün yok." : "Bu katalogda ürün yok."} />
+      <Tablo ad="Ürün kartları" sutunlar={sutunlar} satirlar={sirali(L, sutunlar, p.sira).slice((sayfa - 1) * SAYFA, sayfa * SAYFA)} anahtar={(u) => u.id} enAz={1060} sira={p.sira} siraGit={(x) => git({ sira: x, sayfa: undefined })} href={(u) => ({ yol: `/urun/${u.id}`, ad: `${u.kod} ${u.ad} ürün kartı` })} bos={q || p.tur || p.goster ? "Bu süzgece uyan ürün yok." : "Bu katalogda ürün yok."} />
       <Sayfalama sayfa={sayfa} toplam={L.length} boy={SAYFA} git={(n) => git({ sayfa: String(n) })} />
     </>
   );

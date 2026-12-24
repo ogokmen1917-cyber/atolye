@@ -1,3 +1,4 @@
+import { IlSuzgec, ilSuz } from "@/components/il-suzgec";
 import { Suspense } from "react";
 import Link from "next/link";
 import { CalendarClock, Check } from "lucide-react";
@@ -10,21 +11,23 @@ import { SipNo } from "@/components/tablo";
 import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Survey · AtOlye 2.0" };
-type Arama = Promise<{ d?: string }>;
+type Arama = Promise<{ d?: string; il?: string; ilce?: string }>;
 type Satir = Is & { survey_tarih: string | null };
 const SEKME = ["bekliyor", "planlandi", "yapildi", "atlandi"];
 const HAP: Record<string, string> = { bekliyor: "bg-warn-soft text-warn", planlandi: "bg-navy-soft text-foreground", yapildi: "bg-done-soft text-done", atlandi: "bg-tile text-muted-foreground" };
 
 async function Liste({ sp }: { sp: Arama }) {
-  const secili = SEKME.includes((await sp).d ?? "") ? (await sp).d! : "bekliyor";
+  const p = await sp;
+  const secili = SEKME.includes(p.d ?? "") ? p.d! : "bekliyor";
   const sb = await sunucuSb();
   const [tum, ekipler] = await Promise.all([
-    hepsi<Satir>((s) => s.from("satis_liste").select("siparis_id,no,bayi,il,kategori,teslim,asama,termin,yetkili,telefon,survey_durum,survey_tarih,montaj_randevu,kargo_no,hakedis_durum,parca_toplam,parca_hazir,parca_sevk").neq("asama", "iptal").order("siparis_id", { ascending: false }), sb),
+    hepsi<Satir>((s) => s.from("satis_liste").select("siparis_id,no,bayi,il,ilce,kategori,teslim,asama,termin,yetkili,telefon,survey_durum,survey_tarih,montaj_randevu,kargo_no,hakedis_durum,parca_toplam,parca_hazir,parca_sevk").neq("asama", "iptal").order("siparis_id", { ascending: false }), sb),
     sb.from("ekip").select("id,ad").order("ad"),
   ]);
   const durum = (x: Satir) => x.survey_durum ?? (x.asama === "survey" ? "bekliyor" : "");
   const isler = tum.filter((x) => durum(x));
-  const L = isler.filter((x) => durum(x) === secili).sort((a, b) => (a.survey_tarih ?? "9").localeCompare(b.survey_tarih ?? "9"));
+  const sekmedeki = isler.filter((x) => durum(x) === secili);
+  const L = ilSuz(sekmedeki, p).sort((a, b) => (a.survey_tarih ?? "9").localeCompare(b.survey_tarih ?? "9"));
   const bugunSaat = `${bugunTr()}T09:00`;
   const planAlan: Alan[] = [{ k: "tarih", etiket: "Tarih ve Saat", tip: "datetime-local", zorunlu: true, ilk: bugunSaat }, { k: "ekip", etiket: "Ekip", tip: "select", secenek: [["", "Ekip seçilmedi"], ...(ekipler.data ?? []).map((e) => [String(e.id), baslik(e.ad)] as [string, string])] }];
   const atlaAlan: Alan[] = [{ k: "sebep", etiket: "Sebep", tip: "textarea", zorunlu: true, ipucu: "ör. Ölçüler elimizde" }];
@@ -40,6 +43,7 @@ async function Liste({ sp }: { sp: Arama }) {
           </Link>
         ))}
       </nav>
+      <IlSuzgec yol="/survey" satirlar={sekmedeki} p={p} sakla={{ d: secili === "bekliyor" ? undefined : secili }} className="mb-3" />
       <ul className="grid gap-2.5">
         {L.map((x) => (
           <li key={x.siparis_id} className="grid grid-cols-1 overflow-hidden rounded-2xl bg-yuz shadow-kabarik md:grid-cols-[200px_minmax(0,1fr)_auto]">
@@ -49,7 +53,7 @@ async function Liste({ sp }: { sp: Arama }) {
             </div>
             <div className="min-w-0 px-4 py-3">
               <p className="truncate text-base font-semibold">{baslik(x.bayi)}</p>
-              <p className="truncate t-yan">{[baslik(x.il), TESLIM_AD[x.teslim ?? ""]].filter(Boolean).join(" · ")}</p>
+              <p className="truncate t-yan">{[[baslik(x.il), baslik(x.ilce ?? null)].filter(Boolean).join(" / "), TESLIM_AD[x.teslim ?? ""]].filter(Boolean).join(" · ")}</p>
               <p className="mt-1.5 flex flex-wrap items-center gap-2 text-sm">
                 <span className={cn("inline-flex h-7 items-center rounded-[14px] px-2.5 text-sm font-medium whitespace-nowrap", HAP[secili])}>{SURVEY_AD[secili]}</span>
                 <span className="text-muted-foreground">{x.survey_tarih ? tarih(x.survey_tarih, true) : "tarih verilmedi"}</span>

@@ -19,4 +19,24 @@ if(n>1){const v=await p.getByLabel('İlçe',{exact:true}).locator('option').nth(
 const m=await ac(390,800);await m.goto(U+'/musteri',{waitUntil:'networkidle'});assert.ok(await m.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'telefonda taşma');
 await p.goto(U+'/uretim',{waitUntil:'networkidle'});await p.waitForTimeout(800);const bas=await p.locator('section[aria-label="Üretimdeki siparişler"] li > p').allInnerTexts();console.log('kategori başlıkları',bas.map(x=>x.replace(/\n/g,' ')));assert.ok(bas.length>=1);assert.deepEqual(bas.map(x=>x.split('\n')[0]),[...bas.map(x=>x.split('\n')[0])].sort((x,y)=>x.localeCompare(y,'tr')));
 await p.goto(U+'/montaj',{waitUntil:'networkidle'});await p.getByText('Ekip Bekleyen Sipariş').first().waitFor();
+// Öteki tablolar: sıralanabilir ilk başlığa tıklanınca adres değişir, satır sayısı aynı kalır, sayfa hata vermez.
+const hata=[];p.on('pageerror',e=>hata.push(String(e)));
+for(const yol of ['/satis','/kargo','/hakedis','/sevk','/sevk?g=kargo','/montaj?g=biten','/depo','/depo?g=hareket','/urun']){
+  await p.goto(U+yol,{waitUntil:'networkidle'});const tb=p.getByRole('table').first();
+  if(!await tb.count()){console.log(yol,'tablo yok (boş liste)');continue;}
+  const VERI='[role=row]:has([role=cell] + [role=cell])';const n=await tb.locator(VERI).count(),bas=tb.getByRole('columnheader').getByRole('link');const kac=await bas.count();
+  assert.ok(kac>0,yol+': sıralanabilir başlık yok');await bas.first().click();await p.waitForURL(/sira=/);await p.waitForLoadState('networkidle');await p.waitForTimeout(500);
+  assert.equal(await p.getByRole('table').first().locator(VERI).count(),n,yol+': satır sayısı değişti');
+  assert.ok(await p.getByRole('table').first().locator('[aria-sort]').count()>=1,yol+': sıralı başlık işaretlenmedi');
+  console.log(yol,'başlık',kac,'satır',n);
+}
+for(const yol of ['/satis','/kargo','/hakedis','/sevk','/survey']){
+  await p.goto(U+yol,{waitUntil:'networkidle'});const il=p.getByLabel('İl',{exact:true});
+  if(!await il.count()){console.log(yol,'il süzgeci yok (tek il ya da boş)');continue;}
+  const v=await il.locator('option').nth(1).getAttribute('value');await il.selectOption(v);await p.waitForURL(/il=/);await p.waitForLoadState('networkidle');await p.waitForTimeout(500);
+  const ilce=p.getByLabel('İlçe',{exact:true});const k=await ilce.locator('option').count();
+  if(k>1){const w=await ilce.locator('option').nth(1).getAttribute('value');await ilce.selectOption(w);await p.waitForURL(/ilce=/);await p.waitForLoadState('networkidle');await p.waitForTimeout(700);}
+  console.log(yol,'il',v,'ilçe seçeneği',k-1);
+}
+assert.deepEqual(hata,[]);
 console.log('GEÇTİ');await b.close();})().catch(e=>{console.error('KALDI',e.message);process.exit(1)});

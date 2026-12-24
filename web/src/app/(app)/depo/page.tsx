@@ -7,7 +7,7 @@ import { durumu } from "@/lib/depo";
 import type { Urun } from "@/components/urun-sec";
 import { Islem } from "@/components/islem";
 import { Etiket, SayfaBasi, Sayfalama } from "@/components/parca";
-import { Tablo, type Sutun } from "@/components/tablo";
+import { Tablo, sirali, type Sutun } from "@/components/tablo";
 import { malzemeEkle, malzemeIslem } from "@/lib/islem";
 import { adres } from "@/lib/liste";
 import { MIKTAR, sayidan, yaz } from "@/lib/para";
@@ -17,7 +17,7 @@ import { benKimim, sunucuSb } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Depo · AtOlye 2.0" };
-type Sorgu = Promise<{ g?: string; goster?: string; sayfa?: string }>;
+type Sorgu = Promise<{ g?: string; goster?: string; sira?: string; sayfa?: string }>;
 type Malzeme = { malzeme_id: number; kod: string; ad: string; grup: string; birim: string; eldeki: number; min_stok: number | null; kritik: boolean; yolda_veya_talep: number | null };
 type Bekleyen = { parca_id: number; siparis_id: number; siparis_no: string; kod: string; ad: string };
 type UHareket = { id: number; tip: string; miktar: number; fark: number | null; at: string; urun: { kod: string; ad: string; birim: string } | null; kisi: { ad: string } | null };
@@ -32,7 +32,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const p = await sp;
   const [ben, sb] = await Promise.all([benKimim(), sunucuSb()]);
   const yazar = ["yonetici", "uretim_mudur", "sevkiyat"].includes(ben?.rol ?? "");
-  const git = (d: Record<string, string | undefined>) => adres("/depo", { g: p.g, goster: p.goster, ...d, sayfa: d.sayfa });
+  const git = (d: Record<string, string | undefined>) => adres("/depo", { g: p.g, goster: p.goster, sira: p.sira, ...d, sayfa: d.sayfa });
   const sayfa = Math.max(1, +(p.sayfa ?? 1) || 1);
   const [M, BK] = await Promise.all([
     hepsi<Malzeme>((s) => s.from("malzeme_durum").select("malzeme_id,kod,ad,grup,birim,eldeki,min_stok,kritik,yolda_veya_talep").eq("aktif", true).order("kod"), sb),
@@ -87,13 +87,13 @@ async function Icerik({ sp }: { sp: Sorgu }) {
     const bayi = new Map(((S.length ? (await sb.from("satis_liste").select("siparis_id,bayi").in("siparis_id", S.map((x) => x[0].siparis_id))).data : []) ?? []).map((x) => [x.siparis_id as number, x.bayi as string]));
     const L: SiparisSatir[] = S.map((P) => ({ siparis_id: P[0].siparis_id, no: P[0].siparis_no, bayi: bayi.get(P[0].siparis_id) ?? "", parca: P.length, kalem: new Set(P.map((x) => x.kod)).size, ornek: [...new Set(P.map((x) => x.ad))].slice(0, 3).join(", ") })).sort((a, b) => b.parca - a.parca);
     const sut: Sutun<SiparisSatir>[] = [
-      { k: "no", ad: "Sip No", en: "104px", tip: "sip", hucre: (x) => x.no },
-      { k: "ad", ad: "Sipariş Adı", en: "minmax(200px,1fr)", hucre: (x) => <span className="block truncate font-medium">{kisaAd(x.bayi)}</span> },
-      { k: "parca", ad: "Bekleyen Parça", en: "130px", tip: "sayi", hucre: (x) => <span className="font-semibold">{x.parca}</span> },
-      { k: "kalem", ad: "Ürün Çeşidi", en: "110px", tip: "sayi", hucre: (x) => x.kalem },
+      { k: "no", ad: "Sip No", en: "104px", tip: "sip", sirala: (x) => x.no, hucre: (x) => x.no },
+      { k: "ad", ad: "Sipariş Adı", en: "minmax(200px,1fr)", sirala: (x) => kisaAd(x.bayi), hucre: (x) => <span className="block truncate font-medium">{kisaAd(x.bayi)}</span> },
+      { k: "parca", ad: "Bekleyen Parça", en: "140px", tip: "sayi", sirala: (x) => x.parca, hucre: (x) => <span className="font-semibold">{x.parca}</span> },
+      { k: "kalem", ad: "Ürün Çeşidi", en: "120px", tip: "sayi", sirala: (x) => x.kalem, hucre: (x) => x.kalem },
       { k: "ornek", ad: "Ürünler", en: "minmax(280px,2fr)", hucre: (x) => <span className="block truncate text-sm text-muted-foreground" title={x.ornek}>{x.ornek}{x.kalem > 3 ? "…" : ""}</span> },
     ];
-    return <>{ust}<Tablo ad="Sevk bekleyen ürünler" sutunlar={sut} satirlar={L.slice((sayfa - 1) * SAYFA, sayfa * SAYFA)} anahtar={(x) => x.siparis_id} enAz={920} href={(x) => ({ yol: `/sevk`, ad: `Sevkiyat ekranı, ${x.no}` })} bos="Üretimi bitmiş, sevk bekleyen parça yok." /><Sayfalama sayfa={sayfa} toplam={L.length} boy={SAYFA} git={(n) => git({ sayfa: String(n) })} /></>;
+    return <>{ust}<Tablo ad="Sevk bekleyen ürünler" sutunlar={sut} satirlar={sirali(L, sut, p.sira).slice((sayfa - 1) * SAYFA, sayfa * SAYFA)} anahtar={(x) => x.siparis_id} enAz={940} sira={p.sira} siraGit={(x) => git({ sira: x, sayfa: undefined })} href={(x) => ({ yol: `/sevk`, ad: `Sevkiyat ekranı, ${x.no}` })} bos="Üretimi bitmiş, sevk bekleyen parça yok." /><Sayfalama sayfa={sayfa} toplam={L.length} boy={SAYFA} git={(n) => git({ sayfa: String(n) })} /></>;
   }
 
   if (g === "hareket") {
@@ -104,15 +104,15 @@ async function Icerik({ sp }: { sp: Sorgu }) {
     const H = [...((HM.data ?? []) as unknown as Hareket[]), ...((HU.data ?? []) as unknown as UHareket[]).map((x) => ({ id: -x.id, tip: x.tip, miktar: x.tip === "sayim" ? x.miktar : Math.abs(Number(x.fark ?? x.miktar)), sonra: null, aciklama: "Ürün stoğu", at: x.at, malzeme: x.urun, kisi: x.kisi }))]
       .sort((a, b) => b.at.localeCompare(a.at)).slice(0, 100);
     const sut: Sutun<Hareket>[] = [
-      { k: "at", ad: "Tarih", en: "150px", hucre: (x) => <span className="sayi text-sm">{new Date(x.at).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" })}</span> },
+      { k: "at", ad: "Tarih", en: "150px", sirala: (x) => x.at, hucre: (x) => <span className="sayi text-sm">{new Date(x.at).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" })}</span> },
       { k: "malzeme", ad: "Ürün ya da Malzeme", en: "minmax(220px,1.4fr)", hucre: (x) => <span className="block truncate"><span className="sayi mr-2 text-sm font-medium">{x.malzeme?.kod}</span>{x.malzeme?.ad}</span> },
-      { k: "tip", ad: "İşlem", en: "90px", hucre: (x) => <span className={cn("inline-flex h-7 items-center rounded-[14px] px-2.5 text-sm font-medium", x.tip === "giris" ? "bg-done-soft text-done" : x.tip === "cikis" ? "bg-warn-soft text-warn" : "bg-navy-soft text-foreground")}>{TIP[x.tip] ?? x.tip}</span> },
-      { k: "miktar", ad: "Miktar", en: "120px", tip: "sayi", hucre: (x) => <>{m(x.miktar)} <span className="font-sans text-sm text-muted-foreground">{x.malzeme?.birim}</span></> },
+      { k: "tip", ad: "İşlem", en: "100px", sirala: (x) => x.tip, hucre: (x) => <span className={cn("inline-flex h-7 items-center rounded-[14px] px-2.5 text-sm font-medium", x.tip === "giris" ? "bg-done-soft text-done" : x.tip === "cikis" ? "bg-warn-soft text-warn" : "bg-navy-soft text-foreground")}>{TIP[x.tip] ?? x.tip}</span> },
+      { k: "miktar", ad: "Miktar", en: "120px", tip: "sayi", sirala: (x) => Number(x.miktar), hucre: (x) => <>{m(x.miktar)} <span className="font-sans text-sm text-muted-foreground">{x.malzeme?.birim}</span></> },
       { k: "sonra", ad: "Sonra Eldeki", en: "120px", tip: "sayi", hucre: (x) => (x.sonra == null ? "—" : m(x.sonra)) },
-      { k: "kisi", ad: "Kişi", en: "minmax(120px,1fr)", hucre: (x) => <span className="block truncate text-sm">{baslik(x.kisi?.ad ?? null) || "—"}</span> },
+      { k: "kisi", ad: "Kişi", en: "minmax(120px,1fr)", sirala: (x) => x.kisi?.ad, hucre: (x) => <span className="block truncate text-sm">{baslik(x.kisi?.ad ?? null) || "—"}</span> },
       { k: "aciklama", ad: "Açıklama", en: "minmax(140px,1fr)", hucre: (x) => <span className="block truncate text-sm text-muted-foreground">{x.aciklama ?? ""}</span> },
     ];
-    return <>{ust}<Tablo ad="Son hareketler" sutunlar={sut} satirlar={H.slice((sayfa - 1) * SAYFA, sayfa * SAYFA)} anahtar={(x) => x.id} enAz={1040} bos="Henüz depo hareketi yok." /><Sayfalama sayfa={sayfa} toplam={H.length} boy={SAYFA} git={(n) => git({ sayfa: String(n) })} /></>;
+    return <>{ust}<Tablo ad="Son hareketler" sutunlar={sut} satirlar={sirali(H, sut, p.sira).slice((sayfa - 1) * SAYFA, sayfa * SAYFA)} anahtar={(x) => x.id} enAz={1040} sira={p.sira} siraGit={(x) => git({ sira: x, sayfa: undefined })} bos="Henüz depo hareketi yok." /><Sayfalama sayfa={sayfa} toplam={H.length} boy={SAYFA} git={(n) => git({ sayfa: String(n) })} /></>;
   }
 
   const L = M.filter((x) => p.goster !== "kritik" || x.kritik).sort((a, b) => Number(b.kritik) - Number(a.kritik) || a.kod.localeCompare(b.kod, "tr"));
@@ -121,20 +121,20 @@ async function Icerik({ sp }: { sp: Sorgu }) {
       alanlar={[{ k: "miktar", etiket: tip === "sayim" ? `Sayılan Miktar (${x.birim})` : `Miktar (${x.birim})`, zorunlu: true }, { k: "aciklama", etiket: "Açıklama" }]} onay="Kaydet" islem={malzemeIslem.bind(null, x.malzeme_id, tip)}><Ikon aria-hidden /><span className="sr-only">{x.kod} {ad.toLocaleLowerCase("tr")}</span></Islem>
   );
   const sut: Sutun<Malzeme>[] = [
-    { k: "kod", ad: "Kod", en: "110px", hucre: (x) => <span className="sayi text-sm font-semibold">{x.kod}</span> },
-    { k: "ad", ad: "Malzeme", en: "minmax(220px,1.5fr)", hucre: (x) => <span className="block truncate font-medium">{x.ad}</span> },
-    { k: "grup", ad: "Grup", en: "130px", hucre: (x) => <span className="text-sm">{x.grup === "sarf" ? "Sarf ve Bağlantı" : "Hammadde"}</span> },
-    { k: "eldeki", ad: "Eldeki", en: "130px", tip: "sayi", hucre: (x) => <span className={cn("text-base", x.kritik && "text-late")}>{m(x.eldeki)} <span className="font-sans text-sm text-muted-foreground">{x.birim}</span></span> },
-    { k: "min", ad: "En Az Stok", en: "110px", tip: "sayi", hucre: (x) => (x.min_stok == null ? <span className="text-muted-foreground">—</span> : m(x.min_stok)) },
+    { k: "kod", ad: "Kod", en: "110px", sirala: (x) => x.kod, hucre: (x) => <span className="sayi text-sm font-semibold">{x.kod}</span> },
+    { k: "ad", ad: "Malzeme", en: "minmax(220px,1.5fr)", sirala: (x) => x.ad, hucre: (x) => <span className="block truncate font-medium">{x.ad}</span> },
+    { k: "grup", ad: "Grup", en: "130px", sirala: (x) => x.grup, hucre: (x) => <span className="text-sm">{x.grup === "sarf" ? "Sarf ve Bağlantı" : "Hammadde"}</span> },
+    { k: "eldeki", ad: "Eldeki", en: "130px", tip: "sayi", sirala: (x) => Number(x.eldeki), hucre: (x) => <span className={cn("text-base", x.kritik && "text-late")}>{m(x.eldeki)} <span className="font-sans text-sm text-muted-foreground">{x.birim}</span></span> },
+    { k: "min", ad: "En Az Stok", en: "120px", tip: "sayi", sirala: (x) => (x.min_stok == null ? null : Number(x.min_stok)), hucre: (x) => (x.min_stok == null ? <span className="text-muted-foreground">—</span> : m(x.min_stok)) },
     { k: "yolda", ad: "Yolda ya da Talepte", en: "150px", tip: "sayi", hucre: (x) => (Number(x.yolda_veya_talep ?? 0) > 0 ? m(x.yolda_veya_talep) : <span className="text-muted-foreground">—</span>) },
-    { k: "durum", ad: "Durum", en: "164px", hucre: (x) => x.kritik ? <Etiket ton="kirmizi" ikon={TriangleAlert}>En Azın Altında</Etiket> : <Etiket ton="yesil">Yeterli</Etiket> },
+    { k: "durum", ad: "Durum", en: "164px", sirala: (x) => (x.kritik ? 0 : 1), hucre: (x) => x.kritik ? <Etiket ton="kirmizi" ikon={TriangleAlert}>En Azın Altında</Etiket> : <Etiket ton="yesil">Yeterli</Etiket> },
     { k: "islem", ad: "", en: "132px", hucre: (x) => yazar ? <span className="flex justify-end gap-1.5">{islem(x, "giris", ArrowDownToLine, "Giriş", "Gelen miktar eldekine eklenir.")}{islem(x, "cikis", ArrowUpFromLine, "Çıkış", "Üretime verilen miktar eldekinden düşer.")}{islem(x, "sayim", ClipboardCheck, "Sayım", "Yazdığın miktar eldeki miktarın yerine geçer; fark kayda düşer.")}</span> : null },
   ];
   return (
     <>
       {ust}
       {kritik ? <div className="mb-3"><Link href={git({ goster: p.goster === "kritik" ? undefined : "kritik" })} aria-pressed={p.goster === "kritik"} className={cn("inline-flex h-9 items-center gap-1.5 rounded-[10px] px-3.5 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-navy", p.goster === "kritik" ? "bg-late-soft text-late" : "bg-yuz text-muted-foreground shadow-gomuk")}><TriangleAlert className="size-4" aria-hidden />Yalnız En Azın Altındakiler <span className="sayi">{kritik}</span></Link></div> : null}
-      {M.length ? <><Tablo ad="Malzemeler" sutunlar={sut} satirlar={L.slice((sayfa - 1) * SAYFA, sayfa * SAYFA)} anahtar={(x) => x.malzeme_id} enAz={1120} bos="Bu süzgece uyan malzeme yok." /><Sayfalama sayfa={sayfa} toplam={L.length} boy={SAYFA} git={(n) => git({ sayfa: String(n) })} /></>
+      {M.length ? <><Tablo ad="Malzemeler" sutunlar={sut} satirlar={sirali(L, sut, p.sira).slice((sayfa - 1) * SAYFA, sayfa * SAYFA)} anahtar={(x) => x.malzeme_id} enAz={1140} sira={p.sira} siraGit={(x) => git({ sira: x, sayfa: undefined })} bos="Bu süzgece uyan malzeme yok." /><Sayfalama sayfa={sayfa} toplam={L.length} boy={SAYFA} git={(n) => git({ sayfa: String(n) })} /></>
         : <div className="rounded-2xl bg-yuz px-6 py-14 text-center shadow-kabarik"><p className="t-bolum">Malzeme kartı yok</p><p className="mx-auto mt-1 max-w-md t-yan">{yazar ? "Yeni Malzeme ile ilk kartı aç. Sonra giriş, çıkış ve sayım buradan yapılır." : "Malzeme kartlarını üretim müdürü, sevkiyat ya da yönetici açar."}</p></div>}
     </>
   );
