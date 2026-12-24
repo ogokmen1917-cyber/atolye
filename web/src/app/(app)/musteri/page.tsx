@@ -5,7 +5,8 @@ import Link from "next/link";
 import { Building2, CalendarClock, ClipboardList, ListChecks, MapPin, Pencil, Phone, Plus, Search, ShieldCheck, TriangleAlert, UserRound } from "lucide-react";
 import { Islem } from "@/components/islem";
 import { SayfaBasi, Sayfalama } from "@/components/parca";
-import { Tablo, type Sutun } from "@/components/tablo";
+import { OtoSec } from "@/components/oto-sec";
+import { Tablo, sirali, type Sutun } from "@/components/tablo";
 import { firmaGuncelle, yetkiliGuncelle } from "@/lib/islem";
 import { baslik, bugunTr, kisaAd, tarih } from "@/lib/satis";
 import { hepsi } from "@/lib/supabase/hepsi";
@@ -14,7 +15,7 @@ import { cn } from "@/lib/utils";
 import { IstasyonAktar } from "./istasyon-aktar";
 
 export const metadata = { title: "Müşteriler · AtOlye 2.0" };
-type Arama = Promise<{ m?: string; q?: string; il?: string; goster?: string; mk?: string; sayfa?: string }>;
+type Arama = Promise<{ m?: string; q?: string; il?: string; ilce?: string; goster?: string; mk?: string; sira?: string; sayfa?: string }>;
 type M = { id: number; ad: string; ust_musteri_id: number | null; vergi_dairesi: string | null; vergi_no: string | null; fatura_adresi: string | null; garanti_yil: number | null };
 type B = { id: number; ad: string; uhk_kodu: string | null; bayi_kodu: string | null; il: string | null; ilce: string | null; adres: string | null; yetkili: string | null; telefon: string | null; musteri_id: number | null };
 type Ist = B & { acik: number; toplam: number; geciken: number; son: string | null; marka: string | null };
@@ -31,7 +32,7 @@ async function AktarDugmesi() {
 }
 
 async function Icerik({ sp }: { sp: Arama }) {
-  const { m, q, il, goster, mk, sayfa: sy } = await sp;
+  const { m, q, il, ilce, goster, mk, sira, sayfa: sy } = await sp;
   const sb = await sunucuSb();
   const [ben, MM, BB, IS, SP] = await Promise.all([
     benKimim(),
@@ -68,23 +69,23 @@ async function Icerik({ sp }: { sp: Arama }) {
   if (!sec) return <p className="rounded-2xl bg-yuz px-5 py-12 text-center shadow-kabarik t-yan">Müşteri yok. İlk müşteri Yeni Kayıt ekranından eklenir.</p>;
 
   const iller = [...new Set(sec.I.map((b) => b.il).filter(Boolean))].sort((a, b) => a!.localeCompare(b!, "tr")) as string[];
-  const L = sec.I.filter((b) => (!il || b.il === il) && (!mk || String(b.musteri_id) === mk)
+  const ilceler = il ? [...new Set(sec.I.filter((b) => b.il === il).map((b) => b.ilce).filter(Boolean))].sort((a, b) => a!.localeCompare(b!, "tr")) as string[] : [];
+  const suzulmus = sec.I.filter((b) => (!il || b.il === il) && (!il || !ilce || b.ilce === ilce) && (!mk || String(b.musteri_id) === mk)
     && (!goster || (goster === "acik" && b.acik > 0) || (goster === "geciken" && b.geciken > 0) || (goster === "eksik" && (!b.yetkili || !b.telefon)))
-    && uyar(b))
-    .sort((a, b) => b.acik - a.acik || a.ad.localeCompare(b.ad, "tr"));
+    && uyar(b));
   const sayfa = Math.max(1, +(sy ?? 1) || 1);
-  const git = (d: Record<string, string | undefined>) => adres({ m: String(sec.f.id), q, il, goster, mk, ...d, sayfa: d.sayfa });
+  const git = (d: Record<string, string | undefined>) => adres({ m: String(sec.f.id), q, il, ilce: il ? ilce : undefined, goster, mk, sira, ...d, sayfa: d.sayfa });
 
   const sutunlar: Sutun<Ist>[] = [
-    { k: "ad", ad: "İstasyon", en: "minmax(220px,1.4fr)", hucre: (b) => <><span className="block truncate font-medium" title={baslik(b.ad)}>{kisaAd(b.ad)}</span>{b.marka || b.uhk_kodu ? <span className="block truncate t-kucuk">{[b.marka && baslik(b.marka), b.uhk_kodu && `UHK ${b.uhk_kodu}`].filter(Boolean).join(" · ")}</span> : null}</> },
-    { k: "il", ad: "İl / İlçe", en: "150px", hucre: (b) => b.il ? <span className="block truncate text-sm">{[baslik(b.il), baslik(b.ilce)].filter(Boolean).join(" / ")}</span> : <span className="inline-flex items-center gap-1 text-sm text-late"><TriangleAlert className="size-3.5" aria-hidden />İl yok</span> },
-    { k: "yetkili", ad: "Yetkili", en: "minmax(150px,1fr)", hucre: (b) => b.yetkili ? <span className="flex min-w-0 items-center gap-1.5 text-sm"><UserRound className="size-4 shrink-0 text-navy" aria-hidden /><span className="truncate">{baslik(b.yetkili)}</span></span> : <span className="inline-flex items-center gap-1 text-sm text-late"><TriangleAlert className="size-3.5" aria-hidden />Yetkili yok</span> },
+    { k: "ad", ad: "İstasyon", en: "minmax(220px,1.4fr)", sirala: (b) => b.ad, hucre: (b) => <><span className="block truncate font-medium" title={baslik(b.ad)}>{kisaAd(b.ad)}</span>{b.marka || b.uhk_kodu ? <span className="block truncate t-kucuk">{[b.marka && baslik(b.marka), b.uhk_kodu && `UHK ${b.uhk_kodu}`].filter(Boolean).join(" · ")}</span> : null}</> },
+    { k: "il", ad: "İl / İlçe", en: "150px", sirala: (b) => b.il ? `${b.il} ${b.ilce ?? ""}` : null, hucre: (b) => b.il ? <span className="block truncate text-sm">{[baslik(b.il), baslik(b.ilce)].filter(Boolean).join(" / ")}</span> : <span className="inline-flex items-center gap-1 text-sm text-late"><TriangleAlert className="size-3.5" aria-hidden />İl yok</span> },
+    { k: "yetkili", ad: "Yetkili", en: "minmax(150px,1fr)", sirala: (b) => b.yetkili, hucre: (b) => b.yetkili ? <span className="flex min-w-0 items-center gap-1.5 text-sm"><UserRound className="size-4 shrink-0 text-navy" aria-hidden /><span className="truncate">{baslik(b.yetkili)}</span></span> : <span className="inline-flex items-center gap-1 text-sm text-late"><TriangleAlert className="size-3.5" aria-hidden />Yetkili yok</span> },
     { k: "tel", ad: "Telefon", en: "170px", hucre: (b) => b.telefon
       ? <a href={`tel:${b.telefon.replace(/[^\d+]/g, "")}`} className="relative z-10 inline-flex h-8 items-center gap-1.5 rounded-[10px] bg-navy-soft pr-3 pl-2 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-navy"><Phone className="size-4 text-navy" aria-hidden /><span className="sayi">{b.telefon}</span></a>
       : <span className="inline-flex items-center gap-1 text-sm text-late"><TriangleAlert className="size-3.5" aria-hidden />Telefon yok</span> },
-    { k: "acik", ad: "Açık İş", en: "76px", tip: "sayi", hucre: (b) => b.acik ? <span className="font-semibold">{b.acik}{b.geciken ? <span className="ml-1 font-sans text-xs font-normal text-late" title={`${b.geciken} işin termini geçti`}>({b.geciken} gecikti)</span> : null}</span> : <span className="text-muted-foreground">0</span> },
-    { k: "toplam", ad: "Toplam İş", en: "84px", tip: "sayi", hucre: (b) => b.toplam || <span className="text-muted-foreground">0</span> },
-    { k: "son", ad: "Son Sipariş", en: "104px", hucre: (b) => <span className="sayi text-sm">{b.son ? new Date(b.son).toLocaleDateString("tr-TR", { day: "numeric", month: "short", year: "2-digit", timeZone: "UTC" }) : "—"}</span> },
+    { k: "acik", ad: "Açık İş", en: "84px", tip: "sayi", sirala: (b) => b.acik, hucre: (b) => b.acik ? <span className="font-semibold">{b.acik}{b.geciken ? <span className="ml-1 font-sans text-xs font-normal text-late" title={`${b.geciken} işin termini geçti`}>({b.geciken} gecikti)</span> : null}</span> : <span className="text-muted-foreground">0</span> },
+    { k: "toplam", ad: "Toplam İş", en: "96px", tip: "sayi", sirala: (b) => b.toplam, hucre: (b) => b.toplam || <span className="text-muted-foreground">0</span> },
+    { k: "son", ad: "Son Sipariş", en: "112px", sirala: (b) => b.son, hucre: (b) => <span className="sayi text-sm">{b.son ? new Date(b.son).toLocaleDateString("tr-TR", { day: "numeric", month: "short", year: "2-digit", timeZone: "UTC" }) : "—"}</span> },
     { k: "islem", ad: "", en: "88px", hucre: (b) => (
       <span className="relative z-10 flex justify-end gap-1.5">
         <Link href={`/ara?q=${encodeURIComponent(b.ad)}`} title="Bu istasyonun siparişleri" aria-label={`${kisaAd(b.ad)} siparişleri`} className="grid size-9 place-items-center rounded-xl bg-navy-soft text-navy outline-none hover:bg-navy-soft/70 focus-visible:ring-2 focus-visible:ring-navy"><ClipboardList className="size-[18px]" aria-hidden /></Link>
@@ -92,6 +93,8 @@ async function Icerik({ sp }: { sp: Arama }) {
       </span>
     ) },
   ];
+  // Başlığa tıklanmadıysa açık işi olan istasyonlar üstte, sonra ada göre.
+  const L = sira ? sirali(suzulmus, sutunlar, sira) : [...suzulmus].sort((a, b) => b.acik - a.acik || a.ad.localeCompare(b.ad, "tr"));
   const KUTU: [typeof Building2, string, React.ReactNode, string?][] = [
     [MapPin, "İstasyon", sec.I.length], [ListChecks, "Açık İş", sec.acik], [CalendarClock, "Termini Geçen", sec.geciken, sec.geciken ? "text-late" : undefined],
     [ClipboardList, "Toplam İş", sec.toplam], [ShieldCheck, "Garanti", sec.f.garanti_yil ? `${sec.f.garanti_yil} yıl` : "—"],
@@ -142,10 +145,16 @@ async function Icerik({ sp }: { sp: Arama }) {
             <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
             <input name="q" defaultValue={q ?? ""} aria-label="İstasyon ara" placeholder="İstasyon, UHK kodu, İl, Yetkili ya da Telefon" className="h-10 w-full rounded-[10px] bg-yuz pr-4 pl-10 text-base shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy md:text-sm" />
           </div>
-          <select name="il" defaultValue={il ?? ""} aria-label="İl" className="h-10 rounded-[10px] bg-yuz px-3 text-sm shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy">
+          {mk ? <input type="hidden" name="mk" value={mk} /> : null}
+          {sira ? <input type="hidden" name="sira" value={sira} /> : null}
+          <OtoSec name="il" deger={il ?? ""} etiket="İl" sifirla="ilce" className="h-10 rounded-[10px] bg-yuz px-3 text-sm shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy">
             <option value="">Tüm İller</option>
             {iller.map((i) => <option key={i} value={i}>{baslik(i)}</option>)}
-          </select>
+          </OtoSec>
+          <OtoSec name="ilce" deger={il ? ilce ?? "" : ""} etiket="İlçe" className={cn("h-10 rounded-[10px] bg-yuz px-3 text-sm shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy", !il && "text-muted-foreground")}>
+            <option value="">{il ? "Tüm İlçeler" : "Önce il seç"}</option>
+            {ilceler.map((i) => <option key={i} value={i}>{baslik(i)}</option>)}
+          </OtoSec>
           <button type="submit" className="h-10 rounded-[10px] bg-navy px-4 text-sm font-medium text-white">Ara</button>
         </form>
         <div role="group" aria-label="Göster" className="anahtar">
@@ -163,7 +172,7 @@ async function Icerik({ sp }: { sp: Arama }) {
         <Link href="/yeni" className="ml-auto inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-navy-soft px-4 text-sm font-medium text-foreground shadow-kabarik-kucuk"><Plus className="size-4" aria-hidden /> Yeni İstasyon</Link>
       </div>
 
-      <Tablo ad={`${baslik(sec.f.ad)} istasyonları`} sutunlar={sutunlar} satirlar={L.slice((sayfa - 1) * SAYFA, sayfa * SAYFA)} anahtar={(b) => b.id} enAz={1120}
+      <Tablo ad={`${baslik(sec.f.ad)} istasyonları`} sutunlar={sutunlar} satirlar={L.slice((sayfa - 1) * SAYFA, sayfa * SAYFA)} anahtar={(b) => b.id} enAz={1120} sira={sira} siraGit={(x) => git({ sira: x })}
         bos={ara || il || goster || mk ? "Bu süzgece uyan istasyon yok." : "Bu müşterinin istasyonu yok. Yeni Kayıt ekranından eklenir."} />
       <Sayfalama sayfa={sayfa} toplam={L.length} boy={SAYFA} git={(n) => git({ sayfa: String(n) })} />
     </>

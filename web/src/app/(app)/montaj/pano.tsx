@@ -142,7 +142,7 @@ export function MontajPano({ isler, ekipler, bugun, planlar, kapatir }: { isler:
   return (
     <>
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Kutu ikon={UserRoundX} renk="var(--late)" zemin="var(--late-soft)" ad="Ekip Bekleyen" sayi={bekleyenHepsi.length} alt={`${sayi("montaj")} işin malzemesi sahada`} />
+        <Kutu ikon={UserRoundX} renk="var(--late)" zemin="var(--late-soft)" ad="Ekip Bekleyen Sipariş" sayi={bekleyenHepsi.length} alt={`${sayi("montaj")} siparişin malzemesi sahada`} />
         <Kutu ikon={HardHat} renk="var(--done)" zemin="var(--done-soft)" ad="Sahada" sayi={sahadaEkip.length} alt={sahadaEkip.length ? sahadaEkip.map((e) => e.ad.split(" ")[0]).join(", ") : "şu an montajda ekip yok"} />
         <Kutu ikon={CalendarClock} renk="var(--warn)" zemin="var(--warn-soft)" ad="7 Günde Çıkacak" sayi={buHafta.length} alt={buHafta.length ? [...new Set(buHafta.map((x) => `${ekipAd.get(x.ekipId!)?.split(" ")[0]} · ${anaIl(x.il)}`))].slice(0, 2).join(", ") : "planlı çıkış yok"} />
         <Kutu ikon={Coffee} renk="var(--muted-foreground)" zemin="var(--cubuk)" ad="Boşta Ekip" sayi={bostaki.length} alt={bostaki.length ? bostaki.map((e) => e.ad.split(" ")[0]).join(", ") : "bütün ekiplerin işi var"} />

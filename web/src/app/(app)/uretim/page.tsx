@@ -96,9 +96,14 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   // ── Atölye: her sipariş tek satır; rota noktaları, şu anki bölüm, iç termin ve tek ok.
   const tv = p.tv === "1";
   const q = (p.q ?? "").trim().toLocaleLowerCase("tr");
-  const gelis = p.sira === "gelis";
+  // Ekran kategoriye göre açılır; kategori içinde iç termini yakın olan üstte.
+  const sira: "kategori" | "termin" | "gelis" = p.sira === "gelis" ? "gelis" : p.sira === "termin" ? "termin" : "kategori";
+  const gelis = sira === "gelis", katAd = (x: Is) => x.kategori ?? "Diğer";
+  const terminSira = (a: Is, b: Is) => (termin(a) ?? "9999").localeCompare(termin(b) ?? "9999") || a.siparis_id - b.siparis_id;
   const L = tum.filter((x) => (!p.gec || gec(x)) && (!q || `${x.no} ${x.bayi} ${x.il ?? ""}`.toLocaleLowerCase("tr").includes(q)))
-    .sort((a, b) => gelis ? a.siparis_id - b.siparis_id : (termin(a) ?? "9999").localeCompare(termin(b) ?? "9999") || a.siparis_id - b.siparis_id);
+    .sort((a, b) => gelis ? a.siparis_id - b.siparis_id : sira === "kategori" ? katAd(a).localeCompare(katAd(b), "tr") || terminSira(a, b) : terminSira(a, b));
+  const katSayi = new Map<string, number>();
+  for (const x of L) katSayi.set(katAd(x), (katSayi.get(katAd(x)) ?? 0) + 1);
   const git = (d: Record<string, string | undefined>) => adres("/uretim", { q: p.q, gec: p.gec, sira: p.sira, ac: p.ac, tv: p.tv, ...d, sayfa: d.sayfa });
   const acikId = +(p.ac ?? 0);
   const boy = tv ? 14 : SAYFA;
@@ -166,13 +171,15 @@ async function Icerik({ sp }: { sp: Sorgu }) {
       <div className={cn("grid gap-4", !tv && "xl:grid-cols-[1fr_280px]")}>
         <section aria-label="Üretimdeki siparişler" className="min-w-0 overflow-hidden rounded-2xl bg-card shadow-kabarik-kucuk">
           <nav aria-label="Sıralama" data-tv-gizle className="flex items-center gap-1 border-b border-border px-3 py-2.5">
-            <Link href={git({ sira: undefined, sayfa: undefined })} aria-current={!gelis ? "page" : undefined} className={cn(SEKME, !gelis ? "bg-foreground text-background" : "text-muted-foreground hover:bg-tile")}>Termine Göre</Link>
+            <Link href={git({ sira: undefined, sayfa: undefined })} aria-current={sira === "kategori" ? "page" : undefined} className={cn(SEKME, sira === "kategori" ? "bg-foreground text-background" : "text-muted-foreground hover:bg-tile")}>Kategoriye Göre</Link>
+            <Link href={git({ sira: "termin", sayfa: undefined })} aria-current={sira === "termin" ? "page" : undefined} className={cn(SEKME, sira === "termin" ? "bg-foreground text-background" : "text-muted-foreground hover:bg-tile")}>Termine Göre</Link>
             <Link href={git({ sira: "gelis", sayfa: undefined })} aria-current={gelis ? "page" : undefined} className={cn(SEKME, gelis ? "bg-foreground text-background" : "text-muted-foreground hover:bg-tile")}>Geliş Sırasına Göre</Link>
             <Link href="/uretim?g=bolum" className={cn(SEKME, "text-muted-foreground hover:bg-tile")}>Bölüme Göre</Link>
             <Link href={git({ gec: p.gec ? undefined : "1", sayfa: undefined })} aria-pressed={!!p.gec} className={cn(SEKME, "ml-auto", p.gec ? "bg-late-soft text-late" : "text-muted-foreground hover:bg-tile")}><TriangleAlert className="mr-1 inline size-3.5" aria-hidden />Yalnız Geciken</Link>
           </nav>
           <ul>
-            {gorunen.map((x) => {
+            {gorunen.map((x, sn) => {
+              const katBasi = sira === "kategori" && (sn === 0 || katAd(gorunen[sn - 1]) !== katAd(x));
               const ac = x.siparis_id === acikId && !tv, t = termin(x), g = kalanGun(t, bugun), gecik = g !== null && g < 0;
               const { R, su, suAdim } = satirRota(x.siparis_id);
               const suB = su !== null ? bolumAd.get(su) : null;
@@ -180,6 +187,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
               const href = git({ ac: ac ? undefined : String(x.siparis_id) });
               return (
                 <li key={x.siparis_id} id={`s${x.siparis_id}`} className={cn("scroll-mt-28 border-b border-border last:border-b-0", ac && "bg-tile")}>
+                  {katBasi ? <p className="flex items-center gap-2 border-b border-border bg-navy-soft px-4 py-1.5 text-xs font-semibold text-navy"><i aria-hidden className="size-2.5 rounded-full" style={{ background: katHex(x.kategori) }} />{katAd(x)}<span className="sayi font-medium opacity-70">{katSayi.get(katAd(x))} iş</span></p> : null}
                   <div className="relative flex flex-wrap items-center gap-x-4 gap-y-2 py-3 pr-4 pl-5 md:flex-nowrap">
                     <i aria-hidden className="absolute inset-y-2.5 left-0 w-[3px] rounded-r" style={{ background: katHex(x.kategori) }} />
                     <Link href={href} scroll={false} aria-expanded={ac} className="w-full min-w-0 outline-none md:w-[300px] md:shrink-0 focus-visible:ring-2 focus-visible:ring-navy">

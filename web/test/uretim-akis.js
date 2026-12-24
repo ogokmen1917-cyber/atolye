@@ -7,7 +7,7 @@ const U='http://localhost:3111';const log=async()=>(await (await fetch('http://l
 const p=await ac(1440,900);p.on('dialog',d=>d.accept());await p.goto(U+'/uretim',{waitUntil:'networkidle'});
 // Atölye: sade liste. Satır: sipariş, rota noktaları, şu anki bölüm, termin, bölümü bitir düğmesi.
 await p.getByRole('heading',{name:'Atölyede Şu An'}).waitFor();
-const nav=p.getByRole('navigation',{name:'Sıralama'});assert.equal(await nav.getByRole('link',{name:'Termine Göre'}).getAttribute('aria-current'),'page');
+const nav=p.getByRole('navigation',{name:'Sıralama'});assert.equal(await nav.getByRole('link',{name:'Kategoriye Göre'}).getAttribute('aria-current'),'page');assert.equal(await nav.getByRole('link',{name:'Termine Göre'}).getAttribute('aria-current'),null);
 const kart=p.locator('#s3');await kart.waitFor();const ki=await kart.innerText();
 assert.match(ki,/SIP-15834[\s\S]*Kartal Dtm Merkez Avm[\s\S]*İstanbul/i);assert.match(ki,/Mobilya Kesim Merkezi: iş burada[\s\S]*Ahşap Tezgahları: iş burada/);assert.match(ki,/4 adım bekliyor[\s\S]*gün geçti/);
 assert.equal(await p.getByRole('cell',{name:'TEŞHİR STANDI SM0101'}).count(),0,'satır kapalıyken kalemler görünmez');
