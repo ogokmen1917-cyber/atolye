@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Minus, Plus } from "lucide-react";
+import { Check, Clock, Minus, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { montajZiyaret } from "@/lib/montaj-islem";
 import { cn } from "@/lib/utils";
@@ -25,10 +25,17 @@ function Adet({ etiket, deger, en, renk, degis }: { etiket: string; deger: numbe
   );
 }
 
-export function ZiyaretForm({ sid, bugun, kalemler }: { sid: number; bugun: string; kalemler: ZKalem[] }) {
+type SaatK = "cikis" | "baslama" | "bitis" | "donus";
+const SAATLER: [SaatK, string][] = [["cikis", "Yola Çıkış"], ["baslama", "İşe Başlama"], ["bitis", "Bitiş"], ["donus", "Dönüş"]];
+const GIRIS = "h-11 rounded-[10px] border border-input bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-navy";
+const simdi = () => new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Europe/Istanbul" });
+
+export function ZiyaretForm({ sid, bugun, kalemler, araclar = [], ilkArac = null, ilkKisi = null }: { sid: number; bugun: string; kalemler: ZKalem[]; araclar?: { id: number; ad: string }[]; ilkArac?: number | null; ilkKisi?: number | null }) {
   const router = useRouter();
   const [gun, setGun] = useState(bugun), [notu, setNotu] = useState("");
   const [A, setA] = useState<Record<number, Record<Alan, number>>>(() => Object.fromEntries(kalemler.map((k) => [k.id, { takilan: 0, hasarli: 0, gelmeyen: 0 }])));
+  const [arac, setArac] = useState(ilkArac ? String(ilkArac) : ""), [kisi, setKisi] = useState(ilkKisi ?? 0);
+  const [saat, setSaat] = useState<Record<SaatK, string>>({ cikis: "", baslama: "", bitis: "", donus: "" });
   const [bekliyor, gecis] = useTransition();
   const islem = useRef(crypto.randomUUID());
   const kalan = (k: ZKalem) => Math.max(0, k.miktar - k.takilan);
@@ -37,7 +44,7 @@ export function ZiyaretForm({ sid, bugun, kalemler }: { sid: number; bugun: stri
   const dolu = acik.some((k) => A[k.id].takilan + A[k.id].hasarli + A[k.id].gelmeyen > 0);
 
   const kaydet = () => gecis(async () => {
-    const r = await montajZiyaret(sid, gun, notu, acik.map((k) => ({ kalem: k.id, ...A[k.id] })), islem.current);
+    const r = await montajZiyaret(sid, gun, notu, acik.map((k) => ({ kalem: k.id, ...A[k.id] })), islem.current, { arac, kisi: kisi ? String(kisi) : "", ...saat });
     if (r.hata) { toast.error(r.hata); return; }
     toast.success(r.mesaj ?? "Ziyaret yazıldı");
     router.push(`/siparis/${sid}#ziyaret`); router.refresh();
@@ -49,6 +56,29 @@ export function ZiyaretForm({ sid, bugun, kalemler }: { sid: number; bugun: stri
         <label className="grid gap-1 text-sm font-medium">Ziyaret Günü<input type="date" value={gun} max={bugun} onChange={(e) => setGun(e.target.value)} required className="h-11 rounded-[10px] border border-input bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-navy" /></label>
         <button type="button" onClick={() => setA(Object.fromEntries(kalemler.map((k) => [k.id, { takilan: kalan(k), hasarli: 0, gelmeyen: 0 }])))} className="flex h-11 items-center gap-2 rounded-[10px] border border-border px-3.5 text-sm font-medium hover:bg-tile"><Check className="size-4" aria-hidden />Kalanların Hepsi Takıldı</button>
       </div>
+      <fieldset className="rounded-2xl bg-card p-4 shadow-kabarik-kucuk">
+        <legend className="float-left mb-3 w-full text-sm font-medium">Araç, Ekip ve Saatler <span className="font-normal text-muted-foreground">· isteğe bağlı, iş özetine yazılır</span></legend>
+        <div className="grid clear-both gap-3 sm:grid-cols-2">
+          <label className="grid gap-1 text-sm font-medium">Araç
+            <select value={arac} onChange={(e) => setArac(e.target.value)} className={GIRIS}>
+              <option value="">Araç seçilmedi</option>
+              {araclar.map((a) => <option key={a.id} value={a.id}>{a.ad}</option>)}
+            </select>
+          </label>
+          <Adet etiket="Kaç Kişi" renk="text-foreground" deger={kisi} en={30} degis={setKisi} />
+        </div>
+        <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+          {SAATLER.map(([k, ad]) => (
+            <div key={k} className="grid gap-1">
+              <label htmlFor={`saat-${k}`} className="text-sm font-medium">{ad}</label>
+              <div className="flex gap-1.5">
+                <input id={`saat-${k}`} type="time" value={saat[k]} onChange={(e) => setSaat((o) => ({ ...o, [k]: e.target.value }))} className={cn(GIRIS, "min-w-0 flex-1 px-2")} />
+                <button type="button" onClick={() => setSaat((o) => ({ ...o, [k]: simdi() }))} title="Şimdiki saati yaz" aria-label={`${ad}: şimdiki saati yaz`} className="grid size-11 shrink-0 place-items-center rounded-[10px] border border-border hover:bg-tile"><Clock className="size-4" aria-hidden /></button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </fieldset>
       {bitmis ? <p className="t-yan">{bitmis} kalem önceki ziyaretlerde tamamlandı; burada görünmez.</p> : null}
       {!acik.length ? <p className="rounded-2xl bg-card p-4 text-sm shadow-kabarik-kucuk">Bütün kalemler takılmış. Siparişe dönüp işi kapatabilirsin.</p> : null}
       <ul className="space-y-3">

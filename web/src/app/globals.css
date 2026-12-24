@@ -405,3 +405,7 @@ html.tv main { max-width: none; }
   main :is(thead th, [role="row"]:has(> [role="columnheader"])):not(.kagit *) { background: var(--navy-soft); color: var(--navy); font-size: 12px; font-weight: 600; }
   main :is(thead th, [role="columnheader"]):not(.kagit *) :is(button, span, a) { color: inherit; font-weight: inherit; }
 }
+
+/* İş Özeti: yol süresi çizgili gösterilir; yazdırınca renkler korunur. */
+.cizgili { background: repeating-linear-gradient(135deg, #b9c0c4 0 6px, #d5dadc 6px 12px); }
+@media print { .kagit-ozet, .kagit-ozet * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }

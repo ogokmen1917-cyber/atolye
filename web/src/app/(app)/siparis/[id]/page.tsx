@@ -271,7 +271,7 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
           </Kart>
 
           {x.teslim === "montajli" && (ziyaretler.length || (x.durum === "onayli" && ["sevk", "montaj"].includes(x.asama))) ? (
-            <Kart id="ziyaret" baslik="Montaj Ziyaretleri" yan={x.durum === "onayli" ? <Link href={`/montaj/ziyaret/${id}`} className="inline-flex h-10 items-center gap-2 rounded-[10px] bg-navy px-3.5 text-sm font-medium text-white hover:opacity-90"><Plus className="size-4" aria-hidden />Ziyaret Yaz</Link> : null}>
+            <Kart id="ziyaret" baslik="Montaj Ziyaretleri" yan={x.durum !== "onayli" ? (ziyaretler.length ? <Link href={`/siparis/${id}/ozet`} className="inline-flex h-10 items-center gap-2 rounded-[10px] bg-navy-soft px-3.5 text-sm font-medium text-foreground hover:opacity-90">İş Özeti</Link> : null) : <span className="flex gap-2">{ziyaretler.length ? <Link href={`/siparis/${id}/ozet`} className="inline-flex h-10 items-center gap-2 rounded-[10px] bg-navy-soft px-3.5 text-sm font-medium text-foreground hover:opacity-90">İş Özeti</Link> : null}<Link href={`/montaj/ziyaret/${id}`} className="inline-flex h-10 items-center gap-2 rounded-[10px] bg-navy px-3.5 text-sm font-medium text-white hover:opacity-90"><Plus className="size-4" aria-hidden />Ziyaret Yaz</Link></span>}>
               <div className="px-5 pb-4">
                 {ziyaretler.length ? (
                   <>

@@ -19,11 +19,20 @@ assert.equal(await kart('Duvar Paneli').getByLabel('Takıldı adedi').innerText(
 const k=await kart('Teşhir Standı').getByLabel('Takıldı artır').boundingBox();assert.ok(k.width>=44&&k.height>=44);
 assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'telefonda yana taşmamalı');
 await p.getByRole('textbox',{name:'Not'}).fill('Bir stant nakliyede çizilmiş.');
+// araç, kişi ve saatler: isteğe bağlı; bitiş başlamadan önceyse kayıt reddedilir
+await p.locator('form select').selectOption({label:'06 ABC 123 · Örnek Panelvan'});for(let i=0;i<3;i++)await p.getByLabel('Kaç Kişi artır').click();
+await p.getByLabel('Yola Çıkış',{exact:true}).fill('07:30');await p.getByLabel('İşe Başlama',{exact:true}).fill('09:35');await p.getByLabel('Bitiş',{exact:true}).fill('16:50');await p.getByLabel('Dönüş',{exact:true}).fill('18:55');
+await p.getByLabel('İşe Başlama: şimdiki saati yaz').waitFor();
 await p.getByRole('button',{name:'Ziyareti Kaydet'}).click();await p.waitForURL(/\/siparis\/3/);
 await p.locator('#ziyaret').getByText('12 / 15').waitFor();await p.locator('#ziyaret').getByText('Bir stant nakliyede çizilmiş.').waitFor();
 assert.ok(await p.locator('#ziyaret').getByText('1 hasarlı').first().isVisible());
 const log=await (await fetch('http://localhost:9999/__log')).json();const z=log.find(x=>x.includes('rpc/montaj_ziyaret_kaydet'));assert.ok(z,'ziyaret kaydı gönderilmeli');
-const g=JSON.parse(z.slice(z.indexOf('{')));assert.deepEqual(g.p_kalemler,[{kalem:31,takilan:4,hasarli:1,gelmeyen:0},{kalem:32,takilan:8,hasarli:0,gelmeyen:0}]);assert.ok(/^[0-9a-f-]{36}$/.test(g.p_islem));
+const g=JSON.parse(z.slice(z.indexOf('{')));assert.deepEqual(g.p_kalemler,[{kalem:31,takilan:4,hasarli:1,gelmeyen:0},{kalem:32,takilan:8,hasarli:0,gelmeyen:0}]);assert.ok(/^[0-9a-f-]{36}$/.test(g.p_islem));assert.deepEqual(g.p_ek,{arac:'1',kisi:'3',cikis:'07:30',baslama:'09:35',bitis:'16:50',donus:'18:55'});
+// İş Özeti: siparişten açılır; süreler, araç ve aksama görünür
+await p.locator('#ziyaret').getByRole('link',{name:'İş Özeti'}).click();await p.waitForURL(/\/siparis\/3\/ozet/);await p.getByRole('heading',{name:'Ziyaretler'}).waitFor();
+const oz=await p.locator('article').innerText();for(const t of ['06 ABC 123','7 sa 15 dk','4 sa 10 dk','21 sa 45 dk','1 hasarlı','12/','3 kişi','Bir stant nakliyede çizilmiş.','07:30 çıkış','16:50 bitiş'])assert.ok(oz.includes(t),'özette yok: '+t);
+assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'özet telefonda yana taşmamalı');
+await p.goBack();await p.waitForURL(/\/siparis\/3$|\/siparis\/3#/);
 // ikinci ziyaret: biten kalem listede yok
 await p.getByRole('link',{name:'Ziyaret Yaz'}).click();await p.getByText('1 kalem önceki ziyaretlerde tamamlandı').waitFor();assert.equal(await p.locator('form li').count(),2);
 console.log('hata',hatalar);assert.deepEqual(hatalar,[]);

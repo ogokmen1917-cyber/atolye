@@ -159,6 +159,7 @@ for (const p of D.parca) p.qr = `00000000-0000-4000-8000-${String(p.id).padStart
 for (const p of D.parca) p.kalem = { id: p.kalem_id, siparis_id: 3, urun: { kod: { 31: "SM0101", 32: "SM0102", 34: "SM0103" }[p.kalem_id], ad: { 31: "TEŞHİR STANDI", 32: "DUVAR PANELİ", 34: "KASA BANKOSU" }[p.kalem_id] } };
 { const s3 = D.siparis.find((x) => x.id === 3); if (s3) s3.teslim = "montajli"; }
 // SAHTE=gercek: 142 işlik gerçek ölçekli veriyle çalışır (test/gercek-olcek.js).
+D.arac = D.arac || [{ id: 1, plaka: "06 ABC 123", model: "Örnek Panelvan", ekip_id: 1, aktif: true }, { id: 2, plaka: "06 ABC 456", model: "Örnek Kamyonet", ekip_id: 2, aktif: true }];
 // Sipariş listelerinde ilçe süzgeci sınanabilsin diye satırlara ilçe verilir.
 D.satis_liste.forEach((x, i) => { if (x.il && x.ilce === undefined) x.ilce = i % 2 ? "MERKEZ" : "ÇANKAYA"; });
 if (process.env.SAHTE === "gercek") { const G = require("./gercek-olcek.js"); D.satis_liste = G.satis_liste; D.siparis = G.siparis; D.olay = G.aktarim; D.hakedis = []; D.survey = []; D.fark_karti = []; D.siparis_acik_bolum = G.siparis_acik_bolum || []; D.siparis_ic_termin = G.siparis_ic_termin || [];
@@ -255,7 +256,9 @@ http.createServer((q, r) => {
     // Mesajlar: tek kişi gözünden basit kanal ve mesaj deposu.
     if (yol.endsWith("/rpc/montaj_ziyaret_kaydet")) { const a = JSON.parse(body); let yedek = 0;
       for (const k of a.p_kalemler) { const d = D.montaj_kalem_durum.find((x) => x.kalem_id === k.kalem); if (!d) return yaz(400, { message: "Kalem bu siparişte yok" }); if (d.takilan + k.takilan > d.miktar) return yaz(400, { message: "Takılan adet sipariş adedini geçiyor: X" }); d.takilan += k.takilan; d.hasarli += k.hasarli; d.gelmeyen += k.gelmeyen; yedek += k.hasarli; }
-      D.montaj_ziyaret.push({ id: D.montaj_ziyaret.length + 1, siparis_id: a.p_siparis, gun: a.p_gun, notu: a.p_not || null, ekip: { ad: "EKİP 1" }, kisi: { ad: "OSMAN G" }, montaj_ziyaret_kalem: a.p_kalemler });
+      const ek = a.p_ek || {}, sa = (v) => (v ? v + ":00" : null); if (ek.baslama && ek.bitis && ek.bitis < ek.baslama) return yaz(400, { message: "Saatler sırayla olmalı" });
+      D.montaj_ziyaret.push({ id: D.montaj_ziyaret.length + 1, siparis_id: a.p_siparis, gun: a.p_gun, notu: a.p_not || null, ekip: { ad: "EKİP 1" }, kisi: { ad: "OSMAN G" }, montaj_ziyaret_kalem: a.p_kalemler.map((k) => ({ ...k, kalem_id: k.kalem })),
+        arac_id: +ek.arac || null, arac: (D.arac || []).find((x) => String(x.id) === ek.arac) || null, kisi_sayisi: +ek.kisi || null, cikis: sa(ek.cikis), baslama: sa(ek.baslama), bitis: sa(ek.bitis), donus: sa(ek.donus) });
       return yaz(200, { ok: true, yedek, tamam: D.montaj_kalem_durum.filter((x) => x.siparis_id === a.p_siparis).every((x) => x.takilan >= x.miktar) }); }
     if (yol.endsWith("/rpc/mesaj_ozet")) return yaz(200, D.mesaj_kanal.map((k) => { const M = D.mesaj.filter((m) => m.kanal_id === k.id), s = M.at(-1); return { kanal_id: k.id, tur: k.tur, ad: k.ad, siparis_id: k.siparis_id ?? null, son_at: s?.at ?? k.son_at, son_metin: s?.metin ?? null, son_kim: s ? D.kisi.find((x) => x.id === s.kisi_id)?.ad ?? null : null, okunmamis: M.filter((m) => m.kisi_id !== 1 && m.at > (k.okundu ?? "")).length }; }));
     if (yol.endsWith("/rpc/mesaj_gonder")) { const a = JSON.parse(body || "{}"); D.mesaj.push({ id: D.mesaj.length + 1, kanal_id: a.p_kanal, kisi_id: 1, metin: a.p_metin, at: new Date().toISOString() }); return yaz(200, { ok: true }); }
