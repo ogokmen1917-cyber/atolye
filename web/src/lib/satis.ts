@@ -26,10 +26,10 @@ export function kalanGun(termin: string | null, bugun: string): number | null {
 }
 
 /** Bu işte sırada ne var: temsilcinin yapacağı ya da beklediği adım. */
-export function siradaki(x: Is): string {
+export function siradaki(x: Is & { onay_kayitli?: boolean | null }): string {
   switch (x.asama) {
     case "survey": return x.survey_durum === "planlandi" ? "Survey Sonucunu Gir" : "Survey Planla";
-    case "onay": return "Müşteri Onayını Kaydet";
+    case "onay": return x.onay_kayitli ? "Siparişi Onayla" : "Müşteri Onayını Kaydet";
     case "uretim": return x.parca_toplam ? `Üretimde · ${x.parca_hazir ?? 0}/${x.parca_toplam} Hazır` : "Üretim Sürüyor";
     case "sevk": return "Sevk Bekliyor";
     case "montaj": return x.montaj_randevu ? "Montajı Kapat" : "Randevu Ver";

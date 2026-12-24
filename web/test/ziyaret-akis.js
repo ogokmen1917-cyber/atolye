@@ -27,7 +27,7 @@ await p.getByRole('button',{name:'Ziyareti Kaydet'}).click();await p.waitForURL(
 await p.locator('#ziyaret').getByText('12 / 15').waitFor();await p.locator('#ziyaret').getByText('Bir stant nakliyede çizilmiş.').waitFor();
 assert.ok(await p.locator('#ziyaret').getByText('1 hasarlı').first().isVisible());
 const log=await (await fetch('http://localhost:9999/__log')).json();const z=log.find(x=>x.includes('rpc/montaj_ziyaret_kaydet'));assert.ok(z,'ziyaret kaydı gönderilmeli');
-const g=JSON.parse(z.slice(z.indexOf('{')));assert.deepEqual(g.p_kalemler,[{kalem:31,takilan:4,hasarli:1,gelmeyen:0},{kalem:32,takilan:8,hasarli:0,gelmeyen:0}]);assert.ok(/^[0-9a-f-]{36}$/.test(g.p_islem));assert.deepEqual(g.p_ek,{arac:'1',kisi:'3',cikis:'07:30',baslama:'09:35',bitis:'16:50',donus:'18:55'});
+const g=JSON.parse(z.slice(z.indexOf('{')));assert.deepEqual(g.p_kalemler,[{kalem:31,takilan:4,hasarli:1,gelmeyen:0},{kalem:32,takilan:8,hasarli:0,gelmeyen:0}]);assert.ok(/^[0-9a-f-]{36}$/.test(g.p_islem));assert.deepEqual(g.p_ek,{bos_sebep:'',arac:'1',kisi:'3',cikis:'07:30',baslama:'09:35',bitis:'16:50',donus:'18:55'});
 // İş Özeti: siparişten açılır; süreler, araç ve aksama görünür
 await p.locator('#ziyaret').getByRole('link',{name:'İş Özeti'}).click();await p.waitForURL(/\/siparis\/3\/ozet/);await p.getByRole('heading',{name:'Ziyaretler'}).waitFor();
 const oz=await p.locator('article').innerText();for(const t of ['06 ABC 123','7 sa 15 dk','4 sa 10 dk','21 sa 45 dk','1 hasarlı','12/','3 kişi','Bir stant nakliyede çizilmiş.','07:30 çıkış','16:50 bitiş'])assert.ok(oz.includes(t),'özette yok: '+t);

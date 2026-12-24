@@ -445,7 +445,7 @@ export async function adimElleIlerlet(kalem: number, f: Form): Promise<Sonuc> {
 
 // ───────── Sevkiyat
 
-export type SevkHazirlik = { hata?: string; parcalar: { id: number; no: number; kalem: number; kod: string; ad: string }[]; stok: { kalem: number; kod: string; ad: string; birim: string; ayrilan: number }[]; teslim: string | null; ekip: string | null };
+export type SevkHazirlik = { hata?: string; parcalar: { id: number; no: number; kalem: number; kod: string; ad: string }[]; stok: { kalem: number; kod: string; ad: string; birim: string; ayrilan: number }[]; stoksuz?: { kod: string; ad: string; birim: string; eksik: number }[]; teslim: string | null; ekip: string | null };
 /** Sevk Et penceresi açılırken okunur: sevke hazır parçalar, stoktan ayrılmış hazır ürünler ve montaj ekibi. */
 export async function sevkHazirlik(sid: number): Promise<SevkHazirlik> {
   const sb = await sunucuSb();
@@ -457,15 +457,18 @@ export async function sevkHazirlik(sid: number): Promise<SevkHazirlik> {
   ]);
   if (P.error) return { hata: cevir(P.error), parcalar: [], stok: [], teslim: null, ekip: null };
   type U = { kod: string; ad: string } | null;
-  const kalemler = (KH.data ?? []) as unknown as { id: number; birim: string; urun: U }[];
-  const kalan = new Map<number, number>();
+  const kalemler = (KH.data ?? []) as unknown as { id: number; miktar: number; birim: string; urun: U }[];
+  const kalan = new Map<number, number>(), cikan = new Map<number, number>();
   if (kalemler.length) {
     const H = await sb.from("stok_hareket").select("kalem_id,tip,miktar").in("kalem_id", kalemler.map((k) => k.id));
     for (const h of (H.data ?? []) as { kalem_id: number; tip: string; miktar: number }[]) kalan.set(h.kalem_id, (kalan.get(h.kalem_id) ?? 0) + (h.tip === "ayir" ? +h.miktar : h.tip === "ayir_iptal" || h.tip === "cikis" ? -h.miktar : 0));
+    for (const h of (H.data ?? []) as { kalem_id: number; tip: string; miktar: number }[]) if (h.tip === "cikis") cikan.set(h.kalem_id, (cikan.get(h.kalem_id) ?? 0) + +h.miktar);
   }
   return {
     parcalar: ((P.data ?? []) as unknown as { id: number; no: number; kalem: { id: number; urun: U } }[]).map((p) => ({ id: p.id, no: p.no, kalem: p.kalem.id, kod: p.kalem.urun?.kod ?? "", ad: p.kalem.urun?.ad ?? "Parça" })),
     stok: kalemler.filter((k) => (kalan.get(k.id) ?? 0) > 0).map((k) => ({ kalem: k.id, kod: k.urun?.kod ?? "", ad: k.urun?.ad ?? "", birim: k.birim, ayrilan: kalan.get(k.id)! })),
+    // Hazır ürün stok ayrılmadan sevk edilmez: gitmemiş ve ayrılmış stoğu olmayan kalemler ekranda adıyla söylenir.
+    stoksuz: kalemler.map((k) => ({ kod: k.urun?.kod ?? "", ad: k.urun?.ad ?? "", birim: k.birim, eksik: +k.miktar - (cikan.get(k.id) ?? 0) - Math.max(0, kalan.get(k.id) ?? 0) })).filter((k) => k.eksik > 0),
     teslim: (S.data as { teslim: string | null } | null)?.teslim ?? null,
     ekip: (M.data as unknown as { ekip: { ad: string } | null } | null)?.ekip?.ad ?? null,
   };

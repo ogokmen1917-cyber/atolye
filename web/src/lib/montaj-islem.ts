@@ -14,17 +14,19 @@ const rpc = rpcKur(cevir);
 
 export type ZiyaretSatir = { kalem: number; takilan: number; hasarli: number; gelmeyen: number };
 /** İş Özeti için isteğe bağlı bilgiler: araç, kişi sayısı ve saatler (SS:DD). */
-export type ZiyaretEk = { arac?: string; kisi?: string; cikis?: string; baslama?: string; bitis?: string; donus?: string };
+export type ZiyaretEk = { arac?: string; kisi?: string; cikis?: string; baslama?: string; bitis?: string; donus?: string; bosSebep?: string };
 const SAAT = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 export async function montajZiyaret(sid: number, gun: string, notu: string, satirlar: ZiyaretSatir[], islem: string, ek?: ZiyaretEk): Promise<Sonuc & { tamam?: boolean; yedek?: number }> {
   const dolu = satirlar.filter((s) => s.takilan + s.hasarli + s.gelmeyen > 0);
-  if (!dolu.length) return { hata: "En az bir kalem için adet yaz." };
+  // Ekip iş yapamadan döndüyse adet yerine sebep yazılır.
+  const bosSebep = (ek?.bosSebep ?? "").trim().slice(0, 120);
+  if (!dolu.length && bosSebep.length < 2) return { hata: "En az bir kalem için adet yaz ya da iş yapılamadıysa sebebini seç." };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(gun)) return { hata: "Ziyaret gününü seç." };
   const e = ek ?? {};
   for (const k of ["cikis", "baslama", "bitis", "donus"] as const) if (e[k] && !SAAT.test(e[k]!)) return { hata: "Saatleri 09:30 biçiminde yaz." };
   if (e.kisi && !(+e.kisi >= 1 && +e.kisi <= 30)) return { hata: "Kişi sayısı 1 ile 30 arasında olmalı." };
-  const p_ek = { arac: e.arac && /^\d+$/.test(e.arac) ? e.arac : "", kisi: e.kisi ?? "", cikis: e.cikis ?? "", baslama: e.baslama ?? "", bitis: e.bitis ?? "", donus: e.donus ?? "" };
+  const p_ek = { arac: e.arac && /^\d+$/.test(e.arac) ? e.arac : "", kisi: e.kisi ?? "", cikis: e.cikis ?? "", baslama: e.baslama ?? "", bitis: e.bitis ?? "", donus: e.donus ?? "", bos_sebep: dolu.length ? "" : bosSebep };
   let sonuc: { tamam?: boolean; yedek?: number } = {};
   const r = await rpc("montaj_ziyaret_kaydet", { p_siparis: sid, p_gun: gun, p_not: notu, p_kalemler: dolu, p_ek }, islem, (d) => {
     sonuc = (d ?? {}) as typeof sonuc;

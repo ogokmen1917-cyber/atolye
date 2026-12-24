@@ -32,7 +32,7 @@ const simdi = () => new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", mi
 
 export function ZiyaretForm({ sid, bugun, kalemler, araclar = [], ilkArac = null, ilkKisi = null }: { sid: number; bugun: string; kalemler: ZKalem[]; araclar?: { id: number; ad: string }[]; ilkArac?: number | null; ilkKisi?: number | null }) {
   const router = useRouter();
-  const [gun, setGun] = useState(bugun), [notu, setNotu] = useState("");
+  const [gun, setGun] = useState(bugun), [notu, setNotu] = useState(""), [bosSebep, setBosSebep] = useState("");
   const [A, setA] = useState<Record<number, Record<Alan, number>>>(() => Object.fromEntries(kalemler.map((k) => [k.id, { takilan: 0, hasarli: 0, gelmeyen: 0 }])));
   const [arac, setArac] = useState(ilkArac ? String(ilkArac) : ""), [kisi, setKisi] = useState(ilkKisi ?? 0);
   const [saat, setSaat] = useState<Record<SaatK, string>>({ cikis: "", baslama: "", bitis: "", donus: "" });
@@ -44,7 +44,7 @@ export function ZiyaretForm({ sid, bugun, kalemler, araclar = [], ilkArac = null
   const dolu = acik.some((k) => A[k.id].takilan + A[k.id].hasarli + A[k.id].gelmeyen > 0);
 
   const kaydet = () => gecis(async () => {
-    const r = await montajZiyaret(sid, gun, notu, acik.map((k) => ({ kalem: k.id, ...A[k.id] })), islem.current, { arac, kisi: kisi ? String(kisi) : "", ...saat });
+    const r = await montajZiyaret(sid, gun, notu, acik.map((k) => ({ kalem: k.id, ...A[k.id] })), islem.current, { arac, kisi: kisi ? String(kisi) : "", ...saat, bosSebep: dolu ? "" : bosSebep });
     if (r.hata) { toast.error(r.hata); return; }
     toast.success(r.mesaj ?? "Ziyaret yazıldı");
     router.push(`/siparis/${sid}#ziyaret`); router.refresh();
@@ -95,11 +95,18 @@ export function ZiyaretForm({ sid, bugun, kalemler, araclar = [], ilkArac = null
           </li>
         ))}
       </ul>
+      {!dolu ? <label className="grid gap-1 rounded-2xl bg-card p-4 text-sm font-medium shadow-kabarik-kucuk">İş Yapılamadıysa Sebebi
+        <select value={bosSebep} onChange={(e) => setBosSebep(e.target.value)} className={GIRIS}>
+          <option value="">Seç (adet yazdıysan gerekmez)</option>
+          {["Yeri hazır değildi", "Bayi ya da yetkili yoktu", "Malzeme eksik geldi", "Hava koşulları", "Araç ya da ekipman sorunu", "Diğer (nota yaz)"].map((s) => <option key={s}>{s}</option>)}
+        </select>
+        <span className="font-normal text-muted-foreground">Hiçbir şey takılamadıysa sebebi seç; ziyaret boşa giden sefer olarak yazılır.</span>
+      </label> : null}
       <label className="grid gap-1 rounded-2xl bg-card p-4 text-sm font-medium shadow-kabarik-kucuk">Not
         <textarea value={notu} onChange={(e) => setNotu(e.target.value)} maxLength={1000} rows={3} placeholder="ör. Totem ayağı için beton bekleniyor" className="rounded-md border border-input bg-background px-3 py-2 text-base font-normal outline-none focus-visible:ring-2 focus-visible:ring-navy" />
       </label>
       <div className="sticky bottom-20 z-10 md:bottom-4">
-        <button type="submit" disabled={!dolu || bekliyor} aria-busy={bekliyor} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-navy text-base font-medium text-white shadow-kabarik outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:opacity-40">{bekliyor ? "Kaydediliyor" : "Ziyareti Kaydet"}</button>
+        <button type="submit" disabled={(!dolu && !bosSebep) || bekliyor} aria-busy={bekliyor} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-navy text-base font-medium text-white shadow-kabarik outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:opacity-40">{bekliyor ? "Kaydediliyor" : "Ziyareti Kaydet"}</button>
       </div>
     </form>
   );

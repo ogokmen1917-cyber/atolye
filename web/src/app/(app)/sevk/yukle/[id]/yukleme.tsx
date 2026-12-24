@@ -143,6 +143,11 @@ export function Yukleme({ siparis, no, ad, veri, gitmez, onceki, kacinci, ekip, 
                 className="sayi h-9 w-20 rounded-xl bg-card px-2 text-right text-base ring-1 ring-border outline-none focus-visible:ring-2 focus-visible:ring-navy" />
             </div>
           ))}
+          {veri.stoksuz?.length ? <div role="note" className="border-t border-border bg-warn-soft px-4 py-3 text-sm text-warn">
+            <p className="font-semibold">Stokta olmayan hazır ürün var, bunlar yüklenemez:</p>
+            <ul className="mt-1 space-y-0.5">{veri.stoksuz.map((s, i) => <li key={i}><span className="sayi font-medium">{s.kod}</span> {s.ad} · {String(s.eksik).replace(".", ",")} {s.birim}</li>)}</ul>
+            <p className="mt-1">Önce <Link href="/depo" className="font-semibold underline">Depo</Link> ekranında stok girişi yapılmalı.</p>
+          </div> : null}
           {bos ? <p className="border-t border-border px-4 py-10 text-center t-yan">Sevke hazır parça ya da ayrılmış stok yok. Üretimde parça hazır oldukça burada görünür.</p> : null}
         </section>
 

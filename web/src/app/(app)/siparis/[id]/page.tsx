@@ -87,10 +87,10 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
   const kalemler = (K.data ?? []) as Kalem[];
   // Montaj ziyaretleri ve kalem bazında takılan toplamı.
   const [ZR, ZD] = await Promise.all([
-    sb.from("montaj_ziyaret").select("id,gun,notu,ekip(ad),kisi(ad),montaj_ziyaret_kalem(takilan,hasarli,gelmeyen)").eq("siparis_id", id).order("gun").order("id"),
+    sb.from("montaj_ziyaret").select("id,gun,notu,bos_sebep,ekip(ad),kisi(ad),montaj_ziyaret_kalem(takilan,hasarli,gelmeyen)").eq("siparis_id", id).order("gun").order("id"),
     sb.from("montaj_kalem_durum").select("miktar,takilan,hasarli,gelmeyen").eq("siparis_id", id),
   ]);
-  const ziyaretler = (ZR.data ?? []) as unknown as { id: number; gun: string; notu: string | null; ekip: { ad: string } | null; kisi: { ad: string } | null; montaj_ziyaret_kalem: { takilan: number; hasarli: number; gelmeyen: number }[] }[];
+  const ziyaretler = (ZR.data ?? []) as unknown as { id: number; gun: string; notu: string | null; bos_sebep: string | null; ekip: { ad: string } | null; kisi: { ad: string } | null; montaj_ziyaret_kalem: { takilan: number; hasarli: number; gelmeyen: number }[] }[];
   const mTop = ((ZD.data ?? []) as { miktar: number; takilan: number; hasarli: number; gelmeyen: number }[]).reduce((a, d) => ({ miktar: a.miktar + +d.miktar, takilan: a.takilan + +d.takilan, hasarli: a.hasarli + +d.hasarli, gelmeyen: a.gelmeyen + +d.gelmeyen }), { miktar: 0, takilan: 0, hasarli: 0, gelmeyen: 0 });
   const dosyalar = ((D.data ?? []) as Dosya[]);
   const belgeler = dosyalar.filter((d) => d.tip !== "montaj_foto");
@@ -283,6 +283,7 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
                           <span className="sayi font-medium">{tarih(z.gun, true)}</span>
                           <span className="text-muted-foreground">{baslik(z.ekip?.ad ?? z.kisi?.ad ?? "")}</span>
                           <span><span className="sayi font-semibold text-done">{t.t}</span> takıldı{t.h ? <> · <span className="sayi font-semibold text-late">{t.h}</span> hasarlı</> : null}{t.g ? <> · <span className="sayi font-semibold text-warn">{t.g}</span> gelmedi</> : null}</span>
+                          {z.bos_sebep ? <span className="rozet bg-warn-soft text-warn">İş yapılamadı · {z.bos_sebep}</span> : null}
                           {z.notu ? <span className="basis-full text-muted-foreground">{z.notu}</span> : null}
                         </li>); })}
                     </ul>
