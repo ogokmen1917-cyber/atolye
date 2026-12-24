@@ -5,7 +5,7 @@ import { katRenk } from "@/lib/satis";
 import { cn } from "@/lib/utils";
 
 /** Sayfa başlığı. Arama üst bardadır; buraya yalnız sayfanın kendi düğmeleri gelir. */
-export function SayfaBasi({ baslik, alt, children }: { baslik: string; alt?: React.ReactNode; children?: React.ReactNode }) {
+export function SayfaBasi({ baslik, alt, children }: { baslik: React.ReactNode; alt?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <header className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
       <div className="min-w-0">

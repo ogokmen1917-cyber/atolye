@@ -500,6 +500,12 @@ export async function planYaz(sid: number, alan: PlanAlan, deger: string, islem:
   if (alan === "ekip" && d && !/^\d+$/.test(d)) return { hata: "Ekip seç." };
   return rpc("plan_yaz", { p_siparis: sid, p_alan: alan, p_deger: d }, { islem }, "Kaydedildi");
 }
+/** Plan onay akışı: montaj planı sevke gönderir, sevkiyat onaylar ya da sebep yazarak geri çevirir. Yetki veritabanı işlevindedir. */
+export async function planDurumDegis(sid: number, adim: "gonder" | "onayla" | "geri", f: Form): Promise<Sonuc> {
+  if (adim === "geri" && !bos(f.neden)) return { hata: "Neden geri çevirdiğini yaz." };
+  return rpc("plan_durum_degis", { p_siparis: sid, p_adim: adim, p_not: adim === "geri" ? f.neden.trim() : null }, f,
+    adim === "gonder" ? "Plan sevke gönderildi, onay bekliyor" : adim === "onayla" ? "Plan onaylandı, programa girdi" : "Plan geri çevrildi, montaja bildirildi");
+}
 /** Excel'den yapıştırılan satırları sırayla yazar; ilk hatada durur ve kaçıncı satırda kaldığını söyler. */
 export async function planAktar(L: { sid: number; alan: PlanAlan; deger: string; islem: string }[]): Promise<Sonuc> {
   if (!L.length) return { hata: "Aktarılacak değişiklik yok." };

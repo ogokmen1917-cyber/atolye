@@ -8,6 +8,14 @@ export type PlanSatir = {
   /** Atölyede bekleyen parça: nerede ve kaç tane (sevk günü verilmişse "öne alındı" diye gösterilir). */
   eksik: { yer: string; adet: number } | null;
   termin: string | null;
+  /** Plan onay durumu. "yok": ekip de gün de yazılmamış. */
+  planDurum: PlanDurum; planNot: string;
+};
+export type PlanDurum = "yok" | "taslak" | "onay_bekliyor" | "programda" | "geri_cevrildi";
+export const PLAN_DURUM: Record<PlanDurum, { ad: string; renk: string }> = {
+  yok: { ad: "Planlanmadı", renk: "bg-muted text-muted-foreground" }, taslak: { ad: "Taslak", renk: "bg-muted text-muted-foreground" },
+  onay_bekliyor: { ad: "Onay Bekliyor", renk: "bg-warn-soft text-warn" }, programda: { ad: "Programda", renk: "bg-done-soft text-done" },
+  geri_cevrildi: { ad: "Geri Çevrildi", renk: "bg-late-soft text-late" },
 };
 export type Ekip = { id: number; ad: string };
 export type PlanVeri = { satirlar: PlanSatir[]; ekipler: Ekip[]; projeler: string[] };

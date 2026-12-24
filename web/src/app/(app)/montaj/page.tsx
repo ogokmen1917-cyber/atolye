@@ -2,7 +2,7 @@
 // Biten İşler sekmesi kapanan montajları listeler. Günler Sevk ve Montaj Planı ile aynı veridir.
 import { Suspense } from "react";
 import Link from "next/link";
-import { CalendarRange, CheckCheck, ChevronRight, Users } from "lucide-react";
+import { CalendarRange, CheckCheck, ChevronRight, Factory, Users } from "lucide-react";
 import { SayfaBasi, Sayfalama } from "@/components/parca";
 import { IlSuzgec, ilSuz } from "@/components/il-suzgec";
 import { Tablo, sirali, type Sutun } from "@/components/tablo";
@@ -10,20 +10,23 @@ import { adres } from "@/lib/liste";
 import { IS_SUTUN, baslik, bugunTr, katHex, kisaAd, tarih, type Is } from "@/lib/satis";
 import { hepsi } from "@/lib/supabase/hepsi";
 import { benKimim, sunucuSb } from "@/lib/supabase/server";
+import { PLAN_DURUM, type PlanDurum } from "@/lib/plan-ortak";
+import { tahminYukle } from "@/lib/urun-durum";
+import { cn } from "@/lib/utils";
 import { MontajPano, type PIs } from "./pano";
 
 export const metadata = { title: "Montaj · AtOlye 2.0" };
 type Sorgu = Promise<{ g?: string; il?: string; ilce?: string; sira?: string; sayfa?: string }>;
-type MIs = { id: number; siparis_id: number; ekip_id: number | null; randevu: string | null; plan_bitis: string | null; sevk_plan: string | null; sahada_bas: string | null; kapandi_at: string | null; teslim_alan: string | null };
+type MIs = { id: number; siparis_id: number; ekip_id: number | null; randevu: string | null; plan_bitis: string | null; sevk_plan: string | null; sahada_bas: string | null; kapandi_at: string | null; teslim_alan: string | null; plan_durum?: string | null };
 const SAYFA = 30;
 
 async function Icerik({ sp }: { sp: Sorgu }) {
   const p = await sp;
-  const g = p.g === "biten" ? "biten" : "ekip";
+  const g = p.g === "biten" ? "biten" : p.g === "uretim" ? "uretim" : "ekip";
   const [ben, sb] = await Promise.all([benKimim(), sunucuSb()]);
   const [tum, M, E, SD] = await Promise.all([
     hepsi<Is>((s) => s.from("satis_liste").select(IS_SUTUN).in("asama", g === "biten" ? ["hakedis", "tamam"] : ["uretim", "sevk", "montaj"]).eq("teslim", "montajli").order("siparis_id"), sb),
-    hepsi<MIs>((s) => s.from("montaj_isi").select("id,siparis_id,ekip_id,randevu,plan_bitis,sevk_plan,sahada_bas,kapandi_at,teslim_alan").order("siparis_id"), sb),
+    hepsi<MIs>((s) => s.from("montaj_isi").select("id,siparis_id,ekip_id,randevu,plan_bitis,sevk_plan,sahada_bas,kapandi_at,teslim_alan,plan_durum").order("siparis_id"), sb),
     sb.from("ekip").select("id,ad,il").order("ad"),
     hepsi<{ siparis_id: number; durum: string }>((s) => s.from("saha_dosya").select("siparis_id,durum").order("siparis_id"), sb),
   ]);
@@ -45,10 +48,53 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const sekmeler = (
     <nav aria-label="Görünüm" className="anahtar mb-4">
       <Link href={git({ g: undefined, il: undefined, ilce: undefined, sira: undefined })} aria-current={g === "ekip" ? "true" : undefined} className="anahtar-oge"><Users className="size-4" aria-hidden />Ekipler</Link>
+      <Link href={git({ g: "uretim", il: undefined, ilce: undefined, sira: undefined })} aria-current={g === "uretim" ? "true" : undefined} className="anahtar-oge"><Factory className="size-4" aria-hidden />Üretimden Gelecek</Link>
       <Link href="/sevk/plan" className="anahtar-oge"><CalendarRange className="size-4" aria-hidden />Takvim</Link>
       <Link href={git({ g: "biten", il: undefined, ilce: undefined, sira: undefined })} aria-current={g === "biten" ? "true" : undefined} className="anahtar-oge"><CheckCheck className="size-4" aria-hidden />Biten İşler</Link>
     </nav>
   );
+
+  if (g === "uretim") {
+    // Üretimdeki montajlı işlerin özeti: montaj yalnız görür, buradan plan yapar. Üretime müdahale edilmez.
+    const [{ T }, AB] = await Promise.all([
+      tahminYukle(sb, bugun),
+      hepsi<{ siparis_id: number; ad: string; adim: number }>((s) => s.from("siparis_acik_bolum").select("siparis_id,ad,adim").order("siparis_id").order("bolum_id"), sb),
+    ]);
+    const bekleyen = Map.groupBy(AB, (b) => b.siparis_id);
+    type U = Is & { hazir: number; toplam: number; tahmini: string | null; bolum: string; plan: PlanDurum };
+    const hepsiU: U[] = tum.filter((x) => (x.parca_toplam ?? 0) > 0 && (x.parca_sevk ?? 0) < (x.parca_toplam ?? 0)).map((x) => {
+      const m = mi.get(x.siparis_id), hazir = x.parca_hazir ?? 0, toplam = x.parca_toplam ?? 0;
+      return { ...x, hazir, toplam, tahmini: hazir >= toplam ? null : T.get(x.siparis_id)?.tahmini ?? null,
+        bolum: (bekleyen.get(x.siparis_id) ?? []).map((b) => `${baslik(b.ad)} · ${b.adim}`).join(", "),
+        plan: !m || (!m.ekip_id && !m.randevu && !m.sevk_plan) ? "yok" : ((m.plan_durum ?? "programda") as PlanDurum) };
+    });
+    const once = ilSuz(hepsiU, p).sort((a, b) => (a.tahmini ?? "0").localeCompare(b.tahmini ?? "0") || (a.termin ?? "9").localeCompare(b.termin ?? "9"));
+    const sayfa = Math.max(1, +(p.sayfa ?? 1) || 1);
+    const sut: Sutun<U>[] = [
+      { k: "kat", ad: "Kategori", bas: <span className="sr-only">Kategori</span>, en: "4px", hucre: (x) => <i role="img" aria-label={x.kategori ?? "Diğer"} className="absolute inset-y-0 left-0 w-1" style={{ background: katHex(x.kategori) }} /> },
+      { k: "sip", ad: "Sipariş", en: "minmax(230px,1.4fr)", sirala: (x) => x.no, hucre: (x) => <span className="block truncate font-medium"><span className="sayi text-primary">{x.no}</span> · {kisaAd(x.bayi)}</span> },
+      { k: "il", ad: "İl / İlçe", en: "150px", sirala: (x) => x.il ? `${x.il} ${x.ilce ?? ""}` : null, hucre: (x) => <span className="block truncate text-sm">{[baslik(x.il), baslik(x.ilce ?? null)].filter(Boolean).join(" / ") || "—"}</span> },
+      { k: "parca", ad: "Parça Durumu", en: "170px", sirala: (x) => x.hazir / x.toplam, hucre: (x) => <span className="flex items-center gap-2"><span aria-hidden className="block h-[7px] w-20 shrink-0 overflow-hidden rounded-full bg-cubuk"><i className="block h-full bg-done" style={{ width: `${(x.hazir / x.toplam) * 100}%` }} /></span><span className="sayi text-sm">{x.hazir} / {x.toplam}</span></span> },
+      { k: "bolum", ad: "Bekleyen Bölüm", en: "minmax(180px,1.2fr)", hucre: (x) => <span className="block truncate text-sm" title={x.bolum}>{x.bolum || "—"}</span> },
+      { k: "tahmin", ad: "Tahmini Hazır", en: "120px", sirala: (x) => x.tahmini ?? "0", hucre: (x) => x.hazir >= x.toplam ? <span className="rozet bg-done-soft text-done">Hazır</span> : <span className={cn("sayi text-sm", x.tahmini && x.termin && x.tahmini > x.termin && "font-semibold text-late")}>{tarih(x.tahmini) ?? "—"}</span> },
+      { k: "termin", ad: "Termin", en: "90px", sirala: (x) => x.termin, hucre: (x) => <span className="sayi text-sm">{tarih(x.termin) ?? "—"}</span> },
+      { k: "plan", ad: "Plan", en: "130px", sirala: (x) => PLAN_DURUM[x.plan].ad, hucre: (x) => <span className={cn("rozet", PLAN_DURUM[x.plan].renk)}>{PLAN_DURUM[x.plan].ad}</span> },
+      { k: "git", ad: "", en: "110px", hucre: (x) => <Link href={`/sevk/plan?g=tum&q=${encodeURIComponent(x.no)}`} className="relative z-10 inline-flex h-8 items-center rounded-md bg-card px-2.5 text-sm font-medium ring-1 ring-border ring-inset hover:bg-tile">{x.plan === "yok" ? "Plana Al" : "Planı Gör"}</Link> },
+    ];
+    const L = p.sira ? sirali(once, sut, p.sira) : once;
+    const hazirSay = hepsiU.filter((x) => x.hazir >= x.toplam).length;
+    return (
+      <>
+        <SayfaBasi baslik="Montaj" alt={<><span className="sayi">{hepsiU.length}</span> montajlı iş üretimde ya da sevk bekliyor · <span className="sayi">{hazirSay}</span> işin bütün parçası hazır</>} />
+        {sekmeler}
+        <IlSuzgec yol="/montaj" satirlar={hepsiU} p={p} sakla={{ g: "uretim", sira: p.sira }} className="mb-3" />
+        <Tablo ad="Üretimden gelecek işler" sutunlar={sut} satirlar={L.slice((sayfa - 1) * SAYFA, sayfa * SAYFA)} anahtar={(x) => x.siparis_id} enAz={1180} sira={p.sira} siraGit={(x) => git({ sira: x, sayfa: undefined })}
+          bos="Üretimde bekleyen montajlı iş yok." />
+        <p className="mt-2 t-kucuk">Tahmini hazır günü Üretim Planı&apos;ndan ve bölümlerin son 4 haftadaki hızından hesaplanır. Bu ekrandan üretime müdahale edilmez.</p>
+        <Sayfalama sayfa={sayfa} toplam={L.length} boy={SAYFA} git={(n) => git({ sayfa: String(n) })} />
+      </>
+    );
+  }
 
   if (g === "biten") {
     type B = Is & { m: MIs | undefined };

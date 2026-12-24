@@ -4,11 +4,11 @@
 
 /** Rolün göreceği menü sekmeleri (tam adres; "/*" ile biten, altındakilerin hepsi). Listede olmayan rol her şeyi görür. */
 const EKRANLAR: Record<string, string[]> = {
-  satis: ["/ana", "/satis", "/survey", "/saha", "/kargo", "/hakedis", "/kapali", "/musteri", "/fiyat", "/uretim", "/uretim/plan", "/uretim/masa", "/uretim/rapor", "/sevk/plan", "/sevk", "/montaj", "/takvim", "/urun", "/rapor/satis", "/rapor/uretim", "/rapor/kapasite", "/rapor/sevk", "/rapor/parcali", "/rapor/montaj", "/rapor/hakedis", "/rapor/termin", "/ik/olay", "/ik/dokuman"],
-  uretim_mudur: ["/uretim", "/uretim/plan", "/uretim/masa", "/makine", "/uretim/rapor", "/oku", "/sevk/plan", "/sevk", "/takvim", "/urun", "/depo", "/rapor/uretim", "/rapor/kapasite", "/rapor/sevk", "/rapor/parcali", "/rapor/termin", "/ik/mesai", "/ik/olay", "/ik/dokuman"],
+  satis: ["/ana", "/satis", "/survey", "/saha", "/kargo", "/hakedis", "/kapali", "/musteri", "/fiyat", "/uretim", "/uretim/plan", "/uretim/masa", "/uretim/rapor", "/sevk/plan", "/sevk", "/montaj", "/takvim", "/urun", "/rapor/satis", "/rapor/uretim", "/rapor/kapasite", "/rapor/sevk", "/rapor/parcali", "/rapor/montaj", "/rapor/hakedis", "/rapor/termin", "/ik/olay", "/ik/dokuman", "/rapor/urun-durum"],
+  uretim_mudur: ["/uretim", "/uretim/plan", "/uretim/masa", "/makine", "/uretim/rapor", "/oku", "/sevk/plan", "/sevk", "/takvim", "/urun", "/depo", "/rapor/uretim", "/rapor/kapasite", "/rapor/sevk", "/rapor/parcali", "/rapor/termin", "/ik/mesai", "/ik/olay", "/ik/dokuman", "/rapor/urun-durum"],
   usta: ["/uretim", "/makine", "/oku", "/ik/mesai", "/ik/olay", "/ik/dokuman"],
-  sevkiyat: ["/uretim", "/oku", "/sevk/plan", "/sevk", "/depo", "/takvim", "/rapor/sevk", "/rapor/parcali", "/ik/olay", "/ik/dokuman"],
-  montaj: ["/saha", "/sevk/plan", "/montaj", "/takvim", "/rapor/montaj", "/ik/mesai", "/ik/olay", "/ik/dokuman"],
+  sevkiyat: ["/uretim", "/oku", "/sevk/plan", "/sevk", "/depo", "/takvim", "/rapor/sevk", "/rapor/parcali", "/ik/olay", "/ik/dokuman", "/rapor/urun-durum"],
+  montaj: ["/saha", "/sevk/plan", "/montaj", "/takvim", "/rapor/montaj", "/ik/mesai", "/ik/olay", "/ik/dokuman", "/rapor/urun-durum"],
   saha: ["/survey", "/saha", "/takvim", "/ik/olay", "/ik/dokuman"],
   cizim: ["/satis", "/survey", "/uretim", "/urun", "/takvim", "/ik/olay", "/ik/dokuman"],
   ik: ["/ik", "/ik/personel", "/ik/izin", "/ik/mesai", "/ik/olay", "/ik/dokuman", "/ik/denetim", "/saha", "/makine", "/rapor/iscilik", "/takvim"],

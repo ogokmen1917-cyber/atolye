@@ -2,7 +2,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpenCheck, FolderArchive, TriangleAlert, Calculator, CalendarCheck, ClipboardCheck, Clock, Cog, HardHat, ShieldAlert, Boxes, CalendarClock, CalendarDays, CalendarRange, ChartColumn, ChartLine, Gauge, PackageOpen, CircleCheck, Factory, Home, Layers, List, LogOut, MapPin, MessageSquare, Package, Plus, Receipt, Search, Tag, Truck, Users, Wrench, type LucideIcon, Presentation, UserCog } from "lucide-react";
+import { BookOpenCheck, FolderArchive, TriangleAlert, Calculator, CalendarCheck, ClipboardCheck, Clock, Cog, HardHat, ShieldAlert, Boxes, CalendarClock, CalendarDays, CalendarRange, ChartColumn, ChartLine, Gauge, PackageOpen, PackageSearch, CircleCheck, Factory, Home, Layers, List, LogOut, MapPin, MessageSquare, Package, Plus, Receipt, Search, Tag, Truck, Users, Wrench, type LucideIcon, Presentation, UserCog } from "lucide-react";
 import { cikisYap } from "@/app/giris/actions";
 import { Palet, paletAc } from "@/components/palet";
 import { AltCubuk } from "@/components/alt-cubuk";
@@ -48,6 +48,7 @@ const TUM_MODUL: { ad: string; kok: string; sekme: Sekme[] }[] = [
   ] },
   { ad: "Raporlar", kok: "/rapor/satis", sekme: [
     { href: "/rapor/satis", ad: "Satış", ikon: ChartLine, ek: ["/rapor/liste"] },
+    { href: "/rapor/urun-durum", ad: "Ürün Durumu", ikon: PackageSearch },
     { href: "/rapor/uretim", ad: "Üretim", ikon: Factory },
     { href: "/rapor/kapasite", ad: "Kapasite", ikon: Gauge },
     { href: "/rapor/sevk", ad: "Sevk", ikon: Truck },

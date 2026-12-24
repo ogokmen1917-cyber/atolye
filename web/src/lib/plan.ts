@@ -7,14 +7,14 @@ import type { sunucuSb } from "@/lib/supabase/server";
 
 type Sb = Awaited<ReturnType<typeof sunucuSb>>;
 
-import type { Ekip, PlanSatir, PlanVeri } from "@/lib/plan-ortak";
+import type { Ekip, PlanDurum, PlanSatir, PlanVeri } from "@/lib/plan-ortak";
 export type { Ekip, PlanSatir, PlanVeri };
 
 /** Plan satırları: kapanmamış her montaj işi. Tamamlanan ve iptal edilen siparişler girmez. */
 export async function planVeri(sb: Sb): Promise<PlanVeri> {
   const [M, L, S, E, B] = await Promise.all([
-    hepsi<{ siparis_id: number; ekip_id: number | null; randevu: string | null; plan_bitis: string | null; sevk_plan: string | null; durum: string }>(
-      (s) => s.from("montaj_isi").select("siparis_id,ekip_id,randevu,plan_bitis,sevk_plan,durum").neq("durum", "kapandi").order("siparis_id"), sb),
+    hepsi<{ siparis_id: number; ekip_id: number | null; randevu: string | null; plan_bitis: string | null; sevk_plan: string | null; durum: string; plan_durum: string | null; plan_not: string | null }>(
+      (s) => s.from("montaj_isi").select("siparis_id,ekip_id,randevu,plan_bitis,sevk_plan,durum,plan_durum,plan_not").neq("durum", "kapandi").order("siparis_id"), sb),
     hepsi<Is & { bayi_id: number | null }>((s) => s.from("satis_liste").select("siparis_id,no,bayi,bayi_id,il,kategori,teslim,asama,termin,survey_durum,montaj_randevu,montaj_ekip,kargo_no,hakedis_durum,parca_toplam,parca_hazir,parca_sevk").not("asama", "in", "(tamam,iptal)").order("siparis_id"), sb),
     hepsi<{ id: number; proje_turu: string | null; aciklama: string | null }>((s) => s.from("siparis").select("id,proje_turu,aciklama").order("id"), sb),
     hepsi<Ekip>((s) => s.from("ekip").select("id,ad").order("ad"), sb),
@@ -46,6 +46,7 @@ export async function planVeri(sb: Sb): Promise<PlanVeri> {
       durum: durum(x), hazir, toplam, sevkEdilen: x.parca_sevk ?? 0,
       eksik: hazir < toplam ? (yer.get(m.siparis_id) ? { yer: yer.get(m.siparis_id)!.yer, adet: toplam - hazir } : { yer: "atölyede", adet: toplam - hazir }) : null,
       termin: x.termin,
+      planDurum: !m.ekip_id && !m.randevu && !m.sevk_plan ? "yok" : ((m.plan_durum ?? "programda") as PlanDurum), planNot: m.plan_not ?? "",
     });
   }
   const projeler = [...new Set(["Mobilya", "Muhtelif", "Bakım", "Kanopi", ...S.map((s) => s.proje_turu).filter((v): v is string => !!v)])];

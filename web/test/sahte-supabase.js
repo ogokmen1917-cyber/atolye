@@ -124,10 +124,11 @@ Object.assign(D, {
     ...[6, 7, 8].map((n) => ({ id: 200 + n, no: n, miktar: 1, durum: "bekliyor", kalem_id: 32, adim: [{ id: 2000 + n * 10, sira: 1, bolum_id: 1, durum: "sirada", biten: 0 }, { id: 2001 + n * 10, sira: 2, bolum_id: 10, durum: "sirada", biten: 0 }] })),
     { id: 301, no: 1, miktar: 1, durum: "bekliyor", kalem_id: 34, adim: [{ id: 3010, sira: 1, bolum_id: 1, durum: "sirada", biten: 0 }, { id: 3011, sira: 2, bolum_id: 10, durum: "sirada", biten: 0 }] },
   ],
-  kalem: [{ id: 31, siparis_id: 3 }, { id: 32, siparis_id: 3 }, { id: 33, siparis_id: 3 }, { id: 41, siparis_id: 1 }],
+  kalem: [{ id: 31, siparis_id: 3, urun_id: 100, miktar: 6 }, { id: 32, siparis_id: 3, urun_id: 101, miktar: 8 }, { id: 33, siparis_id: 3, urun_id: 110, miktar: 2 }, { id: 41, siparis_id: 1, urun_id: 100, miktar: 4 }],
+  montaj_ziyaret_kalem: [],
   // Sevkiyat, Montaj, Ürün Kartları, Depo
   montaj_isi: [
-    { id: 1, siparis_id: 1, ekip_id: 1, randevu: "2026-12-04", plan_bitis: "2026-12-05", sevk_plan: "2026-12-03", sahada_bas: null, arac: null, durum: "bekliyor", ekip: { ad: "EKİP 1" } },
+    { id: 1, siparis_id: 1, ekip_id: 1, randevu: "2026-12-04", plan_bitis: "2026-12-05", sevk_plan: "2026-12-03", sahada_bas: null, arac: null, durum: "bekliyor", plan_durum: "onay_bekliyor", ekip: { ad: "EKİP 1" } },
     { id: 3, siparis_id: 3, ekip_id: null, randevu: null, plan_bitis: null, sevk_plan: null, sahada_bas: null, arac: null, durum: "bekliyor", ekip: null },
   ],
   sevk: [{ id: 1, at: "2026-12-10T09:30:00+03:00", siparis_id: 1, arac: "Kamyonet", plaka: "06 ABC 123", kisi: { ad: "BURAK" }, sevk_parca: [{ parca_id: 1, count: 2 }, { parca_id: 2, count: 2 }], sevk_kalem: [] },
