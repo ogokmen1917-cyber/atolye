@@ -41,10 +41,38 @@ for(const [ad,w,h] of [['m',1440,900],['t',390,844]]){const ctx=await b.newConte
   await p.getByRole('button',{name:'Bedelsiz Kapat'}).first().click();const d2=p.getByRole('dialog');await d2.waitFor();
   await d2.locator('textarea').fill('Garanti kapsamında LED değişimi');await d2.getByRole('button',{name:'Bedelsiz Kapat'}).click();await p.waitForTimeout(1000);
   assert.match(await log(),/rpc\/hakedis_bedelsiz .*"p_neden":"garanti".*LED/);
-  // gönderilmiş hakediş salt okunur
+  // Kalem Ekle penceresi liste fiyatını gösterir, eklenen satıra fiyat hazır gelir
+  await p.goto('http://localhost:3111/hakedis/6',{waitUntil:'networkidle'});
+  await p.getByRole('button',{name:'Kalem Ekle'}).click();const d3=p.getByRole('dialog');await d3.waitFor();
+  await d3.getByRole('combobox',{name:'Fiyat listesi'}).click();await p.getByRole('option',{name:'OPET Market'}).click();
+  await d3.getByLabel('Ürün ara').fill('OP0003');assert.match(await d3.locator('li').first().innerText(),/1\.000,00/);
+  await d3.locator('input[type=checkbox]').first().check();await d3.getByRole('button',{name:'Hakedişe Ekle'}).click();
+  assert.match(await p.getByLabel('SERGİ STANDI 3 birim fiyatı').inputValue(),/1\.?000/);
+  // Excel ile karşılaştır: farklar artı eksi görünür, onaylanınca satırlara işlenir, kaydedilmeden yazılmaz
+  await p.goto('http://localhost:3111/hakedis/6',{waitUntil:'networkidle'});
+  await p.getByLabel('Karşılaştırılacak Excel dosyası').setInputFiles('/tmp/hakedis-ornek.xlsx');
+  const d4=p.getByRole('dialog');await d4.waitFor();
+  const tur=async t=>d4.locator(`tr[data-tur=${t}]`).count();
+  console.log('excel: farklı',await tur('degisti'),'yeni',await tur('yeni'),'eksik',await tur('eksik'),'tanımsız',await tur('bilinmiyor'));
+  assert.equal(await tur('degisti'),2);assert.equal(await tur('yeni'),1);assert.equal(await tur('eksik'),1);assert.equal(await tur('bilinmiyor'),1);
+  assert.match(await d4.locator('tr[data-tur=yeni]').innerText(),/250,50/); // liste fiyatı
+  assert.match(await d4.locator('tr[data-tur=degisti]').first().innerText(),/1\.500,00/);
+  const once=(await log()).split('\n').filter(x=>x.includes('hakedis_kalem_kaydet')).length;
+  await d4.getByRole('button',{name:/Farkı Hakedişe İşle/}).click();
+  assert.equal(await satir(),5);
+  assert.equal(await p.getByLabel('OPET YENİ Kanopi Alın Kaplaması miktarı').inputValue(),'3');
+  assert.equal((await log()).split('\n').filter(x=>x.includes('hakedis_kalem_kaydet')).length,once,'onaylamak kaydetmez');
+  await p.getByRole('button',{name:'Kaydet',exact:true}).click();await p.waitForTimeout(1200);
+  const m2=(await log()).split('\n').filter(x=>x.includes('rpc/hakedis_kalem_kaydet')).pop();const s2=JSON.parse(m2.slice(m2.indexOf('{'))).p_satirlar;
+  assert.equal(s2.find(x=>x.id===1).miktar,3);assert.equal(s2.find(x=>x.id===2).birim_fiyat,12.5);assert.deepEqual(s2.filter(x=>x.urun_id).map(x=>[x.urun_id,x.miktar,x.birim_fiyat]),[[101,4,250.5]]);
+  // gönderilmiş hakediş düzeltilebilir: kalem değişir, durum düğmeleri yoktur
   await p.goto('http://localhost:3111/hakedis/8',{waitUntil:'networkidle'});
-  console.log('gönderilmiş: düğme sayısı',await p.getByRole('button',{name:/Kaydet|Kalem Ekle|Bedelsiz/}).count());
-  assert.equal(await p.getByRole('button',{name:/Kaydet|Kalem Ekle|Bedelsiz/}).count(),0);
+  assert.equal(await p.getByRole('button',{name:/Bedelsiz|Gönderildi/}).count(),0);
+  assert.ok(await p.getByText('Gönderilmiş hakediş düzeltiliyor').isVisible());
+  await p.getByLabel('SERGİ STANDI 3 miktarı').fill('50');
+  await p.getByRole('button',{name:'Kaydet',exact:true}).click();await p.waitForTimeout(1200);
+  const m3=(await log()).split('\n').filter(x=>x.includes('rpc/hakedis_kalem_kaydet')).pop();
+  assert.match(m3,/"p_hakedis":2/);assert.equal(JSON.parse(m3.slice(m3.indexOf('{'))).p_satirlar[0].miktar,50);
   // liste
   await p.goto('http://localhost:3111/hakedis',{waitUntil:'networkidle'});assert.ok(await p.getByRole('link',{name:/hakediş kalemleri/}).first().isVisible());
   console.log('GEÇTİ: hakediş kalemleri');

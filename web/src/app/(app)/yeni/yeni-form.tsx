@@ -63,6 +63,7 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler, onerilenN
   const [marka, setMarka] = useState<number | null>(null);
   const [ist, setIst] = useState<string | null>(null);
   const [teslim, setTeslim] = useState("Montajlı");
+  const [surveyYok, setSurveyYok] = useState(false);
   const [katalog, setKatalog] = useState<string | null>(kataloglar[0] ?? null);
   const [urunAcik, setUrunAcik] = useState(false);
   const [kalem, setKalem] = useState<Record<number, number>>({});
@@ -114,6 +115,7 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler, onerilenN
         <input type="hidden" name="marka" value={marka ?? ""} />
         <input type="hidden" name="ist" value={ist ?? ""} />
         <input type="hidden" name="teslim" value={teslim} />
+        <input type="hidden" name="survey_yok" value={teslim === "Montajlı" && surveyYok ? "1" : ""} />
         <input type="hidden" name="katalog" value={katalog ?? ""} />
         <input type="hidden" name="kalem" value={JSON.stringify(secili.map((u) => ({ id: u.id, adet: kalem[u.id] })))} />
 
@@ -200,6 +202,12 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler, onerilenN
                 </button>
               ))}
             </div>
+            {teslim === "Montajlı" ? (
+              <label className="mt-3 flex min-h-11 cursor-pointer items-center gap-3 rounded-md bg-tile px-3 py-2 text-sm shadow-gomuk">
+                <input type="checkbox" className="size-4 shrink-0 accent-[var(--primary)]" checked={surveyYok} onChange={(e) => setSurveyYok(e.target.checked)} />
+                <span><span className="font-medium">Survey yok</span> <span className="text-muted-foreground">· yerinde ölçü gerekmiyor, iş Survey beklemeden çizime geçer</span></span>
+              </label>
+            ) : null}
           </Bolum>
 
           <Bolum baslik="Kalemler" aciklama="Ürün Ekle ile fiyat listesi açılır. Listeden seç ya da arayarak bul, sonra adedi gir.">

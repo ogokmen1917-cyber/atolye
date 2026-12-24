@@ -11,7 +11,9 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { hakedisBedelsiz, hakedisIlerle, hakedisKaydet, type HakedisSatir } from "@/lib/islem";
-import { MIKTAR, PARA, oku, paraYaz, sayiya, topla, tutar as carp } from "@/lib/para";
+import type { Fark } from "@/lib/hakedis-excel";
+import { MIKTAR, PARA, kutu, oku, paraYaz, sayiya, topla, tutar as carp } from "@/lib/para";
+import { ExcelKarsilastir } from "./excel-karsilastir";
 import { cn } from "@/lib/utils";
 
 export type Urun = { id: number; kod: string; ad: string; katalog: string | null; birim: string | null; tur: string | null };
@@ -26,7 +28,9 @@ const fy = (x: Satir) => oku(x.fiyat, PARA);
 const satirTutar = (x: Satir): bigint | null => { const m = mik(x), f = fy(x); return x.dahil && m.tip === "sayi" && f.tip === "sayi" ? carp(m.v, f.v) : null; };
 const ayni = (a: Satir, b: Satir) => ayniDeger("miktar", a.miktar, b.miktar) && ayniDeger("para", a.fiyat, b.fiyat) && a.dahil === b.dahil && a.aciklama === b.aciklama && !a.sil;
 
-export function HakedisForm({ hid, sid, no, acik, ilk, urunler, katalog }: { hid: number; sid: number; no: string; acik: boolean; ilk: Satir[]; urunler: Urun[]; katalog: string | null }) {
+/** `acik`: hakediş henüz gönderilmedi. `duzeltme`: gönderildi, ödenmedi; kalemler düzeltilebilir ama durum değişmez. */
+export function HakedisForm({ hid, sid, no, acik: ilkAcik, duzeltme = false, ilk, urunler, katalog, fiyatlar = {} }: { hid: number; sid: number; no: string; acik: boolean; duzeltme?: boolean; ilk: Satir[]; urunler: Urun[]; katalog: string | null; fiyatlar?: Record<number, string> }) {
+  const acik = ilkAcik || duzeltme;
   const router = useRouter();
   const [S, setS] = useState<Satir[]>(ilk);
   const [bekliyor, baslat] = useTransition();
@@ -91,10 +95,22 @@ export function HakedisForm({ hid, sid, no, acik, ilk, urunler, katalog }: { hid
     });
   }
   function ekle() {
-    const yeni = urunler.filter((u) => secim.includes(u.id)).map((u): Satir => ({ urunId: u.id, anahtar: `y${u.id}-${S.length}`, kaynak: "ek", kod: u.kod, ad: u.ad, tur: u.tur ?? "", birim: u.birim ?? "adet", miktar: "1", fiyat: "", dahil: true, aciklama: "" }));
+    const yeni = urunler.filter((u) => secim.includes(u.id)).map((u): Satir => ({ urunId: u.id, anahtar: `y${u.id}-${S.length}`, kaynak: "ek", kod: u.kod, ad: u.ad, tur: u.tur ?? "", birim: u.birim ?? "adet", miktar: "1", fiyat: fiyatlar[u.id] ?? "", dahil: true, aciklama: "" }));
     setS((E) => [...E, ...yeni]);
     setPencere(false);
   }
+  const listeFiyat = useMemo(() => Object.fromEntries(Object.entries(fiyatlar).flatMap(([k, v]) => { const o = oku(v, PARA); return o.tip === "sayi" ? [[k, o.v]] : []; })) as Record<number, bigint>, [fiyatlar]);
+  /** Excel karşılaştırmasında onaylanan farkları satırlara işler. Kaydet'e basılana kadar hiçbir şey yazılmaz. */
+  function excelUygula(F: Fark[], eksikleriCikar: boolean) {
+    const D = new Map(F.filter((x) => x.anahtar).map((x) => [x.anahtar!, x]));
+    const yeni = F.filter((x) => x.tur === "yeni" && x.urunId).map((x, i): Satir => { const u = urunler.find((y) => y.id === x.urunId)!; return { urunId: u.id, anahtar: `x${u.id}-${S.length + i}`, kaynak: "ek", kod: u.kod, ad: u.ad, tur: u.tur ?? "", birim: u.birim ?? "adet", miktar: kutu(x.miktarE, MIKTAR), fiyat: kutu(x.fiyatE, PARA), dahil: true, aciklama: "Excel karşılaştırmasından eklendi" }; });
+    setS((E) => [...E.map((y) => { const x = D.get(anahtar(y)); if (!x || y.sil) return y;
+      if (x.tur === "degisti") return { ...y, miktar: kutu(x.miktarE, MIKTAR), fiyat: x.fiyatE != null ? kutu(x.fiyatE, PARA) : y.fiyat };
+      if (x.tur === "eksik" && eksikleriCikar) return y.kaynak === "ek" ? { ...y, sil: true } : { ...y, dahil: false, aciklama: y.aciklama || "Excel dökümünde yok" };
+      return y; }), ...yeni]);
+    toast.success("Farklar hakedişe işlendi. Kontrol edip Kaydet'e bas.");
+  }
+  const mevcut = gorunen.map((x) => { const m = mik(x), f = fy(x); return { anahtar: anahtar(x), kod: x.kod, ad: x.ad, miktar: m.tip === "sayi" ? m.v : null, fiyat: f.tip === "sayi" ? f.v : null, dahil: x.dahil }; });
 
   const q = ara.toLocaleLowerCase("tr");
   const listede = urunler.filter((u) => (u.katalog ?? "Diğer") === kat);
@@ -104,7 +120,7 @@ export function HakedisForm({ hid, sid, no, acik, ilk, urunler, katalog }: { hid
     <div className={acik ? "pb-24" : undefined}>
       <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-base font-semibold">Kalemler <span className="ml-1 text-sm font-normal text-muted-foreground">{gorunen.length} satır</span></h2>
-        {acik ? <Button type="button" variant="outline" className="h-10 bg-card px-4" onClick={() => { setAra(""); setTur(""); setSecim([]); setPencere(true); }}><Plus aria-hidden /> Kalem Ekle</Button> : null}
+        {acik ? <div className="flex flex-wrap gap-2"><ExcelKarsilastir mevcut={mevcut} urunler={urunler} listeFiyat={listeFiyat} uygula={excelUygula} /><Button type="button" variant="outline" className="h-10 bg-card px-4" onClick={() => { setAra(""); setTur(""); setSecim([]); setPencere(true); }}><Plus aria-hidden /> Kalem Ekle</Button></div> : null}
       </div>
       <GirisTablo ad="Hakediş kalemleri" sutunlar={sutunlar} satirlar={gorunen} anahtar={anahtar} kapali={!acik}
         deger={(x, k) => (k === "miktar" ? x.miktar : x.fiyat)}
@@ -122,11 +138,14 @@ export function HakedisForm({ hid, sid, no, acik, ilk, urunler, katalog }: { hid
               <b className="text-base font-semibold text-foreground sayi">{paraYaz(toplam)}</b>
               <span className="max-sm:hidden"> · KDV hariç{fiyatsiz ? ` · ${fiyatsiz} kalemin fiyatı yok` : ""}{hatali ? ` · ${hatali} satırda hata` : ""}</span>
             </p>
-            <Islem gorunum="ikincil" baslik="Bedelsiz Kapat" aciklama={`${no} tutar aranmadan kapanır ve tamamlananlara geçer.`}
+            {duzeltme ? <span className="rozet bg-warn-soft text-warn max-sm:hidden">Gönderilmiş hakediş düzeltiliyor</span> : null}
+            {duzeltme ? null : <Islem gorunum="ikincil" baslik="Bedelsiz Kapat" aciklama={`${no} tutar aranmadan kapanır ve tamamlananlara geçer.`}
               alanlar={[{ k: "neden", etiket: "Neden", tip: "select", secenek: [["garanti", "Garanti Kapsamında"], ["bedelsiz", "Bedelsiz"]], ilk: "garanti" }, { k: "aciklama", etiket: "Açıklama", tip: "textarea", zorunlu: true }]}
-              onay="Bedelsiz Kapat" islem={hakedisBedelsiz.bind(null, hid)}>Bedelsiz Kapat</Islem>
+              onay="Bedelsiz Kapat" islem={hakedisBedelsiz.bind(null, hid)}>Bedelsiz Kapat</Islem>}
             {degisen.length ? (
               <Button type="button" className="h-11 px-5" disabled={bekliyor} onClick={kaydet}>{bekliyor ? "Kaydediliyor…" : "Kaydet"}</Button>
+            ) : duzeltme ? (
+              <Button type="button" className="h-11 px-5" disabled>Değişiklik Yok</Button>
             ) : (
               <Islem gorunum="koyu" baslik="Hakediş Gönderildi" aciklama={`${no} hakedişi ${paraYaz(toplam)} tutarla gönderildi olarak işaretlenecek. Sonrasında kalemler değiştirilemez.`}
                 alanlar={[{ k: "fatura", etiket: "Fatura No" }]} onay="İşaretle" islem={hakedisIlerle.bind(null, sid, "gonderildi")}><Send aria-hidden /> Gönderildi</Islem>
@@ -173,7 +192,8 @@ export function HakedisForm({ hid, sid, no, acik, ilk, urunler, katalog }: { hid
                     <input type="checkbox" className="size-4 shrink-0 accent-[var(--primary)]" checked={isaretli} onChange={() => setSecim(isaretli ? secim.filter((x) => x !== u.id) : [...secim, u.id])} />
                     <span className="sayi w-20 shrink-0 font-medium text-primary">{u.kod}</span>
                     <span className="min-w-0 flex-1">{u.ad}</span>
-                    <span className="shrink-0 t-yan">{u.birim}</span>
+                    <span className="sayi w-24 shrink-0 text-right">{listeFiyat[u.id] != null ? paraYaz(listeFiyat[u.id]) : <span className="t-yan">fiyat yok</span>}</span>
+                    <span className="w-10 shrink-0 t-yan">{u.birim}</span>
                   </label>
                 </li>
               );

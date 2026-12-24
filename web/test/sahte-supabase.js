@@ -78,6 +78,7 @@ const D = {
   ],
   fiyat_satir: [1].flatMap((l) => [[100, 1000], [101, 250.5], [110, 80], [111, 33.57]].map(([u, f]) => ({ liste_id: l, urun_id: u, birim_fiyat: f }))),
   hakedis_kalem: [
+    { id: 9, hakedis_id: 2, kalem_id: 81, urun_id: 100, kaynak: "siparis", birim: "adet", miktar: 48.5, birim_fiyat: 1000, dahil: true, aciklama: null, urun: { kod: "OP0003", ad: "SERGİ STANDI 3", tur: "uretim" } },
     { id: 1, hakedis_id: 1, kalem_id: 61, urun_id: 100, kaynak: "siparis", birim: "adet", miktar: 2, birim_fiyat: 1500, dahil: true, aciklama: null, urun: { kod: "1826811", ad: "OPET YENİ Kanopi Alın Kaplaması", tur: "uretim" } },
     { id: 2, hakedis_id: 1, kalem_id: 62, urun_id: 101, kaynak: "siparis", birim: "mtul", miktar: 74.5, birim_fiyat: null, dahil: true, aciklama: null, urun: { kod: "1826820", ad: "OPET Kanopi Alın Arka Düz Alın", tur: "uretim" } },
     { id: 3, hakedis_id: 1, kalem_id: 63, urun_id: 102, kaynak: "siparis", birim: "adet", miktar: 1, birim_fiyat: 900, dahil: false, aciklama: "Önceki faturada alındı: SIP-15700", urun: { kod: "1826834", ad: "OPET YENİ Hava-su Panosu", tur: "uretim" } },
@@ -252,6 +253,7 @@ http.createServer((q, r) => {
       for (let i = D.plan_kart.length - 1; i >= 0; i--) if (D.plan_kart[i].adet <= 0) D.plan_kart.splice(i, 1);
       return yaz(200, { ok: true, adet: n });
     }
+    if (yol.endsWith("/rpc/hakedis_fiyatlar")) return yaz(200, D.fiyat_satir.map((x) => ({ urun_id: x.urun_id, birim_fiyat: x.birim_fiyat })));
     if (yol.endsWith("/rpc/hesap_bekleyen")) return AYAR.rol === "yonetici" ? yaz(200, D.hesap_bekleyen) : yaz(400, { message: "Yetki yok" });
     // Mesajlar: tek kişi gözünden basit kanal ve mesaj deposu.
     if (yol.endsWith("/rpc/montaj_ziyaret_kaydet")) { const a = JSON.parse(body); let yedek = 0;

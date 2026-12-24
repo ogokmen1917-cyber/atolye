@@ -11,7 +11,7 @@ import { sunucuSb } from "@/lib/supabase/server";
 import { HakedisForm, type Satir, type Urun } from "./hakedis-form";
 
 export const metadata = { title: "Hakediş Kalemleri · AtOlye 2.0" };
-type Hk = { id: number; durum: string; tutar: number | null; fatura_no: string | null; bedelsiz: string | null; bedelsiz_not: string | null };
+type Hk = { id: number; durum: string; tutar: number | null; fatura_no: string | null; bedelsiz: string | null; bedelsiz_not: string | null; duzeltme_at: string | null };
 type Ham = { id: number; kaynak: string; birim: string; miktar: number; birim_fiyat: number | null; dahil: boolean; aciklama: string | null; urun: { kod: string; ad: string; tur: string } | null };
 const BEDELSIZ: Record<string, string> = { garanti: "Garanti Kapsamında", bedelsiz: "Bedelsiz" };
 
@@ -22,16 +22,19 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
   const sb = await sunucuSb();
   const [is, hk] = await Promise.all([
     sb.from("satis_liste").select("siparis_id,no,bayi,il,kategori,teslim").eq("siparis_id", sid).maybeSingle(),
-    sb.from("hakedis").select("id,durum,tutar,fatura_no,bedelsiz,bedelsiz_not").eq("siparis_id", sid).maybeSingle(),
+    sb.from("hakedis").select("id,durum,tutar,fatura_no,bedelsiz,bedelsiz_not,duzeltme_at").eq("siparis_id", sid).maybeSingle(),
   ]);
   const x = is.data as Pick<Is, "siparis_id" | "no" | "bayi" | "il" | "kategori" | "teslim"> | null;
   const h = hk.data as Hk | null;
   if (!x || !h) notFound();
-  const acik = h.durum === "hazirlanacak";
-  const [K, U] = await Promise.all([
+  const acik = h.durum === "hazirlanacak", duzeltme = h.durum === "gonderildi" && !h.bedelsiz;
+  const [K, U, FY] = await Promise.all([
     hepsi<Ham>((s) => s.from("hakedis_kalem").select("id,kaynak,birim,miktar,birim_fiyat,dahil,aciklama,urun(kod,ad,tur)").eq("hakedis_id", h.id).order("id"), sb),
-    acik ? hepsi<Urun>((s) => s.from("urun").select("id,kod,ad,katalog,birim,tur").eq("aktif", true).order("kod"), sb) : Promise.resolve([] as Urun[]),
+    acik || duzeltme ? hepsi<Urun>((s) => s.from("urun").select("id,kod,ad,katalog,birim,tur").eq("aktif", true).order("kod"), sb) : Promise.resolve([] as Urun[]),
+    acik || duzeltme ? sb.rpc("hakedis_fiyatlar", { p_hakedis: h.id }) : Promise.resolve({ data: null }),
   ]);
+  // Müşterinin bugünkü liste fiyatları: Kalem Ekle penceresi ve Excel karşılaştırması bunu kullanır.
+  const fiyatlar = Object.fromEntries((Array.isArray(FY.data) ? (FY.data as { urun_id: number; birim_fiyat: number | string }[]) : []).map((x) => [x.urun_id, kutu(sayidan(x.birim_fiyat, PARA), PARA)]));
   const satirlar: Satir[] = K.map((k) => ({ id: k.id, kaynak: k.kaynak === "ek" ? "ek" : "siparis", kod: k.urun?.kod ?? "", ad: k.urun?.ad ?? "", tur: k.urun?.tur ?? "", birim: k.birim, miktar: kutu(sayidan(k.miktar, MIKTAR), MIKTAR), fiyat: kutu(sayidan(k.birim_fiyat, PARA), PARA), dahil: k.dahil, aciklama: k.aciklama ?? "" }));
 
   return (
@@ -46,11 +49,12 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
             {[x.kategori, baslik(x.il), TESLIM_AD[x.teslim ?? ""]].filter(Boolean).join(" · ")}
             <Etiket ton={h.durum === "odendi" ? "yesil" : h.durum === "gonderildi" ? "mavi" : "turuncu"}>{h.bedelsiz ? BEDELSIZ[h.bedelsiz] : HAKEDIS_AD[h.durum]}</Etiket>
             {h.fatura_no ? <span>Fatura {h.fatura_no}</span> : null}
+            {h.duzeltme_at ? <span className="rozet bg-warn-soft text-warn">Gönderildikten sonra düzeltildi · {new Date(h.duzeltme_at).toLocaleDateString("tr-TR", { day: "numeric", month: "short", timeZone: "Europe/Istanbul" })}</span> : null}
           </p>
           {h.bedelsiz_not ? <p className="mt-1 text-sm">{h.bedelsiz_not}</p> : null}
         </div>
       </div>
-      <HakedisForm key={K.map((k) => [k.id, k.miktar, k.birim_fiyat, k.dahil, k.aciklama].join(":")).join("|") + h.durum} hid={h.id} sid={sid} no={x.no} acik={acik} ilk={satirlar} urunler={U} katalog={x.kategori ?? null} />
+      <HakedisForm key={K.map((k) => [k.id, k.miktar, k.birim_fiyat, k.dahil, k.aciklama].join(":")).join("|") + h.durum} hid={h.id} sid={sid} no={x.no} acik={acik} duzeltme={duzeltme} ilk={satirlar} urunler={U} katalog={x.kategori ?? null} fiyatlar={fiyatlar} />
     </>
   );
 }
