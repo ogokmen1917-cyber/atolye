@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 import { toast } from "sonner";
+import { zipAc } from "@/lib/dosya-arac";
 import { dosyaKaydet, yuklemeIzni } from "@/lib/islem";
 import { KOVA, SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase/config";
 import { cn } from "@/lib/utils";
@@ -20,6 +21,9 @@ async function kucult(f: File, max: number, kalite: number): Promise<Blob> {
   return new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error("Resim işlenemedi"))), "image/jpeg", kalite));
 }
 
+/** ZIP içinden çıkan dosyanın türü uzantısından anlaşılır. */
+const TIP: Record<string, string> = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", pdf: "application/pdf" };
+
 const TURLER: [string, string][] = [["cizim", "Üretim Çizimi"], ["onay_belgesi", "Müşteri Onay Belgesi"], ["diger", "Diğer"]];
 
 /** Dosya ya da fotoğraf yükler. Fotoğraflar küçültülür ve önizlemesi de kaydedilir. `tip` verilmezse tür seçtirir. */
@@ -34,8 +38,18 @@ export function Yukle({ sid, tip, children, className, kabul }: { sid: number; t
     const yollar: string[] = [];
     try {
       let n = 0;
+      // ZIP seçildiyse içindeki dosyalar tek tek yüklenir; böylece her biri ayrı açılır ve önizlenir.
+      const liste: File[] = [];
       for (const f of Array.from(dosyalar)) {
-        setDurum(`Yükleniyor ${++n} / ${dosyalar.length}…`);
+        if (!/\.zip$/i.test(f.name)) { liste.push(f); continue; }
+        setDurum("ZIP açılıyor…");
+        const ic = await zipAc(new Uint8Array(await f.arrayBuffer()));
+        if (!ic.length) throw new Error(`${f.name} boş.`);
+        if (ic.length > 200) throw new Error(`${f.name} içinde ${ic.length} dosya var; en çok 200 dosya yüklenir.`);
+        for (const p of ic) liste.push(new File([p.veri as BlobPart], p.ad, { type: TIP[p.ad.split(".").pop()?.toLowerCase() ?? ""] ?? "" }));
+      }
+      for (const f of liste) {
+        setDurum(`Yükleniyor ${++n} / ${liste.length}…`);
         if (f.size > 40 * 1024 * 1024) throw new Error(`${f.name} 40 MB sınırını aşıyor.`);
         const resim = f.type.startsWith("image/");
         const izin = await yuklemeIzni(sid, tur, f.name, resim);

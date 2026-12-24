@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CalendarClock, Check, ChevronLeft, FileText, ImagePlus, MessageSquare, PackageCheck, Pencil, Phone, Plus, Send, Upload, UserRoundPen } from "lucide-react";
 import { Islem, type Alan } from "@/components/islem";
+import { PdfYap, TopluIndir } from "@/components/dosya-arac";
 import { Yukle } from "@/components/yukle";
 import type { Urun } from "@/components/urun-sec";
 import { Etiket } from "@/components/parca";
@@ -106,6 +107,8 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
   const bayi = bayiR.data as { id: number; ad: string; il: string | null; ilce: string | null; adres: string | null; yetkili: string | null; telefon: string | null } | null;
   const firma = firmaR.data as { ad: string; vergi_dairesi: string | null; vergi_no: string | null; fatura_adresi: string | null } | null;
   const imza = new Map<string, string>((imzaR.data ?? []).filter((z) => z.path && z.signedUrl).map((z) => [z.path as string, z.signedUrl as string]));
+  // Toplu indirme: belgeler ve fotoğraflar (küçük önizlemeler hariç) tek ZIP'e girer.
+  const indirilecek = [...belgeler, ...fotolar].filter((d) => imza.get(d.yol)).map((d) => ({ ad: dosyaAdi(d.yol), url: imza.get(d.yol)! }));
 
   const bugun = bugunTr();
   const a = aciliyet(x, bugun), g = kalanGun(x.termin, bugun), en = engel(x, bugun);
@@ -247,7 +250,7 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
             </ul>
           </Kart>
 
-          <Kart id="dosyalar" baslik="Dosyalar" yan={<Yukle sid={id} kabul="image/*,.pdf,.dwg,.dxf,.ai,.cdr,.xlsx,.xls,.docx,.zip"><Upload aria-hidden /> Dosya Yükle</Yukle>}>
+          <Kart id="dosyalar" baslik="Dosyalar" yan={<span className="flex flex-wrap justify-end gap-2"><TopluIndir ad={`${x.no} Dosyalar`} dosyalar={indirilecek} /><Yukle sid={id} kabul="image/*,.pdf,.dwg,.dxf,.ai,.cdr,.xlsx,.xls,.docx,.zip"><Upload aria-hidden /> Dosya Yükle</Yukle></span>}>
             <ul className="divide-y border-t">
               {belgeler.map((d) => (
                 <li key={d.id} className="flex items-center gap-3 px-5 py-2.5 text-sm">
@@ -261,6 +264,7 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
           </Kart>
 
           <Kart id="foto" baslik="Fotoğraflar" yan={<>
+            <PdfYap ad={`${x.no} Fotoğraflar`} resimler={fotolar.filter((f) => imza.get(f.yol)).map((f) => ({ ad: dosyaAdi(f.yol), url: imza.get(f.yol)! }))} />
             {survey && (x.asama === "survey" || x.asama === "onay") ? <Yukle sid={id} tip="survey_foto" kabul="image/*"><ImagePlus aria-hidden /> Survey Fotoğrafı</Yukle> : null}
             {x.teslim === "montajli" && ["sevk", "montaj", "hakedis"].includes(x.asama) ? <Yukle sid={id} tip="montaj_foto" kabul="image/*"><ImagePlus aria-hidden /> Montaj Fotoğrafı</Yukle> : null}
             {!survey && !["sevk", "montaj", "hakedis"].includes(x.asama) ? <span className="text-xs">Survey ya da montaj aşamasında yüklenir</span> : null}

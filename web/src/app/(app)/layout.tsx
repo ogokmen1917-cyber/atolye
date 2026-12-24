@@ -21,7 +21,7 @@ async function Oturumlu({ children }: { children: React.ReactNode }) {
       {rol !== ben.rol ? <OnizlemeSeridi rol={ROL_AD[rol]} /> : null}
       <UstMenu ad={ben.ad} rol={rol} yetki={rol !== ben.rol ? [] : ben.yetki} sayac={(sayac ?? {}) as Record<string, number>} />
       <Canli />
-      <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-4 lg:px-9">{children}</main>
+      <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-4 max-md:pb-24 lg:px-9">{children}</main>
     </>
   );
 }

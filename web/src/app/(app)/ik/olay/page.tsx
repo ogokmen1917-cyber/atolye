@@ -5,8 +5,9 @@ import { MenuDugme, Tikla } from "@/components/ik-dugme";
 import { ACIK, Adimlar, BelgeAdi, Bolum, Dizi, Ikili, KOYU, ListeBasi, SatirCizgi, Sekmeler, UST, type Kolon } from "@/components/eys";
 import { Bekleme, Durum } from "@/components/ik";
 import { Islem } from "@/components/islem";
+import { OlayDugme } from "@/components/olay-dugme";
 import { ASAMA_AD, KARAR, KAYIT, adi, asama, kayitNo } from "@/lib/eys";
-import { kayitAc, kayitDuzelt, kayitKapat, kayitKarar } from "@/lib/eys-islem";
+import { kayitDuzelt, kayitKapat, kayitKarar } from "@/lib/eys-islem";
 import { ggaayyyy, gunAz, gunEkle } from "@/lib/ik";
 import { kapi, yerler } from "@/lib/ik-kapi";
 import { makineAdlari } from "@/lib/makine-veri";
@@ -17,7 +18,6 @@ import { cn } from "@/lib/utils";
 export const metadata = { title: "Olay ve Kalite · AtOlye 2.0" };
 type Sorgu = Promise<{ g?: string; s?: string }>;
 type Olay = { id: number; tur: string; zaman: string; yer: string | null; aciklama: string; ekip_id: number | null; siparis_id: number | null; makine_id: number | null; duzeltme: string | null; sorumlu: string | null; son_gun: string | null; kapandi_at: string | null; karar: string | null; foto: string | null; bildiren: { ad: string } | null; siparis: { no: string } | null; makine: { ad: string } | null };
-const TUR_SEC: [string, string][] = [["", "Seç"], ["uygunsuzluk", "Uygunsuzluk (hatalı parça ya da iş)"], ["sikayet", "Müşteri şikâyeti"], ["kontrol", "Kontrol (ilk parça, boya, sevk, montaj)"], ["ramak", "Ramak kala (az kalsın kaza)"], ["tehlike", "Tehlikeli durum"], ["kaza", "Kaza"], ["cevre", "Çevre olayı"]];
 const IKON = { duzelt: Hammer, yeniden: RefreshCw, musteri: MessageCircleQuestion, hurda: Trash2 };
 
 async function Icerik({ sp }: { sp: Sorgu }) {
@@ -38,8 +38,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
     { k: "d", ad: "Süre", en: "92px", hucre: (x) => { if (x.kapandi_at) return <Durum ton="done">Kapandı</Durum>; const n = x.son_gun ? gunAz(bugun, x.son_gun) : null, y = gunAz(x.zaman, bugun); return n == null ? <Durum ton={y > 3 ? "late" : "warn"}>{y > 0 ? `${y} Gündür` : "Bugün"}</Durum> : <Durum ton={n < 0 ? "late" : n <= 7 ? "warn" : "yan"}>{n < 0 ? `${-n} Gün Geçti` : `${n} Gün`}</Durum>; } },
   ];
   return (
-    <><MenuDugme yol="/ik/olay"><Islem gorunum="birincil" className={UST} baslik="Kayıt Aç" aciklama="Kısa yaz, yeter. Kişinin sağlık bilgisini yazma. Yaralanma varsa önce 112’yi ara." onay="Kaydet" islem={kayitAc}
-      alanlar={[{ k: "tur", etiket: "Ne Oldu", tip: "select", zorunlu: true, secenek: TUR_SEC }, { k: "aciklama", etiket: "Anlat", tip: "textarea", zorunlu: true, ipucu: "ör. Raf ayağı 4 mm kısa kesilmiş" }, { k: "siparis", etiket: "Sipariş No", ipucu: "ör. SIP-15826" }, { k: "makine", etiket: "Makine", tip: "select", secenek: [["", "Seçilmedi"], ...makineAdlari((MK.data ?? []) as { id: number; ad: string; marka: string | null; model: string | null; demirbas_kodu: string | null }[]).map((m) => [String(m.id), m.ad] as [string, string])] }, { k: "yer", etiket: "Yer", ipucu: "ör. Boya hattı ya da istasyon adı" }, { k: "ekip", etiket: "Montaj Ekibi", tip: "select", secenek: [["", "Seçilmedi"], ...Y.ekip.map((e) => [String(e.id), e.ad] as [string, string])] }, { k: "zaman", etiket: "Zaman", tip: "datetime-local", zorunlu: true, ilk: simdi }, { k: "yol", etiket: "Fotoğraf", tip: "dosya", yer: `olay/${ben.id}` }]}><Plus aria-hidden />Kayıt Aç</Islem></MenuDugme><h1 className="t-sayfa mb-3">Olay ve Kalite</h1>
+    <><MenuDugme yol="/ik/olay"><OlayDugme className={UST} benId={ben.id} simdi={simdi} ekipler={Y.ekip} makineler={makineAdlari((MK.data ?? []) as { id: number; ad: string; marka: string | null; model: string | null; demirbas_kodu: string | null }[])} /></MenuDugme><h1 className="t-sayfa mb-3">Olay ve Kalite</h1>
       <Ikili secildi={!!p.s} sol={<><ListeBasi><Sekmeler ad="Süzgeç" L={SUZ.map(([k, a, f]) => ({ href: git({ g: k === "acik" ? undefined : k, s: undefined }), ad: a, secili: g === k, sayi: S.filter(f).length }))} /></ListeBasi>
         <Dizi ad="Olay ve kalite kayıtları" kolon={kolon} satir={L} anahtar={(x) => x.id} secili={sec?.id} href={(x) => ({ yol: git({ s: String(x.id) }), ad: `${kayitNo(x.tur, x.id)} ${x.aciklama}` })} enAz={820} bos={g === "acik" ? (secg || ben.rol === "uretim_mudur" ? "Açık kayıt yok." : "Açık kaydın yok. Gördüğün hatayı ya da tehlikeyi Kayıt Aç ile yaz.") : "Bu görünümde kayıt yok."} /></>}
         sag={sec ? <>

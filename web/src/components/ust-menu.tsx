@@ -2,9 +2,10 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpenCheck, Calculator, CalendarCheck, ClipboardCheck, Clock, Cog, HardHat, ShieldAlert, Boxes, CalendarClock, CalendarDays, CalendarRange, ChartColumn, ChartLine, Gauge, PackageOpen, CircleCheck, Factory, Home, Layers, List, LogOut, MapPin, MessageSquare, Package, Plus, Receipt, Search, Tag, Truck, Users, Wrench, type LucideIcon, Presentation, UserCog } from "lucide-react";
+import { BookOpenCheck, FolderArchive, TriangleAlert, Calculator, CalendarCheck, ClipboardCheck, Clock, Cog, HardHat, ShieldAlert, Boxes, CalendarClock, CalendarDays, CalendarRange, ChartColumn, ChartLine, Gauge, PackageOpen, CircleCheck, Factory, Home, Layers, List, LogOut, MapPin, MessageSquare, Package, Plus, Receipt, Search, Tag, Truck, Users, Wrench, type LucideIcon, Presentation, UserCog } from "lucide-react";
 import { cikisYap } from "@/app/giris/actions";
 import { Palet, paletAc } from "@/components/palet";
+import { AltCubuk } from "@/components/alt-cubuk";
 import { KontrastDugmesi } from "@/components/kontrast";
 import { cn } from "@/lib/utils";
 import { acilisEkrani, ekranGorur } from "@/lib/rol-menu";
@@ -85,12 +86,13 @@ export function UstMenu({ ad, rol, yetki, sayac = {} }: { ad: string; rol: strin
   const sekmeAcik = (s: Sekme) => (s.tam ? yol === s.href : icinde(s.href)) || !!s.ek?.some(icinde);
   const modul = MODUL.find((m) => m.sekme.some(sekmeAcik)) ?? MODUL[0];
   // Mesajlar hiçbir modüle ait değildir: açıkken üst satırda modül seçili görünmez.
-  const serbest = icinde("/mesaj");
+  const serbest = icinde("/mesaj") || icinde("/arac") || icinde("/bildir");
   const bas = ad.split(" ").map((x) => x[0]).join("").slice(0, 2).toLocaleUpperCase("tr");
   const yeniKayit = modul.ad === "Satış" && (rol === "yonetici" || rol === "satis");
 
   // Tek seviye: üst satırda bütün modüller yan yana, modülün birden çok ekranı varsa altında ince bir sekme satırı.
   return (
+    <>
     <header ref={kutu} className="sticky top-0 z-40 bg-background/85 print:hidden px-3 pt-2.5 pb-2 backdrop-blur lg:px-9 lg:pt-3">
       <div className="mx-auto max-w-[1328px] rounded-2xl bg-yuz shadow-kabarik">
         <div className="flex flex-wrap items-center gap-x-3 px-3.5 lg:px-4 xl:h-14 xl:flex-nowrap">
@@ -107,12 +109,16 @@ export function UstMenu({ ad, rol, yetki, sayac = {} }: { ad: string; rol: strin
           </nav>
           <div className="flex items-center gap-2">
             {/* Arama komut paletini açar (Ctrl K). Betik çalışmıyorsa bağlantı arama sayfasına gider. */}
-            <Link href="/ara" onClick={(e) => { e.preventDefault(); paletAc(); }} aria-label="Ara ya da komut yaz" aria-keyshortcuts="Control+K" title="Ara (Ctrl K)" className="grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-navy-soft hover:text-foreground"><Search className="size-[18px]" aria-hidden /></Link>
+            <Link href="/ara" onClick={(e) => { e.preventDefault(); paletAc(); }} aria-label="Ara ya da komut yaz" aria-keyshortcuts="Control+K" title="Ara (Ctrl K)" className="grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-navy-soft hover:text-foreground max-md:hidden"><Search className="size-[18px]" aria-hidden /></Link>
+            <Link href="/bildir" aria-label="Sorun bildir" title="Bildir: arıza, olay, kalite sorunu" aria-current={icinde("/bildir") ? "page" : undefined}
+              className={cn("grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-late-soft hover:text-late max-md:hidden", icinde("/bildir") && "bg-late-soft text-late")}><TriangleAlert className="size-[18px]" aria-hidden /></Link>
             <Link href="/mesaj" aria-label={sayac.mesaj ? `Mesajlar, ${sayac.mesaj} okunmamış` : "Mesajlar"} title="Mesajlar" aria-current={icinde("/mesaj") ? "page" : undefined}
-              className={cn("relative grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-navy-soft hover:text-foreground", icinde("/mesaj") && "bg-navy-soft text-foreground")}>
+              className={cn("relative grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-navy-soft hover:text-foreground max-md:hidden", icinde("/mesaj") && "bg-navy-soft text-foreground")}>
               <MessageSquare className="size-[18px]" aria-hidden />
               {(sayac.mesaj ?? 0) + (sayac.bildirim ?? 0) > 0 ? <span aria-hidden className="sayi absolute -top-0.5 -right-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-late px-1 text-xs leading-none font-semibold text-white">{Math.max(sayac.mesaj ?? 0, sayac.bildirim ?? 0)}</span> : null}
             </Link>
+            <Link href="/arac" aria-label="Dosya araçları" title="Dosya Araçları: PDF ve ZIP" aria-current={icinde("/arac") ? "page" : undefined}
+              className={cn("grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-navy-soft hover:text-foreground max-md:hidden", icinde("/arac") && "bg-navy-soft text-foreground")}><FolderArchive className="size-[18px]" aria-hidden /></Link>
             <KontrastDugmesi />
             <form action={cikisYap} className="flex items-center gap-1">
               <span className="grid size-9 max-sm:hidden place-items-center rounded-full bg-navy-soft text-xs font-semibold text-foreground" title={ad}>{bas}</span>
@@ -146,5 +152,7 @@ export function UstMenu({ ad, rol, yetki, sayac = {} }: { ad: string; rol: strin
       </div>
       <Palet ekranlar={EKRANLAR} />
     </header>
+    <AltCubuk acilis={acilisEkrani(rol)} okunmamis={Math.max(sayac.mesaj ?? 0, sayac.bildirim ?? 0)} />
+    </>
   );
 }
