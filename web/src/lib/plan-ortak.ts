@@ -8,7 +8,7 @@ export type PlanSatir = {
   /** Atölyede bekleyen parça: nerede ve kaç tane (sevk günü verilmişse "öne alındı" diye gösterilir). */
   eksik: { yer: string; adet: number } | null;
   termin: string | null;
-  /** Plan onay durumu. "yok": ekip de gün de yazılmamış. */
+  /** Plan onay durumu. "yok": sevk ya da montaj günü yazılmamış (ekip seçilmiş olsa bile plan sayılmaz). */
   planDurum: PlanDurum; planNot: string;
 };
 export type PlanDurum = "yok" | "taslak" | "onay_bekliyor" | "programda" | "geri_cevrildi";

@@ -67,7 +67,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
       const m = mi.get(x.siparis_id), hazir = x.parca_hazir ?? 0, toplam = x.parca_toplam ?? 0;
       return { ...x, hazir, toplam, tahmini: hazir >= toplam ? null : T.get(x.siparis_id)?.tahmini ?? null,
         bolum: (bekleyen.get(x.siparis_id) ?? []).map((b) => `${baslik(b.ad)} · ${b.adim}`).join(", "),
-        plan: !m || (!m.ekip_id && !m.randevu && !m.sevk_plan) ? "yok" : ((m.plan_durum ?? "programda") as PlanDurum) };
+        plan: !m || (!m.randevu && !m.sevk_plan) ? "yok" : ((m.plan_durum ?? "programda") as PlanDurum) };
     });
     const once = ilSuz(hepsiU, p).sort((a, b) => (a.tahmini ?? "0").localeCompare(b.tahmini ?? "0") || (a.termin ?? "9").localeCompare(b.termin ?? "9"));
     const sayfa = Math.max(1, +(p.sayfa ?? 1) || 1);

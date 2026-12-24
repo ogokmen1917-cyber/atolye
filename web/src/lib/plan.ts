@@ -46,7 +46,7 @@ export async function planVeri(sb: Sb): Promise<PlanVeri> {
       durum: durum(x), hazir, toplam, sevkEdilen: x.parca_sevk ?? 0,
       eksik: hazir < toplam ? (yer.get(m.siparis_id) ? { yer: yer.get(m.siparis_id)!.yer, adet: toplam - hazir } : { yer: "atölyede", adet: toplam - hazir }) : null,
       termin: x.termin,
-      planDurum: !m.ekip_id && !m.randevu && !m.sevk_plan ? "yok" : ((m.plan_durum ?? "programda") as PlanDurum), planNot: m.plan_not ?? "",
+      planDurum: !m.randevu && !m.sevk_plan ? "yok" : ((m.plan_durum ?? "programda") as PlanDurum), planNot: m.plan_not ?? "",
     });
   }
   const projeler = [...new Set(["Mobilya", "Muhtelif", "Bakım", "Kanopi", ...S.map((s) => s.proje_turu).filter((v): v is string => !!v)])];
