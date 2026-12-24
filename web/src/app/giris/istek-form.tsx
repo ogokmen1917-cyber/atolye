@@ -27,7 +27,7 @@ export function IstekForm() {
       <div className="grid gap-2"><Label htmlFor="email" className={GIRIS_ETIKET}>E-posta</Label><Input id="email" {...k("email")} type="email" autoComplete="email" required className={GIRIS_KUTU} /></div>
       <div className="grid gap-2"><Label htmlFor="password" className={GIRIS_ETIKET}>Şifre</Label><SifreKutusu id="password" {...k("password")} autoComplete="new-password" required minLength={8} /><p className="t-kucuk">En az 8 karakter</p></div>
       <div className="grid gap-2"><Label htmlFor="neden" className={GIRIS_ETIKET}>Ne için istiyorsun? (isteğe bağlı)</Label><Input id="neden" {...k("neden")} maxLength={200} placeholder="Örn. İK personel ve izin takibi" className={GIRIS_KUTU} /></div>
-      <Button type="submit" disabled={bekliyor} className="h-12 rounded-[10px] text-base">{bekliyor ? "Gönderiliyor…" : "Hesap İste"}</Button>
+      <Button type="submit" disabled={bekliyor} className="h-12 rounded-md text-base">{bekliyor ? "Gönderiliyor…" : "Hesap İste"}</Button>
     </form>
   );
 }

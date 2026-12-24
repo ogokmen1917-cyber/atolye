@@ -24,7 +24,7 @@ export function GirisForm() {
         <Label htmlFor="password" className={GIRIS_ETIKET}>Şifre</Label>
         <SifreKutusu id="password" name="password" autoComplete="current-password" required />
       </div>
-      <Button type="submit" disabled={bekliyor} className="h-12 rounded-[10px] text-base">
+      <Button type="submit" disabled={bekliyor} className="h-12 rounded-md text-base">
         {bekliyor ? "Giriş Yapılıyor…" : "Giriş Yap"}
       </Button>
       <div className="text-center">

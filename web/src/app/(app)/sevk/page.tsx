@@ -131,8 +131,8 @@ async function Icerik({ sp }: { sp: Sorgu }) {
       </span>
     ); } },
     { k: "islem", ad: "", en: "124px", hucre: (x) => x.teslim === "montajli" && !x.ekip
-      ? <span className="flex justify-end"><Link href="/montaj" className="relative z-10 inline-flex h-9 w-[118px] items-center justify-center gap-1.5 rounded-[10px] bg-card text-sm font-medium ring-1 ring-border hover:bg-tile"><Users className="size-4" aria-hidden />Ekip Ata<span className="sr-only">: {x.no}</span></Link></span>
-      : x.yuk > 0 && sevkEder ? <span className="flex justify-end"><Link href={`/sevk/yukle/${x.siparis_id}`} aria-label={`Yükle: ${x.no} ${kisaAd(x.bayi)}`} className="relative z-10 inline-flex h-9 w-[118px] items-center justify-center gap-1.5 rounded-[10px] bg-navy text-sm font-medium text-white shadow-[0_1px_2px_rgb(0_0_0/0.12)] hover:bg-navy/85"><Truck className="size-4" aria-hidden />Yükle</Link></span>
+      ? <span className="flex justify-end"><Link href="/montaj" className="relative z-10 inline-flex h-9 w-[118px] items-center justify-center gap-1.5 rounded-md bg-card text-sm font-medium ring-1 ring-border hover:bg-tile"><Users className="size-4" aria-hidden />Ekip Ata<span className="sr-only">: {x.no}</span></Link></span>
+      : x.yuk > 0 && sevkEder ? <span className="flex justify-end"><Link href={`/sevk/yukle/${x.siparis_id}`} aria-label={`Yükle: ${x.no} ${kisaAd(x.bayi)}`} className="relative z-10 inline-flex h-9 w-[118px] items-center justify-center gap-1.5 rounded-md bg-navy text-sm font-medium text-white shadow-[0_1px_2px_rgb(0_0_0/0.12)] hover:bg-navy/85"><Truck className="size-4" aria-hidden />Yükle</Link></span>
       : x.yuk > 0 ? null : <span className="t-kucuk">Hazır parça yok</span> },
   ];
   // Başlıktan sıralanınca gün grupları kalkar; sıralama kaldırılınca gün gün plana dönülür.

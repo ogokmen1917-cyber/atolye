@@ -6,8 +6,8 @@ import { toast } from "sonner";
 import { boyut, indir, resimdenPdf, zipAc, zipYap, type Parca } from "@/lib/dosya-arac";
 
 const SINIR = 300 * 1024 * 1024;
-const ANA = "inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-navy px-4 text-sm font-medium text-white outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:opacity-40 [&_svg]:size-4";
-const IKINCI = "inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-border bg-card px-4 text-sm font-medium hover:bg-tile has-focus-visible:ring-2 has-focus-visible:ring-navy [&_svg]:size-4";
+const ANA = "inline-flex h-11 items-center justify-center gap-2 rounded-md bg-navy px-4 text-sm font-medium text-white outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:opacity-40 [&_svg]:size-4";
+const IKINCI = "inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-md border border-border bg-card px-4 text-sm font-medium hover:bg-tile has-focus-visible:ring-2 has-focus-visible:ring-navy [&_svg]:size-4";
 
 function Kart({ ikon, baslik, aciklama, children }: { ikon: React.ReactNode; baslik: string; aciklama: string; children: React.ReactNode }) {
   return (

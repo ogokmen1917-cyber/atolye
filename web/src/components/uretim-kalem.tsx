@@ -84,7 +84,7 @@ export function UretimKalemleri({ kalemler, bolum, no, yonetir }: { kalemler: UK
                     <span className="block truncate"><b className="font-medium">{baslik(bolum.get(su.bolum)?.ad ?? "")}</b><span className="sayi ml-2 text-muted-foreground">{m(su.biten)} / {m(su.hedef)}</span></span>
                     <span aria-hidden className="mt-1 block h-1.5 overflow-hidden rounded-full shadow-gomuk"><i className="block h-full rounded-full bg-done" style={{ width: `${su.hedef ? Number((su.biten * 100n) / su.hedef) : 0}%` }} /></span>
                   </>
-                ) : <span className="inline-flex h-7 items-center gap-1 rounded-[14px] bg-done-soft px-2.5 font-medium text-done"><Check className="size-3.5" strokeWidth={2.6} aria-hidden />Hazır</span>}
+                ) : <span className="inline-flex h-7 items-center gap-1 rounded-lg bg-done-soft px-2.5 font-medium text-done"><Check className="size-3.5" strokeWidth={2.6} aria-hidden />Hazır</span>}
               </span>
               <span role="cell" className="flex items-center justify-end gap-1.5 max-lg:ml-auto"><KalemIslem k={k} bolum={bolum} no={no} yonetir={yonetir} /></span>
             </div>

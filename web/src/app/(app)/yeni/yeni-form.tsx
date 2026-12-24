@@ -163,7 +163,7 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler, onerilenN
                 <div className="flex flex-wrap gap-2">
                   {markalar.map((m) => (
                     <button key={m.id} type="button" aria-pressed={marka === m.id} onClick={() => markaSec(m)}
-                      className={cn("h-10 rounded-[10px] bg-yuz px-4 text-sm font-medium text-muted-foreground shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy", marka === m.id && "bg-navy text-white")}>
+                      className={cn("h-10 rounded-md bg-yuz px-4 text-sm font-medium text-muted-foreground shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy", marka === m.id && "bg-navy text-white")}>
                       {m.ad}
                     </button>
                   ))}
@@ -235,7 +235,7 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler, onerilenN
         <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-card/95 backdrop-blur">
           <div className="mx-auto flex max-w-[1440px] items-center gap-3 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:px-9">
             <p className="flex-1 text-sm text-muted-foreground"><b className="font-semibold text-foreground">{secili.length} Kalem</b><span className="max-sm:hidden"> · Taslak, onaylanana kadar üretime düşmez</span></p>
-            <Link href="/satis" className="inline-flex h-10 items-center rounded-[10px] bg-navy-soft px-4 text-sm font-medium text-foreground shadow-kabarik-kucuk hover:bg-navy-soft/80">Vazgeç</Link>
+            <Link href="/satis" className="inline-flex h-10 items-center rounded-md bg-navy-soft px-4 text-sm font-medium text-foreground shadow-kabarik-kucuk hover:bg-navy-soft/80">Vazgeç</Link>
             <Button type="submit" disabled={bekliyor} className="h-11 px-5">{bekliyor ? "Kaydediliyor…" : "Taslağı Kaydet"}</Button>
           </div>
         </div>

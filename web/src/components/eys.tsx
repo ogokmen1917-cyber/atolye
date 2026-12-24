@@ -56,7 +56,7 @@ export function Adimlar({ n }: { n: number }) {
   return <span className="flex items-center gap-2"><span aria-hidden className="flex gap-[3px]">{[1, 2, 3, 4].map((i) => <i key={i} className={cn("h-1 w-[17px] rounded-full", i <= n ? (n === 4 ? "bg-done" : "bg-[#8A8378]") : "bg-cubuk")} />)}</span><span className="t-kucuk">{ASAMA_AD[n]}</span></span>;
 }
 export function Seviye({ n }: { n: number }) { return <span aria-hidden className="inline-flex gap-1">{[1, 2, 3].map((i) => <i key={i} className={cn("size-2 rounded-full", i <= n ? "bg-foreground" : "ring-1 ring-muted-foreground ring-inset")} />)}</span>; }
-export const DUGME = "inline-flex h-10 items-center justify-center gap-2 rounded-[10px] px-4 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-navy disabled:opacity-50 [&_svg]:size-4";
+export const DUGME = "inline-flex h-10 items-center justify-center gap-2 rounded-md px-4 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-navy disabled:opacity-50 [&_svg]:size-4";
 export const KOYU = cn(DUGME, "bg-navy text-white hover:bg-navy/85"), ACIK = cn(DUGME, "bg-card ring-1 ring-border ring-inset hover:bg-tile");
 /** Üst menüdeki küçük düğmeler. */
 export const UST = "h-8 px-3 max-sm:size-8 max-sm:px-0 max-sm:text-[0px]";

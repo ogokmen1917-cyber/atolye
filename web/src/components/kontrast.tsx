@@ -1,17 +1,13 @@
 "use client";
-// Üst menüdeki tema seçici: Mimari Beyaz (varsayılan), Çam Yeşili, Çelik Mavi, Bordo, Koyu ve Yüksek kontrast. Seçim bu cihazda saklanır.
+// Üst menüdeki tema seçici: Açık (varsayılan) ve Koyu. Seçim bu cihazda saklanır.
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Check, Contrast, Droplet, Leaf, Moon, Palette, Sun, Wine } from "lucide-react";
+import { Check, Moon, Palette, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TEMA_ANAHTAR, TEMA_SINIF, VARSAYILAN_TEMA, type Tema } from "@/lib/tema";
 
 const SECENEK: [Tema, string, string, typeof Sun][] = [
-  ["beyaz", "Mimari Beyaz", "Beyaz zemin, antrasit vurgu", Sun],
-  ["yesil", "Çam Yeşili", "Krem zemin, koyu yeşil vurgu", Leaf],
-  ["mavi", "Çelik Mavi", "Soğuk beyaz zemin, mavi vurgu", Droplet],
-  ["bordo", "Bordo", "Krem zemin, bordo vurgu", Wine],
-  ["koyu", "Koyu", "Lacivert zemin, gece ve atölye için", Moon],
-  ["kontrast", "Yüksek kontrast", "Beyaz zemin, kalın siyah çizgiler", Contrast],
+  ["beyaz", "Açık", "Açık gri zemin, beyaz kutular", Sun],
+  ["koyu", "Koyu", "Kömür zemin, gece ve atölye için", Moon],
 ];
 const gecerli = (t: string | null): Tema => (TEMA_SINIF as readonly string[]).includes(t ?? "") ? (t as Tema) : VARSAYILAN_TEMA;
 const oku = (): Tema => TEMA_SINIF.find((t) => document.documentElement.classList.contains(t)) ?? VARSAYILAN_TEMA;

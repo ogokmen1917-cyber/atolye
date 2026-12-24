@@ -102,7 +102,7 @@ export function UstMenu({ ad, rol, yetki, sayac = {} }: { ad: string; rol: strin
               const secili = m === modul && !serbest;
               return (
                 <Link key={m.ad} href={m.kok} aria-current={secili ? "true" : undefined}
-                  className={cn("flex h-9 shrink-0 items-center rounded-[10px] px-3 text-sm font-medium whitespace-nowrap text-muted-foreground outline-none hover:bg-navy-soft hover:text-foreground focus-visible:ring-2 focus-visible:ring-navy",
+                  className={cn("flex h-9 shrink-0 items-center rounded-md px-3 text-sm font-medium whitespace-nowrap text-muted-foreground outline-none hover:bg-navy-soft hover:text-foreground focus-visible:ring-2 focus-visible:ring-navy",
                     secili && "bg-navy text-white shadow-[0_1px_2px_rgb(0_0_0/0.12)] hover:bg-navy hover:text-white")}>{m.ad}</Link>
               );
             })}
@@ -144,7 +144,7 @@ export function UstMenu({ ad, rol, yetki, sayac = {} }: { ad: string; rol: strin
             {/* İnsan Kaynakları, Saha Dosyaları ve Makineler kendi ana düğmesini buraya koyar (components/ik-dugme.tsx). */}
             {modul.ad === IK || modul.ad === "Raporlar" || dugmeli(yol) ? <span id="modul-dugme" className="flex shrink-0 items-center gap-2 empty:hidden" /> : null}
             {/* Ekranda tek turuncu düğme: Yeni Kayıt. Yalnız Satış modülünde, sipariş açabilen rollerde; yeni kayıt sayfasının kendisinde görünmez. */}
-            {yeniKayit ? <Link href="/yeni" aria-hidden={yol === "/yeni" ? true : undefined} tabIndex={yol === "/yeni" ? -1 : undefined} className={cn("flex h-8 shrink-0 items-center gap-1.5 rounded-[10px] bg-primary px-3 text-sm font-medium text-white shadow-[0_1px_2px_rgb(0_0_0/0.12)] hover:bg-primary/90", yol === "/yeni" && "invisible")}>
+            {yeniKayit ? <Link href="/yeni" aria-hidden={yol === "/yeni" ? true : undefined} tabIndex={yol === "/yeni" ? -1 : undefined} className={cn("flex h-8 shrink-0 items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-medium text-white shadow-[0_1px_2px_rgb(0_0_0/0.12)] hover:bg-primary/90", yol === "/yeni" && "invisible")}>
               <Plus className="size-4" aria-hidden /><span className="max-sm:sr-only">Yeni Kayıt</span>
             </Link> : null}
           </div>

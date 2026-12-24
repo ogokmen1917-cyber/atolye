@@ -9,8 +9,8 @@ import { ROLLER, ROL_AD, YETKILER, ne_zaman, type Bekleyen, type Kullanici } fro
 import { hesapOnayla, hesapReddet, kullaniciGuncelle, rolleBak, type Sonuc } from "@/lib/hesap-islem";
 import { cn } from "@/lib/utils";
 
-const SECIM = "h-9 rounded-[10px] bg-yuz px-2.5 text-sm shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy disabled:opacity-60";
-const DUGME = "inline-flex h-9 items-center gap-1.5 rounded-[10px] px-3 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-navy disabled:pointer-events-none disabled:opacity-45";
+const SECIM = "h-9 rounded-md bg-yuz px-2.5 text-sm shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy disabled:opacity-60";
+const DUGME = "inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-navy disabled:pointer-events-none disabled:opacity-45";
 const CERCEVE = "bg-card text-foreground ring-1 ring-border ring-inset hover:bg-tile";
 const CIP = "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium";
 

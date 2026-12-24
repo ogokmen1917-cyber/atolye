@@ -17,7 +17,7 @@ export type AktarSatir = { sid: number; no: string; bayi: string; proje: string;
 type Degisim = { sid: number; alan: PlanAlan; deger: string };
 type Sonuc = { satir: number; no: string; bayi: string; ton: "yesil" | "kirmizi" | "turuncu" | "gri"; not: string; degisim: Degisim[] };
 
-const KOYU = "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[10px] px-2.5 text-sm font-medium whitespace-nowrap text-foreground outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy";
+const KOYU = "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium whitespace-nowrap text-foreground outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy";
 const TON = { yesil: "bg-done-soft text-done", kirmizi: "bg-late-soft text-late", turuncu: "bg-warn-soft text-warn", gri: "bg-tile text-muted-foreground" };
 const sade = (t: string) => t.toLocaleLowerCase("tr").replace(/\s+/g, " ").trim();
 

@@ -98,7 +98,7 @@ export function Palet({ ekranlar }: { ekranlar: PaletEkran[] }) {
           {L.map((s, i) => (
             <li key={s.k} id={`palet-${i}`} role="option" aria-selected={i === secili} onMouseMove={() => setSec(i)} onClick={() => git(s)}
               className={cn("flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-2.5 py-1.5", i === secili && "bg-navy-soft")}>
-              <span aria-hidden className={cn("grid size-8 shrink-0 place-items-center rounded-[10px] bg-yuz text-navy", i === secili && "bg-navy text-white")}><s.ikon className="size-4" /></span>
+              <span aria-hidden className={cn("grid size-8 shrink-0 place-items-center rounded-md bg-yuz text-navy", i === secili && "bg-navy text-white")}><s.ikon className="size-4" /></span>
               <span className="min-w-0 flex-1 leading-tight">
                 <b className="block truncate text-sm font-medium">{s.ad}</b>
                 {s.alt ? <span className="block truncate t-kucuk">{s.sip ? <><span className="sayi font-semibold text-primary">{s.alt.split(" · ")[0]}</span>{s.alt.slice(s.alt.indexOf(" · "))}</> : s.alt}</span> : null}

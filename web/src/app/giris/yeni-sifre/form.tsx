@@ -18,7 +18,7 @@ export function YeniSifreForm() {
         <Label htmlFor="tekrar" className={GIRIS_ETIKET}>Yeni şifre (tekrar)</Label>
         <SifreKutusu id="tekrar" name="tekrar" autoComplete="new-password" minLength={8} required />
       </div>
-      <Button type="submit" disabled={bekliyor} className="h-12 rounded-[10px] text-base">
+      <Button type="submit" disabled={bekliyor} className="h-12 rounded-md text-base">
         {bekliyor ? "Kaydediliyor…" : "Şifreyi Kaydet"}
       </Button>
     </form>

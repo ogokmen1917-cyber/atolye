@@ -19,7 +19,7 @@ type Satir = U & { rota: string[] };
 const SAYFA = 20;
 const TUR_AD: Record<string, string> = { uretim: "Üretim", hazir: "Hazır Ürün", hizmet: "Hizmet" };
 const BIRIM: [string, string][] = [["adet", "adet"], ["takim", "takım"], ["m2", "m²"], ["mtul", "mtül"], ["km", "km"], ["is", "iş"]];
-const HAP = "inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-yuz px-3.5 text-sm font-medium whitespace-nowrap text-muted-foreground shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy";
+const HAP = "inline-flex h-9 items-center gap-1.5 rounded-md bg-yuz px-3.5 text-sm font-medium whitespace-nowrap text-muted-foreground shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy";
 
 async function Icerik({ sp }: { sp: Sorgu }) {
   const p = await sp;
@@ -66,7 +66,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
         {kataloglar.map((k) => {
           const on = !q && k === katalog;
           return (
-            <Link key={k} href={adres("/urun", { k })} aria-current={on ? "true" : undefined} className={cn("flex h-12 shrink-0 items-center gap-2.5 rounded-[10px] py-1.5 pr-4 pl-2.5 outline-none focus-visible:ring-2 focus-visible:ring-navy", on ? "bg-card shadow-kabarik ring-[1.5px] ring-navy" : "bg-yuz shadow-kabarik-kucuk hover:bg-card")}>
+            <Link key={k} href={adres("/urun", { k })} aria-current={on ? "true" : undefined} className={cn("flex h-12 shrink-0 items-center gap-2.5 rounded-md py-1.5 pr-4 pl-2.5 outline-none focus-visible:ring-2 focus-visible:ring-navy", on ? "bg-card shadow-kabarik ring-[1.5px] ring-navy" : "bg-yuz shadow-kabarik-kucuk hover:bg-card")}>
               <KatIkon kat={k} /><b className="font-semibold whitespace-nowrap">{k}</b><span className="sayi t-yan">{aktif.filter((u) => (u.katalog ?? "Diğer") === k).length}</span>
             </Link>
           );
@@ -76,7 +76,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
         <form action="/urun" role="search" className="relative w-full sm:w-80">
           <input type="hidden" name="k" value={katalog} />
           <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <input name="q" defaultValue={p.q ?? ""} aria-label="Ürün ara" placeholder="Kod ya da Ürün Adı, Bütün Kataloglarda" className="h-10 w-full rounded-[10px] bg-yuz pr-4 pl-10 text-base shadow-gomuk outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-navy md:text-sm" />
+          <input name="q" defaultValue={p.q ?? ""} aria-label="Ürün ara" placeholder="Kod ya da Ürün Adı, Bütün Kataloglarda" className="h-10 w-full rounded-md bg-yuz pr-4 pl-10 text-base shadow-gomuk outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-navy md:text-sm" />
         </form>
         <div role="group" aria-label="Tür" className="anahtar">
           {[["", "Tümü"], ...Object.entries(TUR_AD)].map(([k, ad]) => <Link key={k} href={git({ tur: k || undefined })} aria-current={(p.tur ?? "") === k ? "true" : undefined} className="anahtar-oge">{ad}</Link>)}

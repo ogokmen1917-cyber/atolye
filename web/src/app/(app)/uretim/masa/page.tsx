@@ -108,14 +108,14 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <nav aria-label="Hafta" className="flex h-10 items-center gap-1 rounded-[10px] bg-card px-1 ring-1 ring-border">
+        <nav aria-label="Hafta" className="flex h-10 items-center gap-1 rounded-md bg-card px-1 ring-1 ring-border">
           <Link href={`/uretim/masa?h=${kayma - 1}`} aria-label="Önceki hafta" className="grid size-8 place-items-center rounded-lg hover:bg-tile"><ChevronLeft className="size-4" aria-hidden /></Link>
           <span className="px-2 text-sm font-medium"><span className="sayi">{isoHafta(pzt)}</span>. Hafta · {gunYaz(gunler[0])} – {gunYaz(cmt)}</span>
           <Link href={`/uretim/masa?h=${kayma + 1}`} aria-label="Sonraki hafta" className="grid size-8 place-items-center rounded-lg hover:bg-tile"><ChevronRight className="size-4" aria-hidden /></Link>
         </nav>
         <span className="flex gap-2">
-          {kayma !== 0 ? <Link href="/uretim/masa" className="inline-flex h-10 items-center rounded-[10px] bg-card px-3 text-sm ring-1 ring-border hover:bg-tile">Bu Haftaya Dön</Link> : null}
-          <Link href="/uretim/plan" className="inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-card px-3 text-sm ring-1 ring-border hover:bg-tile">Plana Git<ArrowRight className="size-4" aria-hidden /></Link>
+          {kayma !== 0 ? <Link href="/uretim/masa" className="inline-flex h-10 items-center rounded-md bg-card px-3 text-sm ring-1 ring-border hover:bg-tile">Bu Haftaya Dön</Link> : null}
+          <Link href="/uretim/plan" className="inline-flex h-10 items-center gap-1.5 rounded-md bg-card px-3 text-sm ring-1 ring-border hover:bg-tile">Plana Git<ArrowRight className="size-4" aria-hidden /></Link>
           <Yazdir />
         </span>
       </div>
@@ -136,7 +136,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
                 <div key={g} className={cn("flex min-h-40 flex-col gap-1.5 rounded-xl bg-yuz p-2", g === bugun && "ring-2 ring-navy")}>
                   <span className="flex justify-between px-0.5 text-[13px] font-semibold">{GUN_AD[i]}<span className="sayi font-medium text-muted-foreground">{gunYaz(g)}</span></span>
                   {gunKart[i].slice(0, 6).map((x) => (
-                    <Link key={x.siparis_id} href={`/siparis/${x.siparis_id}`} className="rounded-[10px] border-l-[3px] bg-card px-2 py-1.5 text-[13px] shadow-[0_1px_2px_rgb(0_0_0/0.05)] hover:ring-1 hover:ring-border" style={{ borderLeftColor: RENK[x.t.risk] }}>
+                    <Link key={x.siparis_id} href={`/siparis/${x.siparis_id}`} className="rounded-md border-l-[3px] bg-card px-2 py-1.5 text-[13px] shadow-[0_1px_2px_rgb(0_0_0/0.05)] hover:ring-1 hover:ring-border" style={{ borderLeftColor: RENK[x.t.risk] }}>
                       <span className="flex items-center justify-between gap-1"><b className="sayi text-[12.5px] font-semibold text-primary">{x.no}</b>{x.t.planli ? <span className="text-[11px] text-muted-foreground">planlı</span> : null}</span>
                       <span className="line-clamp-2 leading-snug">{kisaAd(x.bayi)}{x.il ? <span className="text-muted-foreground"> · {baslik(x.il)}</span> : null}</span>
                     </Link>

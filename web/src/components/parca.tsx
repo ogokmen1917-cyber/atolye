@@ -41,7 +41,7 @@ const DUGME = {
 export function Dugme({ href, tur = "cerceve", ikon: Ikon, children, className }: { href: string; tur?: keyof typeof DUGME; ikon?: LucideIcon; children: React.ReactNode; className?: string }) {
   return (
     <Link href={href} aria-current={tur === "secili" ? "true" : undefined}
-      className={cn("inline-flex h-10 shrink-0 items-center gap-2 rounded-[10px] px-4 text-sm font-medium whitespace-nowrap", DUGME[tur], className)}>
+      className={cn("inline-flex h-10 shrink-0 items-center gap-2 rounded-md px-4 text-sm font-medium whitespace-nowrap", DUGME[tur], className)}>
       {Ikon ? <Ikon className="size-[18px]" aria-hidden /> : null}
       {children}
     </Link>
@@ -55,7 +55,7 @@ export function Dugme({ href, tur = "cerceve", ikon: Ikon, children, className }
 export function Acilir({ ikon: Ikon, etiket, deger, sayi, genis, children }: { ikon: LucideIcon; etiket: string; deger?: string; sayi?: number; genis?: boolean; children: React.ReactNode }) {
   return (
     <details name="arac" className="group relative">
-      <summary className={cn("flex h-9 cursor-pointer list-none items-center gap-1.5 rounded-[10px] bg-yuz px-3 text-sm font-medium whitespace-nowrap text-muted-foreground shadow-kabarik-kucuk outline-none focus-visible:ring-2 focus-visible:ring-navy group-open:shadow-gomuk [&::-webkit-details-marker]:hidden", sayi ? "bg-navy-soft text-foreground" : null)}>
+      <summary className={cn("flex h-9 cursor-pointer list-none items-center gap-1.5 rounded-md bg-yuz px-3 text-sm font-medium whitespace-nowrap text-muted-foreground shadow-kabarik-kucuk outline-none focus-visible:ring-2 focus-visible:ring-navy group-open:shadow-gomuk [&::-webkit-details-marker]:hidden", sayi ? "bg-navy-soft text-foreground" : null)}>
         <Ikon className="size-4 text-navy" aria-hidden />{etiket}
         {deger ? <span className="text-foreground">{deger}</span> : null}
         {sayi ? <span className="sayi grid h-5 min-w-5 place-items-center rounded-full bg-navy px-1 text-xs text-white">{sayi}</span> : <ChevronDown className="size-3.5 transition-transform group-open:rotate-180" aria-hidden />}
@@ -74,14 +74,14 @@ export function SuzgecGrubu({ ad, secenek }: { ad: string; secenek: { href: stri
     <div role="group" aria-label={ad}>
       <p className="mb-1.5 t-etiket">{ad}</p>
       <div className="flex flex-wrap gap-1.5">
-        {secenek.map((s) => <Link key={s.href + s.ad} href={s.href} aria-current={s.secili ? "true" : undefined} className={cn("flex h-8 items-center rounded-[10px] bg-yuz px-3 text-sm text-muted-foreground shadow-gomuk", s.secili && "bg-navy text-white shadow-none")}>{s.ad}</Link>)}
+        {secenek.map((s) => <Link key={s.href + s.ad} href={s.href} aria-current={s.secili ? "true" : undefined} className={cn("flex h-8 items-center rounded-md bg-yuz px-3 text-sm text-muted-foreground shadow-gomuk", s.secili && "bg-navy text-white shadow-none")}>{s.ad}</Link>)}
       </div>
     </div>
   );
 }
 /** Açık bir süzgeci gösterir; çarpı o süzgeci kaldırır. */
 export function SuzgecEtiketi({ href, children }: { href: string; children: React.ReactNode }) {
-  return <Link href={href} className="flex h-8 items-center gap-1.5 rounded-[10px] bg-navy-soft pr-2 pl-3 text-sm text-foreground hover:bg-navy-soft/80"><span>{children}</span><X className="size-3.5" aria-label="Süzgeci kaldır" /></Link>;
+  return <Link href={href} className="flex h-8 items-center gap-1.5 rounded-md bg-navy-soft pr-2 pl-3 text-sm text-foreground hover:bg-navy-soft/80"><span>{children}</span><X className="size-3.5" aria-label="Süzgeci kaldır" /></Link>;
 }
 
 /** Yan yana seçenekler (sırala, grupla, süz). Seçili olan lacivert. */
@@ -224,7 +224,7 @@ const KAT_IKON: Record<string, LucideIcon> = { "OPET Kurumsal Kimlik": Fuel, "OP
 export function KatIkon({ kat, kucuk }: { kat: string | null; kucuk?: boolean }) {
   const Ikon = KAT_IKON[kat ?? ""] ?? Package;
   return (
-    <span role="img" aria-label={kat ?? "Diğer"} title={kat ?? "Diğer"} className={cn("grid shrink-0 place-items-center text-foreground", kucuk ? "size-6 rounded-lg" : "size-8 rounded-[10px]", katRenk(kat))}>
+    <span role="img" aria-label={kat ?? "Diğer"} title={kat ?? "Diğer"} className={cn("grid shrink-0 place-items-center text-foreground", kucuk ? "size-6 rounded-lg" : "size-8 rounded-md", katRenk(kat))}>
       <Ikon className={kucuk ? "size-3.5" : "size-[17px]"} aria-hidden />
     </span>
   );

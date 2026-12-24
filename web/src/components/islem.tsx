@@ -29,7 +29,7 @@ const GORUNUM = {
   koyu: "bg-navy text-white shadow-[0_1px_2px_rgb(0_0_0/0.12)] hover:bg-navy/85",
   yesil: "bg-done text-white hover:bg-done/85",
   ikincil: "bg-card text-foreground ring-1 ring-border ring-inset hover:bg-tile",
-  ikon: "size-9 rounded-[10px] bg-card px-0 text-foreground ring-1 ring-border ring-inset hover:bg-tile [&_svg]:size-[18px]",
+  ikon: "size-9 rounded-md bg-card px-0 text-foreground ring-1 ring-border ring-inset hover:bg-tile [&_svg]:size-[18px]",
   hayalet: "text-done hover:bg-done-soft",
   tehlike: "bg-card text-late ring-1 ring-late/30 ring-inset hover:bg-late-soft",
 };
@@ -138,7 +138,7 @@ export function Islem({ children, baslik, aciklama, alanlar = [], onay = "Kaydet
   return (
     <>
       <button type="button" onClick={() => { setNo(crypto.randomUUID()); setHata(""); setAcik(true); }}
-        className={cn("inline-flex shrink-0 items-center justify-center gap-2 rounded-[10px] px-4 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-navy [&_svg]:size-4", buyuk ? "h-12 px-5" : "h-10", GORUNUM[gorunum], className)}>
+        className={cn("inline-flex shrink-0 items-center justify-center gap-2 rounded-md px-4 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-navy [&_svg]:size-4", buyuk ? "h-12 px-5" : "h-10", GORUNUM[gorunum], className)}>
         {children}
       </button>
       <Dialog open={acik} onOpenChange={setAcik}>

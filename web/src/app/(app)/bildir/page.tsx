@@ -39,8 +39,8 @@ async function Icerik() {
       </Kart>
       <Kart ikon={<ScanLine aria-hidden />} baslik="Üretimdeki Bir İşte Sorun" ne="Malzeme eksik, çizim hatalı ya da parça bekliyor. Sorun işin kendi adımına yazılır: işin etiketini okut ya da Atölye listesinden aç.">
         <div className="grid grid-cols-2 gap-2">
-          <Link href="/oku" className="flex h-12 items-center justify-center gap-2 rounded-[10px] bg-navy px-3 text-base font-medium text-white hover:opacity-90"><ScanLine className="size-4" aria-hidden />Etiket Okut</Link>
-          <Link href="/uretim" className="flex h-12 items-center justify-center gap-1 rounded-[10px] border border-border px-3 text-base font-medium hover:bg-tile">Atölye<ChevronRight className="size-4" aria-hidden /></Link>
+          <Link href="/oku" className="flex h-12 items-center justify-center gap-2 rounded-md bg-navy px-3 text-base font-medium text-white hover:opacity-90"><ScanLine className="size-4" aria-hidden />Etiket Okut</Link>
+          <Link href="/uretim" className="flex h-12 items-center justify-center gap-1 rounded-md border border-border px-3 text-base font-medium hover:bg-tile">Atölye<ChevronRight className="size-4" aria-hidden /></Link>
         </div>
       </Kart>
     </div>

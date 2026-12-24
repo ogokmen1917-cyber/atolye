@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 
 export type Urun = { id: number; kod: string; ad: string; katalog: string; birim: string; tur: string };
 const TUR: [string, string][] = [["", "Tümü"], ["uretim", "Üretim"], ["hazir", "Hazır Ürün"], ["hizmet", "Hizmet"]];
-const HAP = "flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] bg-yuz px-3 text-sm font-medium text-muted-foreground shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy";
+const HAP = "flex h-9 shrink-0 items-center gap-1.5 rounded-md bg-yuz px-3 text-sm font-medium text-muted-foreground shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy";
 
 /**
  * `katalog` açılışta seçili fiyat listesidir. `katalogDegisir` verilirse pencerede başka listeye geçilebilir;

@@ -25,7 +25,7 @@ type Hareket = { id: number; tip: string; miktar: number; sonra: number | null; 
 type SiparisSatir = { siparis_id: number; no: string; bayi: string; parca: number; kalem: number; ornek: string };
 const SAYFA = 20;
 const m = (v: number | null | undefined) => yaz(sayidan(v ?? 0, MIKTAR) ?? 0n, MIKTAR);
-const HAP = "flex h-10 shrink-0 items-center gap-2 rounded-[10px] px-3.5 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-navy";
+const HAP = "flex h-10 shrink-0 items-center gap-2 rounded-md px-3.5 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-navy";
 const TIP: Record<string, string> = { giris: "Giriş", cikis: "Çıkış", sayim: "Sayım" };
 
 async function Icerik({ sp }: { sp: Sorgu }) {
@@ -106,7 +106,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
     const sut: Sutun<Hareket>[] = [
       { k: "at", ad: "Tarih", en: "150px", sirala: (x) => x.at, hucre: (x) => <span className="sayi text-sm">{new Date(x.at).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" })}</span> },
       { k: "malzeme", ad: "Ürün ya da Malzeme", en: "minmax(220px,1.4fr)", hucre: (x) => <span className="block truncate"><span className="sayi mr-2 text-sm font-medium">{x.malzeme?.kod}</span>{x.malzeme?.ad}</span> },
-      { k: "tip", ad: "İşlem", en: "100px", sirala: (x) => x.tip, hucre: (x) => <span className={cn("inline-flex h-7 items-center rounded-[14px] px-2.5 text-sm font-medium", x.tip === "giris" ? "bg-done-soft text-done" : x.tip === "cikis" ? "bg-warn-soft text-warn" : "bg-navy-soft text-foreground")}>{TIP[x.tip] ?? x.tip}</span> },
+      { k: "tip", ad: "İşlem", en: "100px", sirala: (x) => x.tip, hucre: (x) => <span className={cn("inline-flex h-7 items-center rounded-lg px-2.5 text-sm font-medium", x.tip === "giris" ? "bg-done-soft text-done" : x.tip === "cikis" ? "bg-warn-soft text-warn" : "bg-navy-soft text-foreground")}>{TIP[x.tip] ?? x.tip}</span> },
       { k: "miktar", ad: "Miktar", en: "120px", tip: "sayi", sirala: (x) => Number(x.miktar), hucre: (x) => <>{m(x.miktar)} <span className="font-sans text-sm text-muted-foreground">{x.malzeme?.birim}</span></> },
       { k: "sonra", ad: "Sonra Eldeki", en: "120px", tip: "sayi", hucre: (x) => (x.sonra == null ? "—" : m(x.sonra)) },
       { k: "kisi", ad: "Kişi", en: "minmax(120px,1fr)", sirala: (x) => x.kisi?.ad, hucre: (x) => <span className="block truncate text-sm">{baslik(x.kisi?.ad ?? null) || "—"}</span> },
@@ -133,7 +133,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   return (
     <>
       {ust}
-      {kritik ? <div className="mb-3"><Link href={git({ goster: p.goster === "kritik" ? undefined : "kritik" })} aria-pressed={p.goster === "kritik"} className={cn("inline-flex h-9 items-center gap-1.5 rounded-[10px] px-3.5 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-navy", p.goster === "kritik" ? "bg-late-soft text-late" : "bg-yuz text-muted-foreground shadow-gomuk")}><TriangleAlert className="size-4" aria-hidden />Yalnız En Azın Altındakiler <span className="sayi">{kritik}</span></Link></div> : null}
+      {kritik ? <div className="mb-3"><Link href={git({ goster: p.goster === "kritik" ? undefined : "kritik" })} aria-pressed={p.goster === "kritik"} className={cn("inline-flex h-9 items-center gap-1.5 rounded-md px-3.5 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-navy", p.goster === "kritik" ? "bg-late-soft text-late" : "bg-yuz text-muted-foreground shadow-gomuk")}><TriangleAlert className="size-4" aria-hidden />Yalnız En Azın Altındakiler <span className="sayi">{kritik}</span></Link></div> : null}
       {M.length ? <><Tablo ad="Malzemeler" sutunlar={sut} satirlar={sirali(L, sut, p.sira).slice((sayfa - 1) * SAYFA, sayfa * SAYFA)} anahtar={(x) => x.malzeme_id} enAz={1140} sira={p.sira} siraGit={(x) => git({ sira: x, sayfa: undefined })} bos="Bu süzgece uyan malzeme yok." /><Sayfalama sayfa={sayfa} toplam={L.length} boy={SAYFA} git={(n) => git({ sayfa: String(n) })} /></>
         : <div className="rounded-2xl bg-yuz px-6 py-14 text-center shadow-kabarik"><p className="t-bolum">Malzeme kartı yok</p><p className="mx-auto mt-1 max-w-md t-yan">{yazar ? "Yeni Malzeme ile ilk kartı aç. Sonra giriş, çıkış ve sayım buradan yapılır." : "Malzeme kartlarını üretim müdürü, sevkiyat ya da yönetici açar."}</p></div>}
     </>

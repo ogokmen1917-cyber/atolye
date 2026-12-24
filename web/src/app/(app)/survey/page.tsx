@@ -55,7 +55,7 @@ async function Liste({ sp }: { sp: Arama }) {
               <p className="truncate text-base font-semibold">{baslik(x.bayi)}</p>
               <p className="truncate t-yan">{[[baslik(x.il), baslik(x.ilce ?? null)].filter(Boolean).join(" / "), TESLIM_AD[x.teslim ?? ""]].filter(Boolean).join(" · ")}</p>
               <p className="mt-1.5 flex flex-wrap items-center gap-2 text-sm">
-                <span className={cn("inline-flex h-7 items-center rounded-[14px] px-2.5 text-sm font-medium whitespace-nowrap", HAP[secili])}>{SURVEY_AD[secili]}</span>
+                <span className={cn("inline-flex h-7 items-center rounded-lg px-2.5 text-sm font-medium whitespace-nowrap", HAP[secili])}>{SURVEY_AD[secili]}</span>
                 <span className="text-muted-foreground">{x.survey_tarih ? tarih(x.survey_tarih, true) : "tarih verilmedi"}</span>
               </p>
             </div>

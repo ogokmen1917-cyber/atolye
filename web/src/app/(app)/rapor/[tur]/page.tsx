@@ -77,10 +77,10 @@ async function Icerik({ params, sp }: { params: Promise<{ tur: string }>; sp: So
                 {(["kat", "il", "sor", "grup", "asama", "kaynak"] as const).map((k) => (f[k] ? <input key={k} type="hidden" name={k} value={f[k]} /> : null))}
                 <p className="t-etiket">Tarih Aralığı</p>
                 <div className="flex items-center gap-2">
-                  <input type="date" name="bas" required defaultValue={T.D.k === "tum" ? "" : T.D.bas} aria-label="Başlangıç tarihi" className="sayi h-9 min-w-0 flex-1 rounded-[10px] bg-yuz px-3 text-sm shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy" />
-                  <input type="date" name="bit" required defaultValue={T.D.k === "tum" ? "" : T.D.bit} aria-label="Bitiş tarihi" className="sayi h-9 min-w-0 flex-1 rounded-[10px] bg-yuz px-3 text-sm shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy" />
+                  <input type="date" name="bas" required defaultValue={T.D.k === "tum" ? "" : T.D.bas} aria-label="Başlangıç tarihi" className="sayi h-9 min-w-0 flex-1 rounded-md bg-yuz px-3 text-sm shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy" />
+                  <input type="date" name="bit" required defaultValue={T.D.k === "tum" ? "" : T.D.bit} aria-label="Bitiş tarihi" className="sayi h-9 min-w-0 flex-1 rounded-md bg-yuz px-3 text-sm shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy" />
                 </div>
-                <button type="submit" className="h-9 rounded-[10px] bg-navy px-4 text-sm font-medium text-white">Uygula</button>
+                <button type="submit" className="h-9 rounded-md bg-navy px-4 text-sm font-medium text-white">Uygula</button>
               </form>
             </Acilir>
           </>

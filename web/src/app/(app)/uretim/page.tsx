@@ -162,9 +162,9 @@ async function Icerik({ sp }: { sp: Sorgu }) {
           <form action="/uretim" role="search" className="relative w-full sm:w-64">
             {p.sira ? <input type="hidden" name="sira" value={p.sira} /> : null}{p.gec ? <input type="hidden" name="gec" value="1" /> : null}
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <input name="q" defaultValue={p.q ?? ""} aria-label="Sipariş ara" placeholder="SIP, bayi ya da il" className="h-9 w-full rounded-[10px] border border-input bg-card pr-3 pl-9 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-navy" />
+            <input name="q" defaultValue={p.q ?? ""} aria-label="Sipariş ara" placeholder="SIP, bayi ya da il" className="h-9 w-full rounded-md border border-input bg-card pr-3 pl-9 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-navy" />
           </form>
-          <Link href="/oku" title="QR Oku" aria-label="QR Oku" className="grid size-9 place-items-center rounded-[10px] border border-input bg-card outline-none hover:bg-tile focus-visible:ring-2 focus-visible:ring-navy"><QrCode className="size-4" aria-hidden /></Link>
+          <Link href="/oku" title="QR Oku" aria-label="QR Oku" className="grid size-9 place-items-center rounded-md border border-input bg-card outline-none hover:bg-tile focus-visible:ring-2 focus-visible:ring-navy"><QrCode className="size-4" aria-hidden /></Link>
         </div>
         <TvDugme acik={tv} href={git({ tv: tv ? undefined : "1", ac: undefined })} />
       </header>
@@ -237,7 +237,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
                         <span className="t-kucuk">Üretim Çizimi</span>
                         <div className="flex flex-wrap gap-2">
                           {cizimler.slice(0, 2).map((d, i) => (
-                            <a key={d.id} href={imza.get(d.yol) ?? undefined} target="_blank" rel="noopener noreferrer" className="inline-flex h-8 max-w-full items-center gap-1.5 rounded-[10px] border border-input bg-card px-2.5 font-medium outline-none hover:bg-tile focus-visible:ring-2 focus-visible:ring-navy">
+                            <a key={d.id} href={imza.get(d.yol) ?? undefined} target="_blank" rel="noopener noreferrer" className="inline-flex h-8 max-w-full items-center gap-1.5 rounded-md border border-input bg-card px-2.5 font-medium outline-none hover:bg-tile focus-visible:ring-2 focus-visible:ring-navy">
                               <FileText className="size-4 shrink-0 text-navy" aria-hidden /><span className="truncate">{dosyaAdi(d.yol)}</span>{d.surum ? <span className="sayi t-kucuk">rev {d.surum}</span> : null}{i ? <span className="t-kucuk">eski</span> : null}
                             </a>
                           ))}

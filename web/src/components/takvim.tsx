@@ -103,7 +103,7 @@ export function TarihsizOge({ t, children }: { t: Tarihsiz; children?: React.Rea
   const Ikon = TIP_IKON[t.tip];
   return (
     <li draggable={t.tasinir} onDragStart={t.tasinir ? (e) => tut(e, { tip: t.tip, ref: t.ref, ad: `${t.no} ${t.ad}`, gun: null, saat: null }) : undefined}
-      className={cn("flex h-9 min-w-0 items-center gap-1.5 overflow-hidden rounded-[10px] bg-card pr-1 pl-0.5 text-xs shadow-kabarik-kucuk", t.tasinir && "cursor-grab active:cursor-grabbing")}>
+      className={cn("flex h-9 min-w-0 items-center gap-1.5 overflow-hidden rounded-md bg-card pr-1 pl-0.5 text-xs shadow-kabarik-kucuk", t.tasinir && "cursor-grab active:cursor-grabbing")}>
       <GripVertical className={cn("size-3.5 shrink-0 text-muted-foreground max-md:hidden", !t.tasinir && "invisible")} aria-hidden />
       <Ikon className="size-3.5 shrink-0 text-navy max-md:ml-2" aria-hidden />
       <Link href={`/siparis/${t.ref}`} draggable={false} className="flex min-w-0 flex-1 items-center gap-1.5 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-navy"><b className="sayi max-w-[45%] shrink-0 truncate font-medium text-primary" title={t.no}>{t.no.replace(/SIP-/g, "")}</b><span className="truncate">{t.ad}</span></Link>

@@ -124,15 +124,15 @@ export async function SiparisListesi({ sp, kapali }: { sp: Sorgu; kapali?: boole
           {[["asama", p.asama], ["gecik", p.gecik], ["ekip", p.ekip], ["kat", p.kat], ["sor", p.sor], ["teslim", p.teslim], ["yil", p.yil], ["sira", p.sira], ["yon", p.yon]].map(([k, v]) => (v ? <input key={k} type="hidden" name={k} value={v} /> : null))}
           <div className="relative min-w-0 max-sm:flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <input name="q" defaultValue={p.q ?? ""} aria-label="Listede ara" placeholder="Sip No, Sipariş Adı" className="h-10 w-full rounded-[10px] bg-yuz pr-3 pl-10 sm:w-48 text-base shadow-gomuk outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-navy md:text-sm" />
+            <input name="q" defaultValue={p.q ?? ""} aria-label="Listede ara" placeholder="Sip No, Sipariş Adı" className="h-10 w-full rounded-md bg-yuz pr-3 pl-10 sm:w-48 text-base shadow-gomuk outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-navy md:text-sm" />
           </div>
-          <OtoSec name="il" deger={p.il ?? ""} etiket="İl" sifirla="ilce" className="h-10 max-w-32 rounded-[10px] bg-yuz px-3 text-sm shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy">
+          <OtoSec name="il" deger={p.il ?? ""} etiket="İl" sifirla="ilce" className="h-10 max-w-32 rounded-md bg-yuz px-3 text-sm shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy">
             <option value="">Tüm İller</option>{iller.map((i) => <option key={i} value={i}>{baslik(i)}</option>)}
           </OtoSec>
-          <OtoSec name="ilce" deger={p.il ? p.ilce ?? "" : ""} etiket="İlçe" className={cn("h-10 max-w-36 rounded-[10px] bg-yuz px-3 text-sm shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy", !p.il && "text-muted-foreground")}>
+          <OtoSec name="ilce" deger={p.il ? p.ilce ?? "" : ""} etiket="İlçe" className={cn("h-10 max-w-36 rounded-md bg-yuz px-3 text-sm shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy", !p.il && "text-muted-foreground")}>
             <option value="">{p.il ? "Tüm İlçeler" : "Önce il seç"}</option>{ilceler.map((i) => <option key={i} value={i}>{baslik(i)}</option>)}
           </OtoSec>
-          <button type="submit" className="h-10 rounded-[10px] bg-navy px-4 text-sm font-medium text-white">Ara</button>
+          <button type="submit" className="h-10 rounded-md bg-navy px-4 text-sm font-medium text-white">Ara</button>
         </form>
         <Acilir ikon={Funnel} etiket="Süzgeç" sayi={(p.sor ? 1 : 0) + (p.teslim ? 1 : 0) + (p.yil ? 1 : 0)} genis>
           <SuzgecGrubu ad="Teslim Şekli" secenek={[{ href: git({ teslim: undefined }), ad: "Hepsi", secili: !p.teslim }, ...Object.entries(TESLIM_AD).map(([k, ad]) => ({ href: git({ teslim: k }), ad, secili: p.teslim === k }))]} />
@@ -176,7 +176,7 @@ export async function SiparisListesi({ sp, kapali }: { sp: Sorgu; kapali?: boole
         <div role="group" aria-label="Kategori" className={cn("flex flex-wrap items-center gap-1.5", !tamam && "hidden")}>
           {kategoriler.map((k) => (
             <Link key={k} href={git({ kat: p.kat === k ? undefined : k })} aria-current={p.kat === k ? "true" : undefined}
-              className={cn("flex h-8 items-center gap-1.5 rounded-[10px] py-1 pr-3 pl-1 text-sm whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-navy", p.kat === k ? "bg-navy-soft font-medium text-foreground" : "text-muted-foreground hover:bg-yuz")}>
+              className={cn("flex h-8 items-center gap-1.5 rounded-md py-1 pr-3 pl-1 text-sm whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-navy", p.kat === k ? "bg-navy-soft font-medium text-foreground" : "text-muted-foreground hover:bg-yuz")}>
               <KatIkon kat={k} kucuk />{k} <span className="sayi">{tum.filter((x) => (x.kategori ?? "Diğer") === k).length}</span>
             </Link>
           ))}

@@ -12,7 +12,7 @@ const ALAN: [Alan, string, string][] = [["takilan", "Takıldı", "text-done"], [
 
 /** Artı ve eksi düğmeli adet kutusu; eldivenle de basılacak boyda. */
 function Adet({ etiket, deger, en, renk, degis }: { etiket: string; deger: number; en: number; renk: string; degis: (n: number) => void }) {
-  const D = "grid size-11 shrink-0 place-items-center rounded-[10px] border border-border bg-card outline-none hover:bg-tile focus-visible:ring-2 focus-visible:ring-navy disabled:opacity-35";
+  const D = "grid size-11 shrink-0 place-items-center rounded-md border border-border bg-card outline-none hover:bg-tile focus-visible:ring-2 focus-visible:ring-navy disabled:opacity-35";
   return (
     <div className="flex items-center justify-between gap-2">
       <span className={cn("text-sm font-medium", deger > 0 && renk)}>{etiket}</span>
@@ -27,7 +27,7 @@ function Adet({ etiket, deger, en, renk, degis }: { etiket: string; deger: numbe
 
 type SaatK = "cikis" | "baslama" | "bitis" | "donus";
 const SAATLER: [SaatK, string][] = [["cikis", "Yola Çıkış"], ["baslama", "İşe Başlama"], ["bitis", "Bitiş"], ["donus", "Dönüş"]];
-const GIRIS = "h-11 rounded-[10px] border border-input bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-navy";
+const GIRIS = "h-11 rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-navy";
 const simdi = () => new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Europe/Istanbul" });
 
 export function ZiyaretForm({ sid, bugun, kalemler, araclar = [], ilkArac = null, ilkKisi = null }: { sid: number; bugun: string; kalemler: ZKalem[]; araclar?: { id: number; ad: string }[]; ilkArac?: number | null; ilkKisi?: number | null }) {
@@ -53,8 +53,8 @@ export function ZiyaretForm({ sid, bugun, kalemler, araclar = [], ilkArac = null
   return (
     <form onSubmit={(e) => { e.preventDefault(); kaydet(); }} className="space-y-3">
       <div className="flex flex-wrap items-end gap-3 rounded-2xl bg-card p-4 shadow-kabarik-kucuk">
-        <label className="grid gap-1 text-sm font-medium">Ziyaret Günü<input type="date" value={gun} max={bugun} onChange={(e) => setGun(e.target.value)} required className="h-11 rounded-[10px] border border-input bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-navy" /></label>
-        <button type="button" onClick={() => setA(Object.fromEntries(kalemler.map((k) => [k.id, { takilan: kalan(k), hasarli: 0, gelmeyen: 0 }])))} className="flex h-11 items-center gap-2 rounded-[10px] border border-border px-3.5 text-sm font-medium hover:bg-tile"><Check className="size-4" aria-hidden />Kalanların Hepsi Takıldı</button>
+        <label className="grid gap-1 text-sm font-medium">Ziyaret Günü<input type="date" value={gun} max={bugun} onChange={(e) => setGun(e.target.value)} required className="h-11 rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-navy" /></label>
+        <button type="button" onClick={() => setA(Object.fromEntries(kalemler.map((k) => [k.id, { takilan: kalan(k), hasarli: 0, gelmeyen: 0 }])))} className="flex h-11 items-center gap-2 rounded-md border border-border px-3.5 text-sm font-medium hover:bg-tile"><Check className="size-4" aria-hidden />Kalanların Hepsi Takıldı</button>
       </div>
       <fieldset className="rounded-2xl bg-card p-4 shadow-kabarik-kucuk">
         <legend className="float-left mb-3 w-full text-sm font-medium">Araç, Ekip ve Saatler <span className="font-normal text-muted-foreground">· isteğe bağlı, iş özetine yazılır</span></legend>
@@ -73,7 +73,7 @@ export function ZiyaretForm({ sid, bugun, kalemler, araclar = [], ilkArac = null
               <label htmlFor={`saat-${k}`} className="text-sm font-medium">{ad}</label>
               <div className="flex gap-1.5">
                 <input id={`saat-${k}`} type="time" value={saat[k]} onChange={(e) => setSaat((o) => ({ ...o, [k]: e.target.value }))} className={cn(GIRIS, "min-w-0 flex-1 px-2")} />
-                <button type="button" onClick={() => setSaat((o) => ({ ...o, [k]: simdi() }))} title="Şimdiki saati yaz" aria-label={`${ad}: şimdiki saati yaz`} className="grid size-11 shrink-0 place-items-center rounded-[10px] border border-border hover:bg-tile"><Clock className="size-4" aria-hidden /></button>
+                <button type="button" onClick={() => setSaat((o) => ({ ...o, [k]: simdi() }))} title="Şimdiki saati yaz" aria-label={`${ad}: şimdiki saati yaz`} className="grid size-11 shrink-0 place-items-center rounded-md border border-border hover:bg-tile"><Clock className="size-4" aria-hidden /></button>
               </div>
             </div>
           ))}
@@ -96,7 +96,7 @@ export function ZiyaretForm({ sid, bugun, kalemler, araclar = [], ilkArac = null
         ))}
       </ul>
       <label className="grid gap-1 rounded-2xl bg-card p-4 text-sm font-medium shadow-kabarik-kucuk">Not
-        <textarea value={notu} onChange={(e) => setNotu(e.target.value)} maxLength={1000} rows={3} placeholder="ör. Totem ayağı için beton bekleniyor" className="rounded-[10px] border border-input bg-background px-3 py-2 text-base font-normal outline-none focus-visible:ring-2 focus-visible:ring-navy" />
+        <textarea value={notu} onChange={(e) => setNotu(e.target.value)} maxLength={1000} rows={3} placeholder="ör. Totem ayağı için beton bekleniyor" className="rounded-md border border-input bg-background px-3 py-2 text-base font-normal outline-none focus-visible:ring-2 focus-visible:ring-navy" />
       </label>
       <div className="sticky bottom-20 z-10 md:bottom-4">
         <button type="submit" disabled={!dolu || bekliyor} aria-busy={bekliyor} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-navy text-base font-medium text-white shadow-kabarik outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:opacity-40">{bekliyor ? "Kaydediliyor" : "Ziyareti Kaydet"}</button>

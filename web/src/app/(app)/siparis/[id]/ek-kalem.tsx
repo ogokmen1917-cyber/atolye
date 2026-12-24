@@ -35,7 +35,7 @@ export function EkKalem({ siparis, onayli, kapali = false, hakedisGitti = false,
   return (
     <>
       <button type="button" onClick={() => { setIslem(crypto.randomUUID()); setHata(""); setNeden(""); setAdim("sec"); }}
-        className="inline-flex h-10 shrink-0 items-center gap-2 rounded-[10px] px-4 text-sm font-medium whitespace-nowrap text-navy outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy [&_svg]:size-4">
+        className="inline-flex h-10 shrink-0 items-center gap-2 rounded-md px-4 text-sm font-medium whitespace-nowrap text-navy outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy [&_svg]:size-4">
         <Plus aria-hidden /> Ek Kalem
       </button>
       <UrunSec acik={adim === "sec"} kapat={() => setAdim(null)} urunler={urunler} katalog={katalog} katalogDegisir ekli={ekli} onay="Devam"

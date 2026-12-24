@@ -11,7 +11,7 @@ export function YalnizMasaustu({ ad, yerine, children }: { ad: string; yerine: {
         <h1 className="mt-3 t-sayfa">{ad}</h1>
         <p className="mx-auto mt-1 max-w-xs t-yan">Bu ekran bilgisayarda ya da tablette kullanılır. Telefonda şunlar var:</p>
         <ul className="mx-auto mt-4 grid max-w-xs gap-2">
-          {yerine.map((y) => <li key={y.href}><Link href={y.href} className="flex h-11 items-center justify-center rounded-[10px] bg-navy px-5 text-sm font-medium text-white outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2">{y.ad}</Link></li>)}
+          {yerine.map((y) => <li key={y.href}><Link href={y.href} className="flex h-11 items-center justify-center rounded-md bg-navy px-5 text-sm font-medium text-white outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2">{y.ad}</Link></li>)}
         </ul>
       </section>
       <div className="max-md:hidden">{children}</div>

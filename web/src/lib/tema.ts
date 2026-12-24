@@ -1,8 +1,8 @@
 // Tema seçiminin cihazdaki anahtarı ve boyamadan önce çalışan betik.
 // Ayrı dosyadadır: kök layout (sunucu) betiği, menü düğmesi (istemci) anahtarı okur.
-// Varsayılan tema Mimari Beyaz'dır (:root); diğerleri <html> sınıfıyla açılır.
+// İki tema vardır: Açık (varsayılan, :root) ve Koyu (<html class="koyu">). Eskiden saklanmış başka bir tema adı yok sayılır, Açık açılır.
 export const TEMA_ANAHTAR = "atolye-tema";
-export const TEMALAR = ["beyaz", "yesil", "mavi", "bordo", "koyu", "kontrast"] as const;
+export const TEMALAR = ["beyaz", "koyu"] as const;
 export type Tema = (typeof TEMALAR)[number];
 export const VARSAYILAN_TEMA: Tema = "beyaz";
 /** Varsayılan dışındaki temaların <html> sınıfları. */

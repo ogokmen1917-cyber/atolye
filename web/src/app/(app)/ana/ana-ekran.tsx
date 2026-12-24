@@ -76,7 +76,7 @@ export async function AnaEkran({ ad, yonetici, sb }: { ad: string; yonetici: boo
     { k: "no", ad: "Sip No", en: "112px", tip: "sip", hucre: (x) => x.no },
     { k: "ist", ad: "Bayi", en: "minmax(200px,1.4fr)", hucre: (x) => <span className="block min-w-0"><span className="block truncate font-medium">{kisaAd(x.bayi)}</span><span className="block truncate t-yan">{baslik(x.il) || "İl yok"}</span></span> },
     { k: "asama", ad: "Aşama", en: "196px", hucre: (x) => <AsamaCizgi asama={x.asama} gecikti={gecikme(x, bugun) > 0} /> },
-    { k: "sira", ad: "Sıradaki İş", en: "minmax(160px,1fr)", hucre: (x) => <span className="inline-flex h-8 max-w-full items-center gap-1 truncate rounded-[10px] bg-card px-3 text-sm ring-1 ring-border"><ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden /><span className="truncate">{siradaki(x)}</span></span> },
+    { k: "sira", ad: "Sıradaki İş", en: "minmax(160px,1fr)", hucre: (x) => <span className="inline-flex h-8 max-w-full items-center gap-1 truncate rounded-md bg-card px-3 text-sm ring-1 ring-border"><ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden /><span className="truncate">{siradaki(x)}</span></span> },
     { k: "termin", ad: "Termin", en: "104px", hucre: (x) => { const g = gecikme(x, bugun), k = kalanGun(x.termin, bugun); return x.termin ? <span className="whitespace-nowrap"><span className="sayi block text-sm font-medium">{tarih(x.termin)}</span><span className={cn("block t-kucuk", g > 0 ? "text-late" : "text-muted-foreground")}>{g ? `${g} gün gecikti` : k === 0 ? "bugün" : k !== null && k > 0 ? `${k} gün` : x.asama === "hakedis" ? "montaj bitti" : ""}</span></span> : <span className="t-yan">—</span>; } },
     { k: "durum", ad: "Durum", en: "176px", hucre: (x) => <Etiket ton={durum(x).ton}>{durum(x).ad}</Etiket> },
     { k: "ok", ad: "", en: "20px", hucre: () => <ChevronRight className="size-5 text-muted-foreground" aria-hidden /> },
@@ -140,7 +140,7 @@ export async function AnaEkran({ ad, yonetici, sb }: { ad: string; yonetici: boo
         <ul aria-label="Kategori renkleri" className="ml-auto flex flex-wrap gap-x-3 gap-y-1 t-kucuk max-md:hidden">
           {["OPET Kurumsal Kimlik", "OPET Market", "Siemens"].map((k) => <li key={k} className="flex items-center gap-1.5"><i aria-hidden className="h-3 w-1 rounded-full" style={{ background: katHex(k) }} />{k.replace("OPET ", "")}</li>)}
         </ul>
-        <Link href="/satis" className="flex h-8 items-center gap-1.5 rounded-[10px] bg-card px-3 text-sm font-medium ring-1 ring-border hover:bg-tile"><List className="size-4" aria-hidden />Bütün Açık Siparişler</Link>
+        <Link href="/satis" className="flex h-8 items-center gap-1.5 rounded-md bg-card px-3 text-sm font-medium ring-1 ring-border hover:bg-tile"><List className="size-4" aria-hidden />Bütün Açık Siparişler</Link>
       </div>
       <Tablo ad="Siparişler" sutunlar={sutunlar} satirlar={liste} anahtar={(x) => x.siparis_id} enAz={1100} grup={(x) => x.grup} grupSayi={(g) => grupToplam[g]}
         href={(x) => ({ yol: `/siparis/${x.siparis_id}`, ad: `${x.no} ${kisaAd(x.bayi)} sipariş sayfası` })} bos="Açık sipariş yok. Yeni Kayıt ile ilk işi aç." />

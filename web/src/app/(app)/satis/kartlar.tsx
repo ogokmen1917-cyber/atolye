@@ -41,7 +41,7 @@ export function KategoriKartlari({ kartlar: tum, hepsi }: { kartlar: Kart[]; hep
         </Link>
         {kucuk.length ? (
           <span className="mt-1.5 flex flex-wrap gap-1.5 border-t border-border pt-2">
-            {kucuk.map((k) => <Link key={k.ad} href={k.href} aria-current={k.secili ? "true" : undefined} className={cn("flex h-7 items-center gap-1.5 rounded-[14px] px-2 text-sm outline-none hover:bg-tile focus-visible:ring-2 focus-visible:ring-navy", k.secili ? "bg-navy text-white" : "bg-tile")}><i aria-hidden className="size-2 rounded-full" style={{ background: k.renk }} />{k.ad} <span className="sayi">{k.sayi}</span></Link>)}
+            {kucuk.map((k) => <Link key={k.ad} href={k.href} aria-current={k.secili ? "true" : undefined} className={cn("flex h-7 items-center gap-1.5 rounded-lg px-2 text-sm outline-none hover:bg-tile focus-visible:ring-2 focus-visible:ring-navy", k.secili ? "bg-navy text-white" : "bg-tile")}><i aria-hidden className="size-2 rounded-full" style={{ background: k.renk }} />{k.ad} <span className="sayi">{k.sayi}</span></Link>)}
           </span>
         ) : null}
       </div>

@@ -193,7 +193,7 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
             <h1 className="sayi mt-1 t-sayfa text-primary">{x.no}</h1>
             <p className="mt-1 text-base font-medium">{baslik(x.bayi)}{x.il ? <span className="font-normal text-foreground/70"> · {baslik(x.il)}</span> : null}</p>
           </div>
-          <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:[&>button]:flex-1"><Link href={`/mesaj?s=${x.siparis_id}`} className="flex h-10 items-center gap-2 rounded-[10px] border border-border bg-card px-3.5 text-sm font-medium hover:bg-tile"><MessageSquare className="size-4" aria-hidden />Mesajlar</Link>{islemler}</div>
+          <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:[&>button]:flex-1"><Link href={`/mesaj?s=${x.siparis_id}`} className="flex h-10 items-center gap-2 rounded-md border border-border bg-card px-3.5 text-sm font-medium hover:bg-tile"><MessageSquare className="size-4" aria-hidden />Mesajlar</Link>{islemler}</div>
         </div>
         <dl className="grid grid-cols-2 divide-x divide-y border-t md:grid-cols-5 md:divide-y-0">
           {[
@@ -205,7 +205,7 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
             <div key={ad} className="px-5 py-3.5">
               <dt className="t-yan">{ad}</dt>
               <dd className="mt-0.5 text-sm font-semibold">{v ?? <span className="font-normal text-muted-foreground">{ad === "Sorumlu" ? "atanmadı" : "girilmedi"}</span>}
-                {ad === "Termin" && x.termin ? <span className={cn("ml-2 inline-flex h-7 items-center rounded-[14px] px-2.5 align-middle text-sm font-medium whitespace-nowrap", HAP[a])}>{sure}</span> : null}
+                {ad === "Termin" && x.termin ? <span className={cn("ml-2 inline-flex h-7 items-center rounded-lg px-2.5 align-middle text-sm font-medium whitespace-nowrap", HAP[a])}>{sure}</span> : null}
               </dd>
             </div>
           ))}
@@ -249,7 +249,7 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
                         <span className="flex items-center gap-2 t-yan"><span className="h-1.5 w-20 overflow-hidden rounded-full bg-border" role="img" aria-label={`${biten} / ${top} parça hazır`}><span className="block h-full bg-done" style={{ width: `${Math.min(100, (100 * biten) / top)}%` }} /></span>{biten}/{top}</span>
                       ) : null}
                     </span>
-                    <span className={cn("inline-flex h-7 items-center justify-self-end rounded-[14px] px-2.5 text-sm font-medium whitespace-nowrap max-md:order-2", renk)}>{etiket}</span>
+                    <span className={cn("inline-flex h-7 items-center justify-self-end rounded-lg px-2.5 text-sm font-medium whitespace-nowrap max-md:order-2", renk)}>{etiket}</span>
                   </li>
                 );
               })}
@@ -263,7 +263,7 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
                 <li key={d.id} className="flex items-center gap-3 px-5 py-2.5 text-sm">
                   <FileText className="size-4 shrink-0 text-muted-foreground" aria-hidden />
                   <span className="min-w-0 flex-1"><span className="block truncate font-medium">{dosyaAdi(d.yol)}</span><span className="t-yan">{DOSYA_TIP[d.tip] ?? baslik(d.tip)}{d.surum ? ` · v${d.surum}` : ""}{d.at ? ` · ${tarih(d.at)}` : ""}</span></span>
-                  {imza.get(d.yol) ? <a href={imza.get(d.yol)} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center rounded-[10px] bg-navy-soft px-3 text-foreground text-sm font-medium hover:bg-accent">Aç</a> : <span className="t-yan">açılamıyor</span>}
+                  {imza.get(d.yol) ? <a href={imza.get(d.yol)} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center rounded-md bg-navy-soft px-3 text-foreground text-sm font-medium hover:bg-accent">Aç</a> : <span className="t-yan">açılamıyor</span>}
                 </li>
               ))}
               {!belgeler.length ? <li className="px-5 py-8 text-center text-sm text-muted-foreground">Henüz dosya yok. Çizimi ya da müşteri onay belgesini buradan yükle.</li> : null}
@@ -271,7 +271,7 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
           </Kart>
 
           {x.teslim === "montajli" && (ziyaretler.length || (x.durum === "onayli" && ["sevk", "montaj"].includes(x.asama))) ? (
-            <Kart id="ziyaret" baslik="Montaj Ziyaretleri" yan={x.durum !== "onayli" ? (ziyaretler.length ? <Link href={`/siparis/${id}/ozet`} className="inline-flex h-10 items-center gap-2 rounded-[10px] bg-navy-soft px-3.5 text-sm font-medium text-foreground hover:opacity-90">İş Özeti</Link> : null) : <span className="flex gap-2">{ziyaretler.length ? <Link href={`/siparis/${id}/ozet`} className="inline-flex h-10 items-center gap-2 rounded-[10px] bg-navy-soft px-3.5 text-sm font-medium text-foreground hover:opacity-90">İş Özeti</Link> : null}<Link href={`/montaj/ziyaret/${id}`} className="inline-flex h-10 items-center gap-2 rounded-[10px] bg-navy px-3.5 text-sm font-medium text-white hover:opacity-90"><Plus className="size-4" aria-hidden />Ziyaret Yaz</Link></span>}>
+            <Kart id="ziyaret" baslik="Montaj Ziyaretleri" yan={x.durum !== "onayli" ? (ziyaretler.length ? <Link href={`/siparis/${id}/ozet`} className="inline-flex h-10 items-center gap-2 rounded-md bg-navy-soft px-3.5 text-sm font-medium text-foreground hover:opacity-90">İş Özeti</Link> : null) : <span className="flex gap-2">{ziyaretler.length ? <Link href={`/siparis/${id}/ozet`} className="inline-flex h-10 items-center gap-2 rounded-md bg-navy-soft px-3.5 text-sm font-medium text-foreground hover:opacity-90">İş Özeti</Link> : null}<Link href={`/montaj/ziyaret/${id}`} className="inline-flex h-10 items-center gap-2 rounded-md bg-navy px-3.5 text-sm font-medium text-white hover:opacity-90"><Plus className="size-4" aria-hidden />Ziyaret Yaz</Link></span>}>
               <div className="px-5 pb-4">
                 {ziyaretler.length ? (
                   <>

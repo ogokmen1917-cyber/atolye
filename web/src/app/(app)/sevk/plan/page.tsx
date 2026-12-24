@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils";
 export const metadata = { title: "Sevk ve Montaj Planı · AtOlye 2.0" };
 type Sorgu = Promise<{ g?: string; ekip?: string; q?: string; sayfa?: string }>;
 const SAYFA = 20;
-const KOYU = "flex h-8 shrink-0 items-center gap-1.5 rounded-[10px] px-2.5 text-sm font-medium whitespace-nowrap text-foreground outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy";
+const KOYU = "flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium whitespace-nowrap text-foreground outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy";
 const HUCRE = "h-9 border-t border-border px-2";
 const TON: Record<string, string> = { yesil: "bg-done-soft text-done", mavi: "bg-navy-soft text-foreground", sari: "bg-warn-soft text-warn", lila: "bg-kat-market-soft text-navy", turuncu: "bg-warn-soft text-warn", kirmizi: "bg-late-soft text-late", gri: "bg-tile text-muted-foreground" };
 const GORUNUM = [["bu", "Bu Hafta"], ["gelecek", "Gelecek Hafta"], ["tum", "Tümü"]] as const;
@@ -102,7 +102,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
           <form action="/sevk/plan" role="search" className="relative w-52">
             {p.g ? <input type="hidden" name="g" value={p.g} /> : null}{p.ekip ? <input type="hidden" name="ekip" value={p.ekip} /> : null}
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <input name="q" defaultValue={p.q ?? ""} aria-label="Planda ara" placeholder="Bayi, No ya da İl" className="h-8 w-full rounded-[10px] bg-card shadow-gomuk pr-3 pl-9 text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-navy" />
+            <input name="q" defaultValue={p.q ?? ""} aria-label="Planda ara" placeholder="Bayi, No ya da İl" className="h-8 w-full rounded-md bg-card shadow-gomuk pr-3 pl-9 text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-navy" />
           </form>
           <nav aria-label="Dönem" className="anahtar">
             {GORUNUM.map(([k, ad]) => <Link key={k} href={git({ g: k === "bu" ? undefined : k, sayfa: undefined })} aria-current={g === k ? "page" : undefined} className="anahtar-oge">{ad}</Link>)}

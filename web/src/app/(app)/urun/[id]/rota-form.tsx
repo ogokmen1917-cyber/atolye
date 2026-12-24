@@ -30,7 +30,7 @@ export function RotaForm({ urun, ilk, bolumler, sablonlar, duzenler }: { urun: n
       {duzenler && sablonlar.length ? (
         <div role="group" aria-label="Rota şablonu" className="flex flex-wrap items-center gap-1.5 border-t border-background px-5 py-3">
           <span className="mr-1 t-etiket">Şablon</span>
-          {sablonlar.map((s) => <button key={s.ad} type="button" title={s.rota} onClick={() => sablon(s.rota)} className="h-8 rounded-[10px] bg-card px-3 text-sm font-medium text-foreground shadow-kabarik-kucuk outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy">{s.ad}</button>)}
+          {sablonlar.map((s) => <button key={s.ad} type="button" title={s.rota} onClick={() => sablon(s.rota)} className="h-8 rounded-md bg-card px-3 text-sm font-medium text-foreground shadow-kabarik-kucuk outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy">{s.ad}</button>)}
         </div>
       ) : null}
       <ol className="border-t border-background">
@@ -38,7 +38,7 @@ export function RotaForm({ urun, ilk, bolumler, sablonlar, duzenler }: { urun: n
           <li key={i} className="flex flex-wrap items-center gap-2 border-b border-background px-5 py-2">
             <span className="sayi grid size-7 shrink-0 place-items-center rounded-full bg-navy text-xs font-medium text-white">{i + 1}</span>
             <select aria-label={`${i + 1}. bölüm`} value={a.bolum} disabled={!duzenler} onChange={(e) => setR(R.map((x, j) => (j === i ? { ...x, bolum: +e.target.value } : x)))}
-              className="h-10 min-w-0 flex-1 rounded-[10px] bg-card px-3 text-base shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy disabled:opacity-70 md:text-sm">
+              className="h-10 min-w-0 flex-1 rounded-md bg-card px-3 text-base shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy disabled:opacity-70 md:text-sm">
               {bolumler.map((b) => <option key={b.id} value={b.id}>{b.kod} · {b.ad}</option>)}
             </select>
             <Input inputMode="decimal" aria-label={`${i + 1}. bölüm süresi, dakika`} placeholder="dk" value={a.dk} disabled={!duzenler} onChange={(e) => setR(R.map((x, j) => (j === i ? { ...x, dk: e.target.value } : x)))} className="sayi h-10 w-20 text-right text-base md:text-sm" />

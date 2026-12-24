@@ -34,7 +34,7 @@ function OlaySatiri({ o, islemli }: { o: Olay; islemli: boolean }) {
   const Ikon = TIP_IKON[o.tip];
   return (
     <li className="flex items-start gap-2.5 border-t border-background py-2 first:border-t-0">
-      <span aria-hidden className={cn("grid size-7 shrink-0 place-items-center rounded-[9px] bg-navy-soft text-navy", o.gec && "bg-late-soft text-late")} style={{ boxShadow: `inset 3px 0 0 ${katHex(o.kat)}` }}><Ikon className="size-[15px]" /></span>
+      <span aria-hidden className={cn("grid size-7 shrink-0 place-items-center rounded-md bg-navy-soft text-navy", o.gec && "bg-late-soft text-late")} style={{ boxShadow: `inset 3px 0 0 ${katHex(o.kat)}` }}><Ikon className="size-[15px]" /></span>
       <div className="min-w-0 flex-1 leading-tight">
         <b className={cn("block truncate text-sm font-medium", o.bitti && "text-muted-foreground line-through")} title={o.ad}>{o.ad}</b>
         <span className="block truncate t-kucuk">{o.no ? <><span className="sayi font-semibold text-primary">{o.no}</span> · </> : null}{o.alt}{o.gec ? <span className="text-late"> · tarihi geçti</span> : null}</span>
@@ -103,7 +103,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
       <header className="mb-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <div className="min-w-0"><h1 className="t-sayfa">Takvim</h1><p className="t-yan">Terminler, iç terminler, surveyler, sevk günleri, montaj randevuları ve görevler tek yerde<span className="max-lg:hidden"> · sürükleyerek tarih değiştir · klavyede ← → ileri geri, T bugün</span></p></div>
         <div className="flex flex-wrap items-center gap-2 print:hidden">
-          {V.yazar.gorev ? <Islem gorunum="ikincil" className="h-9 rounded-[10px] px-3.5" baslik="Görev Ekle" aciklama="Görev takvimde seçtiğin güne yazılır; atanan kişi kendi takviminde görür." alanlar={gorevAlan} onay="Ekle" islem={gorevEkle}><Plus aria-hidden />Görev Ekle</Islem> : null}
+          {V.yazar.gorev ? <Islem gorunum="ikincil" className="h-9 rounded-md px-3.5" baslik="Görev Ekle" aciklama="Görev takvimde seçtiğin güne yazılır; atanan kişi kendi takviminde görür." alanlar={gorevAlan} onay="Ekle" islem={gorevEkle}><Plus aria-hidden />Görev Ekle</Islem> : null}
           <YazdirDugme />
         </div>
       </header>
@@ -116,7 +116,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
           {TIPLER.map(([k, ad]) => {
             const Ikon = TIP_IKON[k], kapali = gizli.has(k), yeni = kapali ? [...gizli].filter((x) => x !== k) : [...gizli, k];
             return <Link key={k} href={git({ gizle: yeni.join(",") || undefined, sayfa: undefined })} aria-pressed={!kapali} role="button" title={kapali ? `${ad} gizli; göstermek için tıkla` : `${ad} görünüyor; gizlemek için tıkla`}
-              className={cn("flex h-8 items-center gap-1.5 rounded-[10px] px-2.5 text-xs font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-navy", kapali ? "text-muted-foreground shadow-gomuk" : "bg-navy-soft text-foreground")}>
+              className={cn("flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-navy", kapali ? "text-muted-foreground shadow-gomuk" : "bg-navy-soft text-foreground")}>
               <Ikon className={cn("size-3.5", kapali ? "text-muted-foreground" : "text-navy")} aria-hidden />{ad}<span className="sayi">{icinde.filter((o) => o.tip === k).length}</span>
             </Link>;
           })}
@@ -141,7 +141,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
             <h2 className="mr-1 text-lg font-semibold">{A.ad}</h2>
             <Link href={git({ t: A.onceki, gun: undefined, sayfa: undefined })} aria-label={g === "hafta" ? "Önceki hafta" : "Önceki ay"} className={cn(DAIRE, "bg-yuz print:hidden")}><ChevronLeft className="size-4" aria-hidden /></Link>
             <Link href={git({ t: A.sonraki, gun: undefined, sayfa: undefined })} aria-label={g === "hafta" ? "Sonraki hafta" : "Sonraki ay"} className={cn(DAIRE, "bg-yuz print:hidden")}><ChevronRight className="size-4" aria-hidden /></Link>
-            <Link href={git({ t: undefined, gun: undefined, sayfa: undefined })} className="flex h-8 items-center rounded-[10px] bg-yuz px-3 text-sm font-medium shadow-gomuk print:hidden">Bugün</Link>
+            <Link href={git({ t: undefined, gun: undefined, sayfa: undefined })} className="flex h-8 items-center rounded-md bg-yuz px-3 text-sm font-medium shadow-gomuk print:hidden">Bugün</Link>
             <span className="ml-auto flex flex-wrap gap-x-3 t-kucuk max-md:hidden">{V.kategoriler.filter((k) => katHex(k) !== "#D9D5CA").map((k) => <span key={k} className="inline-flex items-center gap-1"><i aria-hidden className="size-2.5 rounded-[3px]" style={{ background: katHex(k) }} />{k.replace(/^OPET /, "")}</span>)}<span className="inline-flex items-center gap-1"><i aria-hidden className="size-2.5 rounded-[3px] bg-late-soft outline outline-1 outline-late" />Tarihi Geçti</span></span>
           </div>
           {g === "ajanda" ? (

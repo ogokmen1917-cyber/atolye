@@ -20,7 +20,7 @@ const say = (L: Is[], asama: string) => L.filter((x) => x.asama === asama).lengt
 
 function Konu({ ikon, ton, baslik: b, alt, kim, etiket, href }: { ikon: LucideIcon; ton: "yesil" | "turuncu"; baslik: string; alt: string; kim: string; etiket: { ton: Ton; ad: string }; href: string }) {
   return (
-    <li className="relative grid min-h-[58px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3.5 rounded-[14px] bg-row px-3 py-2 text-sm shadow-[0_1px_0_rgb(17_18_20/0.05)] hover:ring-1 hover:ring-border md:grid-cols-[auto_minmax(0,1.8fr)_minmax(0,1fr)_150px_auto]">
+    <li className="relative grid min-h-[58px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3.5 rounded-lg bg-row px-3 py-2 text-sm shadow-[0_1px_0_rgb(17_18_20/0.05)] hover:ring-1 hover:ring-border md:grid-cols-[auto_minmax(0,1.8fr)_minmax(0,1fr)_150px_auto]">
       <Yuvarlak ikon={ikon} ton={ton} />
       <div className="min-w-0">
         <Link href={href} className="block font-medium after:absolute after:inset-0">{b}</Link>

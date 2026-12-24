@@ -28,7 +28,7 @@ export function PlanEposta({ konu, gruplar }: { konu: string; gruplar: EpostaGru
   };
   return (
     <button type="button" onClick={kopyala} disabled={!gruplar.length}
-      className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[10px] bg-card px-3 text-sm font-semibold whitespace-nowrap text-foreground outline-none hover:bg-navy/90 focus-visible:ring-2 focus-visible:ring-navy disabled:opacity-50">
+      className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md bg-card px-3 text-sm font-semibold whitespace-nowrap text-foreground outline-none hover:bg-navy/90 focus-visible:ring-2 focus-visible:ring-navy disabled:opacity-50">
       <Mail className="size-4" aria-hidden />E-posta İçin Kopyala
     </button>
   );

@@ -54,7 +54,7 @@ async function Mesajlar({ sp }: { sp: Sorgu }) {
       <section aria-label="Sohbetler" className={cn("min-w-0", (secili || yeni) && "max-md:hidden")}>
         <div className="mb-3 flex items-center justify-between gap-3">
           <h1 className="t-sayfa">Mesajlar</h1>
-          <Link href="/mesaj?yeni=1" className="flex h-10 items-center gap-2 rounded-[10px] bg-navy px-3.5 text-sm font-medium text-white hover:opacity-90"><MessageSquarePlus className="size-4" aria-hidden />Yeni Mesaj</Link>
+          <Link href="/mesaj?yeni=1" className="flex h-10 items-center gap-2 rounded-md bg-navy px-3.5 text-sm font-medium text-white hover:opacity-90"><MessageSquarePlus className="size-4" aria-hidden />Yeni Mesaj</Link>
         </div>
         {bildirimler.length ? <BildirimListe bildirimler={bildirimler.map((b) => ({ ...b, zaman: zaman(b.at, bugun) }))} /> : null}
         <ul className="overflow-hidden rounded-2xl bg-card shadow-kabarik-kucuk">

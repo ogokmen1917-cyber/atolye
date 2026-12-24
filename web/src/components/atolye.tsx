@@ -88,7 +88,7 @@ export function TvDugme({ acik, href }: { acik: boolean; href: string }) {
   return (
     <button type="button" aria-pressed={acik} title={acik ? "TV modundan çık" : "TV modu: fabrikadaki ekran için"} aria-label={acik ? "TV modundan çık" : "TV modu"}
       onClick={() => { if (!acik) document.documentElement.requestFullscreen?.().catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); router.push(href); }}
-      className={cn("grid size-9 place-items-center rounded-[10px] border border-input bg-card text-foreground outline-none hover:bg-tile focus-visible:ring-2 focus-visible:ring-navy", acik && "fixed top-3 right-3 z-50")}>
+      className={cn("grid size-9 place-items-center rounded-md border border-input bg-card text-foreground outline-none hover:bg-tile focus-visible:ring-2 focus-visible:ring-navy", acik && "fixed top-3 right-3 z-50")}>
       {acik ? <X className="size-4" aria-hidden /> : <Monitor className="size-4" aria-hidden />}
     </button>
   );

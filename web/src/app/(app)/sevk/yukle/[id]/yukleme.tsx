@@ -93,7 +93,7 @@ export function Yukleme({ siparis, no, ad, veri, gitmez, onceki, kacinci, ekip, 
         </form>
         {hata ? <p role="alert" className="mt-3 rounded-xl bg-late-soft px-3 py-2 text-sm text-late">{hata}</p> : null}
         <button type="button" onClick={gonder} disabled={bekliyor || ekipsiz || !yetki || (!giden && !veri.stok.length)}
-          className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-done text-base font-medium text-white outline-none hover:bg-done/90 focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:opacity-45">
+          className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-md bg-done text-base font-medium text-white outline-none hover:bg-done/90 focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:opacity-45">
           <Check className="size-[18px]" aria-hidden />{bekliyor ? "Kaydediliyor…" : "Onayla ve Sevk Et"}
         </button>
         <p className="mt-2 text-center t-kucuk">{!yetki ? "Sevk etme yetkisi sevkiyat sorumlusunda ve yöneticide." : `${no} · ${ad} için ${kacinci}. sevkiyat kaydı oluşur.`}</p>
@@ -109,8 +109,8 @@ export function Yukleme({ siparis, no, ad, veri, gitmez, onceki, kacinci, ekip, 
               <span aria-hidden className="mt-2 block h-1.5 rounded-full bg-done-soft"><i className="block h-full rounded-full bg-done" style={{ width: `${veri.parcalar.length ? (giden / veri.parcalar.length) * 100 : 0}%` }} /></span>
             </span>
             <span className="flex gap-2">
-              <button type="button" onClick={() => setSecili(new Set(veri.parcalar.map((p) => p.id)))} className="h-9 rounded-[10px] bg-card px-3.5 text-sm font-medium ring-1 ring-border hover:bg-tile">Hepsini Seç</button>
-              <button type="button" onClick={() => setSecili(new Set())} className="h-9 rounded-[10px] bg-card px-3.5 text-sm font-medium ring-1 ring-border hover:bg-tile">Hiçbiri</button>
+              <button type="button" onClick={() => setSecili(new Set(veri.parcalar.map((p) => p.id)))} className="h-9 rounded-md bg-card px-3.5 text-sm font-medium ring-1 ring-border hover:bg-tile">Hepsini Seç</button>
+              <button type="button" onClick={() => setSecili(new Set())} className="h-9 rounded-md bg-card px-3.5 text-sm font-medium ring-1 ring-border hover:bg-tile">Hiçbiri</button>
             </span>
           </div>
         ) : null}
@@ -148,7 +148,7 @@ export function Yukleme({ siparis, no, ad, veri, gitmez, onceki, kacinci, ekip, 
 
         {gitmez.length ? (
           <section aria-label="Bu sevkiyatta gitmeyecekler" className="overflow-hidden rounded-2xl bg-card shadow-kabarik-kucuk">
-            <h2 className="flex items-center px-4 py-3 font-medium">Bu sevkiyatta gitmeyecekler<span className="ml-auto inline-flex h-7 items-center rounded-[14px] bg-late-soft px-2.5 text-sm font-medium text-late"><span className="sayi">{gitmez.length}</span>&nbsp;kalem · <span className="sayi">{gitmez.reduce((a, g) => a + g.adet, 0)}</span>&nbsp;parça</span></h2>
+            <h2 className="flex items-center px-4 py-3 font-medium">Bu sevkiyatta gitmeyecekler<span className="ml-auto inline-flex h-7 items-center rounded-lg bg-late-soft px-2.5 text-sm font-medium text-late"><span className="sayi">{gitmez.length}</span>&nbsp;kalem · <span className="sayi">{gitmez.reduce((a, g) => a + g.adet, 0)}</span>&nbsp;parça</span></h2>
             {gitmez.map((g) => (
               <div key={g.kod + g.ad} className="flex flex-wrap items-baseline gap-x-3 border-t border-border px-4 py-2.5">
                 <span className="min-w-0 flex-1"><span className="font-medium">{g.ad}</span> <span className="t-yan">· {g.kod}</span></span>
@@ -162,7 +162,7 @@ export function Yukleme({ siparis, no, ad, veri, gitmez, onceki, kacinci, ekip, 
           <div key={o.id} className="flex items-center gap-2.5 rounded-2xl bg-card px-4 py-3 shadow-kabarik-kucuk">
             <Check className="size-4 text-done" aria-hidden />
             <span><b className="font-medium">{i + 1}. Sevkiyat</b> <span className="t-yan">· <span className="sayi">{new Date(o.at).toLocaleDateString("tr-TR", { day: "numeric", month: "long", timeZone: "Europe/Istanbul" })}</span> · <span className="sayi">{o.parca}</span> parça{o.arac ? ` · ${o.arac}` : ""}</span>{o.not ? <span className="block t-kucuk">{o.not}</span> : null}</span>
-            <Link href={`/sevk/liste/${o.id}`} className="ml-auto inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] px-3 text-sm font-medium shadow-gomuk hover:bg-accent"><Printer className="size-4 text-navy" aria-hidden />Sevk Listesi</Link>
+            <Link href={`/sevk/liste/${o.id}`} className="ml-auto inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md px-3 text-sm font-medium shadow-gomuk hover:bg-accent"><Printer className="size-4 text-navy" aria-hidden />Sevk Listesi</Link>
           </div>
         ))}
       </div>

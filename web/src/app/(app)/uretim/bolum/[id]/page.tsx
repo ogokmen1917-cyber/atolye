@@ -126,7 +126,7 @@ async function Icerik({ params, sp }: { params: Promise<{ id: string }>; sp: Sor
         <nav aria-label="Bölüm" className="mb-3 flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]">
           {bolumler.map((b) => (
             <Link key={b.id} href={`/uretim/bolum/${b.id}`} aria-current={b.id === bid ? "page" : undefined} title={baslik(b.ad)}
-              className={cn("flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] px-3 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-navy", b.id === bid ? "bg-navy text-white" : "bg-yuz text-muted-foreground shadow-gomuk hover:text-foreground")}>
+              className={cn("flex h-9 shrink-0 items-center gap-1.5 rounded-md px-3 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-navy", b.id === bid ? "bg-navy text-white" : "bg-yuz text-muted-foreground shadow-gomuk hover:text-foreground")}>
               <span className="sayi">{b.kod}</span><span className={cn(b.id !== bid && "max-xl:hidden")}>{baslik(b.ad)}</span>
             </Link>
           ))}
@@ -135,7 +135,7 @@ async function Icerik({ params, sp }: { params: Promise<{ id: string }>; sp: Sor
       <div className="mb-3 flex flex-wrap items-center gap-2.5">
         <form action={`/uretim/bolum/${bid}`} role="search" className="max-sm:w-full">
           {p.g ? <input type="hidden" name="g" value={p.g} /> : null}
-          <input name="q" defaultValue={p.q ?? ""} aria-label="Sipariş ya da ürün ara" placeholder="Sipariş No ya da Ürün" className="h-10 w-full rounded-[10px] bg-yuz px-4 text-base shadow-gomuk outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-navy sm:w-64 md:text-sm" />
+          <input name="q" defaultValue={p.q ?? ""} aria-label="Sipariş ya da ürün ara" placeholder="Sipariş No ya da Ürün" className="h-10 w-full rounded-md bg-yuz px-4 text-base shadow-gomuk outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-navy sm:w-64 md:text-sm" />
         </form>
         <Secim etiket="Göster" secenek={[{ href: git({ g: undefined }), ad: `Şimdi Yapılabilir ${yapilabilir.length}`, secili: gorunum === "simdi" }, { href: git({ g: "bekleyen" }), ad: `Önceki Bölümde ${bekleyen.length}`, secili: gorunum === "bekleyen" }]} />
       </div>

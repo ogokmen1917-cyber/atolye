@@ -20,7 +20,7 @@ const m = (v: number | null | undefined) => sayidan(v ?? 0, MIKTAR) ?? 0n;
 
 async function Icerik({ params }: { params: Promise<{ qr: string }> }) {
   const qr = (await params).qr;
-  const tekrar = <Link href="/oku" className="mx-auto mt-4 flex h-11 w-fit items-center gap-2 rounded-[10px] bg-navy px-5 text-sm font-medium text-white"><QrCode className="size-[18px]" aria-hidden />Başka Parça Okut</Link>;
+  const tekrar = <Link href="/oku" className="mx-auto mt-4 flex h-11 w-fit items-center gap-2 rounded-md bg-navy px-5 text-sm font-medium text-white"><QrCode className="size-[18px]" aria-hidden />Başka Parça Okut</Link>;
   if (!KOD.test(qr)) return <><BosDurum baslik="Bu kod bir parça etiketi değil">Parçanın üstündeki AtOlye etiketini okut.</BosDurum>{tekrar}</>;
   const sb = await sunucuSb();
   const { data } = await sb.from("parca").select("id,no,miktar,durum,kalem_id,adim(id,sira,bolum_id,durum,biten),kalem(siparis_id,birim,urun(kod,ad))").eq("qr", qr.toLowerCase()).maybeSingle();
@@ -77,13 +77,13 @@ async function Icerik({ params }: { params: Promise<{ qr: string }> }) {
       <section aria-label="İşlem" className="mt-3 grid gap-2">
         {su && yap > 0n ? (hedef === 1000n
           ? <div className="flex items-center gap-3 rounded-2xl bg-yuz p-3 shadow-kabarik-kucuk"><span className="min-w-0 flex-1 pl-2"><b className="block font-medium">{suAd} Bitti mi?</b><span className="t-yan">Onaylayınca parça sonraki bölüme geçer.</span></span><span className="flex w-28"><Tik buyuk ad={`${suAd} bitti, sonraki bölüme geç`} islem={adimMiktarBildir.bind(null, [{ id: su.id, en: Number(yap) / 1000, biten: Number(m(su.biten)) / 1000 }])} /></span></div>
-          : <Islem gorunum="koyu" className="h-12 w-full justify-center rounded-[10px]" baslik="Biten Miktarı Bildir" aciklama={`${x?.no ?? ""} · ${baslik(urun?.ad ?? "")} · ${suAd}. Şu an en çok ${yaz(yap, MIKTAR)} ${birim} bildirilebilir.`}
+          : <Islem gorunum="koyu" className="h-12 w-full justify-center rounded-md" baslik="Biten Miktarı Bildir" aciklama={`${x?.no ?? ""} · ${baslik(urun?.ad ?? "")} · ${suAd}. Şu an en çok ${yaz(yap, MIKTAR)} ${birim} bildirilebilir.`}
               alanlar={[{ k: "miktar", etiket: `Biten Miktar (${birim})`, zorunlu: true, ilk: kutu(yap, MIKTAR) }]} onay="Bildir" islem={adimMiktarBildir.bind(null, [{ id: su.id, en: Number(yap) / 1000, biten: Number(m(su.biten)) / 1000 }])}><Check aria-hidden />{suAd}: Miktar Gir</Islem>
         ) : su ? <p className="rounded-2xl bg-yuz px-5 py-4 t-yan shadow-gomuk">{su.durum === "onay_bekliyor" ? "Çizim değişti; fark kartı onaylanmadan bu parça ilerlemez." : "Önceki bölüm bitmeden bu bölümde bildirim yapılamaz."}</p>
           : <p className="flex items-center gap-2 rounded-2xl bg-done-soft px-5 py-4 font-medium text-done"><Check className="size-5" strokeWidth={2.6} aria-hidden />{DURUM[p.durum] ?? "Hazır"}</p>}
         <div className="flex flex-wrap gap-2">
-          <Link href="/oku" className="flex h-11 flex-1 items-center justify-center gap-2 rounded-[10px] bg-navy-soft px-4 text-sm font-medium text-foreground shadow-kabarik-kucuk"><QrCode className="size-[18px]" aria-hidden />Başka Parça Okut</Link>
-          {x ? <Link href={`/uretim/is/${x.siparis_id}`} className="flex h-11 flex-1 items-center justify-center gap-2 rounded-[10px] bg-navy-soft px-4 text-sm font-medium text-foreground shadow-kabarik-kucuk"><ClipboardList className="size-[18px]" aria-hidden />İş Kartı</Link> : null}
+          <Link href="/oku" className="flex h-11 flex-1 items-center justify-center gap-2 rounded-md bg-navy-soft px-4 text-sm font-medium text-foreground shadow-kabarik-kucuk"><QrCode className="size-[18px]" aria-hidden />Başka Parça Okut</Link>
+          {x ? <Link href={`/uretim/is/${x.siparis_id}`} className="flex h-11 flex-1 items-center justify-center gap-2 rounded-md bg-navy-soft px-4 text-sm font-medium text-foreground shadow-kabarik-kucuk"><ClipboardList className="size-[18px]" aria-hidden />İş Kartı</Link> : null}
         </div>
       </section>
     </div>

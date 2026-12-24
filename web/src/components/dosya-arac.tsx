@@ -7,7 +7,7 @@ import { indir, resimdenPdf, zipYap } from "@/lib/dosya-arac";
 import { cn } from "@/lib/utils";
 
 export type Kaynak = { ad: string; url: string };
-const DUGME = "inline-flex h-10 items-center gap-2 rounded-[10px] border border-border bg-card px-3.5 text-sm font-medium outline-none hover:bg-tile focus-visible:ring-2 focus-visible:ring-navy disabled:opacity-60 [&_svg]:size-4";
+const DUGME = "inline-flex h-10 items-center gap-2 rounded-md border border-border bg-card px-3.5 text-sm font-medium outline-none hover:bg-tile focus-visible:ring-2 focus-visible:ring-navy disabled:opacity-60 [&_svg]:size-4";
 
 async function getir(k: Kaynak): Promise<Blob> {
   const r = await fetch(k.url);

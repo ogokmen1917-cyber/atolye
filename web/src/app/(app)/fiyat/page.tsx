@@ -51,7 +51,7 @@ async function Icerik({ sp }: { sp: Arama }) {
           const n = U.filter((u) => (u.katalog ?? "Diğer") === k).length, f = fiyatli(k), on = k === katalog;
           return (
             <Link key={k} href={`/fiyat?k=${encodeURIComponent(k)}`} aria-current={on ? "true" : undefined}
-              className={cn("flex h-14 shrink-0 items-center gap-3 rounded-[20px] py-2 pr-5 pl-3 outline-none focus-visible:ring-2 focus-visible:ring-navy", on ? "bg-card shadow-kabarik ring-[1.5px] ring-navy" : "bg-yuz shadow-kabarik-kucuk hover:bg-card")}>
+              className={cn("flex h-14 shrink-0 items-center gap-3 rounded-lg py-2 pr-5 pl-3 outline-none focus-visible:ring-2 focus-visible:ring-navy", on ? "bg-card shadow-kabarik ring-[1.5px] ring-navy" : "bg-yuz shadow-kabarik-kucuk hover:bg-card")}>
               <KatIkon kat={k} />
               <span className="leading-tight"><b className="block font-semibold whitespace-nowrap">{k}</b><span className={cn("t-kucuk", !f && "text-late")}>{f ? <><span className="sayi">{f} / {n}</span> fiyatlı</> : "Fiyat girilmedi"}</span></span>
             </Link>

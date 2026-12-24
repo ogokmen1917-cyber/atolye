@@ -59,7 +59,7 @@ export function IsSatiri({ is: x, etiket, termin, yer, children }: { is: Is; eti
         ) : <span className="t-yan">Termin yok</span>}
       </div>
       <div className="flex min-w-0 items-center gap-2 text-sm max-xl:hidden">
-        {x.telefon ? <a href={`tel:${x.telefon.replace(/[^\d+]/g, "")}`} aria-label={`${x.yetkili ? baslik(x.yetkili) : kisaAd(x.bayi)} ara: ${x.telefon}`} title={x.telefon} className="relative z-10 grid size-8 shrink-0 place-items-center rounded-[10px] bg-navy-soft text-navy outline-none focus-visible:ring-2 focus-visible:ring-navy"><Phone className="size-4" aria-hidden /></a> : <span aria-hidden className="size-8 shrink-0" />}
+        {x.telefon ? <a href={`tel:${x.telefon.replace(/[^\d+]/g, "")}`} aria-label={`${x.yetkili ? baslik(x.yetkili) : kisaAd(x.bayi)} ara: ${x.telefon}`} title={x.telefon} className="relative z-10 grid size-8 shrink-0 place-items-center rounded-md bg-navy-soft text-navy outline-none focus-visible:ring-2 focus-visible:ring-navy"><Phone className="size-4" aria-hidden /></a> : <span aria-hidden className="size-8 shrink-0" />}
         {x.yetkili ? <span className="truncate">{baslik(x.yetkili)}</span> : <span className="truncate text-late">Yetkili girilmedi</span>}
       </div>
       <div className="relative z-10 flex items-center">{children ?? <Yuvarlak ikon={Ikon} ton={senden ? "turuncu" : "duz"} className="pointer-events-none" />}</div>

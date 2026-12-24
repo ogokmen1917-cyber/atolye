@@ -22,7 +22,7 @@ export function SifirlamaForm() {
         <Label htmlFor="email" className={GIRIS_ETIKET}>E-posta</Label>
         <Input id="email" name="email" type="email" autoComplete="username" required className={GIRIS_KUTU} />
       </div>
-      <Button type="submit" disabled={bekliyor} className="h-12 rounded-[10px] text-base">
+      <Button type="submit" disabled={bekliyor} className="h-12 rounded-md text-base">
         {bekliyor ? "Gönderiliyor…" : "Bağlantı Gönder"}
       </Button>
     </form>
