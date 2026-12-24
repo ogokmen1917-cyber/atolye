@@ -23,7 +23,7 @@ await p.goto(U+'/siparis/3',{waitUntil:'networkidle'});await p.getByRole('link',
 await p.getByRole('link',{name:'Siparişi Aç'}).waitFor();
 console.log('masaüstü hata',p.hatalar);assert.deepEqual(p.hatalar,[]);
 // yazı boyları ortak setten
-const SET=[12,14,16,18,20,28];const boy=await p.evaluate(()=>[...new Set([...document.querySelectorAll('main *')].filter(e=>[...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim())).map(e=>parseFloat(getComputedStyle(e).fontSize)))]);
+const SET=[12,14,16,18,20,24,28];const boy=await p.evaluate(()=>[...new Set([...document.querySelectorAll('main *')].filter(e=>[...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim())).map(e=>parseFloat(getComputedStyle(e).fontSize)))]);
 assert.deepEqual(boy.filter(x=>!SET.includes(x)),[],'set dışı yazı boyu');
 // Geciken: Ana Ekran kartı süzülmüş listeye gider
 await p.goto(U+'/ana',{waitUntil:'networkidle'});const n=+(await p.getByRole('link',{name:/^Geciken: \d+/}).locator('b.sayi').first().innerText());

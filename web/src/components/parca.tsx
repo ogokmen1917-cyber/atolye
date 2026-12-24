@@ -5,10 +5,12 @@ import { katRenk } from "@/lib/satis";
 import { cn } from "@/lib/utils";
 
 /** Sayfa başlığı. Arama üst bardadır; buraya yalnız sayfanın kendi düğmeleri gelir. */
+import { ModulIzi } from "@/components/modul-izi";
 export function SayfaBasi({ baslik, alt, children }: { baslik: React.ReactNode; alt?: React.ReactNode; children?: React.ReactNode }) {
   return (
-    <header className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+    <header className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-3 rounded-t-lg border border-b-foreground bg-card px-4 py-3">
       <div className="min-w-0">
+        <ModulIzi />
         <h1 className="t-sayfa">{baslik}</h1>
         {alt ? <p className="mt-0.5 t-yan">{alt}</p> : null}
       </div>
@@ -32,7 +34,7 @@ export function Arama({ ilk, buyuk, className }: { ilk?: string; buyuk?: boolean
 }
 
 const DUGME = {
-  ana: "bg-primary text-white shadow-[0_1px_2px_rgb(0_0_0/0.12)] hover:bg-primary/90",
+  ana: "bg-primary text-white hover:bg-primary/90",
   yesil: "bg-done text-white hover:bg-done/90",
   cerceve: "bg-card text-foreground ring-1 ring-border ring-inset hover:bg-tile",
   secili: "bg-navy text-white",
@@ -41,7 +43,7 @@ const DUGME = {
 export function Dugme({ href, tur = "cerceve", ikon: Ikon, children, className }: { href: string; tur?: keyof typeof DUGME; ikon?: LucideIcon; children: React.ReactNode; className?: string }) {
   return (
     <Link href={href} aria-current={tur === "secili" ? "true" : undefined}
-      className={cn("inline-flex h-10 shrink-0 items-center gap-2 rounded-md px-4 text-sm font-medium whitespace-nowrap", DUGME[tur], className)}>
+      className={cn("inline-flex h-[34px] shrink-0 items-center gap-1.5 rounded-[9px] px-3.5 text-sm font-medium whitespace-nowrap", DUGME[tur], className)}>
       {Ikon ? <Ikon className="size-[18px]" aria-hidden /> : null}
       {children}
     </Link>

@@ -16,9 +16,9 @@ const IK = "İnsan Kaynakları";
 /** Sağ üstte kendi düğmelerini gösteren ekranlar (İnsan Kaynakları ve Raporlar modülleri dışında). */
 const dugmeli = (yol: string) => /^\/(saha|makine)(\/|$)/.test(yol);
 // Modüller işin akış sırasındadır. Üst satır bütün modülleri, alt satır içinde bulunulan modülün ekranlarını gösterir.
-const TUM_MODUL: { ad: string; kok: string; sekme: Sekme[] }[] = [
-  { ad: "Ana Ekran", kok: "/ana", sekme: [{ href: "/ana", ad: "Ana Ekran", ikon: Home }] },
-  { ad: "Satış", kok: "/satis", sekme: [
+export const TUM_MODUL: { ad: string; renk: string; kok: string; sekme: Sekme[] }[] = [
+  { ad: "Ana Ekran", renk: "#8A8F8C", kok: "/ana", sekme: [{ href: "/ana", ad: "Ana Ekran", ikon: Home }] },
+  { ad: "Satış", renk: "#2F6FB0", kok: "/satis", sekme: [
     { href: "/satis", ad: "Açık Siparişler", ikon: List, ek: ["/siparis", "/yeni", "/ara"] },
     { href: "/survey", ad: "Survey", ikon: MapPin },
     { href: "/kargo", ad: "Kargo", ikon: Package },
@@ -27,17 +27,17 @@ const TUM_MODUL: { ad: string; kok: string; sekme: Sekme[] }[] = [
     { href: "/musteri", ad: "Müşteriler", ikon: Users },
     { href: "/fiyat", ad: "Fiyatlar", ikon: Tag },
   ] },
-  { ad: "Üretim", kok: "/uretim", sekme: [
+  { ad: "Üretim", renk: "#E0940F", kok: "/uretim", sekme: [
     { href: "/uretim", ad: "Atölye", ikon: Factory, ek: ["/uretim/bolum", "/uretim/is", "/oku"], tam: true },
     { href: "/uretim/plan", ad: "Plan Tahtası", ikon: CalendarRange },
     { href: "/makine", ad: "Makineler", ikon: Cog, sayac: "makine" },
     { href: "/uretim/rapor", ad: "Rapor", ikon: ChartColumn },
   ] },
-  { ad: "Sevkiyat", kok: "/sevk", sekme: [{ href: "/sevk/plan", ad: "Plan", ikon: CalendarRange }, { href: "/sevk", ad: "Sevkiyat", ikon: Truck, tam: true, ek: ["/sevk/yukle", "/sevk/liste"] }] },
-  { ad: "Montaj", kok: "/montaj", sekme: [{ href: "/montaj", ad: "Montaj", ikon: Wrench }, { href: "/saha", ad: "Saha Dosyaları", ikon: HardHat, sayac: "saha" }] },
-  { ad: "Takvim", kok: "/takvim", sekme: [{ href: "/takvim", ad: "Takvim", ikon: CalendarDays }] },
-  { ad: "Depo ve Ürünler", kok: "/depo", sekme: [{ href: "/depo", ad: "Depo", ikon: Boxes }, { href: "/urun", ad: "Ürünler", ikon: Layers }] },
-  { ad: IK, kok: "/ik", sekme: [
+  { ad: "Sevkiyat", renk: "#1A93A3", kok: "/sevk", sekme: [{ href: "/sevk/plan", ad: "Plan", ikon: CalendarRange }, { href: "/sevk", ad: "Sevkiyat", ikon: Truck, tam: true, ek: ["/sevk/yukle", "/sevk/liste"] }] },
+  { ad: "Montaj", renk: "#1E8E5A", kok: "/montaj", sekme: [{ href: "/montaj", ad: "Montaj", ikon: Wrench }, { href: "/saha", ad: "Saha Dosyaları", ikon: HardHat, sayac: "saha" }] },
+  { ad: "Takvim", renk: "#8A8F8C", kok: "/takvim", sekme: [{ href: "/takvim", ad: "Takvim", ikon: CalendarDays }] },
+  { ad: "Depo ve Ürünler", renk: "#B8601C", kok: "/depo", sekme: [{ href: "/depo", ad: "Depo", ikon: Boxes }, { href: "/urun", ad: "Ürünler", ikon: Layers }] },
+  { ad: IK, renk: "#7455B8", kok: "/ik", sekme: [
     { href: "/ik", ad: "Bugün", ikon: Home, tam: true, sayac: "bugun" },
     { href: "/ik/personel", ad: "Personel", ikon: Users },
     { href: "/ik/izin", ad: "İzin ve Mesai", ikon: Clock, ek: ["/ik/mesai"] },
@@ -46,7 +46,7 @@ const TUM_MODUL: { ad: string; kok: string; sekme: Sekme[] }[] = [
     { href: "/ik/dokuman", ad: "Dokümanlar", ikon: BookOpenCheck },
     { href: "/ik/denetim", ad: "Denetim", ikon: ClipboardCheck, ek: ["/ik/plan"] },
   ] },
-  { ad: "Raporlar", kok: "/rapor/satis", sekme: [
+  { ad: "Raporlar", renk: "#7455B8", kok: "/rapor/satis", sekme: [
     { href: "/rapor/satis", ad: "Satış", ikon: ChartLine, ek: ["/rapor/liste"] },
     { href: "/rapor/urun-durum", ad: "Ürün Durumu", ikon: PackageSearch },
     { href: "/rapor/uretim", ad: "Üretim", ikon: Factory },
@@ -60,7 +60,7 @@ const TUM_MODUL: { ad: string; kok: string; sekme: Sekme[] }[] = [
     { href: "/uretim/masa", ad: "Haftalık Masa", ikon: Presentation },
   ] },
   // Yalnız yönetici: diğer rollerin listelerinde /ayarlar yok.
-  { ad: "Ayarlar", kok: "/ayarlar", sekme: [{ href: "/ayarlar", ad: "Kullanıcılar", ikon: UserCog }] },
+  { ad: "Ayarlar", renk: "#8A8F8C", kok: "/ayarlar", sekme: [{ href: "/ayarlar", ad: "Kullanıcılar", ikon: UserCog }] },
 ];
 
 // Rolün göremediği sekmeler ve sekmesi kalmayan modüller menüden çıkar. İzin takvimini görenin mesai girişi o sekmenin içindedir.
@@ -89,28 +89,31 @@ export function UstMenu({ ad, rol, yetki, sayac = {} }: { ad: string; rol: strin
   // Mesajlar hiçbir modüle ait değildir: açıkken üst satırda modül seçili görünmez.
   const serbest = icinde("/mesaj") || icinde("/arac") || icinde("/bildir");
   const bas = ad.split(" ").map((x) => x[0]).join("").slice(0, 2).toLocaleUpperCase("tr");
-  const yeniKayit = modul.ad === "Satış" && (rol === "yonetici" || rol === "satis");
+  // Yeni Kayıt yalnız Satış modülünde ve satışçının Ana Ekranında görünür.
+  const yeniKayit = (modul.ad === "Satış" && (rol === "yonetici" || rol === "satis")) || (modul.ad === "Ana Ekran" && rol === "satis");
 
   // Tek seviye: üst satırda bütün modüller yan yana, modülün birden çok ekranı varsa altında ince bir sekme satırı.
   return (
     <>
     <header ref={kutu} className="sticky top-0 z-40 bg-background/85 print:hidden px-3 pt-2.5 pb-2 backdrop-blur lg:px-9 lg:pt-3">
-      <div className="mx-auto max-w-[1328px] rounded-2xl bg-yuz shadow-kabarik">
+      <div className="mx-auto max-w-[1328px] rounded-lg bg-yuz shadow-kabarik">
         <div className="flex flex-wrap items-center gap-x-3 px-3.5 lg:px-4 xl:h-14 xl:flex-nowrap">
           <Link href={acilisEkrani(rol)} aria-label="AtOlye ana ekran" className="flex h-12 items-center text-base font-semibold tracking-tight max-xl:flex-1 max-md:hidden">AtOlye</Link>
-          <nav aria-label="Modüller" className="-mx-1 flex min-w-0 flex-1 gap-0.5 overflow-x-auto px-1 py-1 [scrollbar-width:none] max-xl:order-3 max-xl:basis-full max-xl:pb-2 max-md:order-none max-md:basis-0 max-md:py-1.5">
+          <nav aria-label="Modüller" className="-mx-1 flex min-w-0 flex-1 gap-1 overflow-x-auto px-1 py-1 [scrollbar-width:none] max-xl:order-3 max-xl:basis-full max-xl:pb-2 max-md:order-none max-md:basis-0 max-md:py-1.5">
             {MODUL.map((m) => {
               const secili = m === modul && !serbest;
               return (
                 <Link key={m.ad} href={m.kok} aria-current={secili ? "true" : undefined}
-                  className={cn("flex h-9 shrink-0 items-center rounded-md px-3 text-sm font-medium whitespace-nowrap text-muted-foreground outline-none hover:bg-navy-soft hover:text-foreground focus-visible:ring-2 focus-visible:ring-navy",
-                    secili && "bg-navy text-white shadow-[0_1px_2px_rgb(0_0_0/0.12)] hover:bg-navy hover:text-white")}>{m.ad}</Link>
+                  className={cn("flex h-[34px] shrink-0 items-center gap-1.5 rounded-[9px] border border-border bg-card px-2.5 text-sm font-medium whitespace-nowrap text-foreground outline-none hover:bg-tile focus-visible:ring-2 focus-visible:ring-navy",
+                    secili && "border-navy bg-navy text-white hover:bg-navy")}><span aria-hidden className="size-2 shrink-0 rounded-[2px]" style={{ background: m.renk }} />{m.ad}</Link>
               );
             })}
           </nav>
           <div className="flex items-center gap-2">
             {/* Arama komut paletini açar (Ctrl K). Betik çalışmıyorsa bağlantı arama sayfasına gider. */}
-            <Link href="/ara" onClick={(e) => { e.preventDefault(); paletAc(); }} aria-label="Ara ya da komut yaz" aria-keyshortcuts="Control+K" title="Ara (Ctrl K)" className="grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-navy-soft hover:text-foreground max-md:hidden"><Search className="size-[18px]" aria-hidden /></Link>
+            <Link href="/ara" onClick={(e) => { e.preventDefault(); paletAc(); }} aria-label="Ara ya da komut yaz" aria-keyshortcuts="Control+K" title="Ara (Ctrl K)" className="flex h-[34px] items-center gap-2 rounded-[9px] border border-input bg-card pr-1.5 pl-2.5 text-sm text-muted-foreground hover:border-foreground hover:text-foreground max-md:hidden min-[1700px]:w-60">
+              <Search className="size-[17px] shrink-0 text-foreground" aria-hidden /><span className="flex-1 truncate max-xl:sr-only"><span className="min-[1700px]:hidden">Ara</span><span className="max-[1699px]:hidden">SIP, bayi ya da il ara</span></span><kbd className="rounded-[5px] bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground max-xl:hidden">Ctrl K</kbd>
+            </Link>
             <Link href="/bildir" aria-label="Sorun bildir" title="Bildir: arıza, olay, kalite sorunu" aria-current={icinde("/bildir") ? "page" : undefined}
               className={cn("grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-late-soft hover:text-late max-md:hidden", icinde("/bildir") && "bg-late-soft text-late")}><TriangleAlert className="size-[18px]" aria-hidden /></Link>
             <Link href="/mesaj" aria-label={sayac.mesaj ? `Mesajlar, ${sayac.mesaj} okunmamış` : "Mesajlar"} title="Mesajlar" aria-current={icinde("/mesaj") ? "page" : undefined}
@@ -130,13 +133,13 @@ export function UstMenu({ ad, rol, yetki, sayac = {} }: { ad: string; rol: strin
         {!serbest && (modul.sekme.length > 1 || yeniKayit) ? (
           <div className="flex items-center gap-3 border-t border-border px-3.5 lg:px-4">
             <nav aria-label={`${modul.ad} ekranları`} className="-mx-1 flex min-w-0 flex-1 items-center gap-1 overflow-x-auto px-1 [scrollbar-width:none]">
-              {modul.sekme.map((s) => {
+              {modul.sekme.map((s, sira) => {
                 const secili = sekmeAcik(s);
                 return (
                   <Link key={s.href} href={s.href} aria-current={secili ? "page" : undefined}
-                    className={cn("relative flex h-11 shrink-0 items-center gap-1.5 px-2 text-sm whitespace-nowrap text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-navy",
-                      secili && "font-medium text-foreground after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-navy")}>
-                    <s.ikon className={cn("size-4", secili ? "text-navy" : "")} aria-hidden />{s.ad}
+                    className={cn("relative flex h-11 shrink-0 items-center gap-2 px-2 text-sm whitespace-nowrap text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-navy",
+                      secili && "font-semibold text-foreground after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:bg-foreground")}>
+                    {modul.sekme.length > 1 ? <span aria-hidden className="font-mono text-xs text-muted-foreground">{String(sira + 1).padStart(2, "0")}</span> : null}{s.ad}
                     {s.sayac && sayac[s.sayac] ? <span className="sayi grid h-[18px] min-w-[18px] place-items-center rounded-full bg-late px-1 text-xs font-semibold text-white">{sayac[s.sayac]}</span> : null}
                   </Link>
                 );
@@ -145,7 +148,7 @@ export function UstMenu({ ad, rol, yetki, sayac = {} }: { ad: string; rol: strin
             {/* İnsan Kaynakları, Saha Dosyaları ve Makineler kendi ana düğmesini buraya koyar (components/ik-dugme.tsx). */}
             {modul.ad === IK || modul.ad === "Raporlar" || dugmeli(yol) ? <span id="modul-dugme" className="flex shrink-0 items-center gap-2 empty:hidden" /> : null}
             {/* Ekranda tek turuncu düğme: Yeni Kayıt. Yalnız Satış modülünde, sipariş açabilen rollerde; yeni kayıt sayfasının kendisinde görünmez. */}
-            {yeniKayit ? <Link href="/yeni" aria-hidden={yol === "/yeni" ? true : undefined} tabIndex={yol === "/yeni" ? -1 : undefined} className={cn("flex h-8 shrink-0 items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-medium text-white shadow-[0_1px_2px_rgb(0_0_0/0.12)] hover:bg-primary/90", yol === "/yeni" && "invisible")}>
+            {yeniKayit ? <Link href="/yeni" aria-hidden={yol === "/yeni" ? true : undefined} tabIndex={yol === "/yeni" ? -1 : undefined} className={cn("flex h-[34px] shrink-0 items-center gap-1.5 rounded-[9px] bg-primary px-3 text-sm font-semibold text-white hover:bg-primary/90", yol === "/yeni" && "invisible")}>
               <Plus className="size-4" aria-hidden /><span className="max-sm:sr-only">Yeni Kayıt</span>
             </Link> : null}
           </div>

@@ -74,30 +74,30 @@
 :root {
   /* AtOlye 2.0 "Keskin" dili (Aralık 2026), açık tema: nötr açık gri zemin, beyaz kutu, siyaha yakın yazı, net çizgi, 4 piksel köşe.
      Renk yalnız anlam taşır: yeşil yürüyor, hardal bekliyor, kırmızı gecikme; bakır yalnız SIP numarası ve ana düğme. İkinci tema Koyu'dur. */
-  --background: #F3F4F5;
+  --background: #F4F4F1;
   --foreground: #0E1113;
   --card: #FFFFFF;
   --card-foreground: #0E1113;
   --popover: #FFFFFF;
   --popover-foreground: #0E1113;
-  --primary: #A85A1E;
+  --primary: #A85515;
   --primary-foreground: #FFFFFF;
-  --secondary: #F7F8F8;
+  --secondary: #FAFAF8;
   --secondary-foreground: #0E1113;
-  --muted: #ECEEF0;
-  --muted-foreground: #4A5157;
-  --accent: #ECEEF0;
+  --muted: #EDEEE9;
+  --muted-foreground: #575D5F;
+  --accent: #EDEEE9;
   --accent-foreground: #0E1113;
-  --destructive: #B42318;
-  --border: #CDD1D5;
-  --input: #B4BAC0;
+  --destructive: #A3221B;
+  --border: #D5D7D1;
+  --input: #9FA39C;
   --ring: #232B31;
-  --chart-1: #A85A1E;
-  --chart-2: #2F7A57;
-  --chart-3: #E0B640;
+  --chart-1: #A85515;
+  --chart-2: #1E8E5A;
+  --chart-3: #E0940F;
   --chart-4: #4A5157;
   --chart-5: #0E1113;
-  --radius: 0.25rem;
+  --radius: 0.5rem;
   --sidebar: #0E1113;
   --sidebar-foreground: #FFFFFF;
   --sidebar-primary: #232B31;
@@ -107,22 +107,22 @@
   --sidebar-border: #2C3237;
   --sidebar-ring: #232B31;
   --ink: #0E1113;
-  --tile: #F7F8F8;
+  --tile: #FAFAF8;
   --row: #FFFFFF;
-  --done: #1F6B45;
-  --done-soft: #E6F2EB;
-  --warn: #8A5607;
-  --warn-soft: #FBF1DC;
-  --late: #B42318;
-  --late-soft: #FBE7E4;
+  --done: #17764A;
+  --done-soft: #DFF3E7;
+  --warn: #7A4D05;
+  --warn-soft: #FCEFD2;
+  --late: #C42B22;
+  --late-soft: #FCE3E0;
   --font-sans: "Inter Tight Variable", "Inter Tight", Arial, sans-serif;
   /* Vurgu rengi (değişken adı navy olarak kaldı). */
-  --cizgi: #CDD1D5;
-  --satir-acik: #F7F8F8;
-  --satir-cizgi: #E3E6E9;
-  --satir-secili: #E9ECEF;
-  --cubuk: #E2E4E6;
-  --cubuk-orta: #B4BAC0;
+  --cizgi: #D5D7D1;
+  --satir-acik: #FAFAF8;
+  --satir-cizgi: #ECEDE8;
+  --satir-secili: #EDEEE9;
+  --cubuk: #E7E8E3;
+  --cubuk-orta: #B7BAB3;
   --cubuk-tam: #A9D0BA;
   --yazi-koyu: #0E1113;
   --kat-kurumsal: #7F9DBD;
@@ -133,8 +133,8 @@
   --kat-siemens-soft: #F4EDDC;
   --yuz: #FFFFFF;
   --navy: #232B31;
-  --navy-soft: #E9ECEF;
-  --anahtar-zemin: #ECEEF0;
+  --navy-soft: #EDEEE9;
+  --anahtar-zemin: #EDEEE9;
   --anahtar-secili: #FFFFFF;
   color-scheme: light;
 }
@@ -208,10 +208,10 @@
     @apply font-sans;
   }
   /* Sayfa başlığı vurgu rengindedir; SIP numarası gibi kendi rengi olan başlık onu korur. */
-  main h1 { color: var(--navy); }
+  main h1 { color: var(--foreground); }
 }
 /* Yazı seti: beş boy, üç ağırlık. Ekranlar bu sınıfları kullanır, elle boy verilmez. */
-@utility t-sayfa { font-size: 20px; line-height: 1.2; font-weight: 600; letter-spacing: -0.01em; @media (min-width: 768px) { font-size: 28px; } }
+@utility t-sayfa { font-size: 20px; line-height: 1.2; font-weight: 600; letter-spacing: -0.01em; @media (min-width: 768px) { font-size: 24px; } }
 @utility t-bolum { font-size: 18px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; }
 @utility t-etiket { font-size: 14px; line-height: 1.5; font-weight: 500; color: var(--muted-foreground); }
 @utility t-yan { font-size: 14px; line-height: 1.5; color: var(--muted-foreground); }
@@ -222,7 +222,7 @@
 /* Durum etiketi: simge + yazı, zemin yok. Etiket ve Durum bileşenleri bunu kullanır. */
 @utility durum { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; line-height: 1.4; white-space: nowrap; & > svg { width: 16px; height: 16px; flex: none; } }
 /* Rozet: kısa bilgi kutucuğu ("3 Gün Gecikti", "Hazır", bölüm adı). Renk sınıfla verilir; biçim hep aynıdır. */
-@utility rozet { display: inline-flex; align-items: center; gap: 4px; min-height: 20px; padding: 0 6px; border-radius: 3px; font-size: 12px; line-height: 1.4; font-weight: 600; white-space: nowrap; }
+@utility rozet { display: inline-flex; align-items: center; gap: 4px; min-height: 20px; padding: 0 7px; border-radius: 4px; font-size: 12px; line-height: 1.4; font-weight: 600; white-space: nowrap; }
 
 /* Elle yazılmış liste tabloları (<table class="liste">): ortak tabloyla aynı satır yüksekliği, aynı satır çizgisi, aynı başlık.
    Yatay boşluğu hücreler kendi verir; takvim ve çizelge gibi ızgara tablolar bu sınıfı almaz. */
@@ -236,9 +236,9 @@
 }
 
 /* Süzgeç anahtarı (Atölye Beyazı · A): gri yatakta tek parça; seçilen öğe beyaz kalkar. Seçim aria-current ile okunur. */
-@utility anahtar { display: flex; max-width: 100%; width: fit-content; gap: 2px; padding: 3px; border-radius: 6px; background: var(--anahtar-zemin); box-shadow: inset 0 0 0 1px var(--border); overflow-x: auto; scrollbar-width: none; }
+@utility anahtar { display: flex; max-width: 100%; width: fit-content; gap: 2px; padding: 3px; border-radius: 9px; background: var(--anahtar-zemin); box-shadow: inset 0 0 0 1px var(--border); overflow-x: auto; scrollbar-width: none; }
 @utility anahtar-oge {
-  display: inline-flex; flex-shrink: 0; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 4px;
+  display: inline-flex; flex-shrink: 0; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 7px;
   font-size: 0.875rem; font-weight: 500; white-space: nowrap; color: var(--muted-foreground); outline: none;
   &:hover { color: var(--foreground); }
   &:focus-visible { box-shadow: 0 0 0 2px var(--navy); }

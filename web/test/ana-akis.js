@@ -31,7 +31,7 @@ assert.ok(await p.getByRole('navigation',{name:'Üretim ekranları'}).isVisible(
 await p.goto('http://localhost:3111/ana',{waitUntil:'networkidle'});await p.getByRole('link',{name:'Yönetici'}).click();await p.waitForURL('**gorunum=yonetici');
 console.log('masaüstü hata',p.hatalar);
 // Satış ekranlarının hepsi aynı yazı setini kullanır: 12, 14, 16, 18, 28 ve büyük rakamlar için 40, 56.
-const SET=[12,14,16,18,20,28];
+const SET=[12,14,16,18,20,24,28];
 for(const yol of ['/ana','/satis','/siparis/3','/survey','/hakedis','/hakedis/6','/musteri','/yeni','/ara?q=petrol','/fiyat']){await p.goto('http://localhost:3111'+yol,{waitUntil:'networkidle'});
  const boy=await p.evaluate(()=>[...new Set([...document.querySelectorAll('header *, main *')].filter(e=>[...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim())).map(e=>parseFloat(getComputedStyle(e).fontSize)))]);
  const dis=boy.filter(b=>!SET.includes(b));assert.deepEqual(dis,[],yol+' set dışı yazı boyu: '+dis);

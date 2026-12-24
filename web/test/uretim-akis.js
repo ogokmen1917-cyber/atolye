@@ -50,7 +50,7 @@ assert.equal(await it.getByRole('link',{name:/iş kartı/}).first().getAttribute
 await p.goto(U+'/uretim/rapor',{waitUntil:'networkidle'});assert.match(await p.getByRole('region',{name:'Bu Hafta Bitmesi Gerekenler'}).innerText(),/Kartal/i);assert.match(await p.getByRole('region',{name:'Bölümler'}).innerText(),/açık adım/);
 console.log('masaüstü hata',p.hatalar);assert.deepEqual(p.hatalar,[]);
 const YOL=['/uretim','/uretim?ac=3','/uretim?g=bolum','/uretim/bolum/0','/uretim/is/3','/uretim/rapor'];
-const SET=[12,14,16,18,20,28];
+const SET=[12,14,16,18,20,24,28];
 for(const yol of YOL){await p.goto(U+yol,{waitUntil:'networkidle'});await p.waitForTimeout(300);
  const boy=await p.evaluate(()=>[...new Set([...document.querySelectorAll('header *, main *')].filter(e=>[...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim())).map(e=>parseFloat(getComputedStyle(e).fontSize)))]);
  const dis=boy.filter(b=>!SET.includes(b));assert.deepEqual(dis,[],yol+' set dışı yazı boyu: '+dis);

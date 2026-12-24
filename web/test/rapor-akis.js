@@ -76,7 +76,7 @@ await p.goto(U+'/uretim',{waitUntil:'networkidle'});await p.waitForTimeout(600);
 await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await p.getByText('Canlı Deneme Petrol').first().waitFor({timeout:8000});
 console.log('masaüstü hata',p.hatalar);assert.deepEqual(p.hatalar,[]);
 const YOL=['/rapor/satis','/rapor/satis?grup=urun','/rapor/uretim','/rapor/kapasite','/rapor/sevk','/rapor/parcali','/rapor/montaj','/rapor/hakedis','/rapor/termin','/rapor/liste?donem=tum','/oku','/oku/00000000-0000-4000-8000-000000000106','/uretim/is/3/etiket'];
-const SET=[12,14,16,18,20,28];
+const SET=[12,14,16,18,20,24,28];
 for(const yol of YOL){await p.goto(U+yol,{waitUntil:'networkidle'});await p.waitForTimeout(300);
  const boy=await p.evaluate(()=>[...new Set([...document.querySelectorAll('header *, main *')].filter(e=>[...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim())).map(e=>parseFloat(getComputedStyle(e).fontSize)))]);
  const dis=boy.filter(b=>!SET.includes(b));assert.deepEqual(dis,[],yol+' set dışı yazı boyu: '+dis);

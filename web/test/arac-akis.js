@@ -20,7 +20,7 @@ const z=Buffer.from(zipSync({'klasor/':new Uint8Array(0),'klasor/rapor.txt':new 
 await p.getByLabel('ZIP Seç').setInputFiles([dos('gelen.zip',z,'application/zip')]);await p.getByText('gelen.zip · 2 dosya').waitFor();
 [d]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'rapor.txt dosyasını indir'}).click()]);assert.equal(fs.readFileSync(await d.path()).toString(),'A');
 console.log('masaüstü hata',p.hatalar);assert.deepEqual(p.hatalar,[]);
-const SET=[12,14,16,18,20,28];const boy=await p.evaluate(()=>[...new Set([...document.querySelectorAll('main *')].filter(e=>[...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim())).map(e=>parseFloat(getComputedStyle(e).fontSize)))]);
+const SET=[12,14,16,18,20,24,28];const boy=await p.evaluate(()=>[...new Set([...document.querySelectorAll('main *')].filter(e=>[...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim())).map(e=>parseFloat(getComputedStyle(e).fontSize)))]);
 assert.deepEqual(boy.filter(x=>!SET.includes(x)),[],'set dışı yazı boyu');
 // sipariş sayfası açılıyor ve Mesajlar düğmesi yerinde
 await p.goto(U+'/siparis/3',{waitUntil:'networkidle'});await p.getByRole('heading',{name:'Dosyalar'}).waitFor();
