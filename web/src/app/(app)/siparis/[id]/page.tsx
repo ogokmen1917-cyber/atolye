@@ -8,7 +8,7 @@ import { Yukle } from "@/components/yukle";
 import type { Urun } from "@/components/urun-sec";
 import { Etiket } from "@/components/parca";
 import { EkKalem } from "./ek-kalem";
-import { cizimciAta, farkAc, farkKarar, hakedisIlerle, kargoKapat, musteriOnayKaydet, siparisOnayla, surveyAtla, surveyPlanla, surveyTamamla, yetkiliGuncelle } from "@/lib/islem";
+import { siparisIptal, terminDegistir, cizimciAta, farkAc, farkKarar, hakedisIlerle, kargoKapat, musteriOnayKaydet, siparisOnayla, surveyAtla, surveyPlanla, surveyTamamla, yetkiliGuncelle } from "@/lib/islem";
 import { ADIM_SIRA, katHex, ASAMA_AD, HAKEDIS_AD, HAP, SURVEY_AD, TESLIM_AD, aciliyet, baslik, bugunTr, dosyaAdi, engel, kalanGun, siradaki, tarih, type Is } from "@/lib/satis";
 import { KOVA } from "@/lib/supabase/config";
 import { hepsi } from "@/lib/supabase/hepsi";
@@ -164,6 +164,12 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
       ) : null}
       {acik && x.durum === "taslak" && montajli && !S.cizimci_id ? (
         <Islem buyuk baslik="Çizimci Ata" aciklama="Montajlı iş çizimci atanmadan üretime aktarılamaz." alanlar={[{ k: "cizimci", etiket: "Çizimci", tip: "select", zorunlu: true, secenek: [["", "Çizimci seç"], ...(cizimciler.data ?? []).map((c) => [String(c.id), baslik(c.ad)] as [string, string])] }]} onay="Ata" islem={cizimciAta.bind(null, id)}><UserRoundPen aria-hidden /> Çizimci Ata</Islem>
+      ) : null}
+      {acik && vergiGorur ? (
+        <Islem buyuk baslik="Termini Değiştir" aciklama={`${x.no} için müşteri termini. Neden sipariş geçmişine yazılır${x.durum === "onayli" ? ", üretim müdürüne bildirim gider" : ""}.`} alanlar={[{ k: "termin", etiket: "Yeni Termin", tip: "date", zorunlu: true, ilk: x.termin?.slice(0, 10) ?? bugun }, { k: "neden", etiket: "Neden", tip: "textarea", zorunlu: true, ipucu: "ör. Müşteri açılışı erteledi" }]} onay="Termini Kaydet" islem={terminDegistir.bind(null, id)}>Termini Değiştir</Islem>
+      ) : null}
+      {x.durum === "taslak" && vergiGorur ? (
+        <Islem buyuk baslik="Siparişi İptal Et" aciklama={`${x.no} iptal edilir, listelerden düşer; kaydı ve nedeni saklanır. Bu işlem geri alınamaz.`} alanlar={[{ k: "neden", etiket: "İptal Nedeni", tip: "textarea", zorunlu: true, ipucu: "ör. Müşteri vazgeçti" }]} onay="İptal Et" islem={siparisIptal.bind(null, id)}>İptal Et</Islem>
       ) : null}
       {x.asama === "kargo" ? (
         <Islem buyuk gorunum="birincil" baslik="Kargo Girişi" aciklama="Kayıttan sonra sipariş kapanır ve hakedişe düşer." alanlar={[{ k: "firma", etiket: "Kargo Firması", tip: "select", zorunlu: true, secenek: KARGO }, { k: "no", etiket: "Kargo / Takip No", zorunlu: true }, { k: "fatura", etiket: "Fatura No" }]} onay="Kargoyu Kapat" islem={kargoKapat.bind(null, id)}><PackageCheck aria-hidden /> Kargoyu Kapat</Islem>

@@ -20,6 +20,12 @@ const HATA: Record<string, string> = {
   "Ölçü ya da fotoğraf girilmeden survey tamamlanmaz": "En az bir ölçü gir ya da fotoğraf yükle.",
   "Kargo numarası gerekli": "Kargo numarası gerekli.",
   "Çizimci atanmadı": "Önce çizimci atanmalı.",
+  "Onaylanmış sipariş iptal edilemez": "Onaylanmış sipariş buradan iptal edilemez; üretime düşmüş iş için yöneticiyle konuş.",
+  "Sipariş zaten iptal": "Sipariş zaten iptal edilmiş.",
+  "İptal nedeni yazılmalı": "İptal nedenini yaz.",
+  "Termin zaten bu tarih": "Termin zaten bu tarih.",
+  "Termin değişikliğinin nedeni yazılmalı": "Termin neden değişiyor, yaz.",
+  "Kapanmış ya da iptal edilmiş siparişin termini değişmez": "Kapanmış ya da iptal edilmiş siparişin termini değişmez.",
   "Ek kalem nedeni gerekli": "Neden yazman gerekli.",
   "Ürün bulunamadı": "Ürün bulunamadı.",
   "Tutar girilmeden hakediş gönderilemez": "Önce kalemlere fiyat gir. İş bedelsizse Bedelsiz Kapat'ı kullan.",
@@ -79,6 +85,19 @@ export async function surveyPlanla(sid: number, f: Form): Promise<Sonuc> {
 export async function surveyAtla(sid: number, f: Form): Promise<Sonuc> {
   if (!bos(f.sebep)) return { hata: "Sebep yaz." };
   return rpc("survey_atla", { p_siparis: sid, p_sebep: f.sebep.trim() }, f, "Survey atlandı");
+}
+
+/** Onaylanmamış sipariş iptal edilir; neden sipariş geçmişine yazılır. */
+export async function siparisIptal(sid: number, f: Form): Promise<Sonuc> {
+  if ((f.neden ?? "").trim().length < 3) return { hata: "İptal nedenini yaz." };
+  return rpc("siparis_iptal", { p_siparis: sid, p_neden: f.neden.trim() }, f, "Sipariş iptal edildi");
+}
+
+/** Müşteri termini değişir; onaylı işte üretim müdürüne bildirim gider. */
+export async function terminDegistir(sid: number, f: Form): Promise<Sonuc> {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(f.termin ?? "")) return { hata: "Yeni termini seç." };
+  if ((f.neden ?? "").trim().length < 3) return { hata: "Termin neden değişiyor, yaz." };
+  return rpc("siparis_termin_degistir", { p_siparis: sid, p_termin: f.termin, p_neden: f.neden.trim() }, f, "Termin değişti");
 }
 
 export async function surveyTamamla(sid: number, f: Form): Promise<Sonuc> {
