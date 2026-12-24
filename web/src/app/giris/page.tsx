@@ -37,8 +37,8 @@ export default function Giris({ searchParams }: { searchParams: Promise<{ sekme?
   return (
     <main className="grid min-h-dvh place-items-center p-4">
       <div className="w-full max-w-sm rounded-2xl border bg-card p-7">
-        <Logo className="text-2xl text-foreground" />
-        <p className="mt-1 mb-5 text-sm text-muted-foreground">Osmanlı Reklam iş takibi</p>
+        <Logo tur="tam" className="mx-auto mb-3 h-[92px] w-auto text-foreground" />
+        <p className="mb-5 text-center text-sm text-muted-foreground">İş takip sistemi</p>
         <Suspense fallback={<div className="h-72 animate-pulse rounded-xl bg-tile" />}><Icerik searchParams={searchParams} /></Suspense>
       </div>
     </main>

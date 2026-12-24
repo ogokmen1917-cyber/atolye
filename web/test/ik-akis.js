@@ -50,7 +50,7 @@ const YOL = { bugun: '/ik', personel: '/ik/personel?s=2&b=13', kart: '/ik/person
   const k = await sayfa(b, 'yonetici', 1240, '&bos=1');
   for (const [ad, y] of Object.entries(YOL)) { if (ad === 'kart') continue; await k.goto(KOK + y, { waitUntil: 'networkidle' }); if (process.env.RESIM) await k.screenshot({ path: `${process.env.RESIM}/bos-${ad}.png` }); }
   await k.goto(KOK + '/ik/personel', { waitUntil: 'networkidle' });
-  assert.match(await k.locator('main').innerText(), /KVKK Adımını Bekliyor/); assert.equal(await k.getByRole('button', { name: 'Yeni Personel' }).count(), 0);
+  assert.match(await k.locator('main').innerText(), /KVKK ADIMINI BEKLİYOR|KVKK Adımını Bekliyor/); assert.equal(await k.getByRole('button', { name: 'Yeni Personel' }).count(), 0);
   assert.deepEqual(hata, []);
   console.log('ik akışı tamam'); await b.close();
 })().catch((e) => { console.error(e, hata.slice(0, 8)); process.exit(1); });

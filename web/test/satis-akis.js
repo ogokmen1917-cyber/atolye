@@ -80,7 +80,7 @@ const KOK = "http://localhost:3111";
   assert.match(await pencere().getByRole("alert").innerText(), /yetkin yok/, "veritabanı hatası Türkçe gösterilmeli");
   await pencere().locator("#i-no").fill("YK123456"); await kaydet("Kargoyu Kapat");
   assert.match(await log(), /rpc\/kargo_kapat .*YK123456/);
-  await git("/siparis/999999", "main"); assert.match(await p.locator("body").innerText(), /bulunamadı|404|not found/i, "olmayan sipariş");
+  await git("/siparis/999999", "main"); assert.match(await p.locator("body").innerText(), /bulunamadı|BULUNAMADI|404|not found/i, "olmayan sipariş");
 
   // Survey, Hakediş, Müşteri
   const li = () => p.locator("main ul > li").count();

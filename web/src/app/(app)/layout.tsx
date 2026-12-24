@@ -15,11 +15,16 @@ async function Oturumlu({ children }: { children: React.ReactNode }) {
   const onizle = ben.rol === "yonetici" ? (await cookies()).get("onizle_rol")?.value : undefined;
   const rol = onizle && ROL_AD[onizle] ? onizle : ben.rol;
   // Menüdeki kırmızı sayılar. Okunamazsa menü sayısız açılır.
-  const { data: sayac } = await (await sunucuSb()).rpc("eys_sayac");
+  const sb = await sunucuSb();
+  const [{ data: sayac }, { data: isler }] = await Promise.all([sb.rpc("eys_sayac"), sb.from("satis_liste").select("asama,durum")]);
+  // Modül adının yanındaki sayı: o modülde bekleyen açık iş. Liste okunamıyorsa menü sayısız açılır.
+  const acik = ((isler ?? []) as { asama: string; durum: string }[]).filter((x) => x.durum !== "kapandi" && x.durum !== "iptal");
+  const say = (a: string) => acik.filter((x) => x.asama === a).length;
+  const modulSayi: Record<string, number> = { "Satış": acik.length, "Üretim": say("uretim"), "Sevkiyat": say("sevk"), "Montaj": say("montaj") };
   return (
     <>
       {rol !== ben.rol ? <OnizlemeSeridi rol={ROL_AD[rol]} /> : null}
-      <UstMenu ad={ben.ad} rol={rol} yetki={rol !== ben.rol ? [] : ben.yetki} sayac={(sayac ?? {}) as Record<string, number>} />
+      <UstMenu ad={ben.ad} rol={rol} yetki={rol !== ben.rol ? [] : ben.yetki} sayac={(sayac ?? {}) as Record<string, number>} modulSayi={modulSayi} />
       <Canli />
       <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-4 max-md:pb-24 lg:px-9">{children}</main>
     </>

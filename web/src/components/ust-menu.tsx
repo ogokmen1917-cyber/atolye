@@ -8,6 +8,7 @@ import { Palet, paletAc } from "@/components/palet";
 import { AltCubuk } from "@/components/alt-cubuk";
 import { KontrastDugmesi } from "@/components/kontrast";
 import { cn } from "@/lib/utils";
+import { Logo } from "@/components/logo";
 import { acilisEkrani, ekranGorur } from "@/lib/rol-menu";
 
 /** sayac: sekmenin yanındaki kırmızı sayının anahtarı (v2.eys_sayac). */
@@ -70,7 +71,7 @@ function rolMenusu(rol: string, yetki?: string[] | null) {
     .map((m) => ({ ...m, kok: m.sekme[0].href }));
 }
 
-export function UstMenu({ ad, rol, yetki, sayac = {} }: { ad: string; rol: string; yetki?: string[] | null; sayac?: Record<string, number> }) {
+export function UstMenu({ ad, rol, yetki, sayac = {}, modulSayi = {} }: { ad: string; rol: string; yetki?: string[] | null; sayac?: Record<string, number>; modulSayi?: Record<string, number> }) {
   const MODUL = rolMenusu(rol, yetki);
   // Komut paletindeki ekran listesi: modül › ekran.
   const EKRANLAR = MODUL.flatMap((m) => m.sekme.map((s) => ({ ad: m.sekme.length > 1 || m.ad !== s.ad ? `${m.ad} › ${s.ad}` : m.ad, href: s.href })));
@@ -98,14 +99,14 @@ export function UstMenu({ ad, rol, yetki, sayac = {} }: { ad: string; rol: strin
     <header ref={kutu} className="sticky top-0 z-40 bg-background/85 print:hidden px-3 pt-2.5 pb-2 backdrop-blur lg:px-9 lg:pt-3">
       <div className="mx-auto max-w-[1328px] rounded-lg bg-yuz shadow-kabarik">
         <div className="flex flex-wrap items-center gap-x-3 px-3.5 lg:px-4 xl:h-14 xl:flex-nowrap">
-          <Link href={acilisEkrani(rol)} aria-label="AtOlye ana ekran" className="flex h-12 items-center text-base font-semibold tracking-tight max-xl:flex-1 max-md:hidden">AtOlye</Link>
+          <Link href={acilisEkrani(rol)} aria-label="AtOlye ana ekran" className="flex h-12 items-center pr-1 text-foreground max-xl:flex-1 max-md:hidden"><Logo className="h-[19px] w-auto" /></Link>
           <nav aria-label="Modüller" className="-mx-1 flex min-w-0 flex-1 gap-1 overflow-x-auto px-1 py-1 [scrollbar-width:none] max-xl:order-3 max-xl:basis-full max-xl:pb-2 max-md:order-none max-md:basis-0 max-md:py-1.5">
             {MODUL.map((m) => {
               const secili = m === modul && !serbest;
               return (
                 <Link key={m.ad} href={m.kok} aria-current={secili ? "true" : undefined}
                   className={cn("flex h-[34px] shrink-0 items-center gap-1.5 rounded-[9px] border border-border bg-card px-2.5 text-sm font-medium whitespace-nowrap text-foreground outline-none hover:bg-tile focus-visible:ring-2 focus-visible:ring-navy",
-                    secili && "border-navy bg-navy text-white hover:bg-navy")}><span aria-hidden className="size-2 shrink-0 rounded-[2px]" style={{ background: m.renk }} />{m.ad}</Link>
+                    secili && "border-navy bg-navy text-white hover:bg-navy")}><span aria-hidden className="size-2 shrink-0 rounded-[2px]" style={{ background: m.renk }} />{m.ad}{modulSayi[m.ad] ? <span className={cn("sayi text-xs font-medium", secili ? "text-white/80" : "text-muted-foreground")}>{modulSayi[m.ad]}</span> : null}</Link>
               );
             })}
           </nav>

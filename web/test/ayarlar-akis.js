@@ -85,7 +85,7 @@ const GORSEL = process.env.GORSEL || '/tmp/ayar';
   await g.getByLabel(/Ne için/).fill('Montaj takibi');
   await g.getByRole('button', { name: 'Hesap İste' }).click();
   await g.waitForTimeout(1500);
-  assert.match(await g.locator('main [role=status]').innerText(), /E-postanı Kontrol Et/);
+  assert.match(await g.locator('main [role=status]').innerText(), /E-postanı Kontrol Et|E-POSTANI KONTROL ET/);
   const kayit = await (await fetch('http://localhost:9999/__kayit')).json();
   assert.equal(kayit.email, 'ali.v@ornek.com'); assert.equal(kayit.data.atolye2_istek, true); assert.equal(kayit.data.ad, 'Ali Veli'); assert.equal(kayit.data.neden, 'Montaj takibi');
   await g.goto('http://localhost:3111/giris?sekme=iste', { waitUntil: 'networkidle' });

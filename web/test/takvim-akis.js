@@ -11,7 +11,7 @@ assert.match(await gun(4).getAttribute('aria-label'),/4 Aralık Cuma, 2 iş/);as
 assert.equal(await p.getByRole('list',{name:'Günler'}).getByRole('listitem').count(),35);
 // gün seçilince sağda o günün işleri; müşteri termini kilitli
 await gun(10).getByRole('link',{name:/gününü aç/}).click();await p.waitForURL(/gun=2026-12-10/);const sg=p.getByRole('region',{name:'Seçili gün'});
-assert.match(await sg.innerText(),/10 Aralık Perşembe[\s\S]*Çam Petrol İmrahor[\s\S]*SIP-15831[\s\S]*Müşteri termini[\s\S]*tarihi geçti/);assert.equal(await sg.getByRole('img',{name:'Müşteri termini değişmez'}).count(),1);assert.equal(await sg.getByRole('button',{name:/tarihi değiştir/}).count(),0);
+assert.match(await sg.innerText(),/(?:10 Aralık Perşembe|10 ARALIK PERŞEMBE)[\s\S]*Çam Petrol İmrahor[\s\S]*SIP-15831[\s\S]*Müşteri termini[\s\S]*tarihi geçti/);assert.equal(await sg.getByRole('img',{name:'Müşteri termini değişmez'}).count(),1);assert.equal(await sg.getByRole('button',{name:/tarihi değiştir/}).count(),0);
 // ── Sürükle bırak: montaj randevusu başka güne
 await gun(4).getByRole('link',{name:/15826/}).dragTo(gun(23));await d.getByRole('heading',{name:'Tarihi Değiştir'}).waitFor();assert.match(await d.innerText(),/montaj randevusu[\s\S]*4 Aralık Cuma[\s\S]*23 Aralık Çarşamba/);
 await d.getByRole('button',{name:'Kaydet'}).click();await d.waitFor({state:'hidden'});assert.match(await son(/PATCH montaj_isi/),/\{"randevu":"2026-12-23"\}/);
