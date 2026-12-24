@@ -11,6 +11,7 @@ export type { Sonuc };
 type Form = Record<string, string>;
 
 const HATA: Record<string, string> = {
+  "Takılmamış kalem var": "Takılmamış kalem var. Montaj ziyaretinde bütün kalemler takıldı yazılmadan iş kapanmaz.",
   "Yetki yok": "Bu işlem için yetkin yok.",
   "Saha formu onaylanmadan ekip sahaya çıkamaz": "Saha formu onaylanmadan ekip sahaya çıkamaz. Saha Dosyaları ekranından formu tamamla.",
   "Sipariş taslak değil": "Sipariş artık taslak değil.",

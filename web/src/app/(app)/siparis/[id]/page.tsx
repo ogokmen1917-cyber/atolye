@@ -85,6 +85,13 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
   ]);
   const S = (s.data ?? {}) as { sorumlu_id?: number; cizimci_id?: number; fatura_musteri_id?: number; siparis_tarihi?: string; olusturma?: string };
   const kalemler = (K.data ?? []) as Kalem[];
+  // Montaj ziyaretleri ve kalem bazında takılan toplamı.
+  const [ZR, ZD] = await Promise.all([
+    sb.from("montaj_ziyaret").select("id,gun,notu,ekip(ad),kisi(ad),montaj_ziyaret_kalem(takilan,hasarli,gelmeyen)").eq("siparis_id", id).order("gun").order("id"),
+    sb.from("montaj_kalem_durum").select("miktar,takilan,hasarli,gelmeyen").eq("siparis_id", id),
+  ]);
+  const ziyaretler = (ZR.data ?? []) as unknown as { id: number; gun: string; notu: string | null; ekip: { ad: string } | null; kisi: { ad: string } | null; montaj_ziyaret_kalem: { takilan: number; hasarli: number; gelmeyen: number }[] }[];
+  const mTop = ((ZD.data ?? []) as { miktar: number; takilan: number; hasarli: number; gelmeyen: number }[]).reduce((a, d) => ({ miktar: a.miktar + +d.miktar, takilan: a.takilan + +d.takilan, hasarli: a.hasarli + +d.hasarli, gelmeyen: a.gelmeyen + +d.gelmeyen }), { miktar: 0, takilan: 0, hasarli: 0, gelmeyen: 0 });
   const dosyalar = ((D.data ?? []) as Dosya[]);
   const belgeler = dosyalar.filter((d) => d.tip !== "montaj_foto");
   const survey = sv.data as { durum: string; tarih: string | null; atlama_sebebi: string | null; survey_olcu: { alan: string | null; genislik_cm: number | null; yukseklik_cm: number | null }[]; survey_foto: { id: number; yol: string }[] } | null;
@@ -263,6 +270,27 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
             </ul>
           </Kart>
 
+          {x.teslim === "montajli" && (ziyaretler.length || (x.durum === "onayli" && ["sevk", "montaj"].includes(x.asama))) ? (
+            <Kart id="ziyaret" baslik="Montaj Ziyaretleri" yan={x.durum === "onayli" ? <Link href={`/montaj/ziyaret/${id}`} className="inline-flex h-10 items-center gap-2 rounded-[10px] bg-navy px-3.5 text-sm font-medium text-white hover:opacity-90"><Plus className="size-4" aria-hidden />Ziyaret Yaz</Link> : null}>
+              <div className="px-5 pb-4">
+                {ziyaretler.length ? (
+                  <>
+                    <p className="mb-2 text-sm"><span className="sayi font-semibold">{mTop.takilan} / {mTop.miktar}</span> takıldı{mTop.hasarli ? <span className="text-late"> · {mTop.hasarli} hasarlı</span> : null}{mTop.gelmeyen ? <span className="text-warn"> · {mTop.gelmeyen} gelmedi</span> : null}
+                      {mTop.takilan >= mTop.miktar && x.durum === "onayli" ? <span className="ml-2 font-medium text-done">Bütün kalemler takıldı; iş kapatılabilir.</span> : null}</p>
+                    <ul className="divide-y divide-border rounded-xl border border-border">
+                      {ziyaretler.map((z) => { const t = z.montaj_ziyaret_kalem.reduce((a, k) => ({ t: a.t + +k.takilan, h: a.h + +k.hasarli, g: a.g + +k.gelmeyen }), { t: 0, h: 0, g: 0 }); return (
+                        <li key={z.id} className="flex flex-wrap items-baseline gap-x-4 gap-y-1 px-3 py-2.5 text-sm">
+                          <span className="sayi font-medium">{tarih(z.gun, true)}</span>
+                          <span className="text-muted-foreground">{baslik(z.ekip?.ad ?? z.kisi?.ad ?? "")}</span>
+                          <span><span className="sayi font-semibold text-done">{t.t}</span> takıldı{t.h ? <> · <span className="sayi font-semibold text-late">{t.h}</span> hasarlı</> : null}{t.g ? <> · <span className="sayi font-semibold text-warn">{t.g}</span> gelmedi</> : null}</span>
+                          {z.notu ? <span className="basis-full text-muted-foreground">{z.notu}</span> : null}
+                        </li>); })}
+                    </ul>
+                  </>
+                ) : <p className="text-sm text-muted-foreground">Henüz ziyaret yazılmadı. Ekip sahada kalem kalem ne taktığını buradan yazar; hepsi takılınca iş kapanır.</p>}
+              </div>
+            </Kart>
+          ) : null}
           <Kart id="foto" baslik="Fotoğraflar" yan={<>
             <PdfYap ad={`${x.no} Fotoğraflar`} resimler={fotolar.filter((f) => imza.get(f.yol)).map((f) => ({ ad: dosyaAdi(f.yol), url: imza.get(f.yol)! }))} />
             {survey && (x.asama === "survey" || x.asama === "onay") ? <Yukle sid={id} tip="survey_foto" kabul="image/*"><ImagePlus aria-hidden /> Survey Fotoğrafı</Yukle> : null}

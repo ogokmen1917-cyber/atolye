@@ -4,6 +4,7 @@ const log = [];
 const is = (o) => ({ durum: "onayli", bayi_id: 10, musteri: "OPET PETROLCÜLÜK A.Ş.", onay_kayitli: true, survey_gerekli: true, yetkili: "ALİ VELİ", telefon: "0532 000 00 00", ...o });
 const PZT = (() => { const d = new Date(); const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); t.setUTCDate(t.getUTCDate() - ((t.getUTCDay() + 6) % 7) + (t.getUTCDay() === 0 ? 7 : 0)); return t.toISOString().slice(0, 10); })();
 const D = {
+  montaj_ziyaret: [], montaj_kalem_durum: [{ siparis_id: 3, kalem_id: 31, miktar: 6, takilan: 0, hasarli: 0, gelmeyen: 0 }, { siparis_id: 3, kalem_id: 32, miktar: 8, takilan: 0, hasarli: 0, gelmeyen: 0 }, { siparis_id: 3, kalem_id: 34, miktar: 1, takilan: 0, hasarli: 0, gelmeyen: 0 }],
   mesaj_kanal: [{ id: 1, tur: "genel", ad: "Genel", son_at: "2026-12-20T09:00:00+03:00" }, { id: 2, tur: "ozel", ad: "DERYA", son_at: "2026-12-23T10:00:00+03:00" }],
   mesaj: [{ id: 1, kanal_id: 2, kisi_id: 2, metin: "Kızılay işinin çizimi geldi mi?", at: "2026-12-23T10:00:00+03:00" }], bildirim: [],
   kisi: [{ id: 1, auth_id: "u1", ad: "OSMAN G", rol: "yonetici", aktif: true }, { id: 2, ad: "DERYA", rol: "satis", aktif: true }, { id: 3, ad: "KEMAL ARSLAN", rol: "cizim", aktif: true }],
@@ -45,7 +46,7 @@ const D = {
   satis_liste: [
     is({ siparis_id: 1, no: "SIP-15826", bayi: "KIZILAY İSTASYONU 3", il: "ANKARA", kategori: "OPET Market", teslim: "montajli", asama: "montaj", termin: "2026-12-05", montaj_randevu: "2026-12-04", montaj_ekip: "EKİP 1", parca_toplam: 26, parca_hazir: 26, parca_sevk: 26, sevk_sayisi: 1, survey_durum: "yapildi", survey_tarih: "2026-11-03", onay_at: "2026-11-06" }),
     is({ siparis_id: 2, no: "SIP-15831", bayi: "ÇAM PETROL İMRAHOR", il: "ANKARA", kategori: "OPET Kurumsal Kimlik", teslim: "montajli", asama: "onay", durum: "taslak", onay_kayitli: false, termin: "2026-12-10", survey_durum: "yapildi" }),
-    is({ siparis_id: 3, no: "SIP-15834", bayi: "KARTAL DTM MERKEZ AVM", il: "İSTANBUL", kategori: "Siemens", teslim: "montajli", asama: "uretim", termin: "2026-12-19", parca_toplam: 14, parca_hazir: 9, parca_sevk: 0, bayi_id: 12 }),
+    is({ siparis_id: 3, no: "SIP-15834", bayi: "KARTAL DTM MERKEZ AVM", il: "İSTANBUL", kategori: "Siemens", teslim: "montajli", durum: "onayli", asama: "uretim", termin: "2026-12-19", parca_toplam: 14, parca_hazir: 9, parca_sevk: 0, bayi_id: 12 }),
     is({ siparis_id: 4, no: "SIP-15838", bayi: "TOPRAK PETROL MANAVGAT", il: "ANTALYA", kategori: "OPET Market", teslim: "montajli", asama: "survey", durum: "taslak", onay_kayitli: false, termin: "2026-12-24", telefon: null, survey_durum: null }),
     is({ siparis_id: 5, no: "SIP-15840", bayi: "EKMEKÇİLER 2 PETROL", il: "KASTAMONU", kategori: "OPET Kurumsal Kimlik", teslim: "kargo", asama: "kargo", termin: "2026-12-11", kargo_no: null, survey_gerekli: false, parca_toplam: 4, parca_hazir: 4, parca_sevk: 4 }),
     is({ siparis_id: 6, no: "SIP-15812", bayi: "DORUK PETROL KURUÇEŞME", il: "KOCAELİ", kategori: "OPET Kurumsal Kimlik", teslim: "montajli", asama: "hakedis", durum: "kapandi", termin: "2026-11-28", hakedis_durum: "hazirlanacak" }),
@@ -250,6 +251,10 @@ http.createServer((q, r) => {
     }
     if (yol.endsWith("/rpc/hesap_bekleyen")) return AYAR.rol === "yonetici" ? yaz(200, D.hesap_bekleyen) : yaz(400, { message: "Yetki yok" });
     // Mesajlar: tek kişi gözünden basit kanal ve mesaj deposu.
+    if (yol.endsWith("/rpc/montaj_ziyaret_kaydet")) { const a = JSON.parse(body); let yedek = 0;
+      for (const k of a.p_kalemler) { const d = D.montaj_kalem_durum.find((x) => x.kalem_id === k.kalem); if (!d) return yaz(400, { message: "Kalem bu siparişte yok" }); if (d.takilan + k.takilan > d.miktar) return yaz(400, { message: "Takılan adet sipariş adedini geçiyor: X" }); d.takilan += k.takilan; d.hasarli += k.hasarli; d.gelmeyen += k.gelmeyen; yedek += k.hasarli; }
+      D.montaj_ziyaret.push({ id: D.montaj_ziyaret.length + 1, siparis_id: a.p_siparis, gun: a.p_gun, notu: a.p_not || null, ekip: { ad: "EKİP 1" }, kisi: { ad: "OSMAN G" }, montaj_ziyaret_kalem: a.p_kalemler });
+      return yaz(200, { ok: true, yedek, tamam: D.montaj_kalem_durum.filter((x) => x.siparis_id === a.p_siparis).every((x) => x.takilan >= x.miktar) }); }
     if (yol.endsWith("/rpc/mesaj_ozet")) return yaz(200, D.mesaj_kanal.map((k) => { const M = D.mesaj.filter((m) => m.kanal_id === k.id), s = M.at(-1); return { kanal_id: k.id, tur: k.tur, ad: k.ad, siparis_id: k.siparis_id ?? null, son_at: s?.at ?? k.son_at, son_metin: s?.metin ?? null, son_kim: s ? D.kisi.find((x) => x.id === s.kisi_id)?.ad ?? null : null, okunmamis: M.filter((m) => m.kisi_id !== 1 && m.at > (k.okundu ?? "")).length }; }));
     if (yol.endsWith("/rpc/mesaj_gonder")) { const a = JSON.parse(body || "{}"); D.mesaj.push({ id: D.mesaj.length + 1, kanal_id: a.p_kanal, kisi_id: 1, metin: a.p_metin, at: new Date().toISOString() }); return yaz(200, { ok: true }); }
     if (yol.endsWith("/rpc/mesaj_okundu")) { const a = JSON.parse(body || "{}"); const k = D.mesaj_kanal.find((x) => x.id === a.p_kanal); if (k) k.okundu = new Date().toISOString(); return yaz(204, null); }

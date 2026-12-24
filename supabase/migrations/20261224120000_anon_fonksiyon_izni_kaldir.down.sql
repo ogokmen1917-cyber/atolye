@@ -1,0 +1,1 @@
+-- Geri alma gerekmez: kaldırılan izin kullanılmıyordu.
