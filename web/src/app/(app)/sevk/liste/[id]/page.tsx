@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
+import { BelgeBasligi } from "@/components/belge-basligi";
 import { YazdirDugme } from "@/components/rapor-arac";
 import { baslik, kisaAd, type Is, IS_SUTUN } from "@/lib/satis";
 import { hepsi } from "@/lib/supabase/hepsi";
@@ -56,18 +57,9 @@ async function Icerik({ pr }: { pr: Promise<{ id: string }> }) {
         <YazdirDugme />
       </div>
 
-      <article aria-label="Sevk listesi" className="mx-auto max-w-[800px] rounded-2xl bg-white p-8 text-foreground shadow-kabarik print:max-w-none print:rounded-none print:p-0 print:shadow-none">
-        <header className="flex items-start justify-between gap-6 border-b border-foreground pb-4">
-          <div>
-            <p className="text-sm font-semibold">Osmanlı Reklam</p>
-            <h2 className="mt-1 text-2xl font-semibold">Sevk Listesi</h2>
-            <p className="mt-1 text-sm">{kacinci > 0 ? `${kacinci}. sevkiyat · ` : ""}{tarih}</p>
-          </div>
-          <div className="text-right">
-            <p className="sayi text-2xl font-medium text-primary print:text-foreground">{is.no}</p>
-            <p className="sayi text-sm">Sevk No S{s.id}</p>
-          </div>
-        </header>
+      <article aria-label="Sevk listesi" className="kagit mx-auto max-w-[800px] rounded-2xl bg-white p-8 text-foreground shadow-kabarik print:max-w-none print:rounded-none print:p-0 print:shadow-none">
+        <BelgeBasligi belge="Sevk Listesi" alt={<>{kacinci > 0 ? `${kacinci}. sevkiyat · ` : ""}{tarih}</>}
+          sag={<><p className="sayi text-2xl font-medium">{is.no}</p><p className="sayi">Sevk No S{s.id}</p></>} />
 
         <dl className="grid grid-cols-2 gap-x-8 gap-y-3 border-b border-border py-4 text-sm">
           <div><dt className="text-muted-foreground">Alıcı</dt><dd className="font-medium">{kisaAd(is.bayi)}</dd></div>

@@ -170,6 +170,7 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
       {acik && x.durum === "taslak" && montajli && !S.cizimci_id ? (
         <Islem buyuk baslik="Çizimci Ata" aciklama="Montajlı iş çizimci atanmadan üretime aktarılamaz." alanlar={[{ k: "cizimci", etiket: "Çizimci", tip: "select", zorunlu: true, secenek: [["", "Çizimci seç"], ...(cizimciler.data ?? []).map((c) => [String(c.id), baslik(c.ad)] as [string, string])] }]} onay="Ata" islem={cizimciAta.bind(null, id)}><UserRoundPen aria-hidden /> Çizimci Ata</Islem>
       ) : null}
+      <Link href={`/siparis/${id}/form`} className="inline-flex h-[34px] items-center gap-1.5 rounded-[9px] border border-border bg-card px-3.5 text-sm font-medium whitespace-nowrap text-foreground hover:bg-tile"><FileText className="size-4" aria-hidden />Formlar</Link>
       {acik && vergiGorur && montajli ? (
         <Islem buyuk baslik="Saha Formu Muafiyeti" aciklama="Küçük işte saha güvenlik formu gerekmez. Sebebi yaz; İK bunu Saha Dosyaları listesinde görür. Muafiyeti kaldırmak için sebebi boş bırak." alanlar={[{ k: "neden", etiket: "Sebep", tip: "textarea", ilk: S.saha_muaf_neden ?? "", ipucu: "ör. Tek tabela değişimi, yüksekte çalışma yok" }]} onay="Kaydet" islem={sahaMuaf.bind(null, id)}>{S.saha_muaf_neden ? "Saha Formu: Muaf" : "Saha Formu Gerekmez"}</Islem>
       ) : null}

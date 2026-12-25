@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 const TD = "border border-[#8FA39B] px-2 py-[5px] align-top", BAS = "border border-[#8FA39B] bg-[#E9EEF3] px-2 py-1 text-left font-semibold";
 function Baslik({ ad, no }: { ad: string; no: string | null }) {
-  return <table className="mb-3 w-full border-collapse"><tbody><tr><td className={cn(TD, "w-[24%] text-center align-middle")}><b className="block text-[15px] tracking-wide">OSMANLI</b><span className="text-[9px] tracking-[0.25em]">REKLAM</span></td><td className={cn(TD, "text-center align-middle text-[14px] font-bold")}>{ad.toLocaleUpperCase("tr")}</td><td className={cn(TD, "w-[24%] align-middle text-[10px]")}>{no ? <>Doküman No: <b>{no}</b></> : "SEÇG-K Yönetim Sistemi"}</td></tr></tbody></table>;
+  return <table className="mb-3 w-full border-collapse"><tbody><tr><td className={cn(TD, "w-[24%] text-center align-middle")}>{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/osmanli-reklam.png" alt="Osmanlı Reklam" width={709} height={185} className="mx-auto h-8 w-auto" /></td><td className={cn(TD, "text-center align-middle text-[14px] font-bold")}>{ad.toLocaleUpperCase("tr")}</td><td className={cn(TD, "w-[24%] align-middle text-[10px]")}>{no ? <>Doküman No: <b>{no}</b></> : "SEÇG-K Yönetim Sistemi"}</td></tr></tbody></table>;
 }
 const aralik = (v: SahaVeri) => (v.randevu ? ggaayyyy(v.randevu) + (v.bitis && v.bitis > v.randevu ? " – " + ggaayyyy(v.bitis) : "") : "Belli Değil");
 function Kunye({ v }: { v: SahaVeri }) {
