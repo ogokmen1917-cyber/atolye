@@ -21,7 +21,6 @@ const HATA: Record<string, string> = {
   "Ölçü ya da fotoğraf girilmeden survey tamamlanmaz": "En az bir ölçü gir ya da fotoğraf yükle.",
   "Kargo numarası gerekli": "Kargo numarası gerekli.",
   "Çizimci atanmadı": "Önce çizimci atanmalı.",
-  "Üretimde başlanmış parça var": "Bu işin üretimde başlanmış parçası var. Başlanmış iş için üretim müdürünün kararı gerekiyor; şimdilik iptal edilemez.",
   "Sevk edilmiş sipariş iptal edilemez": "Sevki ya da montaj ziyareti olan sipariş iptal edilemez.",
   "Hakedişi gönderilmiş sipariş iptal edilemez": "Hakedişi gönderilmiş sipariş iptal edilemez.",
   "Stoktan ayrılmış ürün var": "Bu iş için stoktan ürün ayrılmış. Önce Depo'da ayırmayı geri al.",
