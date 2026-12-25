@@ -1,3 +1,4 @@
+import { ModulIzi } from "@/components/modul-izi";
 import { Suspense } from "react";
 import Link from "next/link";
 import { Check, Send } from "lucide-react";
@@ -82,7 +83,7 @@ export default function Hakedis({ searchParams }: { searchParams: Arama }) {
   return (
     <>
       <div className="mb-5">
-        <h1 className="t-sayfa">Hakediş</h1>
+        <ModulIzi /><h1 className="t-sayfa">Hakediş</h1>
         <p className="mt-1 text-sm text-muted-foreground">Montajı ya da kargosu kapanan işler. Kalemleri ve fiyatları düzenle, gönderildi ve ödendi adımlarını işaretle</p>
       </div>
       <Suspense fallback={<div aria-busy="true" className="h-[60dvh] animate-pulse rounded-2xl bg-yuz" />}>

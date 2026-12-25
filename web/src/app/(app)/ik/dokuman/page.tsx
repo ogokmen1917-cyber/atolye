@@ -1,4 +1,5 @@
 // Dokümanlar: liste solda, seçilen dokümanın kendisi sağda. Politika, talimat ve çalışma yöntemini herkes okur; kayıtları yalnız İK ve SEÇ-G görür.
+import { ModulIzi } from "@/components/modul-izi";
 import Link from "next/link";
 import { CircleAlert, Download, Expand, Pencil, Plus, Search, Upload } from "lucide-react";
 import { DosyaAc, EysYukle } from "@/components/eys-dugme";
@@ -38,7 +39,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
         ...(secg ? [{ k: "r", ad: "Okuyan", en: "104px", hucre: (x: Dok) => (x.herkes && P.length ? <span className="flex w-full items-center gap-2"><Cubuk dolu={okuyan(x.id)} toplam={P.length} ton={okuyan(x.id) === P.length ? "done" : "warn"} className="flex-1" /><span className="sayi text-xs text-muted-foreground">{okuyan(x.id)}/{P.length}</span></span> : <span className="text-muted-foreground">–</span>) }] : [])] as Kolon<Dok>[]),
   ];
   return (
-    <><MenuDugme yol="/ik/dokuman">{secg ? <Islem gorunum="birincil" className={UST} baslik="Yeni Doküman" aciklama="Kaydettikten sonra sağdaki karttan dosyasını yükle." islem={dokumanYaz.bind(null, null)} alanlar={alan()}><Plus aria-hidden />Yeni Doküman</Islem> : null}</MenuDugme><h1 className="t-sayfa mb-3">Dokümanlar</h1>
+    <><MenuDugme yol="/ik/dokuman">{secg ? <Islem gorunum="birincil" className={UST} baslik="Yeni Doküman" aciklama="Kaydettikten sonra sağdaki karttan dosyasını yükle." islem={dokumanYaz.bind(null, null)} alanlar={alan()}><Plus aria-hidden />Yeni Doküman</Islem> : null}</MenuDugme><div className="mb-3"><ModulIzi /><h1 className="t-sayfa">Dokümanlar</h1></div>
       <Ikili secildi={!!p.s} sol={<>
         <ListeBasi sag={<><form role="search" className="relative max-sm:flex-1">{p.g ? <input type="hidden" name="g" value={p.g} /> : null}<Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden /><input name="q" defaultValue={p.q} aria-label="Doküman ara" placeholder="Kod ya da Ad" className="h-9 w-full rounded-md border border-input bg-card pr-3 pl-9 text-base outline-none focus-visible:ring-2 focus-visible:ring-navy sm:w-36 md:text-sm" /></form>
           {secg ? <Link href={git({ g: g === "eksik" ? undefined : "eksik", s: undefined })} aria-current={g === "eksik" ? "true" : undefined} className={cn("inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-sm font-medium ring-1 ring-border ring-inset", g === "eksik" ? "bg-navy text-white" : "bg-card hover:bg-tile")}><CircleAlert className="size-4" aria-hidden />Eksikler <span className={cn("sayi", g !== "eksik" && "text-late")}>{acik.length}</span></Link> : null}</>}>

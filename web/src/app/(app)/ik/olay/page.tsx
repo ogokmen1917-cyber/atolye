@@ -1,4 +1,5 @@
 // Olay ve Kalite: uygunsuzluk, şikâyet, kontrol, ramak kala ve kaza tek listede. Herkes kayıt açar; kararı SEÇ-G ve üretim müdürü verir.
+import { ModulIzi } from "@/components/modul-izi";
 import Link from "next/link";
 import { ChevronRight, Hammer, MessageCircleQuestion, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { MenuDugme, Tikla } from "@/components/ik-dugme";
@@ -38,7 +39,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
     { k: "d", ad: "Süre", en: "92px", hucre: (x) => { if (x.kapandi_at) return <Durum ton="done">Kapandı</Durum>; const n = x.son_gun ? gunAz(bugun, x.son_gun) : null, y = gunAz(x.zaman, bugun); return n == null ? <Durum ton={y > 3 ? "late" : "warn"}>{y > 0 ? `${y} Gündür` : "Bugün"}</Durum> : <Durum ton={n < 0 ? "late" : n <= 7 ? "warn" : "yan"}>{n < 0 ? `${-n} Gün Geçti` : `${n} Gün`}</Durum>; } },
   ];
   return (
-    <><MenuDugme yol="/ik/olay"><OlayDugme className={UST} benId={ben.id} simdi={simdi} ekipler={Y.ekip} makineler={makineAdlari((MK.data ?? []) as { id: number; ad: string; marka: string | null; model: string | null; demirbas_kodu: string | null }[])} /></MenuDugme><h1 className="t-sayfa mb-3">Olay ve Kalite</h1>
+    <><MenuDugme yol="/ik/olay"><OlayDugme className={UST} benId={ben.id} simdi={simdi} ekipler={Y.ekip} makineler={makineAdlari((MK.data ?? []) as { id: number; ad: string; marka: string | null; model: string | null; demirbas_kodu: string | null }[])} /></MenuDugme><div className="mb-3"><ModulIzi /><h1 className="t-sayfa">Olay ve Kalite</h1></div>
       <Ikili secildi={!!p.s} sol={<><ListeBasi><Sekmeler ad="Süzgeç" L={SUZ.map(([k, a, f]) => ({ href: git({ g: k === "acik" ? undefined : k, s: undefined }), ad: a, secili: g === k, sayi: S.filter(f).length }))} /></ListeBasi>
         <Dizi ad="Olay ve kalite kayıtları" kolon={kolon} satir={L} anahtar={(x) => x.id} secili={sec?.id} href={(x) => ({ yol: git({ s: String(x.id) }), ad: `${kayitNo(x.tur, x.id)} ${x.aciklama}` })} enAz={820} bos={g === "acik" ? (secg || ben.rol === "uretim_mudur" ? "Açık kayıt yok." : "Açık kaydın yok. Gördüğün hatayı ya da tehlikeyi Kayıt Aç ile yaz.") : "Bu görünümde kayıt yok."} /></>}
         sag={sec ? <>

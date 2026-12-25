@@ -1,6 +1,7 @@
 // Sevk ve Montaj Planı: ekibin Excel'de tuttuğu tablo, aynı sütunlarla sistemin içinde.
 // No, Bayi, İl/İlçe, Durum ve Hazır Parça sistemden gelir; Proje Türü, Açıklama, Ekip, Sevk ve Montaj
 // günlerini ekip hücreye yazar. Yazılan ekip ve günler Sevkiyat, Montaj, Takvim ve Usta Ekranı'nda görünür.
+import { ModulIzi } from "@/components/modul-izi";
 import { Fragment, Suspense } from "react";
 import Link from "next/link";
 import { ChevronDown, Search, TriangleAlert, Truck, Users } from "lucide-react";
@@ -98,7 +99,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
 
   return (
     <YalnizMasaustu ad="Sevk ve Montaj Planı" yerine={[{ href: "/montaj", ad: "Montaj" }, { href: "/takvim", ad: "Takvim" }]}>
-      <header className="mb-3"><h1 className="t-sayfa">Sevk ve Montaj Planı</h1><p className="t-yan">Ekibin Excel tablosu, aynı sütunlarla · {donem}</p></header>
+      <header className="mb-3"><ModulIzi /><h1 className="t-sayfa">Sevk ve Montaj Planı</h1><p className="t-yan">Ekibin Excel tablosu, aynı sütunlarla · {donem}</p></header>
       <div className="rounded-xl bg-card shadow-kabarik-kucuk">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 rounded-t-xl bg-tile px-2.5 py-2 print:hidden">
           <form action="/sevk/plan" role="search" className="relative w-52">

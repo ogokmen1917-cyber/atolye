@@ -1,5 +1,6 @@
 // Üretim Raporu: pazartesi toplantısında bakılan tek sayfa. Üstte bölüm kartları (açık adım, gecikmiş adım, önümüzdeki
 // haftaların yükü, en çok geciken iş), altında bu hafta bitmesi gereken işler. Yazdırılabilir.
+import { ModulIzi } from "@/components/modul-izi";
 import { Suspense } from "react";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
@@ -86,7 +87,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
     <>
       <Link href="/uretim" className="inline-flex items-center gap-1 t-yan hover:text-foreground print:hidden"><ChevronLeft className="size-4" aria-hidden /> Üretim</Link>
       <header className="mt-1 mb-4 flex flex-wrap items-end gap-3">
-        <div><h1 className="t-sayfa">Üretim Raporu</h1><p className="t-yan"><span className="sayi">{tarih(bugun, true)}</span> · <span className="sayi">{L.length}</span> sipariş üretimde · <span className={gecikenSay ? "text-late" : ""}><span className="sayi">{gecikenSay}</span> iç termini geçti</span> · <span className="sayi">{kartlar.reduce((a, k) => a + k.bu, 0)}</span> adım bu hafta bitti</p></div>
+        <div><ModulIzi /><h1 className="t-sayfa">Üretim Raporu</h1><p className="t-yan"><span className="sayi">{tarih(bugun, true)}</span> · <span className="sayi">{L.length}</span> sipariş üretimde · <span className={gecikenSay ? "text-late" : ""}><span className="sayi">{gecikenSay}</span> iç termini geçti</span> · <span className="sayi">{kartlar.reduce((a, k) => a + k.bu, 0)}</span> adım bu hafta bitti</p></div>
         <div className="ml-auto flex items-center gap-2 print:hidden">
           <Secim etiket="Hafta" secenek={[{ href: "/uretim/rapor", ad: "Bu Hafta", secili: !gelecek }, { href: "/uretim/rapor?h=gelecek", ad: "Gelecek Hafta", secili: gelecek }]} />
           <YazdirDugme />

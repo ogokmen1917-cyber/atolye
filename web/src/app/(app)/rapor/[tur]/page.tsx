@@ -1,5 +1,6 @@
 // Raporlar: sekiz rapor aynı çerçevede açılır. Üstte dönem ve süzgeçler, özet kutuları, en çok iki grafik, altta döküm.
 // Döküm satırına tıklanınca alta inilir (sipariş listesi, sipariş sayfası, iş kartı). Excel dökümün tamamını alır.
+import { ModulIzi } from "@/components/modul-izi";
 import { Suspense } from "react";
 import { YalnizMasaustu } from "@/components/masaustu";
 import Link from "next/link";
@@ -55,7 +56,7 @@ async function Icerik({ params, sp }: { params: Promise<{ tur: string }>; sp: So
     <>
       {tur === "liste" ? <Link href={adres(`/rapor/${kaynak}`, { donem: f.donem, bas: f.bas, bit: f.bit })} className="inline-flex items-center gap-1 t-yan hover:text-foreground print:hidden"><ChevronLeft className="size-4" aria-hidden /> {TURLER.find(([k]) => k === kaynak)?.[1]} Raporu</Link> : null}
       <header className="mb-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-        <div className="min-w-0"><h1 className="t-sayfa">{R.baslik}</h1><p className="t-yan">{R.alt}</p></div>
+        <div className="min-w-0"><ModulIzi /><h1 className="t-sayfa">{R.baslik}</h1><p className="t-yan">{R.alt}</p></div>
         <div className="flex flex-wrap items-center gap-2 print:hidden">
           {tur !== "liste" ? <GorunumKaydet oneri={`${R.baslik}${donemli ? ` · ${T.D.ad}` : ""}`} /> : null}
           <ExcelDugme ad={R.baslik} sutunlar={R.sutunlar} satirlar={L} toplam={R.toplam} />

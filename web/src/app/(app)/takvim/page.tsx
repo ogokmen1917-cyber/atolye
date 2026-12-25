@@ -1,6 +1,7 @@
 // Takvim: terminler, iç terminler, surveyler, sevk günleri, montaj randevuları ve görevler tek yerde.
 // Açılış Haftam: haftanın yedi günü yan yana, geciken işler üstte tek şeritte. Ay ve Ajanda ikinci görünümlerdir.
 // Gün seçilince sağda o günün işleri açılır; taşınabilir işin tarihi sürükleyerek ya da Tarihi Değiştir ile değişir.
+import { ModulIzi } from "@/components/modul-izi";
 import { Suspense } from "react";
 import Link from "next/link";
 import { CalendarClock, CalendarDays, CalendarRange, ChevronLeft, ChevronRight, Fuel, Lock, Phone, Plus, TriangleAlert, User } from "lucide-react";
@@ -106,7 +107,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   return (
     <>
       <header className="cetvel mb-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-        <div className="min-w-0"><h1 className="t-sayfa">{g === "hafta" ? <>Haftam · <span className="whitespace-nowrap">{kisaAralik}</span></> : "Takvim"}</h1>
+        <div className="min-w-0"><ModulIzi /><h1 className="t-sayfa">{g === "hafta" ? <>Haftam · <span className="whitespace-nowrap">{kisaAralik}</span></> : "Takvim"}</h1>
           <p className="t-yan">{g === "hafta"
             ? <>{V.bugun >= A.bas && V.bugun <= A.bit ? (bugunku.length ? <>Bugün {bugunku.length} iş var: {bugunOzet}</> : "Bugün takvimde iş yok") : A.ad} · {V.bugun >= A.bas && V.bugun <= A.bit ? "bu hafta" : "bu haftada"} {gorunen.length} iş{haftaBitti ? `, ${haftaBitti} tanesi bitti` : ""}</>
             : <>Terminler, iç terminler, surveyler, sevk günleri, montaj randevuları ve görevler tek yerde<span className="max-lg:hidden"> · sürükleyerek tarih değiştir · klavyede ← → ileri geri, T bugün</span></>}</p></div>

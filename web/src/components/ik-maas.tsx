@@ -1,7 +1,7 @@
 // Personel kartındaki maaş bölümü: net maaş ve yasal oranlarla hesaplanan 12 aylık brüt açılımı.
 // Veriyi yalnız maaş yetkisi olan okuyabilir (satır güvenliği); yetkisi olmayanda bu bölüm hiç çizilmez.
 import Link from "next/link";
-import { Lock } from "lucide-react";
+import { ChevronRight, Lock } from "lucide-react";
 import { KART, KartBasi } from "@/components/ik";
 import { Islem } from "@/components/islem";
 import { maasYaz } from "@/lib/ik-islem";
@@ -30,7 +30,16 @@ export function Maas({ pid, bugun, kayit, yil, ay, sabit, adres }: { pid: number
           alanlar={[{ k: "net", etiket: "Net Maaş (TL)", zorunlu: true, ilk: String(net).replace(".", ",") }, { k: "gecerli", etiket: "Geçerlilik Tarihi", tip: "date", zorunlu: true, ilk: bugun }]}>Maaşı Değiştir</Islem>
       </div>
       {aylar && T ? (
-        <div className="overflow-x-auto">
+        <details className="group border-b border-(--satir-cizgi)">
+          {/* On iki aylık tablo kapalı gelir: kartta maaşın kendisi görünür, döküm isteyince açılır. */}
+          <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center gap-x-5 gap-y-1 px-4 py-2 text-sm outline-none hover:bg-tile focus-visible:ring-2 focus-visible:ring-navy [&::-webkit-details-marker]:hidden">
+            <span className="inline-flex items-center gap-1.5 font-medium"><ChevronRight className="size-4 transition-transform group-open:rotate-90" aria-hidden />12 Ayın Dökümü</span>
+            <span className="text-muted-foreground">Yıl neti <span className="sayi text-foreground">{tl(T.net)}</span></span>
+            <span className="text-muted-foreground">Yıl brütü <span className="sayi text-foreground">{tl(T.brut)}</span></span>
+            <span className="text-muted-foreground">İşveren maliyeti <span className="sayi text-foreground">{tl(T.isverenMaliyet)}</span></span>
+            <span className="text-muted-foreground">Vergi dilimi <span className="sayi text-foreground">%{Math.round(aylar[0].oran * 100)} → %{Math.round(aylar[11].oran * 100)}</span></span>
+          </summary>
+        <div className="overflow-x-auto border-t border-(--satir-cizgi)">
           <table className="w-full min-w-[760px] border-collapse text-sm">
             <thead><tr className="bg-tile/60 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{["Ay", "Net", "Brüt", "SGK %14", "İşsizlik %1", "Gelir Vergisi", "Damga", "Dilim", "İşveren Maliyeti"].map((b, i) => <th key={b} scope="col" className={cn("border-b px-3.5 py-2 font-semibold", i ? "text-right" : "text-left")}>{b}</th>)}</tr></thead>
             <tbody>{aylar.map((a, i) => {
@@ -43,6 +52,7 @@ export function Maas({ pid, bugun, kayit, yil, ay, sabit, adres }: { pid: number
             <tfoot><tr className="border-t border-foreground bg-tile/60 font-medium"><th scope="row" className="h-8 px-3.5 text-left font-medium">Yıl</th><td className="sayi px-3.5 text-right">{tl(T.net)}</td><td className="sayi px-3.5 text-right">{tl(T.brut)}</td><td colSpan={5} className="px-3.5 text-left font-normal text-muted-foreground">toplam kesinti <span className="sayi">{tl(T.kesinti)}</span></td><td className="sayi px-3.5 text-right">{tl(T.isverenMaliyet)}</td></tr></tfoot>
           </table>
         </div>
+        </details>
       ) : null}
       <p className="px-4 py-2.5 t-kucuk">
         {kayit.tur === "cirak" ? "Çırak ve stajyer ücreti ayrı kurala bağlıdır; brüt açılımı hesaplanmaz, yalnız net gösterilir."

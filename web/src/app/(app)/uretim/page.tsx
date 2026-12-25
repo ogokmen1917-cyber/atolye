@@ -1,5 +1,6 @@
 // Üretim ana ekranı. Siparişe Göre: sipariş kartları, kart yerinde açılır ve kalemler oradan ilerletilir.
 // Atölye (varsayılan): her sipariş tek satır, rota noktaları ve tek ok. Bölüme Göre: her bölümün altında o an iş yapılabilen siparişler.
+import { ModulIzi } from "@/components/modul-izi";
 import { Fragment, Suspense } from "react";
 import Link from "next/link";
 import { Check, FileText, QrCode, Search, TriangleAlert } from "lucide-react";
@@ -156,7 +157,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
     <YalnizMasaustu ad="Üretim" yerine={[{ href: "/uretim/bolum", ad: "Usta Ekranı" }, { href: "/oku", ad: "QR Oku" }]}>
       <TvModu acik={tv} />
       <header className="mb-3 flex flex-wrap items-end justify-between gap-3">
-        <div><h1 className="t-sayfa">Atölyede Şu An</h1>
+        <div><ModulIzi /><h1 className="t-sayfa">Atölyede Şu An</h1>
           <p className="t-yan"><span className="sayi">{tum.length}</span> iş üretimde · <span className={cn("sayi", gecSayi && "text-late")}>{gecSayi}</span> iç termini geçti{MK.some((m) => m.durum !== "calisiyor") ? <> · <span className="sayi">{MK.filter((m) => m.durum !== "calisiyor").length}</span> makine çalışmıyor</> : null}</p></div>
         <div className="flex items-center gap-2 print:hidden" data-tv-gizle>
           <form action="/uretim" role="search" className="relative w-full sm:w-64">

@@ -7,6 +7,8 @@ const ctx=await b.newContext({viewport:{width:1440,height:1000}});await ctx.addC
 const p=await ctx.newPage();const kon=[];p.on('pageerror',e=>kon.push(String(e)));p.on('console',m=>{if(m.type()==='error')kon.push(m.text())});
 await p.goto('http://localhost:3111/ik/personel/2',{waitUntil:'networkidle'});const m=p.getByRole('region',{name:'Maaş'});await m.waitFor();
 // net 45.000 sabit: Ocak brütü 56.703,61, vergi 3.018,39; yıl neti 540.000
+// döküm kapalı gelir: özet satırında yıl toplamı okunur, tablo tıklanınca açılır
+assert.equal(await m.getByRole('row').count(),0,'tablo kapalı gelmeli');assert.match(await m.innerText(),/540\.000,00/);await m.getByText('12 Ayın Dökümü').click();
 const t=await m.innerText();assert.match(t,/45\.000,00/);assert.match(t,/56\.703,61/);assert.match(t,/3\.018,39/);assert.match(t,/540\.000,00/);assert.match(t,/%15[\s\S]*%20[\s\S]*%27/);
 assert.equal(await m.getByRole('row').count(),14,'başlık, 12 ay ve yıl satırı');
 // brüt sabit: her ay brüt 56.703,61, net aşağı iner

@@ -1,4 +1,5 @@
 // Bugün: personel, makine, saha ve resmi işler tek listede. Satıra basınca ilgili kart açılır.
+import { ModulIzi } from "@/components/modul-izi";
 import Link from "next/link";
 import { ChevronRight, CircleAlert, Clock, Calendar, Cog, HardHat, IdCard, Landmark, Plus, ShieldAlert, type LucideIcon } from "lucide-react";
 import { Bekleme, Durum, KART, KisiAdi } from "@/components/ik";
@@ -53,7 +54,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
     <>
       <MenuDugme yol="/ik">{ik ? <Islem className={UST} baslik="Yılın Resmi İşlerini Aç" aciklama="Her ay için bordro ile muhtasar ve prim hizmet beyannamesi satırı açılır. Var olanlar çoğalmaz. Son gün hafta sonuna gelirse pazartesiye kayar; resmi tatile gelirse GİB takvimini kontrol et." onay="Aç" islem={resmiYil} alanlar={[{ k: "yil", etiket: "Yıl", zorunlu: true, ilk: String(+bugun.slice(0, 4) + 1) }]}><Landmark aria-hidden />Yılın İşleri</Islem> : null}
         <Islem gorunum="birincil" className={UST} baslik="Yeni İş" islem={gorevEkle.bind(null, ik && g === "resmi" ? "resmi" : "secg")} alanlar={[{ k: "ad", etiket: "İş", zorunlu: true }, { k: "konu", etiket: "Açıklama" }, { k: "sorumlu", etiket: "Sorumlu" }, { k: "son", etiket: "Son Gün", tip: "date", zorunlu: true }]}><Plus aria-hidden />Yeni İş</Islem></MenuDugme>
-      <h1 className="t-sayfa mb-3">Bugün</h1>
+      <div className="mb-3"><ModulIzi /><h1 className="t-sayfa">Bugün</h1></div>
       <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_330px]">
         <section className={cn(KART, "min-w-0")}>
           <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border p-3"><Sekmeler ad="Süzgeç" L={[...SUZ.map(([k, a, f]) => ({ href: k === "tumu" ? "/ik" : `/ik?g=${k}`, ad: a, secili: g === k, sayi: isler.filter(f).length })), { href: "/ik?g=yapilan", ad: "Yapılan", secili: g === "yapilan" }]} /></header>

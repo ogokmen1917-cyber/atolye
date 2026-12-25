@@ -1,4 +1,5 @@
 // İzin takvimi: seçili ekibin kişileri, seçili kişinin ayı ve ay özeti.
+import { ModulIzi } from "@/components/modul-izi";
 import Link from "next/link";
 import { Check, ChevronLeft, ChevronRight, Plus, Users } from "lucide-react";
 import { MenuDugme, Tikla } from "@/components/ik-dugme";
@@ -27,7 +28,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const ekle = P.length ? (
     <MenuDugme yol="/ik/izin"><Islem gorunum="birincil" className="h-8 px-3 max-sm:size-8 max-sm:px-0 max-sm:text-[0px]" baslik="İzin Ekle" aciklama="Gün boş bırakılırsa hafta sonu ve günü sabit resmi tatiller sayılmaz. Dini bayrama denk gelen izinde günü elle yaz." islem={izinEkle}
       alanlar={[{ k: "personel", etiket: "Personel", tip: "select", zorunlu: true, ilk: p.s ?? "", secenek: [["", "Seç"], ...P.map((x) => [String(x.id), x.ad] as [string, string])] }, { k: "tur", etiket: "Tür", tip: "select", zorunlu: true, ilk: "yillik", secenek: Object.entries(IZIN_AD) }, { k: "bas", etiket: "Başlangıç", tip: "date", zorunlu: true }, { k: "bit", etiket: "Bitiş (Son İzin Günü)", tip: "date", zorunlu: true }, { k: "gun", etiket: "Gün" }]}><Plus aria-hidden />İzin Ekle</Islem></MenuDugme>) : null;
-  if (!P.length) return <><h1 className="t-sayfa mb-3">İzin Takvimi</h1><nav aria-label="Görünüm" className="anahtar mb-3">{[["/ik/izin", "İzin Takvimi"], ["/ik/mesai", "Mesai Girişi"]].map(([h, a]) => <Link key={h} href={h} aria-current={h === "/ik/izin" ? "true" : undefined} className="anahtar-oge">{a}</Link>)}</nav><BosDurum baslik="Takvim Personel Girilince Dolar">İzinler ve onaylı mesai burada kişi kişi görünür. <Link href="/ik/personel" className="font-medium text-foreground underline">Personel ekranına git</Link></BosDurum></>;
+  if (!P.length) return <><div className="mb-3"><ModulIzi /><h1 className="t-sayfa">İzin Takvimi</h1></div><nav aria-label="Görünüm" className="anahtar mb-3">{[["/ik/izin", "İzin Takvimi"], ["/ik/mesai", "Mesai Girişi"]].map(([h, a]) => <Link key={h} href={h} aria-current={h === "/ik/izin" ? "true" : undefined} className="anahtar-oge">{a}</Link>)}</nav><BosDurum baslik="Takvim Personel Girilince Dolar">İzinler ve onaylı mesai burada kişi kişi görünür. <Link href="/ik/personel" className="font-medium text-foreground underline">Personel ekranına git</Link></BosDurum></>;
   const varolan = new Set(P.map(yerAnahtar)), grup = p.e && varolan.has(p.e) ? p.e : p.s && P.some((x) => x.id === +p.s!) ? yerAnahtar(P.find((x) => x.id === +p.s!)!) : yerAnahtar(P[0]);
   const E = P.filter((x) => yerAnahtar(x) === grup), sec = E.find((x) => x.id === +(p.s ?? 0)) ?? E[0];
   const [M, MJ] = await Promise.all([
@@ -50,7 +51,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const nokta = (r: string) => <i aria-hidden className="size-[9px] shrink-0 rounded-[3px]" style={{ background: r }} />;
   const gruplar = Y.secenek.filter(([k]) => varolan.has(k)), OK = "grid size-9 place-items-center rounded-xl hover:bg-navy-soft";
   return (
-    <>{ekle}<h1 className="t-sayfa mb-3">İzin Takvimi</h1><nav aria-label="Görünüm" className="anahtar mb-3">{[["/ik/izin", "İzin Takvimi"], ["/ik/mesai", "Mesai Girişi"]].map(([h, a]) => <Link key={h} href={h} aria-current={h === "/ik/izin" ? "true" : undefined} className="anahtar-oge">{a}</Link>)}</nav>
+    <>{ekle}<div className="mb-3"><ModulIzi /><h1 className="t-sayfa">İzin Takvimi</h1></div><nav aria-label="Görünüm" className="anahtar mb-3">{[["/ik/izin", "İzin Takvimi"], ["/ik/mesai", "Mesai Girişi"]].map(([h, a]) => <Link key={h} href={h} aria-current={h === "/ik/izin" ? "true" : undefined} className="anahtar-oge">{a}</Link>)}</nav>
       <div className="grid items-stretch gap-3 xl:grid-cols-[226px_minmax(0,1fr)_250px]">
         <section className={cn(KART, "flex flex-col")}>
           <header className="flex min-h-[52px] items-center justify-between gap-2 border-b border-border px-3.5"><h2 className="truncate t-bolum">{Y.ad(sec)}</h2><Acilir ikon={Users} etiket="">{gruplar.map(([k, a]) => <AcilirSecenek key={k} href={adres("/ik/izin", { e: k, ay: p.ay })} secili={k === grup}>{a}<span className="ml-auto t-kucuk">{YER_AD[k.split(":")[0] as Yer]}</span></AcilirSecenek>)}</Acilir></header>

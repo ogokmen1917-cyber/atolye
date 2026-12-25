@@ -1,3 +1,4 @@
+import { ModulIzi } from "@/components/modul-izi";
 import { IlSuzgec, ilSuz } from "@/components/il-suzgec";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -86,7 +87,7 @@ export default function Survey({ searchParams }: { searchParams: Arama }) {
   return (
     <>
       <div className="mb-5">
-        <h1 className="t-sayfa">Survey</h1>
+        <ModulIzi /><h1 className="t-sayfa">Survey</h1>
         <p className="mt-1 text-sm text-muted-foreground">Keşif bekleyen işler. Çoğunlukla montajlı işlerde yapılır, gerekmiyorsa atlanır</p>
       </div>
       <Suspense fallback={<div aria-busy="true" className="h-[60dvh] animate-pulse rounded-2xl bg-yuz" />}>
