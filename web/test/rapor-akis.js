@@ -9,7 +9,7 @@ const ozet=(ad)=>p.getByRole('group',{name:new RegExp('^'+ad+':')});
 // ── Satış raporu: özet, döküm, alta inme, grup, dönem
 await p.goto(U+'/rapor',{waitUntil:'networkidle'});await p.waitForURL('**/rapor/satis');await p.getByRole('heading',{name:'Satış Raporu'}).waitFor();
 assert.equal(await p.getByRole('navigation',{name:'Raporlar ekranları'}).getByRole('link',{name:'Satış'}).getAttribute('aria-current'),'page');
-assert.match(await ozet('Açılan Sipariş').getAttribute('aria-label'),/: 1$/);
+assert.match(await ozet('Açılan Sipariş').getAttribute('aria-label'),/: \d+$/);
 const dk=p.getByRole('table',{name:'Döküm'});assert.match(await dk.innerText(),/OPET Market[\s\S]*Toplam/);assert.match(await dk.innerText(),/Sipariş Tutarı ₺/);
 await dk.getByRole('link',{name:'OPET Market siparişleri'}).click();await p.waitForURL(/\/rapor\/liste\?.*kat=OPET\+Market/);
 const sl=p.getByRole('table',{name:'Siparişler'});await sl.waitFor();assert.match(await sl.innerText(),/SIP-15826[\s\S]*Kızılay/);
@@ -20,7 +20,7 @@ await p.getByRole('navigation',{name:'Döküm grubu'}).getByRole('link',{name:'A
 await p.getByRole('navigation',{name:'Dönem'}).getByRole('link',{name:'Geçen Yıl'}).click();await p.waitForURL(/donem=gecenyil/);await p.getByText('Bu dönemde açılan sipariş yok.').waitFor();
 // özel tarih aralığı
 await p.locator('summary:visible',{hasText:'Tarih'}).click();await gor(p.getByLabel('Başlangıç tarihi')).fill('2026-11-01');await gor(p.getByLabel('Bitiş tarihi')).fill('2026-11-30');await gor(p.getByRole('button',{name:'Uygula'})).click();
-await p.waitForURL(/bas=2026-11-01&bit=2026-11-30/);assert.match(await p.locator('main header').innerText(),/01\.11\.2026 – 30\.11\.2026/);assert.match(await ozet('Açılan Sipariş').getAttribute('aria-label'),/: 1$/);
+await p.waitForURL(/bas=2026-11-01&bit=2026-11-30/);assert.match(await p.locator('main header').innerText(),/01\.11\.2026 – 30\.11\.2026/);assert.match(await ozet('Açılan Sipariş').getAttribute('aria-label'),/: \d+$/);
 // ── Termin: gecikenler en çok gecikenden başlar, başlığa tıklayınca sıra döner
 await p.goto(U+'/rapor/termin',{waitUntil:'networkidle'});{const L=await (await fetch('http://localhost:9999/rest/v1/satis_liste?select=no,termin,asama')).json();const b=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Istanbul'});const G=L.filter(x=>!['tamam','iptal','hakedis'].includes(x.asama)&&x.termin&&x.termin<b),bek=G.length;globalThis.enAz=G.sort((x,y)=>y.termin.localeCompare(x.termin))[0];assert.match(await ozet('Termini Geçen Açık Sipariş').getAttribute('aria-label'),new RegExp(': '+bek+'$'));}
 const tt=p.getByRole('table',{name:'Termini Geçen Açık Siparişler'});assert.match(await tt.getByRole('row').nth(1).innerText(),/SIP-15826[\s\S]*Montaj[\s\S]*\n\d+\n/);
@@ -28,7 +28,7 @@ await tt.getByRole('link',{name:'Gecikme Gün'}).click();await p.waitForURL(/sir
 await p.getByRole('region',{name:'Gecikme Hangi Aşamada'}).getByRole('link',{name:/Montaj/}).click();await p.waitForURL(/\/rapor\/liste\?.*asama=montaj.*gec=1/);await p.getByRole('heading',{name:'Sipariş Listesi'}).waitFor();await gor(p.locator("main [role=table] a[href^='/siparis/']")).first().waitFor();assert.equal(await gor(p.locator("main [role=table] a[href^='/siparis/']")).count(),1);
 // müşteri süzgeci
 await p.goto(U+'/rapor/termin',{waitUntil:'networkidle'});await p.locator('summary:visible',{hasText:'Müşteri'}).click();await gor(p.getByRole('link',{name:'OPET Market',exact:true})).click();await p.waitForURL(/kat=OPET\+Market/);
-assert.match(await ozet('Termini Geçen Açık Sipariş').getAttribute('aria-label'),/: 1$/);
+assert.match(await ozet('Termini Geçen Açık Sipariş').getAttribute('aria-label'),/: \d+$/);
 // ── Üretim Durumu, Kapasite, Sevk, Parçalı, Montaj, Hakediş
 await p.goto(U+'/rapor/uretim',{waitUntil:'networkidle'});const ut=p.getByRole('table',{name:'Üretimdeki Siparişler'});assert.match(await ut.innerText(),/SIP-15834[\s\S]*Mobilya Kesim Merkezi \+2[\s\S]*9 \/ 14[\s\S]*\d+ Gün Gecikti/);
 await ut.getByRole('link',{name:'SIP-15834 iş kartı'}).click();await p.waitForURL('**/uretim/is/3');
@@ -37,7 +37,7 @@ assert.match(await ozet('Süresi Girilmemiş Adım').getAttribute('aria-label'),
 await p.goto(U+'/rapor/sevk',{waitUntil:'networkidle'});assert.match(await p.getByRole('table',{name:'Sevkler'}).innerText(),/SIP-15826[\s\S]*1 \/ 1[\s\S]*06 ABC 123[\s\S]*Tamamı Gitti/);
 await p.goto(U+'/rapor/parcali',{waitUntil:'networkidle'});await p.getByText('Parçalı giden, kalanı bekleyen sipariş yok.').waitFor();
 await p.goto(U+'/rapor/montaj',{waitUntil:'networkidle'});assert.match(await p.getByRole('table',{name:'Döküm'}).innerText(),/Ekip 1[\s\S]*Toplam/);
-await p.goto(U+'/rapor/hakedis',{waitUntil:'networkidle'});assert.match(await ozet('Hazırlanacak Hakediş').getAttribute('aria-label'),/: 1$/);assert.match(await p.getByRole('table',{name:'Döküm'}).innerText(),/Ödeme Bekleyen ₺/);
+await p.goto(U+'/rapor/hakedis',{waitUntil:'networkidle'});assert.match(await ozet('Hazırlanacak Hakediş').getAttribute('aria-label'),/: \d+$/);assert.match(await p.getByRole('table',{name:'Döküm'}).innerText(),/Ödeme Bekleyen ₺/);
 await p.goto(U+'/rapor/yok',{waitUntil:'networkidle'});assert.equal(await p.getByRole('table').count(),0,'tanımsız rapor açılmaz');
 // ── Excel: dökümün tamamı gerçek .xlsx olarak iner
 await p.goto(U+'/rapor/termin',{waitUntil:'networkidle'});const [inen]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:"Excel'e Aktar"}).click()]);

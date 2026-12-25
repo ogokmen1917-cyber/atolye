@@ -32,7 +32,7 @@ export const STIL = {
   bos: "col-span-full px-5 py-10 text-center t-yan",
 };
 export const hucreSinif = (tip: Tip | undefined) =>
-  cn("min-w-0", (tip === "sayi" || tip === "para") && "sayi text-right whitespace-nowrap", tip === "sip" && "sayi font-semibold leading-tight text-primary");
+  cn("min-w-0 [overflow-wrap:anywhere]", (tip === "sayi" || tip === "para") && "sayi text-right whitespace-nowrap", tip === "sip" && "sayi overflow-hidden font-semibold leading-tight text-primary");
 /** Sipariş numarası ya da ürün kodu. Yalnız bölü işaretinden alt satıra geçer; numara ortasından kırılmaz. Birleşik numara ("SIP-15426/SIP-15582") dar sütunda bölü işaretinden alt satıra geçer; komşu sütunun üstüne binmez. */
 export function SipNo({ no }: { no: string }) {
   const P = no.split("/");

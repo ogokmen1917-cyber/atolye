@@ -270,3 +270,9 @@ html.tv main { max-width: none; }
 /* İş Özeti: yol süresi çizgili gösterilir; yazdırınca renkler korunur. */
 .cizgili { background: repeating-linear-gradient(135deg, #b9c0c4 0 6px, #d5dadc 6px 12px); }
 @media print { .kagit-ozet, .kagit-ozet * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+
+/* Telefonda parmakla basılan her şey en az 44 yüksek: düğme, sekme, seçim kutusu, yazı kutusu. */
+@media (pointer: coarse) and (max-width: 767px) {
+  :is(button, [role="button"], select, a.anahtar-oge, input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"])):not(.kagit *) { min-height: 44px; }
+  header nav a { min-height: 44px; }
+}
