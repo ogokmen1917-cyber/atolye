@@ -26,7 +26,7 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
   const x = I.data as { no: string; bayi: string | null; il: string | null } | null;
   if (!x) notFound();
   const kalem = new Map(((K.data ?? []) as { kalem_id: number; kod: string; ad: string }[]).map((k) => [k.kalem_id, k]));
-  const PL = kalem.size ? (await hepsi<P>((s) => s.from("parca").select("id,no,qr,durum,kalem_id").in("kalem_id", [...kalem.keys()]).order("kalem_id").order("no"), sb)).filter((p) => p.durum !== "iptal" && p.qr) : [];
+  const PL = kalem.size ? (await hepsi<P>((s) => s.from("parca").select("id,no,qr,durum,kalem_id").is("iptal_at", null).in("kalem_id", [...kalem.keys()]).order("kalem_id").order("no"), sb)).filter((p) => p.durum !== "iptal" && p.qr) : [];
   const kok = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
   const adet = new Map<number, number>();
   for (const p of PL) adet.set(p.kalem_id, (adet.get(p.kalem_id) ?? 0) + 1);

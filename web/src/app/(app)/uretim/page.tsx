@@ -116,7 +116,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const ids = gorunen.map((x) => x.siparis_id);
   const KL = ids.length ? await hepsi<{ id: number; siparis_id: number }>((s) => s.from("kalem").select("id,siparis_id").in("siparis_id", ids).order("id"), sb) : [];
   const kalemSip = new Map(KL.map((k) => [k.id, k.siparis_id]));
-  const PR = KL.length ? await hepsi<{ kalem_id: number; durum: string; adim: { bolum_id: number; sira: number; durum: string }[] | null }>((s) => s.from("parca").select("kalem_id,durum,adim(bolum_id,sira,durum)").in("kalem_id", KL.map((k) => k.id)).order("id"), sb) : [];
+  const PR = KL.length ? await hepsi<{ kalem_id: number; durum: string; adim: { bolum_id: number; sira: number; durum: string }[] | null }>((s) => s.from("parca").select("kalem_id,durum,adim(bolum_id,sira,durum)").is("iptal_at", null).in("kalem_id", KL.map((k) => k.id)).order("id"), sb) : [];
   const rota = new Map<number, Map<number, { top: number; biten: number; sira: number }>>();
   for (const pr of PR) {
     const sid = kalemSip.get(pr.kalem_id);

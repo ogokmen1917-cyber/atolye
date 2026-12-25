@@ -253,6 +253,16 @@ export async function farkKarar(fark: number, onay: boolean, f: Form): Promise<S
   return rpc("fark_karar", { p_fark: fark, p_onay: onay }, f, onay ? "Değişiklik onaylandı" : "Değişiklik reddedildi");
 }
 
+/** Onaylı siparişte kalemin adedini azaltır; fazla parçalar üretim kuyruğundan düşer, stoğa alınmaz. */
+export async function adetAzalt(kalem: number, f: Form): Promise<Sonuc> {
+  const yeni = +(f.yeni ?? "").replace(",", ".");
+  if (!(yeni > 0)) return { hata: "Yeni adedi sayı olarak yaz." };
+  if (!bos(f.neden) || f.neden.trim().length < 3) return { hata: "Nedenini yaz." };
+  return rpc("kalem_adet_azalt", { p_kalem: kalem, p_yeni: yeni, p_neden: f.neden.trim() }, f, (d) => {
+    const r = d as { silinen_parca?: number; iptal_parca?: number } | null, n = (r?.silinen_parca ?? 0) + (r?.iptal_parca ?? 0);
+    return `Adet ${yeni} oldu${n ? `, ${n} parça üretimden çıktı` : ""}${r?.iptal_parca ? ` (${r.iptal_parca} tanesine başlanmıştı)` : ""}`;
+  });
+}
 export async function ekKalem(sid: number, onayli: boolean, f: Form): Promise<Sonuc> {
   const m = +f.miktar;
   if (!+f.urun) return { hata: "Ürün seç." };
@@ -455,7 +465,7 @@ export async function adimElleIlerlet(kalem: number, f: Form): Promise<Sonuc> {
   if (rol !== "uretim_mudur" && rol !== "yonetici") return { hata: "Elle ilerletmeyi üretim müdürü ya da yönetici yapar." };
   const hedef = f.hedef === "son" ? Infinity : Number(f.hedef);
   if (!f.hedef || Number.isNaN(hedef)) return { hata: "Hangi bölüme alınacağını seç." };
-  const { data, error } = await sb.from("parca").select("id,no,miktar,durum,adim(id,sira,durum,biten)").eq("kalem_id", kalem).order("no");
+  const { data, error } = await sb.from("parca").select("id,no,miktar,durum,adim(id,sira,durum,biten)").is("iptal_at", null).eq("kalem_id", kalem).order("no");
   if (error) return { hata: cevir(error) };
   const kok = uuid(f.islem);
   let n = 0;
@@ -481,7 +491,7 @@ export type SevkHazirlik = { hata?: string; parcalar: { id: number; no: number; 
 export async function sevkHazirlik(sid: number): Promise<SevkHazirlik> {
   const sb = await sunucuSb();
   const [P, KH, S, M] = await Promise.all([
-    sb.from("parca").select("id,no,kalem!inner(id,siparis_id,urun(kod,ad))").eq("kalem.siparis_id", sid).eq("durum", "hazir").order("id"),
+    sb.from("parca").select("id,no,kalem!inner(id,siparis_id,urun(kod,ad))").is("iptal_at", null).eq("kalem.siparis_id", sid).eq("durum", "hazir").order("id"),
     sb.from("kalem").select("id,miktar,birim,urun(kod,ad)").eq("siparis_id", sid).eq("tur", "hazir").order("id"),
     sb.from("siparis").select("teslim").eq("id", sid).maybeSingle(),
     sb.from("montaj_isi").select("ekip(ad)").eq("siparis_id", sid).maybeSingle(),

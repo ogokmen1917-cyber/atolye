@@ -26,7 +26,7 @@ export async function kalemAdetleri(sb: Sb, kalemIdler: number[], K: MasaKart[],
   const M = new Map<number, KalemAdet>(kalemIdler.map((id) => [id, { parca: 0, uretimde: 0, hazir: 0, sevk: 0, takilan: 0, bolumler: [] }]));
   for (const ids of parcala(kalemIdler, 150)) {
     const [P, Z] = await Promise.all([
-      hepsi<{ id: number; kalem_id: number; durum: string; miktar: number; yedek: boolean | null }>((s) => s.from("parca").select("id,kalem_id,durum,miktar,yedek").in("kalem_id", ids).order("id"), sb),
+      hepsi<{ id: number; kalem_id: number; durum: string; miktar: number; yedek: boolean | null }>((s) => s.from("parca").select("id,kalem_id,durum,miktar,yedek").is("iptal_at", null).in("kalem_id", ids).order("id"), sb),
       hepsi<{ ziyaret_id: number; kalem_id: number; takilan: number | null }>((s) => s.from("montaj_ziyaret_kalem").select("ziyaret_id,kalem_id,takilan").in("kalem_id", ids).order("ziyaret_id").order("kalem_id"), sb),
     ]);
     for (const p of P) {

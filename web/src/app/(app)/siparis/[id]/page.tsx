@@ -1,14 +1,14 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CalendarClock, Check, ChevronLeft, FileText, ImagePlus, MessageSquare, PackageCheck, Pencil, Phone, Plus, Send, Upload, UserRoundPen } from "lucide-react";
+import { CalendarClock, Check, ChevronLeft, FileText, ImagePlus, MessageSquare, Minus, PackageCheck, Pencil, Phone, Plus, Send, Upload, UserRoundPen } from "lucide-react";
 import { Islem, type Alan } from "@/components/islem";
 import { PdfYap, TopluIndir } from "@/components/dosya-arac";
 import { Yukle } from "@/components/yukle";
 import type { Urun } from "@/components/urun-sec";
 import { Etiket } from "@/components/parca";
 import { EkKalem } from "./ek-kalem";
-import { sahaMuaf, siparisIptal, terminDegistir, cizimciAta, farkAc, farkKarar, hakedisIlerle, kargoKapat, musteriOnayKaydet, siparisOnayla, surveyAtla, surveyPlanla, surveyTamamla, yetkiliGuncelle } from "@/lib/islem";
+import { adetAzalt, sahaMuaf, siparisIptal, terminDegistir, cizimciAta, farkAc, farkKarar, hakedisIlerle, kargoKapat, musteriOnayKaydet, siparisOnayla, surveyAtla, surveyPlanla, surveyTamamla, yetkiliGuncelle } from "@/lib/islem";
 import { ADIM_SIRA, katHex, ASAMA_AD, HAKEDIS_AD, HAP, SURVEY_AD, TESLIM_AD, aciliyet, baslik, bugunTr, dosyaAdi, engel, kalanGun, siradaki, tarih, type Is } from "@/lib/satis";
 import { KOVA } from "@/lib/supabase/config";
 import { hepsi } from "@/lib/supabase/hepsi";
@@ -253,12 +253,15 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
           </>}>
             <ul className="divide-y border-t">
               {kalemler.map((z) => {
+                const adetAzaltir = x.durum === "onayli" && (ben?.rol === "yonetici" || ben?.rol === "satis");
                 const [etiket, renk] = kalemDurum(z), top = z.parca_toplam ?? 0, biten = z.hazir + z.sevk + z.teslim;
                 return (
-                  <li key={z.kalem_id} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 px-5 py-3 text-sm md:grid-cols-[88px_minmax(0,1fr)_96px_140px_120px]">
+                  <li key={z.kalem_id} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 px-5 py-3 text-sm md:grid-cols-[88px_minmax(0,1fr)_128px_140px_120px]">
                     <span className="sayi font-medium text-primary max-md:order-1">{z.kod}</span>
                     <span className="min-w-0 max-md:order-3 max-md:col-span-2 max-md:font-medium">{baslik(z.ad)}{z.su_an_bolum ? <span className="block t-yan">Şu an: {baslik(z.su_an_bolum)}</span> : null}</span>
-                    <span className="text-muted-foreground max-md:order-4">{z.miktar} {baslik(z.birim)}</span>
+                    <span className="flex items-center gap-1 text-muted-foreground max-md:order-4">{z.miktar} {baslik(z.birim)}
+                      {adetAzaltir && z.miktar > 1 && z.sevk + z.teslim < top ? <Islem gorunum="ikon" className="size-7 ring-0 print:hidden" baslik="Adedi Azalt" aciklama={`${z.kod} şu an ${z.miktar} ${baslik(z.birim)}. Fazla parçalar üretim kuyruğundan düşer; başlanmış olanlar stoğa alınmaz, üretim müdürüne bildirilir.`} onay="Azalt" islem={adetAzalt.bind(null, z.kalem_id)}
+                        alanlar={[{ k: "yeni", etiket: "Yeni Adet", zorunlu: true, ipucu: `${z.miktar} değerinden küçük` }, { k: "neden", etiket: "Neden", zorunlu: true, ipucu: "ör. Bayi iki totemden vazgeçti" }]}><Minus aria-label={`${z.kod} adedini azalt`} /></Islem> : null}</span>
                     <span className="max-md:order-5 max-md:justify-self-end">
                       {z.tur !== "hizmet" && top > 0 ? (
                         <span className="flex items-center gap-2 t-yan"><span className="h-1.5 w-20 overflow-hidden rounded-full bg-border" role="img" aria-label={`${biten} / ${top} parça hazır`}><span className="block h-full bg-done" style={{ width: `${Math.min(100, (100 * biten) / top)}%` }} /></span>{biten}/{top}</span>

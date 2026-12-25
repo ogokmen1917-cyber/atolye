@@ -18,7 +18,7 @@ const URETIMDE = new Set(["bekliyor", "uretimde"]);
 export async function uretimKalemleri(sb: Awaited<ReturnType<typeof sunucuSb>>, siparis: number): Promise<UKalem[]> {
   const K = ((await sb.from("kalem_durum").select("kalem_id,kod,ad,tur,birim,miktar").eq("siparis_id", siparis).order("kalem_id")).data ?? []) as KalemD[];
   if (!K.length) return [];
-  const P = ((await sb.from("parca").select("id,no,miktar,durum,kalem_id,adim(id,sira,bolum_id,durum,biten)").in("kalem_id", K.map((k) => k.kalem_id)).order("no")).data ?? []) as Parca[];
+  const P = ((await sb.from("parca").select("id,no,miktar,durum,kalem_id,adim(id,sira,bolum_id,durum,biten)").is("iptal_at", null).in("kalem_id", K.map((k) => k.kalem_id)).order("no")).data ?? []) as Parca[];
   return K.map((k): UKalem | null => {
     const parcalar = P.filter((p) => p.kalem_id === k.kalem_id && p.durum !== "iptal");
     if (!parcalar.length) return null;

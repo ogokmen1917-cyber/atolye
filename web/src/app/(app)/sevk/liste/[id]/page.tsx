@@ -32,10 +32,10 @@ async function Icerik({ pr }: { pr: Promise<{ id: string }> }) {
   if (!is) notFound();
   const kalemler = (K.data ?? []) as KD[];
   const pid = s.sevk_parca.map((p) => p.parca_id);
-  const parcalar = pid.length ? await hepsi<{ id: number; kalem_id: number; no: number }>((q) => q.from("parca").select("id,kalem_id,no").in("id", pid).order("no"), sb) : [];
+  const parcalar = pid.length ? await hepsi<{ id: number; kalem_id: number; no: number }>((q) => q.from("parca").select("id,kalem_id,no").is("iptal_at", null).in("id", pid).order("no"), sb) : [];
   const toplam = new Map<number, number>();
   // Her kalemin toplam parça sayısı "3 / 5" yazmak için gerekir.
-  const tumParca = kalemler.length ? await hepsi<{ kalem_id: number }>((q) => q.from("parca").select("kalem_id").in("kalem_id", kalemler.map((k) => k.kalem_id)), sb) : [];
+  const tumParca = kalemler.length ? await hepsi<{ kalem_id: number }>((q) => q.from("parca").select("kalem_id").is("iptal_at", null).in("kalem_id", kalemler.map((k) => k.kalem_id)), sb) : [];
   for (const p of tumParca) toplam.set(p.kalem_id, (toplam.get(p.kalem_id) ?? 0) + 1);
 
   const satir = kalemler.flatMap((k) => {
