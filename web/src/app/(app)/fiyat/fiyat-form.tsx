@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 export type Urun = { id: number; kod: string; ad: string; birim: string | null };
 type Suzgec = "tumu" | "fiyatsiz" | "degisen" | "hatali";
 const SAYFA = 20;
-const IKI = "h-10 rounded-md border-0 bg-navy-soft px-4 text-foreground shadow-kabarik-kucuk hover:bg-navy-soft/80";
+const IKI = "h-[34px] rounded-[9px] border bg-card px-4 text-foreground hover:bg-tile";
 
 export function FiyatForm({ musteri, katalog, urunler, ilk, duzenler }: { musteri: number | null; katalog: string; urunler: Urun[]; ilk: Record<number, string>; duzenler: boolean }) {
   const router = useRouter();
@@ -67,12 +67,12 @@ export function FiyatForm({ musteri, katalog, urunler, ilk, duzenler }: { muster
       <div className="mb-3 flex flex-wrap items-center gap-2.5">
         <div className="relative w-full sm:w-72">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <Input aria-label="Ürün ara" value={ara} onChange={(e) => { setAra(e.target.value); setSayfa(0); }} placeholder="Kod ya da Ürün Adı" className="h-10 rounded-md border-0 bg-yuz pl-9 text-base shadow-gomuk md:text-sm" />
+          <Input aria-label="Ürün ara" value={ara} onChange={(e) => { setAra(e.target.value); setSayfa(0); }} placeholder="Kod ya da Ürün Adı" className="h-[34px] rounded-[9px] border bg-card pl-9 text-base md:text-sm" />
         </div>
         <div role="group" aria-label="Süzgeç" className="flex flex-wrap gap-2">
           {CIP.map(([k, ad]) => (
             <button key={k} type="button" aria-pressed={suzgec === k} onClick={() => { setSuzgec(k); setSayfa(0); }}
-              className={cn("inline-flex h-9 items-center gap-1.5 rounded-md bg-yuz px-3.5 text-sm font-medium text-muted-foreground shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy", suzgec === k && "bg-navy text-white shadow-none")}>
+              className={cn("inline-flex h-[34px] items-center gap-1.5 rounded-[9px] border bg-card px-3.5 text-sm font-medium text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-navy", suzgec === k && "border-navy bg-navy text-white")}>
               {ad} <span className="sayi opacity-80">{sayim[k]}</span>
             </button>
           ))}
@@ -102,7 +102,7 @@ export function FiyatForm({ musteri, katalog, urunler, ilk, duzenler }: { muster
               {sayim.hatali ? <span className="text-late"> · {sayim.hatali} hücrede hata</span> : null}
             </p>
             <Button type="button" variant="ghost" className={IKI} disabled={bekliyor} onClick={() => { setD(ilk); setSuzgec("tumu"); }}>Vazgeç</Button>
-            <Button type="button" className="h-10 rounded-md bg-navy px-5 text-white hover:bg-navy/85" disabled={bekliyor} onClick={kaydet}>{bekliyor ? "Kaydediliyor…" : "Kaydet"}</Button>
+            <Button type="button" className="h-[34px] rounded-[9px] bg-navy px-5 text-white hover:bg-navy/85" disabled={bekliyor} onClick={kaydet}>{bekliyor ? "Kaydediliyor…" : "Kaydet"}</Button>
           </div>
         </div>
       ) : null}

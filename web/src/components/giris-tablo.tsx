@@ -96,7 +96,7 @@ export function GirisTablo<T>({ ad, sutunlar, satirlar, anahtar, deger, ilk, deg
                       }}
                       onPaste={(e) => yapistir(e, i, s.k)}
                       className={cn(
-                        "h-10 w-full rounded-xl bg-yuz px-3 text-base shadow-gomuk outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-navy disabled:opacity-60 md:text-sm",
+                        "h-[34px] w-full rounded-[9px] border bg-card px-3 text-base outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-navy disabled:opacity-60 md:text-sm",
                         sayisal && "sayi text-right", kirli && !hata && "bg-navy-soft", hata && "ring-2 ring-late",
                       )}
                     />

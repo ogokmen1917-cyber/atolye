@@ -18,7 +18,7 @@ export function Bekleme({ children }: { children: React.ReactNode }) {
 const ZEMIN = ["bg-[#D8B98F]/30", "bg-[#C9B96A]/25", "bg-[#8C97AD]/25", "bg-[#D99E7B]/25"];
 export function BasHarf({ ad, boy = 30 }: { ad: string; boy?: number }) {
   const p = ad.trim().split(/\s+/);
-  return <span aria-hidden className={cn("grid shrink-0 place-items-center rounded-full font-semibold text-foreground/80", ZEMIN[[...ad].reduce((t, c) => t + c.charCodeAt(0), 0) % 4])} style={{ width: boy, height: boy, fontSize: Math.round(boy * 0.36) }}>{(p[0][0] + (p.length > 1 ? p[p.length - 1][0] : "")).toLocaleUpperCase("tr")}</span>;
+  return <span aria-hidden className={cn("grid shrink-0 place-items-center rounded-full font-semibold text-foreground/80", ZEMIN[[...ad].reduce((t, c) => t + c.charCodeAt(0), 0) % 4])} style={{ width: boy, height: boy, fontSize: boy >= 44 ? 16 : boy >= 36 ? 14 : 12 }}>{(p[0][0] + (p.length > 1 ? p[p.length - 1][0] : "")).toLocaleUpperCase("tr")}</span>;
 }
 export function KisiAdi({ ad, alt, boy }: { ad: string; alt?: string | null; boy?: number }) {
   return <span className="flex min-w-0 items-center gap-2.5"><BasHarf ad={ad} boy={boy} /><span className="min-w-0"><span className="block truncate font-medium leading-snug">{ad}</span>{alt ? <span className="block truncate t-kucuk">{alt}</span> : null}</span></span>;
