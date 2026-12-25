@@ -20,7 +20,7 @@ export function Maas({ pid, bugun, kayit, yil, ay, sabit, adres }: { pid: number
   const T = aylar ? bordroToplam(aylar) : null, bu = aylar?.[ay];
   const ust: [string, string][] = [[`Net maaş${sabit === "brut" && bu ? " · " + AY[ay] : ""}`, tl(bu && sabit === "brut" ? bu.net : net)], ...(bu ? [[`Brüt · ${AY[ay]}`, tl(bu.brut)], [`İşveren maliyeti · ${AY[ay]}`, tl(bu.isverenMaliyet)]] as [string, string][] : [])];
   return (
-    <section aria-label="Maaş" className={cn(KART, "mt-3 min-w-0 print:hidden")}>
+    <section aria-label="Maaş" className={cn(KART, "min-w-0 print:hidden")}>
       <KartBasi baslik={<span className="inline-flex items-center gap-1.5">Maaş<Lock className="size-3.5 text-muted-foreground" aria-label="Yalnız maaş yetkisi olanlar görür" /></span>} sag={<span className="sayi">{ggaayyyy(kayit.gecerli)} itibarıyla</span>} />
       <div className="flex flex-wrap items-end gap-x-7 gap-y-3 border-b border-(--satir-cizgi) px-4 py-3">
         {ust.map(([k, v]) => <div key={k}><div className="t-kucuk">{k}</div><div className="sayi text-2xl font-medium">{v}</div></div>)}
