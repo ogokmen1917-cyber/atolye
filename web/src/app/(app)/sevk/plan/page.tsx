@@ -132,11 +132,11 @@ async function Icerik({ sp }: { sp: Sorgu }) {
           <span className="ml-auto print:hidden">{yazar ? "Hücreye yazınca kaydedilir" : "Planı sevkiyat ve montaj sorumluları yazar"}</span>
         </div>
         <div className="overflow-x-auto rounded-b-xl">
-          <table aria-label="Sevk ve montaj planı" className="w-full min-w-[1240px] table-fixed border-collapse text-xs">
-            <colgroup><col className="w-[88px]" /><col className="w-[220px]" /><col className="w-[92px]" /><col className="w-[100px]" /><col /><col className="w-[128px]" /><col className="w-[104px]" /><col className="w-[104px]" /><col className="w-[148px]" /><col className="w-[250px]" /></colgroup>
+          <table aria-label="Sevk ve montaj planı" className="w-full min-w-[1200px] table-fixed border-collapse text-xs">
+            <colgroup><col className="w-[88px]" /><col className="w-[250px]" /><col className="w-[100px]" /><col /><col className="w-[128px]" /><col className="w-[104px]" /><col className="w-[104px]" /><col className="w-[124px]" /><col className="w-[220px]" /></colgroup>
             <thead>
               <tr className="bg-tile text-left text-muted-foreground [&>th]:h-10 [&>th]:px-2 [&>th]:font-semibold">
-                <th scope="col">No</th><th scope="col">Bayi · İl / İlçe</th><th scope="col">Proje Türü</th><th scope="col">Durum</th><th scope="col">Açıklama</th><th scope="col">Ekip</th><th scope="col">Sevk Tarihi</th><th scope="col">Hedeflenen Tarih</th><th scope="col">Hazır Parça</th><th scope="col">Plan Durumu</th>
+                <th scope="col">No</th><th scope="col">Bayi · İl / İlçe</th><th scope="col">Durum</th><th scope="col">Açıklama</th><th scope="col">Ekip</th><th scope="col">Sevk Tarihi</th><th scope="col">Hedeflenen Tarih</th><th scope="col">Hazır Parça</th><th scope="col">Plan Durumu</th>
               </tr>
             </thead>
             <tbody>
@@ -146,14 +146,14 @@ async function Icerik({ sp }: { sp: Sorgu }) {
                 return (
                   <Fragment key={x.sid}>
                     {grupBasi ? (
-                      <tr><th scope="rowgroup" colSpan={10} className={cn("h-[30px] border-t border-border px-2 text-left text-xs font-semibold", gr.ton === "gec" ? "text-late" : "text-foreground")}>
+                      <tr><th scope="rowgroup" colSpan={9} className={cn("h-[30px] border-t border-border px-2 text-left text-xs font-semibold", gr.ton === "gec" ? "text-late" : "text-foreground")}>
                         {gr.ton === "gec" ? <TriangleAlert className="mr-1.5 inline size-3.5 -translate-y-px" aria-hidden /> : <Truck className="mr-1.5 inline size-3.5 -translate-y-px text-navy" aria-hidden />}{gr.baslik}<span className="ml-2 font-normal text-muted-foreground">{gr.alt}</span>
                       </th></tr>
                     ) : null}
                     <tr className="align-middle">
                       <td className={cn(HUCRE, "sayi font-semibold text-primary")}><Link href={`/siparis/${x.sid}`} className="outline-none hover:underline focus-visible:ring-2 focus-visible:ring-navy"><SipNo no={x.no} /></Link></td>
                       <td className={cn(HUCRE, "py-1")} title={[x.bayi, x.il, x.ilce].filter(Boolean).join(" · ")}><span className="block truncate font-semibold">{x.bayi}</span><span className="block truncate text-muted-foreground">{[x.il, x.ilce].filter(Boolean).join(" · ") || "İl yok"}</span></td>
-                      <td className={HUCRE}>{yazar ? <PlanMetin sid={x.sid} alan="proje_turu" deger={x.proje} ad={`${x.no} proje türü`} oneriler={V.projeler} yer="Seç ya da yaz" /> : x.proje || "—"}</td>
+                      {/* Proje türü ekranda yok; Excel aktarımında ve yapıştırmada durur. */}
                       <td className={HUCRE}><span className={cn("inline-flex h-5 max-w-full items-center truncate rounded-[5px] px-1.5 font-medium", TON[x.durum.ton] ?? TON.gri)}>{x.durum.ad}</span></td>
                       <td className={cn(HUCRE, !yazar && "truncate")} title={yazar ? undefined : x.aciklama}>{yazar ? <PlanMetin sid={x.sid} alan="aciklama" deger={x.aciklama} ad={`${x.no} açıklama`} yer="Açıklama yaz…" /> : x.aciklama || "—"}</td>
                       <td className={HUCRE}>{yazar ? <PlanEkip sid={x.sid} alan="ekip" deger={x.ekip ? String(x.ekip) : ""} ad={`${x.no} ekip`} ekipler={V.ekipler} />
@@ -170,7 +170,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
                   </Fragment>
                 );
               })}
-              {!gorunen.length ? <tr><td colSpan={10} className="px-4 py-10 text-center text-sm text-muted-foreground">{q || ekipSec !== null ? "Bu aramaya uyan iş yok." : g === "tum" ? "Açık montajlı iş yok." : `Bu dönemde sevk günü verilmiş iş yok. Tümü'nde bütün işler var; ekip ve sevk günü yazınca iş buraya gelir.`}</td></tr> : null}
+              {!gorunen.length ? <tr><td colSpan={9} className="px-4 py-10 text-center text-sm text-muted-foreground">{q || ekipSec !== null ? "Bu aramaya uyan iş yok." : g === "tum" ? "Açık montajlı iş yok." : `Bu dönemde sevk günü verilmiş iş yok. Tümü'nde bütün işler var; ekip ve sevk günü yazınca iş buraya gelir.`}</td></tr> : null}
             </tbody>
           </table>
         </div>

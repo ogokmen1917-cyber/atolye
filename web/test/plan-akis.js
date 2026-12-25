@@ -16,11 +16,10 @@ assert.equal(await p.getByRole('navigation',{name:/Sevkiyat ekranları/}).getByR
 const aci=p.getByLabel('SIP-15834 açıklama');await aci.fill('Kahve kolonları kurulumu');await aci.press('Enter');
 await p.waitForFunction(async()=>true);await p.waitForTimeout(800);
 let P=await plan();assert.deepEqual(P.map(x=>[x.p_siparis,x.p_alan,x.p_deger]),[[3,'aciklama','Kahve kolonları kurulumu']]);assert.ok(P[0].p_islem);
-await p.getByLabel('SIP-15834 açıklama').click();await p.getByLabel('SIP-15834 proje türü').click();await p.waitForTimeout(400);assert.equal((await plan()).length,1,'değişmeyen hücre gönderilmez');
-await p.getByLabel('SIP-15834 proje türü').fill('Mobilya');await p.getByLabel('SIP-15834 proje türü').press('Tab');
+await p.getByLabel('SIP-15834 açıklama').click();await p.getByLabel('SIP-15834 ekip').focus();assert.equal(await p.getByLabel('SIP-15834 proje türü').count(),0,'proje türü sütunu ekranda olmamalı');await p.waitForTimeout(400);assert.equal((await plan()).length,1,'değişmeyen hücre gönderilmez');
 await p.getByLabel('SIP-15834 ekip').selectOption({label:'Ekip 2'});await p.waitForTimeout(600);
 await p.getByLabel('SIP-15834 sevk tarihi').fill('2026-12-16');await p.getByLabel('SIP-15834 sevk tarihi').press('Enter');await p.waitForTimeout(900);
-P=await plan();assert.deepEqual(P.slice(1).map(x=>[x.p_alan,x.p_deger]),[['proje_turu','Mobilya'],['ekip','2'],['sevk_plan','2026-12-16']]);
+P=await plan();assert.deepEqual(P.slice(1).map(x=>[x.p_alan,x.p_deger]),[['ekip','2'],['sevk_plan','2026-12-16']]);
 // sayfa yenilenince yazılan görünür; sevk günü verilen iş kendi gününe geçer
 await p.reload({waitUntil:'networkidle'});assert.match(await T.innerText(),/16 Aralık Çarşamba[\s\S]*SIP-15834/);assert.equal(await p.getByLabel('SIP-15834 açıklama').inputValue(),'Kahve kolonları kurulumu');
 assert.equal(await p.getByLabel('SIP-15834 ekip').inputValue(),'2');
@@ -34,7 +33,7 @@ await d.getByLabel('Excel satırları').fill('SIPNO\tBAYİ\tİL\tPROJE TÜRÜ\tD
 const on=await d.getByRole('table',{name:'Aktarım önizlemesi'}).innerText();
 assert.match(on,/SIP-15826[\s\S]*Yazılacak: proje türü, sevk 7 Ara, montaj 8 Ara/);assert.match(on,/SIP-99999[\s\S]*Planda yok/);assert.match(on,/"Murat Ekibi" ekip listesinde yok/);assert.match(on,/Sevk tarihi okunamadı/);
 await d.getByRole('button',{name:'1 Satırı Aktar'}).click();await d.waitFor({state:'hidden'});
-P=await plan();assert.deepEqual(P.slice(4).map(x=>[x.p_siparis,x.p_alan,x.p_deger]),[[1,'proje_turu','Bakım'],[1,'sevk_plan','2026-12-07'],[1,'randevu','2026-12-08']]);
+P=await plan();assert.deepEqual(P.slice(3).map(x=>[x.p_siparis,x.p_alan,x.p_deger]),[[1,'proje_turu','Bakım'],[1,'sevk_plan','2026-12-07'],[1,'randevu','2026-12-08']]);
 // ── E-posta için kopyala: tablo sütunlarıyla panoya
 await p.getByRole('button',{name:'E-posta İçin Kopyala'}).click();await p.waitForTimeout(400);
 const pano=await p.evaluate(()=>navigator.clipboard.readText());assert.match(pano,/^Sevk ve Montaj Planı · [\s\S]*No\tBayi\tİl \/ İlçe\tProje Türü[\s\S]*SIP-15826/);
