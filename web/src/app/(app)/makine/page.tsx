@@ -1,4 +1,5 @@
 // Makineler: liste ve bakım takvimi. Satıra basınca sağda makinenin kartı açılır; takvimde bakım güne sürüklenir.
+import { Cog, Construction, Drill, Flame, Forklift, Gauge, Hammer, Printer, Ruler, Scissors, SprayCan, Zap } from "lucide-react";
 import Link from "next/link";
 import { Expand, Plus, QrCode } from "lucide-react";
 import { DosyaAc } from "@/components/eys-dugme";
@@ -34,7 +35,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const git = (q: Record<string, string | undefined>) => adres("/makine", { g: p.g, t: p.t, ay: p.ay, ...q }), sec = S.find((x) => x.id === +(p.s ?? 0)) ?? (takvim ? undefined : S[0]);
   const bolumSec: [string, string][] = [["", "Seçilmedi"], ...V.bolum.map((b) => [String(b.id), b.ad] as [string, string])];
   const kolon: Kolon<(typeof S)[number]>[] = [
-    { k: "ad", ad: "Makine", en: "minmax(150px,1.4fr)", hucre: (x) => <span className="truncate font-medium" title={x.ad}>{x.ad}</span> }, { k: "b", ad: "Bölüm", en: "minmax(100px,1fr)", hucre: (x) => <span className="truncate text-muted-foreground">{x.bolum}</span> }, { k: "d", ad: "Durum", en: "104px", hucre: (x) => <MDurum d={x.durum} /> },
+    { k: "ad", ad: "Makine", en: "minmax(180px,1.4fr)", hucre: (x) => { const I = makineIkon(x.ad, tur); return <span className="flex min-w-0 items-center gap-2.5"><span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-md bg-navy-soft text-foreground"><I className="size-4" /></span><span className="truncate font-medium" title={x.ad}>{x.ad}</span></span>; } }, { k: "b", ad: "Bölüm", en: "minmax(100px,1fr)", hucre: (x) => <span className="truncate text-muted-foreground">{x.bolum}</span> }, { k: "d", ad: "Durum", en: "104px", hucre: (x) => <MDurum d={x.durum} /> },
     ...(tur === "uretim" ? [{ k: "g", ad: "Günlük", en: "54px", orta: true, hucre: (x) => <GozSimge g={x.gunluk} ad="Günlük kontrol" /> } as Kolon<(typeof S)[number]>] : []),
     { k: "s", ad: tur === "olcu" ? "Kalibrasyon" : "Bakım", en: "82px", hucre: (x) => (x.sira?.sonraki ? <span className={cn("sayi text-sm", x.sira.sonraki < bugun ? "text-late" : x.sira.sonraki <= gunEkle(bugun, 7) && "text-warn")}>{x.sira.sonraki === bugun ? "Bugün" : tarih(x.sira.sonraki)}</span> : <span className="t-kucuk">Plan Yok</span>) },
     { k: "t", ad: "Talimat", en: "54px", orta: true, hucre: (x) => <GozSimge g={x.talimat} ad="Kullanma talimatı" /> }, { k: "r", ad: "Risk", en: "46px", orta: true, hucre: (x) => <GozSimge g={x.risk} ad="Risk değerlendirmesi" /> },
@@ -66,4 +67,9 @@ async function Icerik({ sp }: { sp: Sorgu }) {
     </>
   );
 }
+// Makine adından türüne uygun simge: liste taranırken makineyi adını okumadan tanıtır.
+const IKON: [RegExp, typeof Cog][] = [[/lazer|laser|plazma/i, Zap], [/kaynak/i, Flame], [/boya|fırın|firin|toz/i, SprayCan], [/forklift|transpalet|istif/i, Forklift], [/vinç|vinc|caraskal|platform|sepet/i, Construction],
+  [/kompres|basınç|basinc|tank|kazan/i, Gauge], [/bask[ıi]|print|plotter|folyo/i, Printer], [/matkap|delme|freze|cnc|router/i, Drill], [/pres|büküm|bukum|abkant|giyotin|makas/i, Hammer], [/kesim|testere|dilme|ebatlama/i, Scissors], [/terazi|kumpas|metre|ölç|olc/i, Ruler]];
+function makineIkon(ad: string, tur: string) { return IKON.find(([r]) => r.test(ad))?.[1] ?? (tur === "olcu" ? Ruler : tur === "kaldirma" ? Construction : tur === "basincli" ? Gauge : Cog); }
+
 export default function Sayfa({ searchParams }: { searchParams: Sorgu }) { return <Bekleme><Icerik sp={searchParams} /></Bekleme>; }

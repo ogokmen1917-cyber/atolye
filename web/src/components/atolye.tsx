@@ -55,7 +55,6 @@ export function BolumBitir({ sid, no, bolum, bolumAd, kalem, sonraki, acil }: { 
   );
 }
 
-const MINI = "inline-grid h-[26px] min-w-[28px] place-items-center rounded-[7px] border border-input bg-card px-1.5 text-xs font-medium outline-none hover:bg-tile focus-visible:ring-2 focus-visible:ring-navy disabled:opacity-50";
 
 /** Kalem satırı: +1 (bir adet bitti) ve onay (bu bölümdeki kalanın hepsi bitti). */
 export function KalemMini({ ad, adimlar, kalan, bolumAd }: { ad: string; adimlar: AdimPay[]; kalan: string; bolumAd: string }) {
@@ -63,10 +62,10 @@ export function KalemMini({ ad, adimlar, kalan, bolumAd }: { ad: string; adimlar
   const bir = kalan !== "1";
   return (
     <span data-tv-gizle className="inline-flex items-center gap-1.5">
-      {bir ? <button type="button" disabled={bekliyor} className={cn(MINI, "sayi")} aria-label={`${ad}: ${bolumAd} bölümünde 1 adet bitti`} title="1 adet bitti"
-        onClick={() => calistir(() => adimMiktarBildir(adimlar, { miktar: "1", islem: crypto.randomUUID() }))}>+1</button> : null}
-      <button type="button" disabled={bekliyor} className={cn(MINI, "text-done")} aria-label={`${ad}: ${bolumAd} bölümünde kalan ${kalan} bitti`} title={`Kalan ${kalan} bitti`}
-        onClick={() => calistir(() => adimMiktarBildir(adimlar, { miktar: kalan, islem: crypto.randomUUID() }))}><Check className="size-3.5" strokeWidth={2.4} aria-hidden /></button>
+      {bir ? <button type="button" disabled={bekliyor} className="inline-flex h-[34px] items-center rounded-[9px] border border-border bg-card px-2.5 text-xs font-semibold whitespace-nowrap hover:bg-tile disabled:opacity-50" aria-label={`${ad}: ${bolumAd} bölümünde 1 adet bitti`} title="1 adet bitti"
+        onClick={() => calistir(() => adimMiktarBildir(adimlar, { miktar: "1", islem: crypto.randomUUID() }))}>1 Bitti</button> : null}
+      <button type="button" disabled={bekliyor} className="inline-flex h-[34px] items-center gap-1 rounded-[9px] bg-done px-2.5 text-xs font-semibold whitespace-nowrap text-white hover:bg-done/90 disabled:opacity-50" aria-label={`${ad}: ${bolumAd} bölümünde kalan ${kalan} bitti`} title={`Kalan ${kalan} bitti`}
+        onClick={() => calistir(() => adimMiktarBildir(adimlar, { miktar: kalan, islem: crypto.randomUUID() }))}><Check className="size-3.5" strokeWidth={2.4} aria-hidden />{bir ? "Hepsi Bitti" : "Bitti"}</button>
     </span>
   );
 }

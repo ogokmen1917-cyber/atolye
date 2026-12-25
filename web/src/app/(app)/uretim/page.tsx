@@ -216,7 +216,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
                   {ac ? (
                     <div className="grid gap-5 overflow-x-auto border-t border-border px-5 pt-2 pb-4 lg:grid-cols-[1.6fr_1fr]">
                       <table className="liste w-full text-sm">
-                        <thead><tr className="text-left t-kucuk [&>th]:py-2 [&>th]:font-normal"><th>Kalem</th><th className="text-right">Miktar</th><th className="pl-4">Şu An</th><th className="text-right">Biten</th><th><span className="sr-only">İşlem</span></th></tr></thead>
+                        <thead><tr className="text-left t-kucuk [&>th]:py-2 [&>th]:font-medium"><th>Kalem</th><th className="text-right">Adet</th><th className="pl-4">Şu An Nerede</th><th className="pl-4">Bu Bölümde Biten</th><th className="text-right">İlerlet</th></tr></thead>
                         <tbody>
                           {kalemler.map((k) => {
                             const s2 = k.su >= 0 ? k.rota[k.su] : null, yap = k.rota.find((r) => r.yap > 0n), sb2 = s2 ? bolumAd.get(s2.bolum) : null;
@@ -224,14 +224,15 @@ async function Icerik({ sp }: { sp: Sorgu }) {
                               <tr key={k.id} className="border-t border-border">
                                 <td className="py-2 pr-2"><b className="font-medium">{k.ad}</b> <span className="sayi t-kucuk">{k.kod}</span></td>
                                 <td className="sayi text-right">{yaz(k.miktar, MIKTAR)}</td>
-                                <td className="pl-4">{sb2 ? <span className="sayi rozet bg-navy-soft text-foreground">{sb2.kod}</span> : <span className="rozet bg-done-soft text-done">hazır</span>}</td>
-                                <td className="sayi text-right">{s2 ? <>{yaz(s2.biten, MIKTAR)} / {yaz(s2.hedef, MIKTAR)}</> : "—"}</td>
+                                <td className="pl-4">{sb2 ? <span className="rozet bg-navy-soft text-foreground">{baslik(sb2.ad)}</span> : <span className="rozet bg-done-soft text-done">Hazır</span>}</td>
+                                <td className="sayi pl-4 whitespace-nowrap">{s2 ? <span className="flex items-center gap-2"><span aria-hidden className="block h-[7px] w-16 shrink-0 overflow-hidden rounded-full bg-(--cubuk)"><span className="block h-full bg-done" style={{ width: `${s2.hedef > 0n ? Number((s2.biten * 100n) / s2.hedef) : 0}%` }} /></span>{yaz(s2.biten, MIKTAR)} / {yaz(s2.hedef, MIKTAR)}</span> : <span className="text-muted-foreground">Tamamı bitti</span>}</td>
                                 <td className="py-1.5 pl-3 text-right">{yap ? <KalemMini ad={k.ad} adimlar={yap.adimlar} kalan={kutu(yap.yap, MIKTAR)} bolumAd={baslik(bolumAd.get(yap.bolum)?.ad ?? "")} /> : null}</td>
                               </tr>
                             );
                           })}
                           {!kalemler.length ? <tr><td colSpan={5} className="py-3 t-kucuk">Bu siparişte üretim kalemi yok.</td></tr> : null}
                         </tbody>
+                        {kalemler.length ? <caption className="caption-bottom pt-2 text-left t-kucuk">Her satır bir kalem: şu an hangi bölümde olduğunu ve o bölümde kaçının bittiğini gösterir. Yanlış bastıysan İş Kartı&apos;ndan geri alınır.</caption> : null}
                       </table>
                       <div className="grid content-start gap-2 text-sm">
                         <span className="t-kucuk">Üretim Çizimi</span>
