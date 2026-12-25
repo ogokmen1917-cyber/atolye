@@ -69,10 +69,10 @@ async function Icerik({ sp }: { sp: Sorgu }) {
             return <tr key={x.id} className={cn("border-b border-border last:border-b-0", s ? "bg-satir-secili" : "hover:bg-tile")}>
               <th scope="row" className="py-1.5 pr-2 pl-3 text-left font-normal"><Link href={git({ s: String(x.id), b: undefined })} scroll={false} className="block rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-navy"><KisiAdi ad={x.ad} /></Link></th>
               <td className="px-3 text-muted-foreground">{[x.gorev, Y.ad(x)].filter(Boolean).join(" · ")}</td>
-              {ik ? <td className="sayi px-3 text-[13px]">{ggaayyyy(x.ise_giris) || "–"}</td> : null}
+              {ik ? <td className="sayi px-3 text-sm">{ggaayyyy(x.ise_giris) || "–"}</td> : null}
               <td className="px-3"><span className="flex items-center gap-2"><span aria-hidden className="block h-1.5 w-[72px] shrink-0 overflow-hidden rounded-full bg-cubuk"><i className="block h-full bg-done" style={{ width: `${x.o.toplam ? (x.o.tamam / x.o.toplam) * 100 : 0}%` }} /></span><span className="sayi w-10 shrink-0 t-kucuk">{x.o.tamam}/{x.o.toplam}</span>
                 {x.o.eksik ? <Durum ton="late">{x.o.eksik} eksik</Durum> : null}{x.o.yakin ? <Durum ton="warn">{x.o.yakin} bitiyor</Durum> : null}{!x.o.eksik && !x.o.yakin ? <Durum ton="done">Tam</Durum> : null}</span></td>
-              <td className="truncate px-3 text-[13px] text-muted-foreground">{sorun.length ? <span className="text-late">{sorun[0].tur.kisa ?? sorun[0].tur.ad} · {sorun[0].durum === "bitti" ? "süresi doldu" : "eksik"}</span> : sira ? <>{sira.tur.kisa ?? sira.tur.ad} · <span className="sayi">{ggaayyyy(sira.belge!.bitis).slice(0, 5)}</span></> : "–"}</td>
+              <td className="truncate px-3 text-sm text-muted-foreground">{sorun.length ? <span className="text-late">{sorun[0].tur.kisa ?? sorun[0].tur.ad} · {sorun[0].durum === "bitti" ? "süresi doldu" : "eksik"}</span> : sira ? <>{sira.tur.kisa ?? sira.tur.ad} · <span className="sayi">{ggaayyyy(sira.belge!.bitis).slice(0, 5)}</span></> : "–"}</td>
               {ik ? <td className="sayi pr-3 text-right">{sayiYaz(kalanIzin(x, I))} gün</td> : null}</tr>; })}</tbody></table></div>
         {!L.length ? <p className="px-5 py-10 text-center t-yan">Uyan personel yok.</p> : null}{L.length > BOY ? <div className="px-3 pb-3"><Sayfalama sayfa={sayfa} toplam={L.length} boy={BOY} git={(n) => git({ sayfa: String(n), s: undefined, b: undefined })} /></div> : null}</>}
         sag={sec && belge ? <>

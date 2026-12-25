@@ -15,6 +15,8 @@ import { cn } from "@/lib/utils";
 
 export type Sorgu = Promise<{ kayit?: string; uyari?: string; q?: string; il?: string; ilce?: string; teslim?: string; yil?: string; asama?: string; gecik?: string; senden?: string; ekip?: string; kat?: string; sor?: string; sira?: string; yon?: string; sayfa?: string }>;
 const SAYFA = 20;
+/** Kategoriye göre gruplu görünümde her kategoriden ilk kaç iş görünür; gerisi kategori seçilince gelir. */
+const GRUP_ILK = 5;
 /** Tablodaki bir satır: iş, yanında sipariş tarihi, kalem ve doküman sayısı. */
 type Satir = Is & { tarih: string | null; kalem: number; dokuman: number; yer?: string };
 /** Kapalı siparişte gösterilenler: hakedişin kapanışı, faturası ve müşterinin garanti süresi. */
@@ -73,6 +75,8 @@ export async function SiparisListesi({ sp, kapali }: { sp: Sorgu; kapali?: boole
   const katSira = (x: Is) => -(katSayi.get(x.kategori ?? "Diğer") ?? 0);
   const gec = (x: Is) => { const g = kalanGun(x.termin, bugunTr()); return x.asama !== "hakedis" && g !== null && g < 0; };
   const L = kat.filter((x) => (!p.asama || x.asama === p.asama) && (p.gecik !== "1" || gec(x)) && (p.senden !== "1" || sendenMi(x))).sort((a, b) => (grupla ? katSira(a) - katSira(b) : 0) || SIRA[sira](a).localeCompare(SIRA[sira](b), "tr", { numeric: true }) * (azalan ? -1 : 1) || a.siparis_id - b.siparis_id);
+  // Gruplu görünüm: her kategoriden en yakın terminli ilk işler. Uzun liste yerine kategorinin tamamı başlıktaki bağlantıyla açılır.
+  const ozetL = grupla ? [...new Set(L.map((x) => x.kategori ?? "Diğer"))].flatMap((k) => L.filter((x) => (x.kategori ?? "Diğer") === k).slice(0, GRUP_ILK)) : L;
   const git = (d: Record<string, string | undefined>) => adres(taban, { asama: p.asama, gecik: p.gecik, senden: p.senden, ekip: p.ekip, kat: p.kat, sor: p.sor, q: p.q, il: p.il, ilce: p.il ? p.ilce : undefined, teslim: p.teslim, yil: p.yil, sira: p.sira, yon: p.yon, ...d, sayfa: d.sayfa });
   const sayfa = Math.max(1, +(p.sayfa ?? 1) || 1);
   const bugun = bugunTr();
@@ -194,12 +198,12 @@ export async function SiparisListesi({ sp, kapali }: { sp: Sorgu; kapali?: boole
         {p.sor ? <SuzgecEtiketi href={git({ sor: undefined })}>Sorumlu: {p.sor === "-" ? "Atanmamış" : baslik(p.sor)}</SuzgecEtiketi> : null}
       </div>
 
-      <Tablo ad={tamam ? "Kapalı siparişler" : "Açık siparişler"} sutunlar={sutunlar} satirlar={L.slice((sayfa - 1) * SAYFA, sayfa * SAYFA)} anahtar={(x) => x.siparis_id} enAz={tamam ? 1120 : 980}
+      <Tablo ad={tamam ? "Kapalı siparişler" : "Açık siparişler"} sutunlar={sutunlar} satirlar={grupla ? ozetL : L.slice((sayfa - 1) * SAYFA, sayfa * SAYFA)} anahtar={(x) => x.siparis_id} enAz={tamam ? 1120 : 980}
         grup={grupla ? (x) => x.kategori ?? "Diğer" : undefined}
-        grupSayi={(g) => { const I = L.filter((x) => (x.kategori ?? "Diğer") === g); const n = I.filter(gec).length; return <><span className="sayi">{I.length}</span> sipariş{n ? <span className="text-late"> · <span className="sayi">{n}</span> gecikti</span> : null}</>; }}
+        grupSayi={(g) => { const I = L.filter((x) => (x.kategori ?? "Diğer") === g); const n = I.filter(gec).length; return <><span className="sayi">{I.length}</span> sipariş{n ? <span className="text-late"> · <span className="sayi">{n}</span> gecikti</span> : null}{grupla && I.length > GRUP_ILK ? <> · <Link href={git({ kat: g, sayfa: undefined })} className="relative z-10 font-medium text-navy underline-offset-4 hover:underline">ilk {GRUP_ILK} görünüyor, tümünü göster</Link></> : null}</>; }}
         href={(x) => ({ yol: `/siparis/${x.siparis_id}`, ad: `${x.no} ${kisaAd(x.bayi)} sipariş sayfası` })}
         bos={p.gecik === "1" ? "Termini geçen iş yok." : p.asama ? `${ASAMA_AD[p.asama] ?? p.asama} aşamasında iş yok. Başka bir aşama seç.` : tamam ? "Tamamlanan iş yok. Hakedişi kapanan işler burada birikir." : "Aktif iş yok. Yeni Kayıt ile iş aç."} />
-      <Sayfalama sayfa={sayfa} toplam={L.length} boy={SAYFA} git={(n) => git({ sayfa: String(n) })} />
+      {grupla ? null : <Sayfalama sayfa={sayfa} toplam={L.length} boy={SAYFA} git={(n) => git({ sayfa: String(n) })} />}
     </>
   );
 }
