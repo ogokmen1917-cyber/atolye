@@ -51,7 +51,10 @@ export function Yukleme({ siparis, no, ad, veri, gitmez, onceki, kacinci, ekip, 
     baslat(async () => {
       const r = await sevkEt(siparis, [...secili], stok, islem, arac);
       if (r.hata) { setHata(r.hata); return; }
-      toast.success(r.mesaj ?? "Sevk edildi"); router.push("/sevk"); router.refresh();
+      // Kayıt biter, listeye dönülür; sevk listesi isteyen bildirimdeki düğmeden yazdırır.
+      const yol = r.yol;
+      toast.success(r.mesaj ?? "Sevk edildi", yol ? { duration: 12000, action: { label: "Sevk Listesini Yazdır", onClick: () => router.push(yol) } } : undefined);
+      router.push("/sevk"); router.refresh();
     });
   }
 

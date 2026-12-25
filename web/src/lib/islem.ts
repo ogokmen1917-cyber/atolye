@@ -516,7 +516,7 @@ export async function sevkHazirlik(sid: number): Promise<SevkHazirlik> {
 }
 /** Seçilen parçaları ve stoktan giden ürünleri sevk eder. Montajlı iş, ekibi atanmadan sevk edilmez. */
 export type AracBilgi = { plaka?: string; sofor?: string; not?: string };
-export async function sevkEt(sid: number, parcalar: number[], stok: Record<number, string>, islem: string, arac: AracBilgi = {}): Promise<Sonuc> {
+export async function sevkEt(sid: number, parcalar: number[], stok: Record<number, string>, islem: string, arac: AracBilgi = {}): Promise<Sonuc & { yol?: string }> {
   const hazir: Record<number, number> = {};
   for (const [k, v] of Object.entries(stok)) {
     const m = oku(v, MIKTAR);
@@ -529,7 +529,11 @@ export async function sevkEt(sid: number, parcalar: number[], stok: Record<numbe
   if ((S.data as { teslim: string } | null)?.teslim === "montajli" && !(M.data as { ekip_id: number | null } | null)?.ekip_id) return { hata: "Montajlı iş, montaj ekibi atanmadan sevk edilmez. Önce Montaj ekranından ekip ata." };
   // Plaka, şoför ve not isteğe bağlı; boşsa veritabanına boş gider. Plaka büyük harfle, boşluklar tekleştirilir.
   const temiz = (x: string | undefined, n: number) => (x ?? "").replace(/\s+/g, " ").trim().slice(0, n) || null;
-  return rpc("sevk_olustur", { p_siparis: sid, p_parcalar: parcalar, p_hazir: hazir, p_plaka: temiz(arac.plaka, 20)?.toLocaleUpperCase("tr") ?? null, p_sofor: temiz(arac.sofor, 80), p_not: temiz(arac.not, 500) }, { islem }, `${parcalar.length + Object.keys(hazir).length} kalem sevk edildi`);
+  const r = await rpc("sevk_olustur", { p_siparis: sid, p_parcalar: parcalar, p_hazir: hazir, p_plaka: temiz(arac.plaka, 20)?.toLocaleUpperCase("tr") ?? null, p_sofor: temiz(arac.sofor, 80), p_not: temiz(arac.not, 500) }, { islem }, `${parcalar.length + Object.keys(hazir).length} kalem sevk edildi`);
+  if (r.hata) return r;
+  // Kayıttan sonra sevk listesi istenirse yazdırılabilsin diye yeni sevkin adresi döner.
+  const son = await sb.from("sevk").select("id").eq("siparis_id", sid).order("id", { ascending: false }).limit(1).maybeSingle();
+  return { ...r, yol: son.data ? `/sevk/liste/${(son.data as { id: number }).id}` : undefined };
 }
 
 // ───────── Sevk ve Montaj Planı
