@@ -6,7 +6,7 @@ const ac=async(w,h)=>{const ctx=await b.newContext({viewport:{width:w,height:h}}
 const U='http://localhost:3111',S='http://localhost:9999';const log=async()=>(await (await fetch(S+'/__log')).json());const son=async(re)=>(await log()).filter(x=>re.test(x)).pop();
 const p=await ac(1440,900);const d=p.getByRole('dialog');const gun=(n)=>p.getByRole('list',{name:'Günler'}).getByRole('listitem',{name:new RegExp('^'+n+' Aralık ')});
 // ── Ay görünümü: işler doğru güne düşer, tarihi geçen kırmızıdır
-await p.goto(U+'/takvim?t=2026-12-13',{waitUntil:'networkidle'});await p.getByRole('heading',{name:'Aralık 2026'}).waitFor();
+await p.goto(U+'/takvim?g=ay&t=2026-12-13',{waitUntil:'networkidle'});await p.getByRole('heading',{name:'Aralık 2026'}).waitFor();
 assert.match(await gun(4).getAttribute('aria-label'),/4 Aralık Cuma, 2 iş/);assert.match(await gun(4).innerText(),/15826[\s\S]*15834/);assert.match(await gun(16).innerText(),/Kızılay yetkilisini ara/);
 assert.equal(await p.getByRole('list',{name:'Günler'}).getByRole('listitem').count(),35);
 // gün seçilince sağda o günün işleri; müşteri termini kilitli
@@ -41,17 +41,22 @@ assert.match(await son(/POST gorev/),/"baslik":"Hakediş evraklarını topla","t
 await p.getByRole('group',{name:'Türler'}).getByRole('button',{name:/Termin/}).first().click();await p.waitForURL(/gizle=termin/);await p.waitForTimeout(300);assert.doesNotMatch(await gun(10).innerText(),/15831/);
 await p.getByRole('group',{name:'Türler'}).getByRole('button',{name:/^Termin/}).click();await p.waitForURL((u)=>!u.search.includes('gizle'));
 await p.getByRole('link',{name:'Önceki ay'}).click();await p.getByRole('heading',{name:'Kasım 2026'}).waitFor();await p.getByRole('link',{name:'Bugün',exact:true}).click();await p.getByRole('heading',{name:'Aralık 2026'}).waitFor();
-await p.getByRole('navigation',{name:'Görünüm'}).getByRole('link',{name:'Hafta'}).click();await p.waitForURL(/g=hafta/);await p.getByRole('heading',{name:/7 Aralık – 13 Aralık 2026|Aralık – \d+ Aralık 2026/}).waitFor();assert.equal(await p.getByRole('list',{name:'Günler'}).getByRole('listitem').count(),7);
+await p.getByRole('navigation',{name:'Görünüm'}).getByRole('link',{name:'Haftam'}).click();await p.waitForURL((u)=>!u.search.includes('g=ay'));await p.getByRole('heading',{name:/7 Aralık – 13 Aralık 2026|Aralık – \d+ Aralık 2026/}).waitFor();assert.equal(await p.getByRole('list',{name:'Günler'}).getByRole('listitem').count(),7);
 await p.getByRole('navigation',{name:'Görünüm'}).getByRole('link',{name:'Ajanda'}).click();await p.waitForURL(/g=ajanda/);await p.getByRole('heading',{name:/16 Aralık Çarşamba/}).waitFor();assert.match(await p.locator('main').innerText(),/4 Aralık Cuma[\s\S]*10 Aralık Perşembe[\s\S]*24 Aralık Perşembe/);
+// ── Haftam: açılış görünümü; yedi gün yan yana kartlarla, geciken şeridi üstte, haftanın dökümü sağda
+await p.goto(U+'/takvim?t=2026-12-13',{waitUntil:'networkidle'});await p.getByRole('heading',{name:/Haftam · 7–13 Aralık/}).waitFor();assert.equal(await p.getByRole('list',{name:'Günler'}).getByRole('listitem').count(),7);
+assert.match(await gun(10).innerText(),/TERMİN[\s\S]*SIP-15831[\s\S]*Çam Petrol/i);assert.match(await p.getByRole('region',{name:'Tarihi geçenler'}).innerText(),/(Geciken|GECİKEN)[\s\S]*gün geçti/);
+assert.match(await p.getByRole('region',{name:'Bu hafta'}).innerText(),/Termin[\s\S]*Montaj[\s\S]*Görev/);assert.equal(await p.getByRole('region',{name:'Seçili gün'}).isVisible(),false,'geniş ekranda haftada seçili gün kutusu yok');
+await p.getByRole('navigation',{name:'Kimin işleri'}).getByRole('link',{name:'Benim İşlerim'}).click();await p.waitForURL(/sor=/);await p.getByRole('navigation',{name:'Kimin işleri'}).getByRole('link',{name:'Herkes'}).click();await p.waitForURL(/sor=\*|sor=%2A/);
 // Ana Ekran'dan ve paletten açılır
 await p.goto(U+'/ana',{waitUntil:'networkidle'});await p.getByRole('link',{name:'Bu Hafta',exact:true}).click();await p.waitForURL(/\/takvim\?g=hafta/);
 await p.keyboard.press('Control+k');await p.getByRole('dialog',{name:'Komut paleti'}).getByRole('combobox').fill('takvim');await p.keyboard.press('Enter');await p.waitForURL('**/takvim');
 // ── Yetki: usta tarih değiştiremez, görev ekleyemez
-await fetch(S+'/__rol?rol=usta&kisi=1');await p.goto(U+'/takvim?t=2026-12-13&gun=2026-12-16',{waitUntil:'networkidle'});await p.getByRole('heading',{name:'Aralık 2026'}).waitFor();
+await fetch(S+'/__rol?rol=usta&kisi=1');await p.goto(U+'/takvim?g=ay&t=2026-12-13&gun=2026-12-16',{waitUntil:'networkidle'});await p.getByRole('heading',{name:'Aralık 2026'}).waitFor();
 assert.equal(await p.getByRole('button',{name:/görev ekle/i}).count(),0);assert.equal(await gun(4).getByRole('link',{name:/15826/}).getAttribute('draggable'),'false');assert.equal(await p.getByRole('button',{name:/tarihi değiştir|tarih ver/}).count(),0);
 await fetch(S+'/__rol?rol=yonetici&kisi=1');
 console.log('masaüstü hata',p.hatalar);assert.deepEqual(p.hatalar,[]);
-const YOL=['/takvim?t=2026-12-13&gun=2026-12-16','/takvim?g=hafta&t=2026-12-13','/takvim?g=ajanda&t=2026-12-13'];const SET=[12,14,16,18,20,24,28];
+const YOL=['/takvim?t=2026-12-13','/takvim?g=ay&t=2026-12-13&gun=2026-12-16','/takvim?g=hafta&t=2026-12-13','/takvim?g=ajanda&t=2026-12-13'];const SET=[12,14,16,18,20,24,28];
 for(const yol of YOL){await p.goto(U+yol,{waitUntil:'networkidle'});await p.waitForTimeout(300);
  const boy=await p.evaluate(()=>[...new Set([...document.querySelectorAll('header *, main *')].filter(e=>[...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim())).map(e=>parseFloat(getComputedStyle(e).fontSize)))]);
  const dis=boy.filter(b=>!SET.includes(b));assert.deepEqual(dis,[],yol+' set dışı yazı boyu: '+dis);assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,yol+' masaüstünde taşmamalı');
@@ -60,7 +65,7 @@ for(const yol of YOL){await p.goto(U+yol,{waitUntil:'networkidle'});await p.wait
 for(const yol of YOL){const t=await ac(390,844);await t.goto(U+yol,{waitUntil:'networkidle'});await t.waitForTimeout(300);
  assert.equal(await t.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,yol+' telefonda taşmamalı');assert.deepEqual(t.hatalar,[]);await t.screenshot({path:'/tmp/tt'+yol.replace(/\W+/g,'_').slice(0,30)+'.jpg',type:'jpeg',quality:72});await t.context().close()}
 // telefonda gün seçip Tarihi Değiştir ile taşıma
-const t=await ac(390,844);await t.goto(U+'/takvim?t=2026-12-13',{waitUntil:'networkidle'});await t.getByRole('link',{name:/^4 Aralık Cuma gününü aç/}).click();await t.waitForURL(/gun=2026-12-04/);
+const t=await ac(390,844);await t.goto(U+'/takvim?g=ay&t=2026-12-13',{waitUntil:'networkidle'});await t.getByRole('link',{name:/^4 Aralık Cuma gününü aç/}).click();await t.waitForURL(/gun=2026-12-04/);
 await t.getByRole('region',{name:'Seçili gün'}).getByRole('button',{name:/Kızılay İstasyonu 3: tarihi değiştir/}).click();await t.getByRole('dialog').locator('#i-gun').fill('2026-12-29');await t.getByRole('dialog').getByRole('button',{name:'Kaydet'}).click();await t.getByRole('dialog').waitFor({state:'hidden'});
 assert.match(await son(/PATCH montaj_isi/),/\{"randevu":"2026-12-29"\}/);
 console.log('GEÇTİ: takvim');await b.close()})().catch(e=>{console.error('KALDI',e.message.slice(0,900));process.exit(1)})

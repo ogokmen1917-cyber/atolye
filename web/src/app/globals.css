@@ -276,3 +276,8 @@ html.tv main { max-width: none; }
   :is(button, [role="button"], select, a.anahtar-oge, input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"])):not(.kagit *) { min-height: 44px; }
   header nav a { min-height: 44px; }
 }
+
+/* Cetvel çizgisi: yalnız başlık bandı, Plan Tahtası ve Takvim gün başlıklarında. */
+.cetvel { background-image: repeating-linear-gradient(90deg, color-mix(in oklab, var(--foreground) 45%, transparent) 0 1px, transparent 1px 12px), repeating-linear-gradient(90deg, color-mix(in oklab, var(--foreground) 45%, transparent) 0 1px, transparent 1px 60px); background-size: auto 4px, auto 8px; background-repeat: repeat-x; background-position: 0 100%, 0 100%; }
+main header.cetvel:has(> h1, > div > h1) { padding-bottom: 18px; background-color: var(--card); }
+@media print { .cetvel { background-image: none; } }
