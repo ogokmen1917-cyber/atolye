@@ -1,0 +1,11 @@
+drop trigger if exists push on v2.bildirim;
+drop function if exists private.bildirim_push2();
+drop function if exists v2.push_dene();
+drop function if exists v2.push_abone_sil(text);
+drop function if exists v2.push_abone_yaz(text, jsonb, text);
+revoke select, delete on v2.push_abone from service_role;
+revoke update (push_at) on v2.bildirim from service_role;
+revoke select on v2.bildirim from service_role;
+revoke usage on schema v2 from service_role;
+alter table v2.bildirim drop column if exists push_at;
+drop table if exists v2.push_abone;

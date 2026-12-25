@@ -1,3 +1,4 @@
+import { BildirimAc } from "@/components/bildirim-ac";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -56,6 +57,7 @@ async function Mesajlar({ sp }: { sp: Sorgu }) {
           <h1 className="t-sayfa">Mesajlar</h1>
           <Link href="/mesaj?yeni=1" className="flex h-10 items-center gap-2 rounded-md bg-navy px-3.5 text-sm font-medium text-white hover:opacity-90"><MessageSquarePlus className="size-4" aria-hidden />Yeni Mesaj</Link>
         </div>
+        <BildirimAc />
         {bildirimler.length ? <BildirimListe bildirimler={bildirimler.map((b) => ({ ...b, zaman: zaman(b.at, bugun) }))} /> : null}
         <ul className="overflow-hidden rounded-2xl bg-card shadow-kabarik-kucuk">
           {kanallar.map((k) => (
