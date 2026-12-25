@@ -37,9 +37,11 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const ad = new Map(S.map((x) => [x.siparis_id, x.bayi ?? x.musteri ?? null]));
   const ic = new Map(T.map((x) => [x.siparis_id, x.ic_termin]));
   const parca = new Map(S.map((x) => [x.siparis_id, x]));
+  const O = await hepsi<{ id: number; hazir_gun: string | null }>((s) => s.from("siparis").select("id,hazir_gun").in("id", sids.length ? sids : [0]).not("hazir_gun", "is", null).order("id"), sb);
+  const onay = new Map(O.map((x) => [x.id, x.hazir_gun]));
   const siparisler = new Map<number, PSiparis>();
   for (const k of K) {
-    if (!siparisler.has(k.siparis_id)) siparisler.set(k.siparis_id, { id: k.siparis_id, no: k.no, termin: k.termin, ic_termin: ic.get(k.siparis_id) ?? null, ad: ad.get(k.siparis_id) ?? null, stok: k.tur === "stok", hazir: parca.get(k.siparis_id)?.parca_hazir ?? null, toplam: parca.get(k.siparis_id)?.parca_toplam ?? null });
+    if (!siparisler.has(k.siparis_id)) siparisler.set(k.siparis_id, { id: k.siparis_id, no: k.no, termin: k.termin, ic_termin: ic.get(k.siparis_id) ?? null, ad: ad.get(k.siparis_id) ?? null, stok: k.tur === "stok", hazir: parca.get(k.siparis_id)?.parca_hazir ?? null, toplam: parca.get(k.siparis_id)?.parca_toplam ?? null, hazirGun: onay.get(k.siparis_id) ?? null });
   }
 
   const bugun = bugunTr();

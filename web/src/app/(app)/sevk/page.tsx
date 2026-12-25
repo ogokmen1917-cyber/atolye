@@ -26,7 +26,7 @@ const KARGO: [string, string][] = ["Yurtiçi", "Aras", "MNG", "Sürat", "PTT", "
 async function Icerik({ sp }: { sp: Sorgu }) {
   const p = await sp;
   const [ben, sb] = await Promise.all([benKimim(), sunucuSb()]);
-  const g = p.g === "kargo" || p.g === "giden" ? p.g : "bekleyen";
+  const g = p.g === "kargo" || p.g === "giden" || p.g === "hazirlanan" ? p.g : "bekleyen";
   const [tum, M] = await Promise.all([
     hepsi<Is>((s) => s.from("satis_liste").select(IS_SUTUN).in("asama", ["uretim", "sevk", "kargo"]).order("siparis_id"), sb),
     hepsi<{ siparis_id: number; randevu: string | null; plan_bitis: string | null; sevk_plan: string | null; ekip: { id: number; ad: string } | null }>((s) => s.from("montaj_isi").select("siparis_id,randevu,plan_bitis,sevk_plan,ekip(id,ad)").order("siparis_id"), sb),
@@ -46,7 +46,12 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const siparisH = (x: Is) => <><span className="block truncate font-medium">{kisaAd(x.bayi)}</span><span className="block truncate t-kucuk"><span className="sayi font-semibold text-primary">{x.no}</span>{x.il ? ` · ${baslik(x.il)}` : ""}</span></>;
   const terminH = (x: Is) => { const k = kalanGun(x.termin, bugun); return x.termin ? <span className="whitespace-nowrap"><span className="sayi text-sm font-medium">{tarih(x.termin)}</span>{k !== null ? <span className={cn("block t-kucuk", k < 0 ? "text-late" : k <= 3 ? "text-warn" : "")}>{k < 0 ? `${-k} gün gecikti` : k === 0 ? "bugün" : `${k} gün`}</span> : null}</span> : <span className="t-yan">Yok</span>; };
 
-  const sekmeler: [string, string, number | null, typeof Truck][] = [["bekleyen", "Sevk Bekleyen", bekleyen.length, Truck], ["kargo", "Kargoya Verilecek", kargo.length, PackageCheck], ["giden", "Son Gidenler", null, History]];
+  // Planı onaylanmış, üretimi süren işler: hazır olacağı gün belli, sevk ona göre planlanır.
+  const PO = ((await sb.rpc("plan_onay_liste")).data ?? []) as { siparis_id: number; hazir_gun: string; gercek_gun: string | null; kaydi: boolean }[];
+  const poMap = new Map((Array.isArray(PO) ? PO : []).map((x) => [x.siparis_id, x]));
+  const hazirlanan = tum.filter((x) => poMap.has(x.siparis_id)).map((x) => ({ ...x, po: poMap.get(x.siparis_id)!, plan: montaj.get(x.siparis_id)?.sevk_plan ?? null, randevu: montaj.get(x.siparis_id)?.randevu ?? null }))
+    .sort((a, b) => a.po.hazir_gun.localeCompare(b.po.hazir_gun) || a.siparis_id - b.siparis_id);
+  const sekmeler: [string, string, number | null, typeof Truck][] = [["bekleyen", "Sevk Bekleyen", bekleyen.length, Truck], ["hazirlanan", "Sevke Hazır Olacak", hazirlanan.length, CalendarDays], ["kargo", "Kargoya Verilecek", kargo.length, PackageCheck], ["giden", "Son Gidenler", null, History]];
   const ust = (
     <>
       <SayfaBasi baslik="Sevkiyat" alt={<><span className="sayi">{bekleyen.reduce((a, x) => a + x.yuk, 0)}</span> parça yüklenmeyi bekliyor{ekipsiz ? <span className="text-late"> · <span className="sayi">{ekipsiz}</span> montajlı işte ekip atanmamış</span> : null}</>} />
@@ -60,6 +65,23 @@ async function Icerik({ sp }: { sp: Sorgu }) {
       </nav>
     </>
   );
+
+  if (g === "hazirlanan") {
+    type H = (typeof hazirlanan)[number];
+    const sut: Sutun<H>[] = [
+      { k: "kat", ad: "", en: "32px", hucre: (x) => <KatIkon kat={x.kategori} /> },
+      { k: "hazir", ad: "Hazır Olacağı Gün", en: "170px", hucre: (x) => <span className="whitespace-nowrap"><span className="sayi text-sm font-medium">{tarih(x.po.hazir_gun)}</span>{x.po.kaydi ? <span className="block t-kucuk text-warn">plan değişti, yeni gün bekleniyor</span> : <span className="block t-kucuk text-done">plan onaylı</span>}</span> },
+      { k: "sip", ad: "Sipariş", en: "minmax(220px,1.4fr)", hucre: siparisH },
+      { k: "parca", ad: "Parça", en: "110px", tip: "sayi", hucre: (x) => <><span className="sayi">{x.parca_hazir ?? 0}</span><span className="t-kucuk"> / {x.parca_toplam ?? 0} hazır</span></> },
+      { k: "teslim", ad: "Gidiş", en: "120px", hucre: (x) => <span className="text-sm">{TESLIM[x.teslim ?? ""] ?? "—"}</span> },
+      { k: "plan", ad: "Sevk Planı", en: "150px", hucre: (x) => x.plan ? <span className={cn("sayi text-sm", x.plan < x.po.hazir_gun && "text-late")}>{tarih(x.plan)}{x.plan < x.po.hazir_gun ? <span className="block t-kucuk text-late">hazır gününden önce</span> : null}</span> : <span className="t-yan">Planlanmadı</span> },
+      { k: "termin", ad: "Termin", en: "130px", hucre: terminH },
+      { k: "ok", ad: "", en: "20px", hucre: () => <ChevronRight className="size-5 text-muted-foreground" aria-hidden /> },
+    ];
+    return <>{ust}<p className="mb-3 t-yan">Üretim planı onaylanan işler. Sevk günü, hazır olacağı günden önceye verilemez; parçalar bitince iş Sevk Bekleyen listesine geçer.</p>
+      <Tablo ad="Sevke hazır olacaklar" sutunlar={sut} satirlar={hazirlanan.slice((sayfa - 1) * SAYFA, sayfa * SAYFA)} anahtar={(x) => x.siparis_id} enAz={980} href={(x) => ({ yol: `/siparis/${x.siparis_id}`, ad: `${x.no} ${x.bayi ?? ""}` })} bos="Planı onaylanmış, üretimi süren iş yok." />
+      <Sayfalama sayfa={sayfa} toplam={hazirlanan.length} boy={SAYFA} git={(n) => git({ sayfa: n > 1 ? String(n) : undefined })} /></>;
+  }
 
   if (g === "giden") {
     const G = ((await sb.from("sevk").select("id,at,siparis_id,arac,plaka,kisi:kisi!sevk_kisi_id_fkey(ad),sevk_parca(parca_id)").order("at", { ascending: false }).limit(60)).data ?? []) as unknown as Giden[];

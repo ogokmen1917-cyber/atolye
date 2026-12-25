@@ -30,4 +30,9 @@ await p.screenshot({path:'/tmp/plan-tahtasi.png',fullPage:true});
 await fetch('http://localhost:9999/__rol?rol=usta&kisi=1');await p.reload({waitUntil:'networkidle'});
 if(await p.locator('[aria-label^="SIP-15493 · "]').count()){await p.locator('[aria-label^="SIP-15493 · "]').first().click();assert.equal(await p.getByRole('dialog').getByRole('button',{name:/Gün/}).count(),0);}
 await fetch('http://localhost:9999/__rol?rol=yonetici&kisi=1');
-assert.deepStrictEqual(kon,[]);console.log('GEÇTİ: plan tahtası');await b.close()})();
+assert.deepStrictEqual(kon,[]);// ── Planı Onayla: pencere planlı siparişleri hazır günü ve terminiyle listeler; onay Sevkiyat'a gider
+await p.goto('http://localhost:3111/uretim/plan',{waitUntil:'networkidle'});await p.getByRole('button',{name:'Planı Onayla'}).click();const od=p.getByRole('dialog');await od.waitFor();
+assert.match(await od.innerText(),/hazır olacağı gün[\s\S]*SIP-/);assert.ok(await od.getByRole('checkbox').count()>=1);await p.screenshot({path:'/tmp/gor/Plan_onay.jpg',type:'jpeg',quality:82});
+const ob=od.getByRole('button',{name:/Siparişi Onayla|Sipariş Seç/});if(await ob.isEnabled()){await ob.click();await p.getByText(/planı onaylandı/).first().waitFor();}else{await p.keyboard.press('Escape');}
+await p.goto('http://localhost:3111/sevk?g=hazirlanan',{waitUntil:'networkidle'});await p.getByText('Planı onaylanmış, üretimi süren iş yok.').waitFor();
+console.log('GEÇTİ: plan tahtası');await b.close()})();

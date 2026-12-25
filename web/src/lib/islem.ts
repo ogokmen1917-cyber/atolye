@@ -1,6 +1,7 @@
 "use server";
 // Satış işlemleri. Her biri kullanıcının kendi oturumuyla çalışır; rol kontrolünü veritabanı fonksiyonu yapar.
 import { createHash } from "node:crypto";
+import type { PlanKaydi } from "@/lib/plan-tahta";
 import { revalidatePath } from "next/cache";
 import { MIKTAR, PARA, kutu, oku, sayidan, sayiya, topla, yaz } from "@/lib/para";
 import { KOVA } from "@/lib/supabase/config";
@@ -752,6 +753,40 @@ export async function siparisBolumBitir(sid: number, bolum: number, islem: strin
     n++;
   }
   return { mesaj: `${n} kalem sıradaki bölüme geçti` };
+}
+
+/** Planı Onayla: seçilen siparişlerin son üretim günü "hazır olacağı gün" olarak kilitlenir, Sevkiyat ve Montaj'a bildirilir. */
+export async function planOnayla(ids: number[], islem: string): Promise<Sonuc> {
+  if (!ids.length) return { hata: "Onaylanacak sipariş seç." };
+  const sb = await sunucuSb();
+  const { data, error } = await sb.rpc("plan_onayla", { p_siparisler: ids, p_islem: uuid(islem) });
+  if (error) return { hata: cevir(error) };
+  revalidatePath("/", "layout");
+  const d = data as { adet?: number; gec?: number } | null;
+  return { mesaj: `${d?.adet ?? ids.length} siparişin planı onaylandı${d?.gec ? `, ${d.gec} tanesi termini aşıyor` : ""}` };
+}
+
+/** Onaylı planı kaymış siparişler: neden yazılana kadar Sevkiyat eski günü görür. */
+export async function planOnayKontrol(ids: number[]): Promise<PlanKaydi[]> {
+  const sb = await sunucuSb(), L: PlanKaydi[] = [];
+  for (const id of [...new Set(ids)]) {
+    const { data } = await sb.rpc("plan_onay_kaydir", { p_siparis: id, p_neden: null, p_islem: crypto.randomUUID() });
+    const d = data as { neden_gerek?: boolean; no?: string; eski?: string; yeni?: string | null; sevk_plan?: string | null; randevu?: string | null } | null;
+    if (d?.neden_gerek) L.push({ id, no: d.no ?? "", eski: d.eski ?? "", yeni: d.yeni ?? null, sevk_plan: d.sevk_plan ?? null, randevu: d.randevu ?? null });
+  }
+  return L;
+}
+
+/** Kaymış onaylı planı nedenle birlikte yazar; Sevkiyat, Montaj ve satış sorumlusu bildirim alır. */
+export async function planOnayKaydir(ids: number[], neden: string, islem: string): Promise<Sonuc> {
+  if (neden.trim().length < 3) return { hata: "Nedenini yaz." };
+  const sb = await sunucuSb(), kok = uuid(islem);
+  for (const [i, id] of ids.entries()) {
+    const { error } = await sb.rpc("plan_onay_kaydir", { p_siparis: id, p_neden: neden.trim(), p_islem: altIslem(kok, i * 100000 + id) });
+    if (error) { revalidatePath("/", "layout"); return { hata: cevir(error) }; }
+  }
+  revalidatePath("/", "layout");
+  return { mesaj: "Yeni gün yazıldı, ekiplere bildirildi" };
 }
 
 /**

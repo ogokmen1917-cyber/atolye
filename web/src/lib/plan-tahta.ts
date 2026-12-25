@@ -70,3 +70,6 @@ export function seritle(A: [number, number][]): number[] {
     return i;
   });
 }
+
+/** Onaylı planı kaymış sipariş: eski ve yeni hazır günü, etkilenen sevk planı ve montaj randevusu. */
+export type PlanKaydi = { id: number; no: string; eski: string; yeni: string | null; sevk_plan: string | null; randevu: string | null };

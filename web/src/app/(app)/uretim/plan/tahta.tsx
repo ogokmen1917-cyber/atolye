@@ -7,12 +7,12 @@
 import { Fragment, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronDown, ChevronLeft, ChevronRight, Inbox, PackagePlus, Wrench } from "lucide-react";
+import { ArrowRight, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, Inbox, PackagePlus, Wrench } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { planToplu, stokIsiIptal, stoktanKarsila } from "@/lib/islem";
-import { cubukTasi, isGunuKaydir, seritle, yerlestir, yukHesapla, type Tasi } from "@/lib/plan-tahta";
+import { planOnayKaydir, planOnayKontrol, planOnayla, planToplu, stokIsiIptal, stoktanKarsila } from "@/lib/islem";
+import { cubukTasi, isGunuKaydir, seritle, yerlestir, yukHesapla, type PlanKaydi, type Tasi } from "@/lib/plan-tahta";
 import { cn } from "@/lib/utils";
 import { StokPencere, type StokUrun } from "./stok-pencere";
 
@@ -20,7 +20,7 @@ export type PKart = { kalem_id: number; bolum_id: number; sira: number; plan_gun
 export type PBolum = { id: number; kod: string; ad: string; gunluk: number };
 /** Bakım ya da arıza: saat, bölümün o günkü kapasitesinden düşer. */
 export type PBakim = { bolum_id: number; gun: string; ad: string; saat: number; ariza: boolean };
-export type PSiparis = { id: number; no: string; termin: string | null; ic_termin: string | null; ad: string | null; stok: boolean; /** Hazır ve toplam parça; satış listesinde yoksa boş. */ hazir?: number | null; toplam?: number | null };
+export type PSiparis = { id: number; no: string; termin: string | null; ic_termin: string | null; ad: string | null; stok: boolean; /** Hazır ve toplam parça; satış listesinde yoksa boş. */ hazir?: number | null; toplam?: number | null; /** Onaylanmış planın hazır olacağı günü; onay yoksa boş. */ hazirGun?: string | null };
 
 const RENK = ["#7A1F33", "#2F6E8F", "#B5672A", "#4F7A3A", "#6B4FA0", "#A3832B", "#2E8577", "#B04A6B", "#5A6470", "#8A5A2B", "#3E5BA9", "#7C8B2E", "#9A3E3E"];
 const renk = (b: number) => RENK[b % RENK.length];
@@ -62,6 +62,8 @@ export function PlanTahta({ kartlar, siparisler, bolumler, gunler, bugun, kayma,
   const [hedefSutun, setHedefSutun] = useState<number | null>(null);
   const [pencere, setPencere] = useState<Pencere | null>(null);
   const [stokAc, setStokAc] = useState(false);
+  const [onayAc, setOnayAc] = useState(false);
+  const [kaydi, setKaydi] = useState<PlanKaydi[] | null>(null);
   const tahta = useRef<HTMLDivElement>(null);
   // Gün sütunu genişliği tahtayı doldurur; dar ekranda en az DW_EN_AZ olur ve tahta yana kayar.
   const [DW, setDw] = useState(DW_EN_AZ);
@@ -98,9 +100,15 @@ export function PlanTahta({ kartlar, siparisler, bolumler, gunler, bugun, kayma,
       if (r.hata) { toast.error(r.hata); router.refresh(); return; }
       toast.success(basari ?? r.mesaj ?? "Plan güncellendi");
       setPencere(null);
+      // Onaylı bir siparişin günü kaydıysa nedeni sorulur; yazılana kadar Sevkiyat eski günü görür.
+      const kalemSip = new Map(kartlar.map((k) => [k.kalem_id, k.siparis_id]));
+      const onayli = [...new Set(L.map((t) => kalemSip.get(t.kalem)).filter((id): id is number => id !== undefined && !!siparisler.find((x) => x.id === id)?.hazirGun))];
+      if (onayli.length) { const K = await planOnayKontrol(onayli); if (K.length) setKaydi(K); }
       router.refresh();
     });
   }
+  // Siparişin planına göre biteceği gün; planlanmamış adımı varsa boş.
+  const sonGun = (K: PKart[]) => (K.length && K.every((k) => k.plan_gun) ? K.reduce((m, k) => (k.plan_gun! > m ? k.plan_gun! : m), "") : null);
   function islet(f: () => Promise<{ hata?: string; mesaj?: string }>) {
     baslat(async () => {
       const r = await f();
@@ -238,6 +246,7 @@ export function PlanTahta({ kartlar, siparisler, bolumler, gunler, bugun, kayma,
             <Link className="anahtar-oge" href={yol(kayma, 2)} aria-current={hafta === 2 ? "true" : undefined}>2 Hafta</Link>
             <Link className="anahtar-oge" href={yol(kayma, 4)} aria-current={hafta === 4 ? "true" : undefined}>4 Hafta</Link>
           </nav>
+          {duzenler && planli.length ? <Button variant="default" className="bg-foreground text-background hover:bg-foreground/90" onClick={() => setOnayAc(true)}><CheckCheck aria-hidden />Planı Onayla</Button> : null}
           <span className="ml-auto flex flex-wrap items-center gap-3 t-kucuk">
             <span className="flex items-center gap-1.5"><span aria-hidden className="h-3 border-r-2 border-foreground" />İç termin</span>
             <span className="flex items-center gap-1.5"><span aria-hidden className="h-3 border-r-2 border-late" />Müşteri termini</span>
@@ -278,6 +287,7 @@ export function PlanTahta({ kartlar, siparisler, bolumler, gunler, bugun, kayma,
                         <ChevronDown className={cn("size-3.5 shrink-0 text-muted-foreground transition-transform", !ac && "-rotate-90")} aria-hidden />
                         <span className="sayi text-sm font-medium text-primary">{s.no}</span>
                         {K.some((k) => !k.plan_gun) ? <span className="rozet bg-warn-soft text-warn">kısmi</span> : null}
+                        {s.hazirGun ? (sonGun(K) === s.hazirGun ? <span className="rozet bg-done-soft text-done" title={`Plan onaylı, hazır olacağı gün ${gunYaz(s.hazirGun)}`}>onaylı</span> : <span className="rozet bg-warn-soft text-warn" title={`Onaylı gün ${gunYaz(s.hazirGun)}; plan değişti, yeniden onay bekliyor`}>değişti</span>) : null}
                         {s.toplam ? <span className="sayi ml-auto pl-2 t-kucuk whitespace-nowrap">{s.hazir ?? 0}/{s.toplam} parça</span> : null}
                       </button>
                     ), alt: <>
@@ -339,6 +349,10 @@ export function PlanTahta({ kartlar, siparisler, bolumler, gunler, bugun, kayma,
         <SiparisPencere s={pencere.s} K={sipKart.get(pencere.s.id) ?? []} gunler={gunler} bugun={bugun} duzenler={duzenler} bekliyor={bekliyor} kapat={() => setPencere(null)} planla={(g) => siparisiYerlestir(pencere.s, g)}
           iptal={pencere.s.stok ? () => stokIptal(pencere.s) : undefined} stoktan={(k, n) => stoktan(k, n, pencere.s.no)} />
       ) : null}
+      {onayAc ? <OnayPencere L={planli.map((x) => ({ s: x, son: sonGun(sipKart.get(x.id)!) }))} bekliyor={bekliyor} kapat={() => setOnayAc(false)}
+        onayla={(ids) => baslat(async () => { const r = await planOnayla(ids, crypto.randomUUID()); if (r.hata) { toast.error(r.hata); return; } toast.success(r.mesaj ?? "Plan onaylandı"); setOnayAc(false); router.refresh(); })} /> : null}
+      {kaydi ? <KaydiPencere L={kaydi} bekliyor={bekliyor} kapat={() => { setKaydi(null); toast.message("Neden yazılmadı: Sevkiyat eski günü görüyor, sipariş “değişti” olarak işaretli."); }}
+        yaz={(neden) => baslat(async () => { const r = await planOnayKaydir(kaydi.map((k) => k.id), neden, crypto.randomUUID()); if (r.hata) { toast.error(r.hata); return; } toast.success(r.mesaj ?? "Bildirildi"); setKaydi(null); router.refresh(); })} /> : null}
       {stokAc ? <StokPencere urunler={stokUrun} gunler={gunler} bugun={bugun} kapat={() => setStokAc(false)} /> : null}
     </div>
   );
@@ -403,6 +417,73 @@ function SiparisPencere({ s, K, gunler, bugun, duzenler, bekliyor, kapat, planla
               <Button type="button" variant="outline" className="h-10 px-4" onClick={kapat} disabled={bekliyor}>Vazgeç</Button>
               {duzenler ? <Button type="submit" className="h-10 px-5" disabled={bekliyor}>{bekliyor ? "Planlanıyor…" : "Planla"}</Button> : null}
             </span>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+
+/** Planı Onayla: her siparişin son üretim günü "hazır olacağı gün" olarak kilitlenir ve Sevkiyat ile Montaj'a gider. */
+function OnayPencere({ L, bekliyor, kapat, onayla }: { L: { s: PSiparis; son: string | null }[]; bekliyor: boolean; kapat: () => void; onayla: (ids: number[]) => void }) {
+  // Günü değişmeyen onaylı siparişler listede işaretsiz gelir; planlanmamış adımı olan seçilemez.
+  const [sec, setSec] = useState<Set<number>>(() => new Set(L.filter((x) => x.son && x.son !== x.s.hazirGun).map((x) => x.s.id)));
+  const cevir = (id: number) => setSec((o) => { const y = new Set(o); if (!y.delete(id)) y.add(id); return y; });
+  return (
+    <Dialog open onOpenChange={(a) => { if (!a && !bekliyor) kapat(); }}>
+      <DialogContent className="sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Planı Onayla</DialogTitle>
+          <DialogDescription>Seçtiğin siparişlerin son üretim günü “hazır olacağı gün” olarak kilitlenir; Sevkiyat ve Montaj bu günü görür. Onaylanmamış plan taslaktır.</DialogDescription>
+        </DialogHeader>
+        <div className="max-h-[52vh] overflow-y-auto rounded-lg border">
+          <table className="w-full border-collapse text-sm">
+            <thead><tr className="bg-tile/60 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase">{["", "Sipariş", "Hazır Günü", "Termin", "Durum"].map((b, i) => <th key={i} scope="col" className="border-b px-2.5 py-2 font-semibold">{b}</th>)}</tr></thead>
+            <tbody>{L.map(({ s, son }) => {
+              const gec = !!son && !!s.termin && son > s.termin, ayni = !!son && son === s.hazirGun;
+              return (
+                <tr key={s.id} className={cn("border-b border-(--satir-cizgi) last:border-b-0", gec && sec.has(s.id) && "bg-late-soft")}>
+                  <td className="w-9 px-2.5"><input type="checkbox" className="size-4 accent-foreground" aria-label={`${s.no} planını onayla`} disabled={!son} checked={sec.has(s.id)} onChange={() => cevir(s.id)} /></td>
+                  <td className="h-11 px-2.5"><span className="sayi font-medium text-primary">{s.no}</span><span className="block max-w-56 truncate t-kucuk">{s.stok ? "Stok işi" : s.ad ?? ""}</span></td>
+                  <td className={cn("sayi px-2.5 whitespace-nowrap", gec && "text-late")}>{son ? gunYaz(son) : "–"}</td>
+                  <td className={cn("sayi px-2.5 whitespace-nowrap", gec && "text-late")}>{s.termin ? gunYaz(s.termin) : "–"}</td>
+                  <td className="px-2.5 t-kucuk">{!son ? <span className="text-warn">Planlanmamış adımı var</span> : gec ? <span className="text-late">Termini aşıyor, satışa bildirilir</span> : ayni ? "Onaylı, gün aynı" : s.hazirGun ? <span className="text-warn">Onaylı gün {gunYaz(s.hazirGun)} idi</span> : s.stok ? "Depoya" : "Onay bekliyor"}</td>
+                </tr>
+              );
+            })}</tbody>
+          </table>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={kapat} disabled={bekliyor}>Vazgeç</Button>
+          <Button className="bg-foreground text-background hover:bg-foreground/90" disabled={bekliyor || !sec.size} onClick={() => onayla([...sec])}>{sec.size ? `${sec.size} Siparişi Onayla` : "Sipariş Seç"}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Onaylı planı kaymış siparişler için neden sorar; yazılınca Sevkiyat, Montaj ve satış sorumlusu bildirim alır. */
+function KaydiPencere({ L, bekliyor, kapat, yaz }: { L: PlanKaydi[]; bekliyor: boolean; kapat: () => void; yaz: (neden: string) => void }) {
+  const [neden, setNeden] = useState("");
+  return (
+    <Dialog open onOpenChange={(a) => { if (!a && !bekliyor) kapat(); }}>
+      <DialogContent className="sm:max-w-md">
+        <form onSubmit={(e) => { e.preventDefault(); if (neden.trim().length >= 3) yaz(neden); }} className="grid gap-4">
+          <DialogHeader>
+            <DialogTitle>Onaylı Plan Değişiyor</DialogTitle>
+            <DialogDescription>{"Bu siparişlerin hazır olacağı gün Sevkiyat ve Montaj'a bildirilmişti. Nedenini yaz, yeni gün ekiplere gitsin."}</DialogDescription>
+          </DialogHeader>
+          <ul className="grid gap-2">{L.map((k) => (
+            <li key={k.id} className="rounded-lg border px-3 py-2 text-sm">
+              <span className="flex flex-wrap items-center gap-x-2"><span className="sayi font-medium text-primary">{k.no}</span><span className="sayi">{gunYaz(k.eski)}</span><ArrowRight className="size-3.5 text-muted-foreground" aria-label="yeni gün" /><span className="sayi font-medium text-primary">{k.yeni ? gunYaz(k.yeni) : "plansız, onay kalkar"}</span></span>
+              {(k.sevk_plan && (!k.yeni || k.sevk_plan < k.yeni)) || (k.randevu && (!k.yeni || k.randevu < k.yeni)) ? <span className="block t-kucuk text-warn">{[k.sevk_plan && (!k.yeni || k.sevk_plan < k.yeni) ? `sevk planı ${gunYaz(k.sevk_plan)}` : null, k.randevu && (!k.yeni || k.randevu < k.yeni) ? `montaj randevusu ${gunYaz(k.randevu)}` : null].filter(Boolean).join(" ve ")} etkileniyor</span> : null}
+            </li>
+          ))}</ul>
+          <label className="grid gap-1.5 text-sm font-medium">Neden<input autoFocus required minLength={3} maxLength={200} value={neden} onChange={(e) => setNeden(e.target.value)} placeholder="ör. Boya hattı arızası" className="h-[34px] rounded-[9px] border bg-card px-3 text-sm font-normal outline-none focus-visible:ring-2 focus-visible:ring-navy" /></label>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={kapat} disabled={bekliyor}>Sonra</Button>
+            <Button type="submit" disabled={bekliyor || neden.trim().length < 3}>Kaydır ve Bildir</Button>
           </DialogFooter>
         </form>
       </DialogContent>
