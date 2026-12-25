@@ -8,7 +8,7 @@ import { Yukle } from "@/components/yukle";
 import type { Urun } from "@/components/urun-sec";
 import { Etiket } from "@/components/parca";
 import { EkKalem } from "./ek-kalem";
-import { siparisIptal, terminDegistir, cizimciAta, farkAc, farkKarar, hakedisIlerle, kargoKapat, musteriOnayKaydet, siparisOnayla, surveyAtla, surveyPlanla, surveyTamamla, yetkiliGuncelle } from "@/lib/islem";
+import { sahaMuaf, siparisIptal, terminDegistir, cizimciAta, farkAc, farkKarar, hakedisIlerle, kargoKapat, musteriOnayKaydet, siparisOnayla, surveyAtla, surveyPlanla, surveyTamamla, yetkiliGuncelle } from "@/lib/islem";
 import { ADIM_SIRA, katHex, ASAMA_AD, HAKEDIS_AD, HAP, SURVEY_AD, TESLIM_AD, aciliyet, baslik, bugunTr, dosyaAdi, engel, kalanGun, siradaki, tarih, type Is } from "@/lib/satis";
 import { KOVA } from "@/lib/supabase/config";
 import { hepsi } from "@/lib/supabase/hepsi";
@@ -25,6 +25,9 @@ type Fark = { id: number; aciklama: string | null; durum: string; acildi_at: str
 
 const KARGO = ["Yurtiçi", "Aras", "MNG", "Sürat", "PTT", "Diğer"].map((z) => [z, z] as [string, string]);
 const OLAY: Record<string, string> = {
+  onay: "Sipariş onaylandı", kapanis: "Sipariş kapandı", yeniden_acildi: "Sipariş yeniden açıldı", montaj_ziyaret: "Montaj ziyareti yazıldı", hakedis_gonderildi: "Hakediş gönderildi",
+  hakedis_kalem: "Hakediş kalemleri kaydedildi", hakedis_duzeltme: "Gönderilmiş hakediş düzeltildi", plan: "Sevk ve montaj planı değişti", plan_durum: "Plan onay durumu değişti",
+  siparis_iptal: "Sipariş iptal edildi", termin: "Termin değişti", ic_termin: "İç termin değişti", saha_muaf: "Saha formu muafiyeti değişti",
   aktarim: "1.x'ten aktarıldı", siparis_onay: "Sipariş onaylandı", musteri_onay: "Müşteri onayı kaydedildi", survey_planla: "Survey planlandı",
   survey_tamam: "Survey tamamlandı", survey_atla: "Survey atlandı", sevk: "Sevk edildi", kargo_kapat: "Kargo kapatıldı", montaj_kapat: "Montaj kapatıldı",
   fark_ac: "Fark kartı açıldı", fark_karar: "Fark kartı karara bağlandı", hakedis_ilerle: "Hakediş durumu değişti", ek_kalem: "Ek kalem eklendi",
@@ -71,19 +74,19 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
 
   const [ben, s, K, D, sv, F, O, H, kg, mo, cizimciler, ekipler] = await Promise.all([
     benKimim(),
-    sb.from("siparis").select("sorumlu_id,cizimci_id,fatura_musteri_id,siparis_tarihi,olusturma").eq("id", id).maybeSingle(),
+    sb.from("siparis").select("sorumlu_id,cizimci_id,fatura_musteri_id,siparis_tarihi,olusturma,saha_muaf_neden").eq("id", id).maybeSingle(),
     sb.from("kalem_durum").select("*").eq("siparis_id", id).order("kalem_id"),
     sb.from("dosya").select("id,tip,yol,surum,at").eq("siparis_id", id).order("at", { ascending: false }),
     sb.from("survey").select("id,durum,tarih,atlama_sebebi,survey_olcu(alan,genislik_cm,yukseklik_cm),survey_foto(id,yol,at)").eq("siparis_id", id).maybeSingle(),
     sb.from("fark_karti").select("id,aciklama,durum,acildi_at,karar_at,eski_surum,acan_id,karar_veren,kalem!inner(siparis_id,urun(kod,ad))").eq("kalem.siparis_id", id).order("id", { ascending: false }),
-    sb.from("olay").select("at,tip,kisi_id").eq("siparis_id", id).order("at", { ascending: false }).limit(10),
+    sb.from("olay").select("at,tip,kisi_id").eq("siparis_id", id).neq("tip", "miktar").order("at", { ascending: false }).limit(30),
     sb.from("hakedis").select("durum,tutar,fatura_no,gonderildi_at,odendi_at").eq("siparis_id", id).order("id", { ascending: false }).limit(1),
     sb.from("kargo").select("firma,kargo_no,fatura_no").eq("siparis_id", id).limit(1),
     sb.from("musteri_onay").select("onaylayan,onay_tarihi,aciklama").eq("siparis_id", id).order("id", { ascending: false }).limit(1),
     sb.from("kisi").select("id,ad").eq("rol", "cizim").eq("aktif", true).order("ad"),
     sb.from("ekip").select("id,ad").order("ad"),
   ]);
-  const S = (s.data ?? {}) as { sorumlu_id?: number; cizimci_id?: number; fatura_musteri_id?: number; siparis_tarihi?: string; olusturma?: string };
+  const S = (s.data ?? {}) as { sorumlu_id?: number; cizimci_id?: number; fatura_musteri_id?: number; siparis_tarihi?: string; olusturma?: string; saha_muaf_neden?: string | null };
   const kalemler = (K.data ?? []) as Kalem[];
   // Montaj ziyaretleri ve kalem bazında takılan toplamı.
   const [ZR, ZD] = await Promise.all([
@@ -118,13 +121,15 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
   const indirilecek = [...belgeler, ...fotolar].filter((d) => imza.get(d.yol)).map((d) => ({ ad: dosyaAdi(d.yol), url: imza.get(d.yol)! }));
 
   const bugun = bugunTr();
-  const a = aciliyet(x, bugun), g = kalanGun(x.termin, bugun), en = engel(x, bugun);
+  const a = aciliyet(x, bugun), g = kalanGun(x.termin, bugun);
+  // Montajlı iş çizimci atanmadan üretime aktarılamaz; bu son anda değil, baştan söylenir.
+  const en = engel(x, bugun) ?? (x.durum === "taslak" && x.teslim === "montajli" && !S.cizimci_id ? "Çizimci atanmadı; üretime aktarmadan önce atanmalı" : null);
   const sure = a === "kapanis" ? "Kapandı" : g === null ? "Termin Girilmedi" : g < 0 ? `${-g} Gün Gecikti` : g === 0 ? "Termin Bugün" : `${g} Gün Kaldı`;
   const sira = ADIM_SIRA[x.asama] ?? -1;
   const vergiGorur = ben?.rol === "satis" || ben?.rol === "yonetici";
   const acik = x.durum === "taslak" || x.durum === "onayli";
   // Ek Kalem penceresi için fiyat listeleri; yalnız kalem eklenebilen siparişte okunur.
-  const urunler: Urun[] = acik ? (await hepsi<{ id: number; kod: string; ad: string; katalog: string | null; birim: string | null; tur: string | null }>((q) => q.from("urun").select("id,kod,ad,katalog,birim,tur").eq("aktif", true).order("id"), sb))
+  const urunler: Urun[] = acik || x.durum === "kapandi" ? (await hepsi<{ id: number; kod: string; ad: string; katalog: string | null; birim: string | null; tur: string | null }>((q) => q.from("urun").select("id,kod,ad,katalog,birim,tur").eq("aktif", true).order("id"), sb))
     .map((u) => ({ id: u.id, kod: u.kod, ad: u.ad, katalog: u.katalog ?? "Diğer", birim: u.birim ?? "adet", tur: u.tur ?? "" })) : [];
   const montajli = x.teslim === "montajli";
   const sd = survey?.durum ?? (x.asama === "survey" ? "bekliyor" : null);
@@ -164,6 +169,9 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
       ) : null}
       {acik && x.durum === "taslak" && montajli && !S.cizimci_id ? (
         <Islem buyuk baslik="Çizimci Ata" aciklama="Montajlı iş çizimci atanmadan üretime aktarılamaz." alanlar={[{ k: "cizimci", etiket: "Çizimci", tip: "select", zorunlu: true, secenek: [["", "Çizimci seç"], ...(cizimciler.data ?? []).map((c) => [String(c.id), baslik(c.ad)] as [string, string])] }]} onay="Ata" islem={cizimciAta.bind(null, id)}><UserRoundPen aria-hidden /> Çizimci Ata</Islem>
+      ) : null}
+      {acik && vergiGorur && montajli ? (
+        <Islem buyuk baslik="Saha Formu Muafiyeti" aciklama="Küçük işte saha güvenlik formu gerekmez. Sebebi yaz; İK bunu Saha Dosyaları listesinde görür. Muafiyeti kaldırmak için sebebi boş bırak." alanlar={[{ k: "neden", etiket: "Sebep", tip: "textarea", ilk: S.saha_muaf_neden ?? "", ipucu: "ör. Tek tabela değişimi, yüksekte çalışma yok" }]} onay="Kaydet" islem={sahaMuaf.bind(null, id)}>{S.saha_muaf_neden ? "Saha Formu: Muaf" : "Saha Formu Gerekmez"}</Islem>
       ) : null}
       {acik && vergiGorur ? (
         <Islem buyuk baslik="Termini Değiştir" aciklama={`${x.no} için müşteri termini. Neden sipariş geçmişine yazılır${x.durum === "onayli" ? ", üretim müdürüne bildirim gider" : ""}.`} alanlar={[{ k: "termin", etiket: "Yeni Termin", tip: "date", zorunlu: true, ilk: x.termin?.slice(0, 10) ?? bugun }, { k: "neden", etiket: "Neden", tip: "textarea", zorunlu: true, ipucu: "ör. Müşteri açılışı erteledi" }]} onay="Termini Kaydet" islem={terminDegistir.bind(null, id)}>Termini Değiştir</Islem>

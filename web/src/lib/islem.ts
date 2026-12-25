@@ -26,6 +26,7 @@ const HATA: Record<string, string> = {
   "Stoktan ayrılmış ürün var": "Bu iş için stoktan ürün ayrılmış. Önce Depo'da ayırmayı geri al.",
   "Kapanmış sipariş iptal edilemez": "Kapanmış sipariş iptal edilemez.",
   "Sipariş zaten iptal": "Sipariş zaten iptal edilmiş.",
+  "Muafiyet sebebi yazılmalı": "Muafiyet sebebini yaz.",
   "İptal nedeni yazılmalı": "İptal nedenini yaz.",
   "Termin zaten bu tarih": "Termin zaten bu tarih.",
   "Termin değişikliğinin nedeni yazılmalı": "Termin neden değişiyor, yaz.",
@@ -95,6 +96,13 @@ export async function surveyAtla(sid: number, f: Form): Promise<Sonuc> {
 export async function siparisIptal(sid: number, f: Form): Promise<Sonuc> {
   if ((f.neden ?? "").trim().length < 3) return { hata: "İptal nedenini yaz." };
   return rpc("siparis_iptal", { p_siparis: sid, p_neden: f.neden.trim() }, f, "Sipariş iptal edildi");
+}
+
+/** Saha formu muafiyeti: sebep yazılırsa iş muaf olur, boş bırakılırsa muafiyet kalkar. */
+export async function sahaMuaf(sid: number, f: Form): Promise<Sonuc> {
+  const n = (f.neden ?? "").trim();
+  if (n && n.length < 3) return { hata: "Muafiyet sebebini yaz." };
+  return rpc("siparis_saha_muaf", { p_siparis: sid, p_neden: n }, f, n ? "Saha formu gerekmez olarak işaretlendi" : "Saha formu muafiyeti kaldırıldı");
 }
 
 /** Müşteri termini değişir; onaylı işte üretim müdürüne bildirim gider. */

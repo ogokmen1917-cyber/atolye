@@ -32,6 +32,8 @@ async function Icerik({ sp }: { sp: Sorgu }) {
     hepsi<{ siparis_id: number; durum: string }>((s) => s.from("saha_dosya").select("siparis_id,durum").order("siparis_id"), sb),
   ]);
   const saha = new Map(SD.map((d) => [d.siparis_id, d.durum]));
+  // Saha formundan muaf tutulan iş, formu onaylanmış gibi ilerler.
+  for (const m of ((await sb.from("siparis").select("id,saha_muaf_neden").not("saha_muaf_neden", "is", null)).data ?? []) as { id: number; saha_muaf_neden: string | null }[]) if (m.saha_muaf_neden) saha.set(m.id, "muaf");
   const ekipler = ((E.data ?? []) as { id: number; ad: string; il: string | null }[]).map((e) => ({ id: e.id, ad: baslik(e.ad), il: e.il ? baslik(e.il) : null }));
   const mi = new Map(M.map((m) => [m.siparis_id, m]));
   const bugun = bugunTr();

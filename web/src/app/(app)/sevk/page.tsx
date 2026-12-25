@@ -62,7 +62,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   );
 
   if (g === "giden") {
-    const G = ((await sb.from("sevk").select("id,at,siparis_id,arac,plaka,kisi(ad),sevk_parca(parca_id)").order("at", { ascending: false }).limit(60)).data ?? []) as unknown as Giden[];
+    const G = ((await sb.from("sevk").select("id,at,siparis_id,arac,plaka,kisi:kisi!sevk_kisi_id_fkey(ad),sevk_parca(parca_id)").order("at", { ascending: false }).limit(60)).data ?? []) as unknown as Giden[];
     const no = new Map(((await sb.from("satis_liste").select("siparis_id,no,bayi,il,kategori").in("siparis_id", [...new Set(G.map((x) => x.siparis_id))])).data ?? [] as { siparis_id: number; no: string; bayi: string; il: string | null; kategori: string | null }[]).map((x) => [x.siparis_id as number, x as { siparis_id: number; no: string; bayi: string; il: string | null; kategori: string | null }]));
     const sut: Sutun<Giden>[] = [
       { k: "kat", ad: "", en: "32px", hucre: (x) => <KatIkon kat={no.get(x.siparis_id)?.kategori ?? null} /> },

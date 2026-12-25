@@ -93,7 +93,7 @@ export async function AnaEkran({ ad, yonetici, sb }: { ad: string; yonetici: boo
       </div>
 
       <div className="mb-3 grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <Ozet ikon={Flame} ikonRenk="bg-warn-soft text-warn" ad="Senden Bekleyen" href="/satis" n={bekleyen.length} renk={bekleyen.length ? "text-warn" : undefined}
+        <Ozet ikon={Flame} ikonRenk="bg-warn-soft text-warn" ad="Senden Bekleyen" href="/satis?senden=1" n={bekleyen.length} renk={bekleyen.length ? "text-warn" : undefined}
           alt={bekleyenSatir.length ? bekleyenSatir.map((s, i) => <span key={s.ad}>{i ? " · " : ""}<b className="sayi font-medium text-foreground">{s.n}</b> {s.ad.toLocaleLowerCase("tr")}</span>) : "senden adım bekleyen iş yok"} />
         <Ozet ikon={TriangleAlert} ikonRenk="bg-late-soft text-late" ad="Geciken" href="/satis?gecik=1" n={geciken.length} renk={geciken.length ? "text-late" : undefined}
           alt={geciken[0] ? <>en eskisi <b className="font-medium text-foreground">{gecikme(geciken[0], bugun)} gün</b> · <span className="sayi">{geciken[0].no}</span> {baslik(geciken[0].il)}</> : "termini geçen iş yok"} />

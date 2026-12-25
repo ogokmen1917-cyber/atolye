@@ -6,14 +6,14 @@ import { ASAMA_IKON, nerede } from "@/components/is-satiri";
 import { Acilir, Etiket, KatIkon, SayfaBasi, Sayfalama, SiraBasligi, SuzgecEtiketi, SuzgecGrubu } from "@/components/parca";
 import { Tablo, type Sutun } from "@/components/tablo";
 import { adres } from "@/lib/liste";
-import { ASAMALAR, ASAMA_AD, ASAMA_RENK, IS_SUTUN, baslik, bugunTr, durum, kalanGun, katHex, kisaAd, tarih, type Is } from "@/lib/satis";
+import { ASAMALAR, ASAMA_AD, ASAMA_RENK, IS_SUTUN, baslik, bugunTr, durum, kalanGun, katHex, kisaAd, sendenMi, tarih, type Is } from "@/lib/satis";
 import { AsamaCizgi, KategoriKartlari } from "./kartlar";
 import { PARA, paraYaz, sayidan } from "@/lib/para";
 import { hepsi } from "@/lib/supabase/hepsi";
 import { sunucuSb } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 
-export type Sorgu = Promise<{ kayit?: string; uyari?: string; q?: string; il?: string; ilce?: string; teslim?: string; yil?: string; asama?: string; gecik?: string; ekip?: string; kat?: string; sor?: string; sira?: string; yon?: string; sayfa?: string }>;
+export type Sorgu = Promise<{ kayit?: string; uyari?: string; q?: string; il?: string; ilce?: string; teslim?: string; yil?: string; asama?: string; gecik?: string; senden?: string; ekip?: string; kat?: string; sor?: string; sira?: string; yon?: string; sayfa?: string }>;
 const SAYFA = 20;
 /** Tablodaki bir satır: iş, yanında sipariş tarihi, kalem ve doküman sayısı. */
 type Satir = Is & { tarih: string | null; kalem: number; dokuman: number; yer?: string };
@@ -72,8 +72,8 @@ export async function SiparisListesi({ sp, kapali }: { sp: Sorgu; kapali?: boole
   const katSayi = new Map(kategoriler.map((k) => [k, tum.filter((x) => (x.kategori ?? "Diğer") === k).length]));
   const katSira = (x: Is) => -(katSayi.get(x.kategori ?? "Diğer") ?? 0);
   const gec = (x: Is) => { const g = kalanGun(x.termin, bugunTr()); return x.asama !== "hakedis" && g !== null && g < 0; };
-  const L = kat.filter((x) => (!p.asama || x.asama === p.asama) && (p.gecik !== "1" || gec(x))).sort((a, b) => (grupla ? katSira(a) - katSira(b) : 0) || SIRA[sira](a).localeCompare(SIRA[sira](b), "tr", { numeric: true }) * (azalan ? -1 : 1) || a.siparis_id - b.siparis_id);
-  const git = (d: Record<string, string | undefined>) => adres(taban, { asama: p.asama, gecik: p.gecik, ekip: p.ekip, kat: p.kat, sor: p.sor, q: p.q, il: p.il, ilce: p.il ? p.ilce : undefined, teslim: p.teslim, yil: p.yil, sira: p.sira, yon: p.yon, ...d, sayfa: d.sayfa });
+  const L = kat.filter((x) => (!p.asama || x.asama === p.asama) && (p.gecik !== "1" || gec(x)) && (p.senden !== "1" || sendenMi(x))).sort((a, b) => (grupla ? katSira(a) - katSira(b) : 0) || SIRA[sira](a).localeCompare(SIRA[sira](b), "tr", { numeric: true }) * (azalan ? -1 : 1) || a.siparis_id - b.siparis_id);
+  const git = (d: Record<string, string | undefined>) => adres(taban, { asama: p.asama, gecik: p.gecik, senden: p.senden, ekip: p.ekip, kat: p.kat, sor: p.sor, q: p.q, il: p.il, ilce: p.il ? p.ilce : undefined, teslim: p.teslim, yil: p.yil, sira: p.sira, yon: p.yon, ...d, sayfa: d.sayfa });
   const sayfa = Math.max(1, +(p.sayfa ?? 1) || 1);
   const bugun = bugunTr();
   const bas = (k: SiraK, ad: string) => <SiraBasligi href={git({ sira: k === "termin" && sira === k && !azalan ? undefined : k, yon: sira === k && !azalan ? "azalan" : undefined })} yon={sira === k ? (azalan ? "azalan" : "artan") : null}>{ad}</SiraBasligi>;
@@ -160,6 +160,11 @@ export async function SiparisListesi({ sp, kapali }: { sp: Sorgu; kapali?: boole
               </Link>
             );
           })}
+          {kat.some(sendenMi) || p.senden === "1" ? (
+            <Link href={git({ senden: p.senden === "1" ? undefined : "1" })} aria-current={p.senden === "1" ? "true" : undefined} className="anahtar-oge text-warn">
+              Senden Bekleyen<span className="sayi text-xs opacity-60">{kat.filter(sendenMi).length}</span>
+            </Link>
+          ) : null}
           {kat.some(gec) || p.gecik === "1" ? (
             <Link href={git({ gecik: p.gecik === "1" ? undefined : "1" })} aria-current={p.gecik === "1" ? "true" : undefined} className="anahtar-oge text-late">
               <TriangleAlert className="size-4" aria-hidden />Geciken<span className="sayi text-xs opacity-60">{kat.filter(gec).length}</span>
