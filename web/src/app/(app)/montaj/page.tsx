@@ -25,12 +25,15 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const p = await sp;
   const g = p.g === "biten" ? "biten" : p.g === "uretim" ? "uretim" : "ekip";
   const [ben, sb] = await Promise.all([benKimim(), sunucuSb()]);
-  const [tum, M, E, SD] = await Promise.all([
+  const [tum, M, E, SD, HG] = await Promise.all([
     hepsi<Is>((s) => s.from("satis_liste").select(IS_SUTUN).in("asama", g === "biten" ? ["hakedis", "tamam"] : ["uretim", "sevk", "montaj"]).eq("teslim", "montajli").order("siparis_id"), sb),
     hepsi<MIs>((s) => s.from("montaj_isi").select("id,siparis_id,ekip_id,randevu,plan_bitis,sevk_plan,sahada_bas,kapandi_at,teslim_alan,plan_durum").order("siparis_id"), sb),
     sb.from("ekip").select("id,ad,il").order("ad"),
     hepsi<{ siparis_id: number; durum: string }>((s) => s.from("saha_dosya").select("siparis_id,durum").order("siparis_id"), sb),
+    // Planı onaylanmış siparişlerin hazır olacağı gün: randevu bundan önceye verilemez.
+    hepsi<{ id: number; hazir_gun: string | null }>((s) => s.from("siparis").select("id,hazir_gun").not("hazir_gun", "is", null).order("id"), sb),
   ]);
+  const hazirGun = new Map(HG.map((h) => [h.id, h.hazir_gun]));
   const saha = new Map(SD.map((d) => [d.siparis_id, d.durum]));
   // Saha formundan muaf tutulan iş, formu onaylanmış gibi ilerler.
   for (const m of ((await sb.from("siparis").select("id,saha_muaf_neden").not("saha_muaf_neden", "is", null)).data ?? []) as { id: number; saha_muaf_neden: string | null }[]) if (m.saha_muaf_neden) saha.set(m.id, "muaf");
@@ -43,7 +46,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const isler: PIs[] = tum.map((x) => { const m = mi.get(x.siparis_id); return {
     sid: x.siparis_id, mid: m?.id ?? null, no: x.no, ad: kisaAd(x.bayi), il: baslik(x.il) || "İl yok", kat: katHex(x.kategori), asama: x.asama,
     ekipId: m?.ekip_id ?? null, randevu: m?.randevu ?? null, bitis: m?.plan_bitis ?? null, sahada: m?.sahada_bas ?? null, sevk: m?.sevk_plan ?? null,
-    hazir: x.parca_toplam ? `hazır ${x.parca_hazir ?? 0}/${x.parca_toplam}` : "", termin: x.termin ?? null, parca: x.parca_toplam ?? 0, saha: saha.get(x.siparis_id) ?? null,
+    hazir: x.parca_toplam ? `hazır ${x.parca_hazir ?? 0}/${x.parca_toplam}` : "", termin: x.termin ?? null, parca: x.parca_toplam ?? 0, saha: saha.get(x.siparis_id) ?? null, hazirGun: hazirGun.get(x.siparis_id) ?? null,
   }; });
   const ekipsiz = isler.filter((x) => !x.ekipId), sahada = new Set(isler.filter((x) => x.sahada && x.asama === "montaj").map((x) => x.ekipId)).size;
   const bos = ekipler.filter((e) => !isler.some((x) => x.ekipId === e.id)).length;

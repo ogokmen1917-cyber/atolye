@@ -20,7 +20,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="flex min-h-full flex-col">
         {children}
-        <Toaster position="top-center" richColors closeButton />
+        {/* Bildirim kutusu üst menünün altında açılır, menüyü örtmez. */}
+        <Toaster position="top-center" richColors closeButton offset={{ top: 156 }} mobileOffset={{ top: 156 }} />
       </body>
     </html>
   );

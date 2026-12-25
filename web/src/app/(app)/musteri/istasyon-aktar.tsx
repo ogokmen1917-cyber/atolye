@@ -12,7 +12,7 @@ import { istasyonListesiAktar, type IstasyonSatiri } from "@/lib/islem";
 const kucuk = (s: unknown) => String(s ?? "").toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i").trim();
 // Başlık eşleştirme: ilk uyan sütun alınır. "bayi kodu" ad sütunu sayılmaz.
 const SUTUN: [keyof IstasyonSatiri, (h: string) => boolean][] = [
-  ["uhk", (h) => /uhk/.test(h)],
+  ["uhk", (h) => /uhk|^kodu?$|istasyon kod/.test(h)],  // yalnız "Kod" yazan sütun da UHK kodu sayılır
   ["bayi_kodu", (h) => /bayi kod|bayi no/.test(h)],
   ["ad", (h) => /(istasyon|bayi) ad|unvan|^ad$|^bayi$|^istasyon$/.test(h) && !/kod|adres/.test(h)],
   ["adres", (h) => /adres/.test(h)],

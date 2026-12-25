@@ -19,6 +19,10 @@ export type Alan = {
   zorunlu?: boolean;
   ilk?: string;
   ipucu?: string;
+  /** Tarih ve sayı alanında en küçük değer. */
+  enAz?: string;
+  /** Kutunun altında küçük açıklama. */
+  not?: string;
   katalog?: string | null;
   /** Yalnız dosya alanında: yükleneceği yer, ör. "makine/12". */
   yer?: string;
@@ -151,7 +155,7 @@ export function Islem({ children, baslik, aciklama, alanlar = [], onay = "Kaydet
             {hata ? <p role="alert" className="rounded-xl bg-late-soft px-3 py-2 text-sm text-late">{hata}</p> : null}
             {alanlar.map((a) => (
               <div key={a.k} className="grid gap-2">
-                <Label htmlFor={"i-" + a.k}>{a.etiket}{a.zorunlu ? "" : a.tip === "olcu" || a.tip === "urun" ? "" : " (İsteğe Bağlı)"}</Label>
+                <Label htmlFor={"i-" + a.k}>{a.etiket}{a.zorunlu || a.tip === "olcu" || a.tip === "urun" || a.etiket.includes("İsteğe Bağlı") ? "" : " (İsteğe Bağlı)"}</Label>
                 {a.tip === "textarea" ? (
                   <textarea id={"i-" + a.k} name={a.k} defaultValue={a.ilk} rows={3} placeholder={a.ipucu} className={cn(KUTU, "py-2")} />
                 ) : a.tip === "select" ? (
@@ -165,8 +169,9 @@ export function Islem({ children, baslik, aciklama, alanlar = [], onay = "Kaydet
                 ) : a.tip === "urun" ? (
                   <UrunAra k={a.k} katalog={a.katalog} />
                 ) : (
-                  <Input id={"i-" + a.k} name={a.k} type={a.tip ?? "text"} defaultValue={a.ilk} placeholder={a.ipucu} step={a.tip === "number" ? "any" : undefined} className="h-11 text-base md:text-sm" />
+                  <Input id={"i-" + a.k} name={a.k} type={a.tip ?? "text"} defaultValue={a.ilk} placeholder={a.ipucu} step={a.tip === "number" ? "any" : undefined} min={a.enAz} className="h-11 text-base md:text-sm" />
                 )}
+                {a.not ? <p className="t-kucuk">{a.not}</p> : null}
               </div>
             ))}
             <DialogFooter>

@@ -1,5 +1,7 @@
 // Sevkiyat, Montaj, Ürün Kartları, Depo, Kargo, Kapalı Siparişler: ana akışlar, yazı seti, telefon.
 const {chromium}=require(process.env.PLAYWRIGHT || 'playwright');const assert=require('assert');
+// Sahaya çıkış günü: hazır gününden (bugün+2) sonra bir gün.
+const RG=new Date(Date.now()+5*86400000+3*3600000).toISOString().slice(0,10);
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROME});
 const ses=Buffer.from(JSON.stringify({access_token:'x.eyJzdWIiOiJ1MSIsImV4cCI6NDEwMjQ0NDgwMH0.x',refresh_token:'r',expires_at:4102444800,expires_in:3600,token_type:'bearer',user:{id:'u1',email:'a@b.c'}})).toString('base64url');
 const ac=async(w,h)=>{const ctx=await b.newContext({viewport:{width:w,height:h}});await ctx.addCookies([{name:'sb-localhost-auth-token',value:'base64-'+ses,domain:'localhost',path:'/'}]);const p=await ctx.newPage();p.hatalar=[];p.on('console',m=>{if(m.type()==='error')p.hatalar.push(m.text().slice(0,200))});return p};
@@ -27,8 +29,8 @@ await p.getByRole('link',{name:/Son Gidenler/}).click();await p.getByRole('table
 await p.goto(U+'/montaj',{waitUntil:'networkidle'});const mt=p.getByRole('region',{name:'Ekip bekleyen işler'});await mt.waitFor();assert.match(await mt.innerText(),/Kartal/i);
 // sürükle bırak: kart ekibin üstüne bırakılınca o ekibe atanır
 await mt.getByRole('listitem').filter({hasText:'SIP-15834'}).dragTo(p.getByRole('article',{name:'Ekip 2'}));await p.waitForTimeout(800);assert.match(await son(/PATCH montaj_isi/),/"ekip_id":2/);
-await mt.getByRole('button',{name:'Ekip Ata'}).click();await d.getByRole('combobox').selectOption('2');await d.locator('#i-randevu').fill('2026-12-22');await d.getByRole('button',{name:'Kaydet'}).click();await d.waitFor({state:'hidden'});
-assert.match(await son(/PATCH montaj_isi/),/"ekip_id":2,"randevu":"2026-12-22"/);
+await mt.getByRole('button',{name:'Ekip Ata'}).click();await d.getByRole('combobox').selectOption('2');await d.locator('#i-randevu').fill(RG);await d.getByRole('button',{name:'Kaydet'}).click();await d.waitFor({state:'hidden'});
+assert.match(await son(/PATCH montaj_isi/),new RegExp('"ekip_id":2,"randevu":"'+RG+'"'));
 const e1=p.getByRole('article',{name:'Ekip 1'});await e1.getByRole('button',{name:/Ekip 1/}).click();assert.match(await e1.innerText(),/Kızılay/i);
 assert.equal(await e1.getByRole('button',{name:'Sahaya Çıkar'}).count(),0);await e1.getByRole('link',{name:'Saha Formu'}).waitFor();await fetch('http://localhost:9999/rest/v1/__onayli');await p.reload({waitUntil:'networkidle'});await e1.getByRole('button',{name:/Ekip 1/}).click();await e1.getByRole('button',{name:'Sahaya Çıkar'}).click();await d.getByRole('button',{name:'Sahaya Çıkar'}).click();await d.waitFor({state:'hidden'});assert.match(await son(/PATCH montaj_isi/),/"sahada_bas":"20/);
 await p.getByRole('link',{name:'Biten İşler'}).click();await p.waitForURL('**g=biten');await p.getByRole('table',{name:'Biten işler'}).waitFor();

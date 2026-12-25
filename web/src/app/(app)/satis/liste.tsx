@@ -122,7 +122,7 @@ export async function SiparisListesi({ sp, kapali }: { sp: Sorgu; kapali?: boole
       <SayfaBasi baslik={tamam ? "Kapalı Siparişler" : "Açık Siparişler"} alt={tamam ? `${tum.length} tamamlanan iş${L.length !== tum.length ? ` · ${L.length} gösteriliyor` : ""}` : `${tum.length} aktif iş${L.length !== tum.length ? ` · ${L.length} gösteriliyor` : ""}`}>
         <form action={taban} role="search" className="flex min-w-0 flex-wrap items-center gap-2 max-sm:w-full">
           {[["asama", p.asama], ["gecik", p.gecik], ["ekip", p.ekip], ["kat", p.kat], ["sor", p.sor], ["teslim", p.teslim], ["yil", p.yil], ["sira", p.sira], ["yon", p.yon]].map(([k, v]) => (v ? <input key={k} type="hidden" name={k} value={v} /> : null))}
-          <div className="relative min-w-0 max-sm:flex-1">
+          <div className="relative min-w-0 max-sm:basis-full">
             <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
             <input name="q" defaultValue={p.q ?? ""} aria-label="Listede ara" placeholder="Sip No, Sipariş Adı" className="h-10 w-full rounded-md bg-yuz pr-3 pl-10 sm:w-48 text-base shadow-gomuk outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-navy md:text-sm" />
           </div>

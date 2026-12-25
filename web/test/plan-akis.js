@@ -25,7 +25,7 @@ P=await plan();assert.deepEqual(P.slice(1).map(x=>[x.p_alan,x.p_deger]),[['proje
 await p.reload({waitUntil:'networkidle'});assert.match(await T.innerText(),/16 Aralık Çarşamba[\s\S]*SIP-15834/);assert.equal(await p.getByLabel('SIP-15834 açıklama').inputValue(),'Kahve kolonları kurulumu');
 assert.equal(await p.getByLabel('SIP-15834 ekip').inputValue(),'2');
 // montaj bitişi başlangıçtan önce seçilemez (kutunun alt sınırı başlangıç günü)
-assert.equal(await p.getByLabel('SIP-15826 montaj bitiş').getAttribute('min'),'2026-12-04');
+assert.equal(await p.getByLabel('SIP-15826 montaj bitiş').getAttribute('min'),await p.getByLabel('SIP-15826 montaj başlama').inputValue());
 // ── Excel'den Yapıştır: önizleme, sonra yalnız değişen alanlar yazılır
 await p.getByRole('button',{name:'Yapıştır'}).click();const d=p.getByRole('dialog');await d.waitFor();
 await d.getByLabel('Excel satırları').fill('SIPNO\tBAYİ\tİL\tPROJE TÜRÜ\tDURUM\tAÇIKLAMA\tEKİP\tSEVK TARİHİ\tMONTAJ BAŞLAMA\n'

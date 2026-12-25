@@ -12,7 +12,8 @@ import { Islem, type Alan } from "@/components/islem";
 import { montajEkipAta, montajKapat, montajMasraf, montajSahaya, montajTopluAta } from "@/lib/islem";
 import { cn } from "@/lib/utils";
 
-export type PIs = { sid: number; mid: number | null; no: string; ad: string; il: string; kat: string; asama: string; ekipId: number | null; randevu: string | null; bitis: string | null; sahada: string | null; sevk: string | null; hazir: string; termin: string | null; parca: number; saha?: string | null };
+const gunYaz = (d: string) => new Date(d + "T12:00:00").toLocaleDateString("tr-TR", { day: "numeric", month: "long", weekday: "long" });
+export type PIs = { sid: number; mid: number | null; no: string; ad: string; il: string; kat: string; asama: string; ekipId: number | null; randevu: string | null; bitis: string | null; sahada: string | null; sevk: string | null; hazir: string; termin: string | null; parca: number; saha?: string | null; hazirGun?: string | null };
 export type PEkip = { id: number; ad: string; il: string | null };
 const MASRAF: [string, string][] = ["Yakıt", "Konaklama", "Yemek", "Malzeme", "Diğer"].map((x) => [x, x]);
 const DURUM: Record<string, { ad: string; ikon: LucideIcon; renk: string; zemin: string }> = {
@@ -94,7 +95,8 @@ export function MontajPano({ isler, ekipler, bugun, planlar, kapatir }: { isler:
   const ekipSecenek = ekipler.map((e) => [String(e.id), e.ad + (e.il ? ` · ${e.il}` : "")] as [string, string]);
   const ekipAlan = (x: PIs): Alan[] => [
     { k: "ekip", etiket: "Ekip", tip: "select", zorunlu: true, ilk: x.ekipId ? String(x.ekipId) : "", secenek: ekipSecenek },
-    { k: "randevu", etiket: "Sahaya Çıkış Günü (İsteğe Bağlı)", tip: "date", ilk: x.randevu ?? "" },
+    { k: "randevu", etiket: "Sahaya Çıkış Günü (İsteğe Bağlı)", tip: "date", ilk: x.randevu ?? "", enAz: x.hazirGun ?? undefined,
+      not: x.hazirGun ? `Üretim planına göre ${gunYaz(x.hazirGun)} günü hazır olacak; daha erken bir gün seçilemez.` : undefined },
   ];
   const topluAlan: Alan[] = [
     { k: "ekip", etiket: "Ekip", tip: "select", zorunlu: true, secenek: ekipSecenek },

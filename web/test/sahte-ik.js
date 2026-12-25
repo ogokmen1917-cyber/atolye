@@ -24,5 +24,7 @@ module.exports = (D) => {
   const o = bugun.slice(0, 7) + "-01", oa = new Date(Date.parse(o)); oa.setUTCMonth(oa.getUTCMonth() - 1);
   D.ik_maliyet = [[4, 240000, 600, 14400, 24], [2, 180000.5, 500, 0, 0]].flatMap(([b, m, s, mm, ms]) => [0, 1].map((k) => { const a = new Date(+oa); a.setUTCMonth(a.getUTCMonth() - k); return { bolum_id: b, ay: a.toISOString().slice(0, 10), maliyet: m * (1 - k * 0.04), saat: s, mesai_maliyet: mm, mesai_saat: ms }; }));
   D.montaj_isi[0].randevu = g(4); D.montaj_isi[0].plan_bitis = g(5);
+  // Planı onaylı sipariş: montaj ekranı randevuyu hazır gününden önceye verdirmez.
+  for (const m of D.montaj_isi) { const s1 = (D.siparis ?? []).find((x) => x.id === m.siparis_id); if (s1) s1.hazir_gun = g(2); }
   for (const m of D.montaj_isi) m.siparis ??= { no: "SIP-1582" + m.siparis_id, bayi: { ad: "KIZILAY İSTASYONU 3", il: "ANKARA", musteri: { ad: "OPET PETROLCÜLÜK A.Ş." } } };
 };
