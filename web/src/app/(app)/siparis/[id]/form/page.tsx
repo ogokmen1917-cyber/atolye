@@ -11,7 +11,7 @@ import { benKimim, sunucuSb } from "@/lib/supabase/server";
 
 export const metadata = { title: "Sipariş Formları · AtOlye 2.0" };
 const TESLIM: Record<string, string> = { montajli: "Montajlı", kargo: "Kargo", fabrika: "Fabrika Teslim" };
-const FORM = { siparis: "Sipariş Formu", montaj: "Montaj İş Emri", teslim: "Teslim Tutanağı" } as const;
+const FORM = { siparis: "Sipariş Formu", survey: "Survey Formu", montaj: "Montaj İş Emri", teslim: "Teslim Tutanağı" } as const;
 type Tur = keyof typeof FORM;
 type KD = { kalem_id: number; kod: string | null; ad: string | null; tur: string; miktar: number; birim?: string | null };
 const adet = (n: number) => String(+n).replace(".", ",");
@@ -28,12 +28,12 @@ async function Icerik({ pr, sp }: { pr: Promise<{ id: string }>; sp: Promise<{ t
   ]);
   const is = S.data as unknown as (Is & { musteri?: string | null }) | null;
   if (!is) notFound();
-  const t: Tur = p.t === "montaj" || p.t === "teslim" ? p.t : "siparis";
+  const t: Tur = p.t === "montaj" || p.t === "teslim" || p.t === "survey" ? p.t : "siparis";
   // Hizmet kalemleri (montaj, nakliye) işçiliktir: ekibin ve bayinin kağıdında yer almaz.
   const kalemler = ((K.data ?? []) as KD[]).filter((k) => t === "siparis" || k.tur !== "hizmet");
   const not = (A.data as { aciklama?: string | null } | null)?.aciklama ?? null;
-  const imza = t === "siparis" ? ["Siparişi Açan", "Üretim Müdürü"] : t === "montaj" ? ["Ekip Sorumlusu", "Bayi Yetkilisi"] : ["Teslim Eden", "Teslim Alan"];
-  const son = t === "siparis" ? "Kontrol" : t === "montaj" ? "Takıldı" : "Teslim";
+  const imza = t === "siparis" ? ["Siparişi Açan", "Üretim Müdürü"] : t === "survey" ? ["Survey Yapan", "Bayi Yetkilisi"] : t === "montaj" ? ["Ekip Sorumlusu", "Bayi Yetkilisi"] : ["Teslim Eden", "Teslim Alan"];
+  const son = t === "siparis" ? "Kontrol" : t === "survey" ? "Uygun" : t === "montaj" ? "Takıldı" : "Teslim";
 
   return (
     <>
@@ -42,7 +42,7 @@ async function Icerik({ pr, sp }: { pr: Promise<{ id: string }>; sp: Promise<{ t
         <h1 className="t-sayfa">{FORM[t]}</h1>
         <div className="flex flex-wrap items-center gap-2">
           <nav aria-label="Form türü" className="anahtar">
-            {(Object.keys(FORM) as Tur[]).filter((k) => k === "siparis" || is.teslim === "montajli" || k === "teslim").map((k) => (
+            {(Object.keys(FORM) as Tur[]).filter((k) => k === "siparis" || k === "teslim" || is.teslim === "montajli").map((k) => (
               <Link key={k} href={`/siparis/${id}/form${k === "siparis" ? "" : `?t=${k}`}`} aria-current={t === k ? "true" : undefined} className="anahtar-oge">{FORM[k]}</Link>
             ))}
           </nav>
@@ -59,7 +59,7 @@ async function Icerik({ pr, sp }: { pr: Promise<{ id: string }>; sp: Promise<{ t
           <div><dt className="text-muted-foreground">İl · İlçe</dt><dd className="font-medium">{[baslik(is.il), is.ilce ? baslik(is.ilce) : null].filter(Boolean).join(" · ") || "-"}</dd></div>
           <div><dt className="text-muted-foreground">Yetkili</dt><dd className="font-medium">{[is.yetkili ? baslik(is.yetkili) : null, is.telefon].filter(Boolean).join(" · ") || "-"}</dd></div>
           <div><dt className="text-muted-foreground">Teslim Şekli · Termin</dt><dd className="font-medium">{[TESLIM[is.teslim ?? ""], is.termin ? tarih(is.termin) : null].filter(Boolean).join(" · ") || "-"}</dd></div>
-          {t !== "siparis" ? <>
+          {t === "montaj" || t === "teslim" ? <>
             <div><dt className="text-muted-foreground">Montaj Ekibi</dt><dd className="font-medium">{is.montaj_ekip ? baslik(is.montaj_ekip) : "Atanmadı"}</dd></div>
             <div><dt className="text-muted-foreground">Montaj Günü</dt><dd className="font-medium">{is.montaj_randevu ? tarih(is.montaj_randevu) : "Planlanmadı"}</dd></div>
           </> : null}
@@ -73,6 +73,7 @@ async function Icerik({ pr, sp }: { pr: Promise<{ id: string }>; sp: Promise<{ t
               <th className="py-2 font-medium">Kalem</th>
               <th className="w-20 py-2 text-right font-medium">Adet</th>
               {t === "montaj" ? <><th className="w-20 py-2 text-center font-medium">Hasarlı</th><th className="w-20 py-2 text-center font-medium">Gelmeyen</th></> : null}
+              {t === "survey" ? <th className="w-56 py-2 pl-4 font-medium">Yerinde Ölçü ve Not</th> : null}
               <th className="w-20 py-2 text-center font-medium">{son}</th>
             </tr>
           </thead>
@@ -84,15 +85,17 @@ async function Icerik({ pr, sp }: { pr: Promise<{ id: string }>; sp: Promise<{ t
                 <td className="py-2">{baslik(k.ad ?? "Kalem")}</td>
                 <td className="sayi py-2 text-right">{adet(k.miktar)}</td>
                 {t === "montaj" ? <><td className="py-2"><span aria-hidden className="mx-auto block h-5 w-12 border-b border-foreground" /></td><td className="py-2"><span aria-hidden className="mx-auto block h-5 w-12 border-b border-foreground" /></td></> : null}
+                {t === "survey" ? <td className="py-2 pl-4"><span aria-hidden className="block h-6 border-b border-foreground" /></td> : null}
                 <td className="py-2"><span aria-hidden className="mx-auto block size-4 border border-foreground" /></td>
               </tr>
-            )) : <tr><td colSpan={t === "montaj" ? 7 : 5} className="py-6 text-center text-muted-foreground">Bu siparişte kalem yok.</td></tr>}
+            )) : <tr><td colSpan={t === "montaj" ? 7 : t === "survey" ? 6 : 5} className="py-6 text-center text-muted-foreground">Bu siparişte kalem yok.</td></tr>}
           </tbody>
-          <tfoot><tr><td colSpan={3} className="pt-2 font-medium">Toplam</td><td className="pt-2 text-right font-medium"><span className="sayi">{kalemler.length}</span> kalem</td><td colSpan={t === "montaj" ? 3 : 1} /></tr></tfoot>
+          <tfoot><tr><td colSpan={3} className="pt-2 font-medium">Toplam</td><td className="pt-2 text-right font-medium"><span className="sayi">{kalemler.length}</span> kalem</td><td colSpan={t === "montaj" ? 3 : t === "survey" ? 2 : 1} /></tr></tfoot>
         </table>
 
         {not && t !== "teslim" ? <p className="mt-4 rounded-md border border-border px-3 py-2 text-sm"><b className="font-medium">Not:</b> {not}</p> : null}
         {t === "montaj" ? <div className="mt-4 text-sm"><p className="font-medium">Sahada Görülenler</p><div className="mt-7 border-b border-border" /><div className="mt-7 border-b border-border" /></div> : null}
+        {t === "survey" ? <div className="mt-4 text-sm"><p className="font-medium">Kroki ve Yerleşim</p><div aria-hidden className="mt-2 h-44 rounded-md border border-border" /><p className="mt-3 font-medium">Zemin, Elektrik ve Erişim Notları</p><div className="mt-7 border-b border-border" /><div className="mt-7 border-b border-border" /></div> : null}
         {t === "teslim" ? <p className="mt-4 text-sm">Yukarıda yazılı ürünler eksiksiz ve hasarsız olarak teslim alınmış, montajı yapılmıştır. Varsa eksik ya da kusur aşağıya yazılır.</p> : null}
         {t === "teslim" ? <div className="mt-7 border-b border-border" /> : null}
 

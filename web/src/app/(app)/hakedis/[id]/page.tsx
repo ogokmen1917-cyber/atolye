@@ -53,6 +53,7 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
           </p>
           {h.bedelsiz_not ? <p className="mt-1 text-sm">{h.bedelsiz_not}</p> : null}
         </div>
+        <Link href={`/hakedis/${sid}/dokum`} className="inline-flex h-[34px] items-center gap-1.5 rounded-[9px] border border-border bg-card px-3.5 text-sm font-medium whitespace-nowrap hover:bg-tile">Dökümü Yazdır</Link>
       </div>
       <HakedisForm key={K.map((k) => [k.id, k.miktar, k.birim_fiyat, k.dahil, k.aciklama].join(":")).join("|") + h.durum} hid={h.id} sid={sid} no={x.no} acik={acik} duzeltme={duzeltme} ilk={satirlar} urunler={U} katalog={x.kategori ?? null} fiyatlar={fiyatlar} />
     </>
