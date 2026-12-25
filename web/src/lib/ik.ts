@@ -2,7 +2,7 @@
 import { bugunTr } from "./satis.ts";
 
 export type Yer = "fabrika" | "saha" | "ofis";
-export type Personel = { id: number; ad: string; gorev: string | null; yer: Yer; bolum_id: number | null; ekip_id: number | null; ise_giris: string; cikis: string | null; izin_bakiye: number; izin_bakiye_tarih: string; telefon: string | null; beden: string | null; ayakkabi: string | null; ehliyet: string | null };
+export type Personel = { id: number; ad: string; gorev: string | null; yer: Yer; bolum_id: number | null; ekip_id: number | null; ise_giris: string | null; cikis: string | null; izin_bakiye: number; izin_bakiye_tarih: string; telefon: string | null; beden: string | null; ayakkabi: string | null; ehliyet: string | null };
 export type KisaKisi = Pick<Personel, "id" | "ad" | "gorev" | "yer" | "bolum_id" | "ekip_id">;
 export type BelgeTur = { id: number; ad: string; grup: "ozluk" | "secg"; zorunlu: "hepsi" | "saha" | "istege"; sureli: boolean; dosya: boolean; marka: string | null; sira: number; kisa?: string | null; sutun?: "ozluk" | "secg" | "meslek" };
 export type Belge = { id: number; personel_id: number; tur_id: number; alindi: string; bitis: string | null; yol: string | null };

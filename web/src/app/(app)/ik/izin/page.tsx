@@ -36,7 +36,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   ]);
   const ozet = (x: Personel) => {
     const ic = I.filter((i) => i.personel_id === x.id && i.bas <= son && i.bit >= ilk), gun = (rapor: boolean) => ic.filter((i) => (i.tur === "rapor") === rapor).reduce((t, i) => t + isGunu(kes(i.bas, ilk), i.bit < son ? i.bit : son), 0);
-    const sonG = bugun < son ? bugun : son, basG = kes(ilk, x.ise_giris), gecen = sonG < basG ? 0 : isGunu(basG, sonG), izinli = ic.reduce((t, i) => { const a = kes(i.bas, basG), b = i.bit < sonG ? i.bit : sonG; return t + (b < a ? 0 : isGunu(a, b)); }, 0);
+    const sonG = bugun < son ? bugun : son, basG = kes(ilk, x.ise_giris ?? ilk), gecen = sonG < basG ? 0 : isGunu(basG, sonG), izinli = ic.reduce((t, i) => { const a = kes(i.bas, basG), b = i.bit < sonG ? i.bit : sonG; return t + (b < a ? 0 : isGunu(a, b)); }, 0);
     return { calisma: Math.max(0, gecen - izinli), izin: gun(false), rapor: gun(true), mesai: M.filter((m) => m.personel_id === x.id && m.durum === "onayli" && m.gun.startsWith(ay)).reduce((t, m) => t + Number(m.saat), 0) };
   };
   const o = ozet(sec), benim = M.filter((m) => m.personel_id === sec.id), ayM = benim.filter((m) => m.gun.startsWith(ay)), yilM = benim.filter((m) => m.durum === "onayli").reduce((t, m) => t + Number(m.saat), 0), mt = mesaiTon(yilM);

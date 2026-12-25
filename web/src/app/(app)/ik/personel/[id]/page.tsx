@@ -8,6 +8,7 @@ import { BelgeAc, Tikla } from "@/components/ik-dugme";
 import { BelgeGir } from "@/components/ik-belge";
 import { BasHarf, Bekleme, BelgeDurumu, Cubuk, Durum, GorevSatir, KART, KartBasi, YAZI } from "@/components/ik";
 import { Islem } from "@/components/islem";
+import { Maas, type MaasKayit } from "@/components/ik-maas";
 import { SEVIYE } from "@/lib/eys";
 import { yetkiKarar, yetkiOner, zimmetIade, zimmetVer } from "@/lib/eys-islem";
 import { BELGE_SUTUN, GOREV_SUTUN, IZIN_AD, MESAI_SINIR, PERSONEL_SUTUN, TUR_SUTUN, belgeOzet, belgeler, ggaayyyy, kalanIzin, mesaiTon, sayiYaz, type Belge, type BelgeTur, type Gorev, type Izin, type Personel } from "@/lib/ik";
@@ -20,17 +21,21 @@ import { cn } from "@/lib/utils";
 export const metadata = { title: "Personel Kartı · AtOlye 2.0" };
 type Mes = { gun: string; saat: number; siparis_id: number | null; siparis: { no: string; bayi: { ad: string } | null } | null };
 
-async function Icerik({ params }: { params: Promise<{ id: string }> }) {
-  const id = +(await params).id;
+type Sorgu = Promise<{ m?: string }>;
+async function Icerik({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Sorgu }) {
+  const id = +(await params).id, sabit = (await searchParams).m === "brut" ? "brut" as const : "net" as const;
   const { sb, ik, yonetici } = await kapi("/ik/personel");
   if (!Number.isInteger(id) || !ik) notFound();
   const bugun = bugunTr(), yil = bugun.slice(0, 4), ay = bugun.slice(0, 7);
-  const [K, T, B, I, G, M, Y, YT, MK, Z, OK, D, E] = await Promise.all([
+  const [K, T, B, I, G, M, Y, YT, MK, Z, OK, D, E, MS] = await Promise.all([
     sb.from("ik_personel").select(PERSONEL_SUTUN).eq("id", id).maybeSingle(), sb.from("ik_belge_tur").select(TUR_SUTUN).order("sira"), sb.from("ik_belge").select(BELGE_SUTUN).eq("personel_id", id), sb.from("ik_izin").select("id,personel_id,tur,bas,bit,gun").eq("personel_id", id).order("bas", { ascending: false }),
     sb.from("ik_gorev").select(GOREV_SUTUN).eq("personel_id", id).order("son_gun"), sb.from("ik_mesai").select("gun,saat,siparis_id,siparis(no,bayi(ad))").eq("personel_id", id).eq("durum", "onayli").gte("gun", yil + "-01-01").order("gun", { ascending: false }), yerler(sb),
     sb.from("makine_yetki").select("makine_id,seviye,onay_at").eq("personel_id", id), sb.from("makine").select("id,ad,marka,model,demirbas_kodu").neq("durum", "kullanim_disi").order("id"), sb.from("ik_zimmet").select("id,ad,verildi,yenileme,iade").eq("personel_id", id).order("verildi", { ascending: false }),
     sb.from("ik_okuma").select("dokuman_id,tarih").eq("personel_id", id), sb.from("ik_dokuman").select("id,ad,yol").eq("durum", "yururlukte").eq("herkes", true).order("id"), sb.from("ik_belge_eski").select("id,tur_id,alindi,bitis,yol").eq("personel_id", id).order("alindi", { ascending: false }),
+    // Maaş: yetkisi olmayana satır güvenliği boş döner, bölüm çizilmez.
+    sb.from("ik_maas").select("gecerli,net,tur").eq("personel_id", id).lte("gecerli", bugun).order("gecerli", { ascending: false }).limit(1),
   ]);
+  const maas = ((MS.data ?? []) as MaasKayit[])[0] ?? null;
   const x = K.data as Personel | null;
   if (!x) notFound();
   const izin = (I.data ?? []) as Izin[], tur = (T.data ?? []) as BelgeTur[], L = belgeler(x, tur, (B.data ?? []) as Belge[], bugun), o = belgeOzet(L), gorev = ((G.data ?? []) as Gorev[]).filter((g) => !g.yapildi_at);
@@ -40,7 +45,7 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
   const isler = [...new Map(mes.filter((m) => m.siparis_id).map((m) => [m.siparis_id!, m])).values()].map((m) => ({ ...m, saat: mes.filter((k) => k.siparis_id === m.siparis_id).reduce((t, k) => t + Number(k.saat), 0) }));
   const turAd = new Map(tur.map((t) => [t.id, t.ad])), izinde = izin.find((i) => i.bas <= bugun && i.bit >= bugun);
   const gecmis = [...eski.map((e) => ({ k: "e" + e.id, gun: e.alindi, ad: turAd.get(e.tur_id) ?? "Belge", alt: `Önceki belge${e.bitis ? `, ${ggaayyyy(e.bitis)} tarihine kadar` : ""}`, yol: e.yol })), ...izin.map((i) => ({ k: "i" + i.id, gun: i.bas, ad: IZIN_AD[i.tur], alt: `${sayiYaz(Number(i.gun))} gün`, yol: null })), ...zimmet.flatMap((z) => [{ k: "z" + z.id, gun: z.verildi, ad: "Zimmet", alt: `${z.ad} verildi`, yol: null }, ...(z.iade ? [{ k: "zi" + z.id, gun: z.iade, ad: "Zimmet", alt: `${z.ad} iade alındı`, yol: null }] : [])]), ...yetki.filter((y) => y.onay_at).map((y) => ({ k: "y" + y.makine_id, gun: y.onay_at!.slice(0, 10), ad: "Makine Yetkisi", alt: `${y.ad}, ${SEVIYE[y.seviye]}`, yol: null })), ...mes.slice(0, 12).map((m, i) => ({ k: "m" + i, gun: m.gun, ad: "Mesai", alt: [m.siparis?.no, `${sayiYaz(Number(m.saat))} saat`].filter(Boolean).join(", "), yol: null }))].sort((a, b) => b.gun.localeCompare(a.gun)).slice(0, 25);
-  const SAYI: [string, React.ReactNode, string?][] = [["İşe Giriş", ggaayyyy(x.ise_giris)], ["Belge", `${o.tamam}/${o.toplam}`, o.eksik ? "text-late" : undefined], ["Makine", String(yetki.filter((y) => y.onay_at).length)], ["Bu Ay Mesai", `${sayiYaz(ayM)} sa`], ["Kalan İzin", `${sayiYaz(kalanIzin(x, izin))} gün`]];
+  const SAYI: [string, React.ReactNode, string?][] = [["İşe Giriş", x.ise_giris ? ggaayyyy(x.ise_giris) : "–"], ["Belge", `${o.tamam}/${o.toplam}`, o.eksik ? "text-late" : undefined], ["Makine", String(yetki.filter((y) => y.onay_at).length)], ["Bu Ay Mesai", `${sayiYaz(ayM)} sa`], ["Kalan İzin", `${sayiYaz(kalanIzin(x, izin))} gün`]];
   return (
     <>
       <header className={cn(KART, "mb-3 flex flex-wrap items-center gap-x-4 gap-y-3 p-4")}>
@@ -67,7 +72,8 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
           <section id="gecmis" className={KART}><KartBasi baslik="Geçmiş" />{gecmis.length ? <ul className="px-4">{gecmis.map((g) => <li key={g.k} className="flex gap-3 border-b border-border py-2 text-sm last:border-b-0"><span className="sayi w-[74px] shrink-0 text-xs leading-5 text-muted-foreground">{ggaayyyy(g.gun)}</span><span className="min-w-0"><span className="block font-medium leading-snug">{g.yol ? <DosyaAc kova="ozluk" yol={g.yol} className="text-left underline">{g.ad}</DosyaAc> : g.ad}</span><span className="block t-kucuk">{g.alt}</span></span></li>)}</ul> : <p className="p-4 t-yan">Kayıt yok.</p>}</section>
         </aside>
       </div>
+      {maas ? <Maas kayit={maas} yil={+yil} ay={+bugun.slice(5, 7) - 1} sabit={sabit} adres={(m) => `/ik/personel/${id}${m === "brut" ? "?m=brut" : ""}`} /> : null}
     </>
   );
 }
-export default function Sayfa({ params }: { params: Promise<{ id: string }> }) { return <Bekleme><Icerik params={params} /></Bekleme>; }
+export default function Sayfa({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Sorgu }) { return <Bekleme><Icerik params={params} searchParams={searchParams} /></Bekleme>; }
