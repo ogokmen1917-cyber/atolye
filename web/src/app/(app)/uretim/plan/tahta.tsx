@@ -20,7 +20,7 @@ export type PKart = { kalem_id: number; bolum_id: number; sira: number; plan_gun
 export type PBolum = { id: number; kod: string; ad: string; gunluk: number };
 /** Bakım ya da arıza: saat, bölümün o günkü kapasitesinden düşer. */
 export type PBakim = { bolum_id: number; gun: string; ad: string; saat: number; ariza: boolean };
-export type PSiparis = { id: number; no: string; termin: string | null; ic_termin: string | null; ad: string | null; stok: boolean };
+export type PSiparis = { id: number; no: string; termin: string | null; ic_termin: string | null; ad: string | null; stok: boolean; /** Hazır ve toplam parça; satış listesinde yoksa boş. */ hazir?: number | null; toplam?: number | null };
 
 const RENK = ["#7A1F33", "#2F6E8F", "#B5672A", "#4F7A3A", "#6B4FA0", "#A3832B", "#2E8577", "#B04A6B", "#5A6470", "#8A5A2B", "#3E5BA9", "#7C8B2E", "#9A3E3E"];
 const renk = (b: number) => RENK[b % RENK.length];
@@ -29,7 +29,8 @@ const gunYaz = (d: string) => new Date(d + "T12:00:00Z").toLocaleDateString("tr-
 const gunNo = (d: string) => new Date(d + "T12:00:00Z").getUTCDate();
 const haftaGunu = (d: string) => GUN[new Date(d + "T12:00:00Z").getUTCDay()];
 const urunAd = (s: string | null) => (s ?? "Ürün").toLocaleLowerCase("tr").replace(/(^|[\s(\/-])(\p{L})/gu, (m, a, b) => a + b.toLocaleUpperCase("tr"));
-const SOL = 196, DW_EN_AZ = 56, SERIT = 20;
+const yol = (h: number, hafta: number) => { const q = [h ? `h=${h}` : "", hafta === 4 ? "g=4" : ""].filter(Boolean).join("&"); return q ? `/uretim/plan?${q}` : "/uretim/plan"; };
+const SOL = 264, DW_EN_AZ = 44, SERIT = 24;
 
 type Cubuk = { bolum: number; s: number; e: number; once: boolean; sonra: boolean; adet: number; kartlar: PKart[]; calisiyor: boolean };
 type Surukle = { tip: "cubuk"; kartlar: PKart[]; bolum: number; tut: number } | { tip: "siparis"; sid: number };
@@ -51,8 +52,8 @@ function cubuklar(K: PKart[], gunler: string[]): (Cubuk & { serit: number })[] {
   return C.map((c, i) => ({ ...c, serit: S[i] }));
 }
 
-export function PlanTahta({ kartlar, siparisler, bolumler, gunler, bugun, kayma, duzenler, stokUrun, bakim = [], makineSay = {} }: {
-  kartlar: PKart[]; siparisler: PSiparis[]; bolumler: PBolum[]; gunler: string[]; bugun: string; kayma: number; duzenler: boolean; stokUrun: StokUrun[]; bakim?: PBakim[]; makineSay?: Record<number, number>;
+export function PlanTahta({ kartlar, siparisler, bolumler, gunler, bugun, kayma, duzenler, stokUrun, bakim = [], makineSay = {}, hafta = 2 }: {
+  kartlar: PKart[]; siparisler: PSiparis[]; bolumler: PBolum[]; gunler: string[]; bugun: string; kayma: number; duzenler: boolean; /** Tahtanın gösterdiği hafta sayısı: 2 ya da 4. */ hafta?: number; stokUrun: StokUrun[]; bakim?: PBakim[]; makineSay?: Record<number, number>;
 }) {
   const router = useRouter();
   const [bekliyor, baslat] = useTransition();
@@ -135,22 +136,24 @@ export function PlanTahta({ kartlar, siparisler, bolumler, gunler, bugun, kayma,
     if (s.tip === "siparis") { const sp = siparisler.find((x) => x.id === s.sid); if (sp) siparisiYerlestir(sp, gunler[i]); }
     else cubukKaydir(s.kartlar, i - s.tut);
   }
+  const tasan = bolumler.flatMap((b) => gunler.filter((g) => (yuk.get(`${b.id}|${g}`) ?? 0) > gunluk(b.id, g)).slice(0, 1).map((g) => `${b.ad} ${new Date(g + "T12:00:00Z").toLocaleDateString("tr-TR", { weekday: "long", timeZone: "UTC" })}`));
+  const ozet = `Bu ${hafta === 4 ? "dört" : "iki"} haftada ${planli.length} sipariş planlı, ${bekleyen.length} sipariş sırada bekliyor` + (tasan.length ? ` · ${tasan.slice(0, 2).join(", ")}${tasan.length > 2 ? ` ve ${tasan.length - 2} bölüm daha` : ""} kapasitenin üstünde` : " · kapasiteyi aşan gün yok");
   const genislik = SOL + gunler.length * DW;
   const bugunI = gunler.indexOf(bugun);
 
   // Düz fonksiyon olarak çağrılır (bileşen değil): sürükleme sırasında satırlar yeniden kurulmasın, sürüklenen çubuk kopmasın.
-  function satir({ s, K, baslik, alt, kalem, anahtar }: { s: PSiparis; K: PKart[]; baslik: React.ReactNode; alt?: React.ReactNode; kalem?: boolean; anahtar: string }) {
+  function satir({ s, K, baslik, alt, kalem, ince, anahtar }: { s: PSiparis; K: PKart[]; baslik: React.ReactNode; alt?: React.ReactNode; kalem?: boolean; /** Açık siparişin özet satırı: çubuklar ince şerit, ayrıntı kalem satırlarında. */ ince?: boolean; anahtar: string }) {
     const C = cubuklar(K, gunler);
     const seritSay = Math.max(1, ...C.map((c) => c.serit + 1));
     const t = (d: string | null) => (d && d >= gunler[0] && d <= gunler[gunler.length - 1] ? gunler.findIndex((x) => x >= d) : null);
     const it = t(s.ic_termin), mt = t(s.termin);
     return (
-      <div key={anahtar} className={cn("relative flex border-b border-border/60", kalem ? "bg-tile/40" : "bg-card")} style={{ width: genislik, minHeight: seritSay * SERIT + 14 }}>
-        <div className="sticky left-0 z-10 flex shrink-0 flex-col justify-center gap-0.5 border-r border-border/60 bg-inherit px-3 py-1.5" style={{ width: SOL }}>{baslik}{alt}</div>
+      <div key={anahtar} className={cn("relative flex border-b border-(--satir-cizgi)", kalem ? "bg-card" : "bg-tile/50")} style={{ width: genislik, minHeight: kalem ? Math.max(34, seritSay * SERIT + 10) : Math.max(48, (ince ? 1 : seritSay) * SERIT + 14) }}>
+        <div className="sticky left-0 z-10 flex shrink-0 flex-col justify-center gap-0.5 border-r border-border bg-inherit px-3 py-1.5" style={{ width: SOL }}>{baslik}{alt}</div>
         <div className="relative flex-1">
-          {gunler.map((g, i) => <div key={g} aria-hidden className={cn("absolute inset-y-0 border-r border-border/40", i === 5 && "border-r-border", i === bugunI && "bg-navy-soft/50")} style={{ left: i * DW, width: DW }} />)}
-          {it !== null ? <div aria-hidden title={`İç termin ${gunYaz(s.ic_termin!)}`} className="absolute inset-y-0 border-r-2 border-dashed border-navy" style={{ left: (it + 1) * DW - 2 }} /> : null}
-          {mt !== null && s.termin !== s.ic_termin ? <div aria-hidden title={`Müşteri termini ${gunYaz(s.termin!)}`} className="absolute inset-y-0 border-r-2 border-late/70" style={{ left: (mt + 1) * DW - 2 }} /> : null}
+          {gunler.map((g, i) => <div key={g} aria-hidden className={cn("absolute inset-y-0 border-r border-(--satir-cizgi)", i % 6 === 5 && "border-r-border", i === bugunI && "bg-primary/5")} style={{ left: i * DW, width: DW }} />)}
+          {it !== null ? <div aria-hidden title={`İç termin ${gunYaz(s.ic_termin!)}`} className="absolute inset-y-0 border-r-2 border-foreground" style={{ left: (it + 1) * DW - 2 }} /> : null}
+          {mt !== null && s.termin !== s.ic_termin ? <div aria-hidden title={`Müşteri termini ${gunYaz(s.termin!)}`} className="absolute inset-y-0 border-r-2 border-late" style={{ left: (mt + 1) * DW - 2 }} /> : null}
           {C.map((c) => {
             const b = bAd.get(c.bolum);
             const ad = `${s.no} · ${b?.ad ?? "Bölüm"}`;
@@ -160,13 +163,17 @@ export function PlanTahta({ kartlar, siparisler, bolumler, gunler, bugun, kayma,
                 onDragEnd={() => { setSuruklenen(null); setHedefSutun(null); }}
                 onClick={() => setPencere({ tip: "cubuk", c, baslik: ad, s })}
                 aria-label={`${ad}: ${c.adet} parça, ${gunYaz(c.kartlar.map((k) => k.plan_gun!).sort()[0])} gününden`}
-                className={cn("absolute flex items-center gap-1 overflow-hidden rounded-md px-1.5 text-xs font-medium text-white shadow-kabarik-kucuk outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-1",
-                  duzenler && "cursor-grab active:cursor-grabbing", c.once && "rounded-l-none", c.sonra && "rounded-r-none")}
-                style={{ left: c.s * DW + 3, width: (c.e - c.s + 1) * DW - 6, top: 7 + c.serit * SERIT, height: SERIT - 3, background: renk(c.bolum) }}>
+                title={`${ad}: ${c.adet} parça`}
+                className={cn("absolute flex items-center gap-1 overflow-hidden rounded-[4px] px-1.5 text-xs font-medium text-white outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-1",
+                  duzenler && "cursor-grab active:cursor-grabbing", c.once && "rounded-l-none", c.sonra && "rounded-r-none", ince && "rounded-full px-0")}
+                style={ince ? { left: c.s * DW + 3, width: (c.e - c.s + 1) * DW - 6, top: "calc(50% - 4px)", height: 8, background: renk(c.bolum) }
+                  : { left: c.s * DW + 3, width: (c.e - c.s + 1) * DW - 6, top: (kalem ? 5 : 7) + c.serit * SERIT, height: SERIT - 4, background: renk(c.bolum) }}>
+                {ince ? null : <>
                 {c.once ? <ChevronLeft className="size-3 shrink-0" aria-hidden /> : null}
-                <span className="truncate">{b?.kod ?? "?"} <span className="sayi opacity-85">{c.adet}</span></span>
+                <span className="sayi truncate">{b?.kod ?? "?"} <span className="opacity-85">{c.adet}</span></span>
                 {c.calisiyor ? <span aria-hidden className="ml-auto size-1.5 shrink-0 rounded-full bg-white" /> : null}
                 {c.sonra ? <ChevronRight className="ml-auto size-3 shrink-0" aria-hidden /> : null}
+                </>}
               </button>
             );
           })}
@@ -176,14 +183,14 @@ export function PlanTahta({ kartlar, siparisler, bolumler, gunler, bugun, kayma,
   }
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[250px_minmax(0,1fr)]">
+    <div className="grid gap-4 lg:grid-cols-[272px_minmax(0,1fr)]">
       {/* Bekleyen siparişler: tahtaya sürüklenir; çubuk buraya bırakılırsa havuza döner. */}
       <aside data-tv-gizle aria-label="Bekleyen siparişler"
         onDragOver={(e) => { if (suruklenen?.tip === "cubuk") e.preventDefault(); }}
         onDrop={(e) => { e.preventDefault(); const s = suruklenen; setSuruklenen(null); if (s?.tip === "cubuk") cubukKaydir(s.kartlar, null); }}
-        className={cn("h-fit rounded-2xl bg-card p-3 shadow-kabarik-kucuk lg:sticky lg:top-24", suruklenen?.tip === "cubuk" && "ring-2 ring-dashed ring-navy")}>
+        className={cn("h-fit rounded-lg border bg-card p-3 lg:sticky lg:top-24", suruklenen?.tip === "cubuk" && "ring-2 ring-dashed ring-navy")}>
         <div className="flex items-center justify-between gap-2 px-1 pb-2">
-          <h2 className="text-sm font-semibold">Bekleyen Siparişler <span className="sayi text-muted-foreground">{bekleyen.length}</span></h2>
+          <h2 className="text-sm font-semibold whitespace-nowrap">Bekleyenler <span className="sayi font-normal text-muted-foreground">{bekleyen.length}</span></h2>
           {duzenler ? <Button variant="outline" size="sm" className="h-8 px-2.5 text-sm" onClick={() => setStokAc(true)} aria-label="Stok İşi Ekle"><PackagePlus className="size-4" aria-hidden />Stok İşi</Button> : null}
         </div>
         {suruklenen?.tip === "cubuk" ? <p className="mb-2 rounded-lg bg-navy-soft px-2.5 py-2 text-sm text-navy">Buraya bırak: plandan çıkar, havuza döner.</p> : null}
@@ -199,14 +206,14 @@ export function PlanTahta({ kartlar, siparisler, bolumler, gunler, bugun, kayma,
                     onDragStart={(e) => { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", s.no); setSuruklenen({ tip: "siparis", sid: s.id }); }}
                     onDragEnd={() => { setSuruklenen(null); setHedefSutun(null); }}
                     onClick={() => setPencere({ tip: "siparis", s })}
-                    className={cn("grid w-full gap-1 rounded-xl bg-yuz px-2.5 py-2 text-left outline-none hover:bg-tile focus-visible:ring-2 focus-visible:ring-navy", duzenler && "cursor-grab")}>
+                    className={cn("grid w-full gap-0.5 rounded-md border border-(--satir-cizgi) bg-card px-2.5 py-2 text-left outline-none hover:bg-tile focus-visible:ring-2 focus-visible:ring-navy", duzenler && "cursor-grab")}>
                     <span className="flex items-center justify-between gap-2">
-                      <span className="sayi text-sm font-semibold text-primary">{s.no}</span>
+                      <span className="sayi text-sm font-medium text-primary">{s.no}</span>
                       {t ? <span className={cn("sayi rozet", t < bugun ? "bg-late-soft text-late" : "text-muted-foreground")}>{gunYaz(t)}</span> : null}
                     </span>
-                    <span className="truncate text-sm text-muted-foreground">{s.stok ? "Stok işi" : s.ad ?? urunAd(K[0]?.urun ?? null)}</span>
+                    <span className="truncate text-sm font-medium">{s.stok ? "Stok işi" : s.ad ?? urunAd(K[0]?.urun ?? null)}</span>
                     <span className="flex flex-wrap items-center gap-1">
-                      {rota.map((b) => <span key={b} className="rounded px-1 text-xs font-medium text-white" style={{ background: renk(b) }}>{bAd.get(b)?.kod ?? "?"}</span>)}
+                      {rota.map((b) => <span key={b} className="sayi rounded-[4px] px-1 text-xs font-medium text-white" style={{ background: renk(b) }}>{bAd.get(b)?.kod ?? "?"}</span>)}
                       <span className="sayi ml-auto text-xs text-muted-foreground">{K.reduce((t, k) => t + k.adet, 0)} adım</span>
                       {K.some((k) => (k.stok_bos ?? 0) > 0) ? <span className="w-full text-xs text-done">depoda {Math.max(...K.map((k) => k.stok_bos ?? 0))} var</span> : null}
                     </span>
@@ -216,41 +223,47 @@ export function PlanTahta({ kartlar, siparisler, bolumler, gunler, bugun, kayma,
             })}
           </ul>
         ) : <p className="flex items-center gap-2 px-1 py-4 text-sm text-muted-foreground"><Inbox className="size-4" aria-hidden />Planlanmayı bekleyen sipariş yok.</p>}
+        {duzenler && bekleyen.length ? <p className="mt-2 border-t border-(--satir-cizgi) px-1 pt-2 t-kucuk">Siparişi güne sürükle; rota, bölüm kapasitesine göre kendiliğinden dizilir.</p> : null}
       </aside>
 
       <section aria-label="Plan tahtası" className="min-w-0">
         <div data-tv-gizle className="mb-3 flex flex-wrap items-center gap-2">
           <div className="anahtar">
-            <Link className="anahtar-oge" href={`/uretim/plan?h=${kayma - 1}`} aria-label="Önceki hafta"><ChevronLeft className="size-4" aria-hidden /></Link>
-            <Link className="anahtar-oge" href="/uretim/plan" aria-current={kayma === 0 ? "true" : undefined}>Bu Hafta</Link>
-            <Link className="anahtar-oge" href={`/uretim/plan?h=${kayma + 1}`} aria-label="Sonraki hafta"><ChevronRight className="size-4" aria-hidden /></Link>
+            <Link className="anahtar-oge" href={yol(kayma - 1, hafta)} aria-label="Önceki hafta"><ChevronLeft className="size-4" aria-hidden /></Link>
+            <Link className="anahtar-oge" href={yol(0, hafta)} aria-current={kayma === 0 ? "true" : undefined}>Bu Hafta</Link>
+            <Link className="anahtar-oge" href={yol(kayma + 1, hafta)} aria-label="Sonraki hafta"><ChevronRight className="size-4" aria-hidden /></Link>
           </div>
-          <span className="t-yan">{gunYaz(gunler[0])} – {gunYaz(gunler[gunler.length - 1])}</span>
-          <span className="ml-auto flex flex-wrap items-center gap-3 t-yan">
-            <span className="flex items-center gap-1.5"><span aria-hidden className="h-3 border-r-2 border-dashed border-navy" />İç termin</span>
-            <span className="flex items-center gap-1.5"><span aria-hidden className="h-3 border-r-2 border-late/70" />Müşteri termini</span>
+          <span className="sayi text-sm">{gunYaz(gunler[0])} – {gunYaz(gunler[gunler.length - 1])}</span>
+          <nav aria-label="Görünen süre" className="anahtar">
+            <Link className="anahtar-oge" href={yol(kayma, 2)} aria-current={hafta === 2 ? "true" : undefined}>2 Hafta</Link>
+            <Link className="anahtar-oge" href={yol(kayma, 4)} aria-current={hafta === 4 ? "true" : undefined}>4 Hafta</Link>
+          </nav>
+          <span className="ml-auto flex flex-wrap items-center gap-3 t-kucuk">
+            <span className="flex items-center gap-1.5"><span aria-hidden className="h-3 border-r-2 border-foreground" />İç termin</span>
+            <span className="flex items-center gap-1.5"><span aria-hidden className="h-3 border-r-2 border-late" />Müşteri termini</span>
             <span className="flex items-center gap-1.5"><span aria-hidden className="size-1.5 rounded-full bg-foreground/60" />Üzerinde çalışılıyor</span>
           </span>
         </div>
 
-        <div ref={tahta} className="overflow-x-auto rounded-2xl bg-card shadow-kabarik-kucuk"
+        <p className="mb-2 t-yan" data-tv-gizle>{ozet}</p>
+        <div ref={tahta} className="overflow-x-auto rounded-lg border bg-card"
           onDragOver={(e) => { if (!suruklenen || !duzenler) return; e.preventDefault(); const i = sutun(e.clientX); if (i !== hedefSutun) setHedefSutun(i); }}
           onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setHedefSutun(null); }}
           onDrop={birak}>
           {/* Gün başlığı */}
-          <div className="sticky top-0 z-20 flex border-b border-border bg-card" style={{ width: genislik }}>
-            <div className="sticky left-0 z-10 shrink-0 border-r border-border/60 bg-card px-3 py-2 text-sm font-medium text-muted-foreground" style={{ width: SOL }}>Sipariş</div>
+          <div className="sticky top-0 z-20 flex border-b border-foreground bg-card" style={{ width: genislik }}>
+            <div className="sticky left-0 z-10 flex shrink-0 items-end border-r border-border bg-card px-3 py-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase" style={{ width: SOL }}>Sipariş / Kalem</div>
             {gunler.map((g, i) => (
-              <div key={g} className={cn("shrink-0 border-r border-border/40 py-1.5 text-center", i === 5 && "border-r-border", i === bugunI && "bg-navy text-white", hedefSutun === i && i !== bugunI && "bg-navy-soft")} style={{ width: DW }}>
+              <div key={g} className={cn("cetvel shrink-0 border-r border-(--satir-cizgi) pt-1.5 pb-2 text-center", i % 6 === 5 && "border-r-border", i === bugunI && "bg-navy bg-none text-white", hedefSutun === i && i !== bugunI && "bg-navy-soft")} style={{ width: DW }}>
                 <div className={cn("text-xs", i === bugunI ? "text-white/80" : "text-muted-foreground")}>{haftaGunu(g)}</div>
-                <div className="sayi text-sm font-semibold">{gunNo(g)}</div>
+                <div className="sayi text-sm font-medium">{gunNo(g)}</div>
               </div>
             ))}
           </div>
 
           {gruplar.length ? gruplar.map((g) => (
             <Fragment key={g.ad}>
-              <div className="sticky left-0 bg-tile px-3 py-1.5 text-sm font-semibold" style={{ width: genislik }}>
+              <div className="sticky left-0 border-b border-(--satir-cizgi) bg-card px-3 py-1.5 text-xs font-semibold tracking-wide uppercase" style={{ width: genislik }}>
                 <span className={cn(g.ad === "Gecikmiş" && "text-late")}>{g.ad}</span> <span className="sayi font-normal text-muted-foreground">{g.L.length}</span>
               </div>
               {g.L.map((s) => {
@@ -259,18 +272,21 @@ export function PlanTahta({ kartlar, siparisler, bolumler, gunler, bugun, kayma,
                 const ac = acik.has(s.id);
                 return (
                   <Fragment key={s.id}>
-                    {satir({ anahtar: `s${s.id}`, s, K, baslik: (
+                    {satir({ anahtar: `s${s.id}`, s, K, ince: ac, baslik: (
                       <button type="button" onClick={() => setAcik((a) => { const n = new Set(a); if (n.has(s.id)) n.delete(s.id); else n.add(s.id); return n; })} aria-expanded={ac}
-                        className="flex min-w-0 items-center gap-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-navy">
+                        className="flex w-full min-w-0 items-center gap-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-navy">
                         <ChevronDown className={cn("size-3.5 shrink-0 text-muted-foreground transition-transform", !ac && "-rotate-90")} aria-hidden />
-                        <span className="sayi text-sm font-semibold text-primary">{s.no}</span>
+                        <span className="sayi text-sm font-medium text-primary">{s.no}</span>
                         {K.some((k) => !k.plan_gun) ? <span className="rozet bg-warn-soft text-warn">kısmi</span> : null}
+                        {s.toplam ? <span className="sayi ml-auto pl-2 t-kucuk whitespace-nowrap">{s.hazir ?? 0}/{s.toplam} parça</span> : null}
                       </button>
-                    ), alt: <span className="truncate pl-[18px] text-xs text-muted-foreground">{s.stok ? "Stok işi" : s.ad ?? `${kalemler.length} kalem`}</span> })}
+                    ), alt: <>
+                      <span className="truncate pl-[18px] text-sm font-medium">{s.stok ? "Stok işi" : s.ad ?? `${kalemler.length} kalem`}</span>
+                      {s.toplam ? <span aria-hidden className="ml-[18px] block h-[3px] rounded-full bg-(--satir-cizgi)"><span className="block h-[3px] rounded-full bg-done" style={{ width: `${Math.min(100, ((s.hazir ?? 0) / s.toplam) * 100)}%` }} /></span> : null}
+                    </> })}
                     {ac ? kalemler.map((k) => (
                       satir({ anahtar: `k${k.kalem_id}`, kalem: true, s, K: K.filter((x) => x.kalem_id === k.kalem_id),
-                        baslik: <span className="truncate pl-[18px] text-sm">{urunAd(k.urun)}</span>,
-                        alt: <span className="sayi truncate pl-[18px] text-xs text-muted-foreground">{k.urun_kod}</span> })
+                        baslik: <span className="flex min-w-0 items-baseline gap-2 pl-[18px]"><span className="truncate text-sm" title={`${urunAd(k.urun)} · ${k.urun_kod ?? ""}`}>{urunAd(k.urun)}</span><span className="sayi ml-auto shrink-0 t-kucuk">{k.urun_kod}</span></span> })
                     )) : null}
                   </Fragment>
                 );
@@ -281,25 +297,28 @@ export function PlanTahta({ kartlar, siparisler, bolumler, gunler, bugun, kayma,
           )}
 
           {/* Bölüm yükü: parça / günlük hız */}
-          <div className="border-t-2 border-border" style={{ width: genislik }}>
-            <div className="sticky left-0 px-3 pt-2 pb-1 text-sm font-semibold" style={{ width: SOL }}>Bölümlerde Yük</div>
+          <div className="border-t border-foreground" style={{ width: genislik }}>
+            <div className="sticky left-0 flex items-baseline gap-2 px-3 pt-2.5 pb-1.5" style={{ width: SOL + 200 }}><h2 className="text-sm font-semibold">Bölüm Yükü</h2><span className="t-kucuk">parça / günlük kapasite</span></div>
             {bolumler.map((b) => {
               const one = suruklenen?.tip === "cubuk" && suruklenen.bolum === b.id;
               return (
-                <div key={b.id} className={cn("flex items-center transition-[height]", one ? "h-9" : "h-6", suruklenen?.tip === "cubuk" && !one && "opacity-40")}>
-                  <div className="sticky left-0 z-10 flex shrink-0 items-center gap-1.5 bg-card px-3 text-xs" style={{ width: SOL }}>
-                    <span aria-hidden className="size-2.5 shrink-0 rounded-sm" style={{ background: renk(b.id) }} />
+                <div key={b.id} className={cn("flex items-center border-t border-(--satir-cizgi) transition-[height]", one ? "h-10" : "h-8", suruklenen?.tip === "cubuk" && !one && "opacity-40")}>
+                  <div className="sticky left-0 z-10 flex h-full shrink-0 items-center gap-2 border-r border-border bg-card px-3 text-sm" style={{ width: SOL }}>
+                    <span aria-hidden className="sayi shrink-0 rounded-[4px] px-1 text-xs font-medium text-white" style={{ background: renk(b.id) }}>{b.kod}</span>
                     <span className="truncate">{b.ad}</span>
-                    <span className="sayi ml-auto text-muted-foreground">{b.gunluk}/gün</span>
+                    <span className="sayi ml-auto t-kucuk whitespace-nowrap">{b.gunluk}/gün</span>
                   </div>
                   {gunler.map((g) => {
                     const n = yuk.get(`${b.id}|${g}`) ?? 0, c = gunluk(b.id, g), o = n / c;
                     const bk = bakim.filter((x) => x.bolum_id === b.id && x.gun === g);
                     return (
-                      <div key={g} title={[`${b.ad} ${gunYaz(g)}: ${n} / ${c}`, ...bk.map((x) => x.ad)].join("\n")} className="relative flex h-full shrink-0 items-center justify-center p-0.5" style={{ width: DW }}>
-                        <span className={cn("sayi flex size-full items-center justify-center rounded text-xs", o > 1 ? "bg-late text-white" : o > 0.8 ? "bg-warn-soft text-warn" : o > 0 ? "bg-done-soft text-done" : "text-muted-foreground/50")}>
-                          {n ? (one ? `${n}/${c}` : n) : "·"}
-                        </span>
+                      <div key={g} title={[`${b.ad} ${gunYaz(g)}: ${n} / ${c}`, ...bk.map((x) => x.ad)].join("\n")} className={cn("relative flex h-full shrink-0 items-center justify-center border-r border-(--satir-cizgi) px-1 py-[3px]", g === bugun && "bg-primary/5")} style={{ width: DW }}>
+                        {n ? (
+                          <span className={cn("sayi relative flex size-full items-center justify-center overflow-hidden rounded-[4px] bg-tile text-xs font-medium", o > 1 && "text-late outline-[1.5px] outline-late")}>
+                            <i aria-hidden className="absolute inset-x-0 bottom-0 opacity-25" style={{ height: `${Math.min(100, o * 100)}%`, background: o > 1 ? "var(--late)" : renk(b.id) }} />
+                            <span className="relative">{one ? `${n}/${c}` : n}</span>
+                          </span>
+                        ) : <span aria-hidden className="text-xs text-muted-foreground/50">·</span>}
                         {bk.length ? <Link href="/makine?t=takvim" aria-label={bk.map((x) => x.ad).join(", ")} className={cn("absolute top-0 right-0.5 grid size-4 place-items-center rounded-full", bk.some((x) => x.ariza) ? "bg-late text-white" : "bg-warn text-white")}><Wrench className="size-2.5" aria-hidden /></Link> : null}
                       </div>
                     );

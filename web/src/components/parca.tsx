@@ -6,9 +6,9 @@ import { cn } from "@/lib/utils";
 
 /** Sayfa başlığı. Arama üst bardadır; buraya yalnız sayfanın kendi düğmeleri gelir. */
 import { ModulIzi } from "@/components/modul-izi";
-export function SayfaBasi({ baslik, alt, children }: { baslik: React.ReactNode; alt?: React.ReactNode; children?: React.ReactNode }) {
+export function SayfaBasi({ baslik, alt, cetvel, children }: { baslik: React.ReactNode; alt?: React.ReactNode; /** Bandın altına cetvel çizgisi: yalnız Plan Tahtası ve Takvim. */ cetvel?: boolean; children?: React.ReactNode }) {
   return (
-    <header className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-3 rounded-t-lg border border-b-foreground bg-card px-4 py-3">
+    <header className={cn("mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-3 rounded-t-lg border border-b-foreground bg-card px-4 py-3", cetvel && "cetvel")}>
       <div className="min-w-0">
         <ModulIzi />
         <h1 className="t-sayfa">{baslik}</h1>
