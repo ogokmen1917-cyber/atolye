@@ -25,7 +25,7 @@ export async function personelEkle(f: Form): Promise<Sonuc> {
   if (!tarihMi(f.giris)) return { hata: "İşe giriş tarihini seç." };
   const izin = para(f.izin);
   if (Number.isNaN(izin)) return { hata: "İzin gününü sayı olarak yaz." };
-  return rpc("ik_personel_ekle", { p_ad: f.ad.trim(), p_gorev: bos(f.gorev), p_yer: yer, p_bolum: yer === "fabrika" ? +no : null, p_ekip: yer === "saha" ? +no : null, p_ise_giris: f.giris, p_izin: izin, p_liste: f.liste !== "hayir" }, f.islem, f.liste === "hayir" ? "Personel eklendi" : "Personel eklendi, işe giriş listesi açıldı");
+  return rpc("ik_personel_ekle", { p_ad: f.ad.trim(), p_gorev: bos(f.gorev), p_yer: yer, p_bolum: yer === "fabrika" && no ? +no : null, p_ekip: yer === "saha" && no ? +no : null, p_ise_giris: f.giris, p_izin: izin, p_liste: f.liste !== "hayir" }, f.islem, f.liste === "hayir" ? "Personel eklendi" : "Personel eklendi, işe giriş listesi açıldı");
 }
 export async function personelDuzenle(id: number, f: Form): Promise<Sonuc> {
   const [yer, no] = (f.yer ?? "").split(":");
@@ -35,7 +35,14 @@ export async function personelDuzenle(id: number, f: Form): Promise<Sonuc> {
   const { data: eski } = await sb.from("ik_personel").select("izin_bakiye").eq("id", id).maybeSingle();
   // Bakiye elle değişirse o günden sonraki izinler düşülür; değişmezse eski tarih kalır.
   const bakiye = eski && Number(eski.izin_bakiye) !== izin ? { izin_bakiye: izin, izin_bakiye_tarih: bugunTr() } : {};
-  return dokundu(await sb.from("ik_personel").update({ ad: f.ad.trim(), gorev: bos(f.gorev), yer, bolum_id: yer === "fabrika" ? +no : null, ekip_id: yer === "saha" ? +no : null, telefon: bos(f.telefon), beden: bos(f.beden), ayakkabi: bos(f.ayakkabi), ehliyet: bos(f.ehliyet), ...bakiye }).eq("id", id).select("id"), "Kart güncellendi");
+  return dokundu(await sb.from("ik_personel").update({ ad: f.ad.trim(), gorev: bos(f.gorev), yer, bolum_id: yer === "fabrika" && no ? +no : null, ekip_id: yer === "saha" && no ? +no : null, telefon: bos(f.telefon), beden: bos(f.beden), ayakkabi: bos(f.ayakkabi), ehliyet: bos(f.ehliyet), ...bakiye }).eq("id", id).select("id"), "Kart güncellendi");
+}
+/** Net maaşı yazar; yalnız maaş yetkisi olan yapabilir. Aynı güne ikinci kayıt öncekinin yerine geçer. */
+export async function maasYaz(id: number, f: Form): Promise<Sonuc> {
+  const net = para(f.net);
+  if (Number.isNaN(net) || net <= 0) return { hata: "Net maaşı sayı olarak yaz." };
+  if (!tarihMi(f.gecerli)) return { hata: "Geçerlilik tarihini seç." };
+  return rpc("ik_maas_yaz", { p_personel: id, p_gecerli: f.gecerli, p_net: net }, f.islem, "Maaş güncellendi");
 }
 export async function personelCikis(id: number, f: Form): Promise<Sonuc> {
   if (!tarihMi(f.tarih)) return { hata: "Çıkış tarihini seç." };

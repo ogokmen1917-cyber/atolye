@@ -16,7 +16,7 @@ export async function yerler(sb: Sb) {
   const [B, E] = await Promise.all([sb.from("bolum").select("id,ad").order("id"), sb.from("ekip").select("id,ad").order("id")]);
   const bolum = ((B.data ?? []) as { id: number; ad: string }[]).map((x) => ({ id: x.id, ad: baslik(x.ad) }));
   const ekip = ((E.data ?? []) as { id: number; ad: string }[]).map((x) => ({ id: x.id, ad: baslik(x.ad) }));
-  const ad = new Map([...bolum.map((x) => ["fabrika:" + x.id, x.ad] as const), ...ekip.map((x) => ["saha:" + x.id, x.ad] as const), ["ofis:", "Ofis"] as const]);
+  const ad = new Map([...bolum.map((x) => ["fabrika:" + x.id, x.ad] as const), ...ekip.map((x) => ["saha:" + x.id, x.ad] as const), ["ofis:", "Ofis"] as const, ["fabrika:", "Fabrika · Bölüm Seçilmedi"] as const, ["saha:", "Montaj · Ekip Seçilmedi"] as const]);
   return { bolum, ekip, secenek: [...ad] as [string, string][], ad: (p: { yer: string; bolum_id: number | null; ekip_id: number | null }) => ad.get(yerAnahtar(p)) ?? "Bölüm Yok" };
 }
 export const yerAnahtar = (p: { yer: string; bolum_id: number | null; ekip_id: number | null }) => p.yer + ":" + (p.yer === "fabrika" ? (p.bolum_id ?? "") : p.yer === "saha" ? (p.ekip_id ?? "") : "");

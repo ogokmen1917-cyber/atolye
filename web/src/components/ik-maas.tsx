@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { Lock } from "lucide-react";
 import { KART, KartBasi } from "@/components/ik";
+import { Islem } from "@/components/islem";
+import { maasYaz } from "@/lib/ik-islem";
 import { bordroToplam, bruttenNete, nettenBrute } from "@/lib/bordro";
 import { ggaayyyy } from "@/lib/ik";
 import { cn } from "@/lib/utils";
@@ -11,7 +13,7 @@ export type MaasKayit = { gecerli: string; net: number; tur: "normal" | "cirak" 
 const AY = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
 const tl = (n: number, k = 2) => n.toLocaleString("tr-TR", { minimumFractionDigits: k, maximumFractionDigits: k });
 
-export function Maas({ kayit, yil, ay, sabit, adres }: { kayit: MaasKayit; yil: number; /** İçinde bulunulan ay, 0–11. */ ay: number; /** Yıl boyunca sabit tutulan: net ya da brüt. */ sabit: "net" | "brut"; adres: (s: "net" | "brut") => string }) {
+export function Maas({ pid, bugun, kayit, yil, ay, sabit, adres }: { pid: number; bugun: string; kayit: MaasKayit; yil: number; /** İçinde bulunulan ay, 0–11. */ ay: number; /** Yıl boyunca sabit tutulan: net ya da brüt. */ sabit: "net" | "brut"; adres: (s: "net" | "brut") => string }) {
   const net = Number(kayit.net);
   const netli = kayit.tur === "normal" ? nettenBrute(yil, net) : null;
   const aylar = netli && sabit === "brut" ? bruttenNete(yil, netli[0].brut) : netli;
@@ -24,6 +26,8 @@ export function Maas({ kayit, yil, ay, sabit, adres }: { kayit: MaasKayit; yil: 
         {ust.map(([k, v]) => <div key={k}><div className="t-kucuk">{k}</div><div className="sayi text-2xl font-medium">{v}</div></div>)}
         {aylar ? <div className="ml-auto flex items-center gap-2"><span className="t-kucuk">Sabit tutulan</span>
           <nav aria-label="Sabit tutulan" className="anahtar"><Link href={adres("net")} scroll={false} aria-current={sabit === "net" ? "true" : undefined} className="anahtar-oge">Net</Link><Link href={adres("brut")} scroll={false} aria-current={sabit === "brut" ? "true" : undefined} className="anahtar-oge">Brüt</Link></nav></div> : null}
+        <Islem gorunum="ikincil" className={aylar ? undefined : "ml-auto"} baslik="Maaşı Değiştir" aciklama="Yeni net maaş, seçtiğin günden itibaren geçerli olur. Önceki kayıt silinmez." islem={maasYaz.bind(null, pid)}
+          alanlar={[{ k: "net", etiket: "Net Maaş (TL)", zorunlu: true, ilk: String(net).replace(".", ",") }, { k: "gecerli", etiket: "Geçerlilik Tarihi", tip: "date", zorunlu: true, ilk: bugun }]}>Maaşı Değiştir</Islem>
       </div>
       {aylar && T ? (
         <div className="overflow-x-auto">

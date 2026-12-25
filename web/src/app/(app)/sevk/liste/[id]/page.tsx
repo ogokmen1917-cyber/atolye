@@ -35,7 +35,7 @@ async function Icerik({ pr }: { pr: Promise<{ id: string }> }) {
   const parcalar = pid.length ? await hepsi<{ id: number; kalem_id: number; no: number }>((q) => q.from("parca").select("id,kalem_id,no").in("id", pid).order("no"), sb) : [];
   const toplam = new Map<number, number>();
   // Her kalemin toplam parça sayısı "3 / 5" yazmak için gerekir.
-  const tumParca = kalemler.length ? await hepsi<{ kalem_id: number }>((q) => q.from("parca").select("kalem_id").in("kalem_id", kalemler.map((k) => k.kalem_id)).neq("durum", "iptal"), sb) : [];
+  const tumParca = kalemler.length ? await hepsi<{ kalem_id: number }>((q) => q.from("parca").select("kalem_id").in("kalem_id", kalemler.map((k) => k.kalem_id)), sb) : [];
   for (const p of tumParca) toplam.set(p.kalem_id, (toplam.get(p.kalem_id) ?? 0) + 1);
 
   const satir = kalemler.flatMap((k) => {

@@ -12,5 +12,8 @@ assert.equal(await m.getByRole('row').count(),14,'başlık, 12 ay ve yıl satır
 // brüt sabit: her ay brüt 56.703,61, net aşağı iner
 await m.getByRole('navigation',{name:'Sabit tutulan'}).getByRole('link',{name:'Brüt'}).click();await p.waitForURL(/m=brut/);await p.waitForTimeout(300);
 const r=await m.getByRole('row').nth(12).innerText();assert.match(r,/56\.703,61/);assert.doesNotMatch(r,/45\.000,00/,'Aralıkta net 45.000 olmamalı');
+// Maaşı Değiştir: net ve geçerlilik tarihi ister
+await m.getByRole('button',{name:'Maaşı Değiştir'}).click();const d=p.getByRole('dialog');await d.waitFor();assert.equal(await d.getByLabel(/Net Maaş/).inputValue(),'45000');assert.ok(await d.getByLabel(/Geçerlilik Tarihi/).inputValue());
+await d.getByLabel(/Net Maaş/).fill('abc');await d.getByRole('button',{name:/Kaydet|Onayla|Tamam/}).last().click();await p.getByText('Net maaşı sayı olarak yaz.').first().waitFor();await p.keyboard.press('Escape');
 await m.scrollIntoViewIfNeeded();await p.screenshot({path:'/tmp/gor/Maas.jpg',type:'jpeg',quality:82});
 assert.deepStrictEqual(kon,[]);console.log('GEÇTİ: maaş');await b.close()})().catch(e=>{console.error('KALDI',e.message.slice(0,700));process.exit(1)});

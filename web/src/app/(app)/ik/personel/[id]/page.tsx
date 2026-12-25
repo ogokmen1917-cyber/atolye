@@ -72,7 +72,7 @@ async function Icerik({ params, searchParams }: { params: Promise<{ id: string }
           <section id="gecmis" className={KART}><KartBasi baslik="Geçmiş" />{gecmis.length ? <ul className="px-4">{gecmis.map((g) => <li key={g.k} className="flex gap-3 border-b border-border py-2 text-sm last:border-b-0"><span className="sayi w-[74px] shrink-0 text-xs leading-5 text-muted-foreground">{ggaayyyy(g.gun)}</span><span className="min-w-0"><span className="block font-medium leading-snug">{g.yol ? <DosyaAc kova="ozluk" yol={g.yol} className="text-left underline">{g.ad}</DosyaAc> : g.ad}</span><span className="block t-kucuk">{g.alt}</span></span></li>)}</ul> : <p className="p-4 t-yan">Kayıt yok.</p>}</section>
         </aside>
       </div>
-      {maas ? <Maas kayit={maas} yil={+yil} ay={+bugun.slice(5, 7) - 1} sabit={sabit} adres={(m) => `/ik/personel/${id}${m === "brut" ? "?m=brut" : ""}`} /> : null}
+      {maas ? <Maas pid={id} bugun={bugun} kayit={maas} yil={+yil} ay={+bugun.slice(5, 7) - 1} sabit={sabit} adres={(m) => `/ik/personel/${id}${m === "brut" ? "?m=brut" : ""}`} /> : null}
     </>
   );
 }
