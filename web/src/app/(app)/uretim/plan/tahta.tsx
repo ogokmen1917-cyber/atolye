@@ -81,6 +81,8 @@ export function PlanTahta({ kartlar: kartlarS, siparisler, bolumler, gunler, bug
   };
   const [pencere, setPencere] = useState<Pencere | null>(null);
   const [stokAc, setStokAc] = useState(false);
+  const [hizli, setHizli] = useState<{ sid: number; gun: string } | null>(null); // karttaki "Planla": gün seçici o kartın içinde açılır
+  const [yukAcik, setYukAcik] = useState(false);
   const [onayAc, setOnayAc] = useState(false);
   const [kaydi, setKaydi] = useState<PlanKaydi[] | null>(null);
   const tahta = useRef<HTMLDivElement>(null);
@@ -148,6 +150,7 @@ export function PlanTahta({ kartlar: kartlarS, siparisler, bolumler, gunler, bug
   };
   // Geçmiş güne bırakılan sipariş bugünden başlar.
   const siparisiYerlestir = (s: PSiparis, g: string) => { const gun = g < bugun ? bugun : g; if (g < bugun) toast.message("Geçmiş gün seçildi, bugünden başlatıldı."); gonder(yerlestir(kartlar, s.id, gun, gunluk), `${s.no} ${gunYaz(gun)} gününden başlayarak planlandı`); };
+  const baslangic = (() => { const L = gunler.filter((g) => g >= bugun); return L.length ? L : [isGunuKaydir(bugun, 1)]; })();
   const cubukKaydir = (K: PKart[], n: number | null) => gonder(cubukTasi(K, n));
 
   function sutun(x: number) {
@@ -165,6 +168,7 @@ export function PlanTahta({ kartlar: kartlarS, siparisler, bolumler, gunler, bug
     else cubukKaydir(s.kartlar, i - s.tut);
   }
   const tasan = bolumler.flatMap((b) => gunler.filter((g) => (yuk.get(`${b.id}|${g}`) ?? 0) > gunluk(b.id, g)).slice(0, 1).map((g) => `${b.ad} ${new Date(g + "T12:00:00Z").toLocaleDateString("tr-TR", { weekday: "long", timeZone: "UTC" })}`));
+  const enDolu = (() => { let e: [number, string] | null = null; for (const b of bolumler) for (const g of gunler) { if (g < bugun) continue; const n = yuk.get(`${b.id}|${g}`) ?? 0; if (!n) continue; const o = n / gunluk(b.id, g); if (!e || o > e[0]) e = [o, `${b.ad} ${gunYaz(g)} (${n}/${gunluk(b.id, g)})`]; } return e?.[1] ?? null; })();
   const ozet = `Bu ${hafta === 4 ? "dört" : "iki"} haftada ${planli.length} sipariş planlı, ${bekleyen.length} sipariş sırada bekliyor` + (tasan.length ? ` · ${tasan.slice(0, 2).join(", ")}${tasan.length > 2 ? ` ve ${tasan.length - 2} bölüm daha` : ""} kapasitenin üstünde` : " · kapasiteyi aşan gün yok");
   const genislik = SOL + gunler.length * DW;
   const bugunI = gunler.indexOf(bugun);
@@ -229,29 +233,45 @@ export function PlanTahta({ kartlar: kartlarS, siparisler, bolumler, gunler, bug
               const rota = [...new Map(K.sort((a, b) => a.sira - b.sira).map((k) => [k.bolum_id, k])).keys()];
               const t = s.ic_termin ?? s.termin;
               return (
-                <li key={s.id}>
+                <li key={s.id} className="overflow-hidden rounded-md border border-(--satir-cizgi) bg-card">
                   <button type="button" draggable={duzenler && !bekliyor}
                     onDragStart={(e) => { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", s.no); setSuruklenen({ tip: "siparis", sid: s.id }); }}
                     onDragEnd={() => { setSuruklenen(null); setHedefSutun(null); }}
                     onClick={() => setPencere({ tip: "siparis", s })}
-                    className={cn("grid w-full gap-0.5 rounded-md border border-(--satir-cizgi) bg-card px-2.5 py-2 text-left outline-none hover:bg-tile focus-visible:ring-2 focus-visible:ring-navy", duzenler && "cursor-grab")}>
+                    className={cn("grid w-full gap-0.5 px-2.5 py-2 text-left outline-none hover:bg-tile focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-inset", duzenler && "cursor-grab")}>
                     <span className="flex items-center justify-between gap-2">
                       <span className="sayi text-sm font-medium text-primary">{s.no}</span>
                       {t ? <span className={cn("sayi rozet", t < bugun ? "bg-late-soft text-late" : "text-muted-foreground")}>{gunYaz(t)}</span> : null}
                     </span>
                     <span className="truncate text-sm font-medium">{s.stok ? "Stok işi" : s.ad ?? urunAd(K[0]?.urun ?? null)}</span>
                     <span className="flex flex-wrap items-center gap-1">
-                      {rota.map((b) => <span key={b} className="sayi rounded-[4px] px-1 text-xs font-medium text-white" style={{ background: renk(b) }}>{bAd.get(b)?.kod ?? "?"}</span>)}
-                      <span className="sayi ml-auto text-xs text-muted-foreground">{K.reduce((t, k) => t + k.adet, 0)} adım</span>
+                      <span className="text-xs text-muted-foreground" title={rota.map((b) => bAd.get(b)?.ad ?? "?").join(" → ")}><span className="sayi">{K.reduce((t, k) => t + k.adet, 0)}</span> adım · <span className="sayi">{rota.length}</span> bölüm</span>
                       {K.some((k) => (k.stok_bos ?? 0) > 0) ? <span className="w-full text-xs text-done">depoda {Math.max(...K.map((k) => k.stok_bos ?? 0))} var</span> : null}
                     </span>
                   </button>
+                  {duzenler ? (hizli?.sid === s.id ? (() => {
+                    const bit = yerlestir(kartlar, s.id, hizli.gun, gunluk).reduce((m, x) => (x.hedef && x.hedef > m ? x.hedef : m), ""), gec = !!t && !!bit && bit > t;
+                    return (
+                      <form className="grid gap-1.5 border-t border-(--satir-cizgi) bg-tile px-2.5 py-2" onSubmit={(e) => { e.preventDefault(); siparisiYerlestir(s, hizli.gun); setHizli(null); }}>
+                        <label className="grid gap-1 text-xs font-medium">Hangi gün başlasın?
+                          <select autoFocus value={hizli.gun} onChange={(e) => setHizli({ sid: s.id, gun: e.target.value })} aria-label={`${s.no} başlangıç günü`} className="h-[34px] rounded-[9px] border border-border bg-card px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-navy">
+                            {baslangic.map((g) => <option key={g} value={g}>{haftaGunu(g)} · {gunYaz(g)}</option>)}
+                          </select>
+                        </label>
+                        {bit ? <p className={cn("text-xs", gec ? "text-late" : "text-muted-foreground")}>Tahmini bitiş <b className="sayi font-medium text-foreground">{gunYaz(bit)}</b>{t ? (gec ? ` · termini (${gunYaz(t)}) aşıyor` : ` · termine (${gunYaz(t)}) yetişir`) : ""}</p> : null}
+                        <span className="flex gap-1.5"><Button type="submit" className="h-[34px] flex-1 px-3" disabled={bekliyor}>Planla</Button><Button type="button" variant="outline" className="h-[34px] bg-card px-3" onClick={() => setHizli(null)}>Vazgeç</Button></span>
+                      </form>
+                    );
+                  })() : (
+                    <button type="button" disabled={bekliyor} onClick={() => setHizli({ sid: s.id, gun: baslangic[0] })} aria-label={`${s.no} planla`}
+                      className="flex h-[34px] w-full items-center justify-center border-t border-(--satir-cizgi) text-sm font-medium text-navy outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-inset">Planla</button>
+                  )) : null}
                 </li>
               );
             })}
           </ul>
         ) : <p className="flex items-center gap-2 px-1 py-4 text-sm text-muted-foreground"><Inbox className="size-4" aria-hidden />Planlanmayı bekleyen sipariş yok.</p>}
-        {duzenler && bekleyen.length ? <p className="mt-2 border-t border-(--satir-cizgi) px-1 pt-2 t-kucuk">Siparişi güne sürükle; rota, bölüm kapasitesine göre kendiliğinden dizilir.</p> : null}
+        {duzenler && bekleyen.length ? <p className="mt-2 border-t border-(--satir-cizgi) px-1 pt-2 t-kucuk">Planla de, günü seç; rota bölüm kapasitesine göre kendiliğinden dizilir. İstersen siparişi güne sürükle.</p> : null}
       </aside>
 
       <section aria-label="Plan tahtası" className="min-w-0">
@@ -328,8 +348,9 @@ export function PlanTahta({ kartlar: kartlarS, siparisler, bolumler, gunler, bug
 
           {/* Bölüm yükü: parça / günlük hız */}
           <div className="border-t border-foreground" style={{ width: genislik }}>
-            <div className="sticky left-0 flex items-baseline gap-2 px-3 pt-2.5 pb-1.5" style={{ width: SOL + 200 }}><h2 className="text-sm font-semibold">Bölüm Yükü</h2><span className="t-kucuk">parça / günlük kapasite</span></div>
-            {bolumler.map((b) => {
+            <div className="sticky left-0 flex items-baseline gap-2 px-3 pt-2.5 pb-1.5" style={{ width: "min(100%, 760px)" }}><h2 className="text-sm font-semibold">Bölüm Yükü</h2><span className={cn("t-kucuk truncate", tasan.length && "text-late")}>{tasan.length ? `Kapasiteyi aşıyor: ${tasan.slice(0, 2).join(", ")}${tasan.length > 2 ? ` ve ${tasan.length - 2} bölüm daha` : ""}` : enDolu ? `Kapasiteyi aşan gün yok · en dolu ${enDolu}` : "Kapasiteyi aşan gün yok"}</span>
+              <button type="button" aria-expanded={yukAcik} onClick={() => setYukAcik(!yukAcik)} className="ml-auto shrink-0 rounded-[6px] px-1.5 text-sm font-medium text-navy outline-none hover:underline focus-visible:ring-2 focus-visible:ring-navy">{yukAcik ? "Gizle" : `${bolumler.length} bölümü göster`}</button></div>
+            {!yukAcik ? null : bolumler.map((b) => {
               const one = suruklenen?.tip === "cubuk" && suruklenen.bolum === b.id;
               return (
                 <div key={b.id} className={cn("flex items-center border-t border-(--satir-cizgi) transition-[height]", one ? "h-10" : "h-8", suruklenen?.tip === "cubuk" && !one && "opacity-40")}>

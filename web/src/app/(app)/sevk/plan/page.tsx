@@ -10,6 +10,7 @@ import { AcilirSecenek, Sayfalama } from "@/components/parca";
 import { PlanAktar } from "@/components/plan-aktar";
 import { PlanEposta, type EpostaGrup } from "@/components/plan-eposta";
 import { PlanDurum } from "@/components/plan-durum";
+import { PlanPano } from "./pano";
 import { PlanEkip, PlanMetin, PlanTarih } from "@/components/plan-hucre";
 import { ExcelDugme, YazdirDugme } from "@/components/rapor-arac";
 import { SipNo } from "@/components/tablo";
@@ -22,7 +23,7 @@ import { benKimim, sunucuSb } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Sevk ve Montaj Planı · AtOlye 2.0" };
-type Sorgu = Promise<{ g?: string; ekip?: string; q?: string; sayfa?: string }>;
+type Sorgu = Promise<{ g?: string; ekip?: string; q?: string; sayfa?: string; v?: string }>;
 const SAYFA = 20;
 const KOYU = "flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium whitespace-nowrap text-foreground outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy";
 const HUCRE = "h-9 border-t border-border px-2";
@@ -36,14 +37,17 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const p = await sp;
   const [ben, sb] = await Promise.all([benKimim(), sunucuSb()]);
   const yazar = ["yonetici", "sevkiyat", "montaj"].includes(ben?.rol ?? "");
-  const onaylar = ben?.rol === "yonetici" || ben?.rol === "sevkiyat";
+  const onaylar = ben?.rol === "yonetici" || ben?.rol === "uretim_mudur";
   const V = await planVeri(sb);
   const bugun = bugunTr();
   const g = p.g === "gelecek" || p.g === "tum" ? p.g : "bu";
   const [bas, son] = hafta(bugun, g === "gelecek" ? 1 : 0);
   const q = (p.q ?? "").trim().toLocaleLowerCase("tr");
   const ekipSec = p.ekip === "yok" ? "yok" : p.ekip && /^\d+$/.test(p.ekip) ? +p.ekip : null;
-  const git = (d: Record<string, string | undefined>) => adres("/sevk/plan", { g: p.g, ekip: p.ekip, q: p.q, ...d, sayfa: d.sayfa });
+  const git = (d: Record<string, string | undefined>) => adres("/sevk/plan", { g: p.g, ekip: p.ekip, q: p.q, v: p.v, ...d, sayfa: d.sayfa });
+
+  // Açılış görünümü pano; ekibin Excel düzenindeki tablo "Tablo" ile açılır. Aranan bir iş doğrudan tabloda gösterilir.
+  if (p.v !== "tablo" && !q) return <YalnizMasaustu ad="Sevk ve Montaj Planı" yerine={[{ href: "/montaj", ad: "Montaj" }, { href: "/takvim", ad: "Takvim" }]}><PlanPano satirlar={V.satirlar} ekipler={V.ekipler} bas={bas} bugun={bugun} g={g} yazar={yazar} onaylar={onaylar} git={git} /></YalnizMasaustu>;
 
   const suz = V.satirlar.filter((x) => (!q || `${x.no} ${x.bayi} ${x.il} ${x.ilce} ${x.aciklama}`.toLocaleLowerCase("tr").includes(q))
     && (ekipSec === null || (ekipSec === "yok" ? !x.ekip : x.ekip === ekipSec)));
@@ -98,7 +102,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
 
   return (
     <YalnizMasaustu ad="Sevk ve Montaj Planı" yerine={[{ href: "/montaj", ad: "Montaj" }, { href: "/takvim", ad: "Takvim" }]}>
-      <header className="mb-3"><ModulIzi /><h1 className="t-sayfa">Sevk ve Montaj Planı</h1><p className="t-yan">Ekibin Excel tablosu, aynı sütunlarla · {donem}</p></header>
+      <header className="mb-3 flex flex-wrap items-end gap-3"><div className="mr-auto"><ModulIzi /><h1 className="t-sayfa">Sevk ve Montaj Planı</h1><p className="t-yan">Ekibin Excel tablosu, aynı sütunlarla · {donem}</p></div><nav aria-label="Görünüm" className="anahtar print:hidden"><Link href={git({ v: undefined, q: undefined, sayfa: undefined })} className="anahtar-oge">Pano</Link><Link href={git({ v: "tablo" })} aria-current="page" className="anahtar-oge">Tablo</Link></nav></header>
       <div className="rounded-xl bg-card shadow-kabarik-kucuk">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 rounded-t-xl bg-tile px-2.5 py-2 print:hidden">
           <form action="/sevk/plan" role="search" className="relative w-52">

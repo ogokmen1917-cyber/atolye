@@ -9,7 +9,7 @@ const plan=async()=>(await log()).filter(x=>/rpc\/plan_yaz/.test(x)).map(x=>JSON
 await fetch(S+'/__rol?rol=yonetici&kisi=1');
 const p=await ac(1440,900);
 // ── Tablo: Tümü görünümünde iki açık montaj işi; planlı olan kendi gününün başlığı altında, planlanmamış en sonda
-await p.goto(U+'/sevk/plan?g=tum',{waitUntil:'networkidle'});const T=p.getByRole('table',{name:'Sevk ve montaj planı'});
+await p.goto(U+'/sevk/plan?v=tablo&g=tum',{waitUntil:'networkidle'});const T=p.getByRole('table',{name:'Sevk ve montaj planı'});
 const t=await T.innerText();assert.match(t,/3 Aralık Perşembe[\s\S]*SIP-15826[\s\S]*Sevk Tarihi Verilmemiş[\s\S]*SIP-15834/);
 assert.equal(await p.getByRole('navigation',{name:/Sevkiyat ekranları/}).getByRole('link',{name:'Plan'}).getAttribute('aria-current'),'page');
 // ── Hücreye yazma: çıkınca kaydedilir, aynı değer tekrar gönderilmez
@@ -46,7 +46,7 @@ await p.goto(U+'/sevk',{waitUntil:'networkidle'});assert.match(await p.locator('
 await p.goto(U+'/takvim?t=2026-12-13',{waitUntil:'networkidle'});assert.ok(await p.getByRole('link',{name:/^Sevk/}).or(p.getByRole('button',{name:/^Sevk/})).count()>=1,'takvimde Sevk süzgeci olmalı');
 assert.deepEqual(p.hatalar,[]);console.log('masaüstü hata',p.hatalar);
 // ── Satış rolü: okur, yazamaz
-await fetch(S+'/__rol?rol=satis&kisi=1');const r=await ac(1440,900);await r.goto(U+'/sevk/plan?g=tum',{waitUntil:'networkidle'});
+await fetch(S+'/__rol?rol=satis&kisi=1');const r=await ac(1440,900);await r.goto(U+'/sevk/plan?v=tablo&g=tum',{waitUntil:'networkidle'});
 assert.equal(await r.locator('main table input, main table select').count(),0);assert.equal(await r.getByRole('button',{name:'Yapıştır'}).count(),0);assert.match(await r.locator('main').innerText(),/Planı sevkiyat ve montaj sorumluları yazar/);
 // ── Telefon: bilgisayarda kullanılır notu
 await fetch(S+'/__rol?rol=montaj&kisi=1');const m=await ac(390,844);await m.goto(U+'/sevk/plan',{waitUntil:'networkidle'});assert.match(await m.locator('main').innerText(),/bilgisayarda/i);

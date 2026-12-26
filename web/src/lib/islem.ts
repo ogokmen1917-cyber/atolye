@@ -552,7 +552,7 @@ export async function planYaz(sid: number, alan: PlanAlan, deger: string, islem:
 export async function planDurumDegis(sid: number, adim: "gonder" | "onayla" | "geri", f: Form): Promise<Sonuc> {
   if (adim === "geri" && !bos(f.neden)) return { hata: "Neden geri çevirdiğini yaz." };
   return rpc("plan_durum_degis", { p_siparis: sid, p_adim: adim, p_not: adim === "geri" ? f.neden.trim() : null }, f,
-    adim === "gonder" ? "Plan sevke gönderildi, onay bekliyor" : adim === "onayla" ? "Plan onaylandı, programa girdi" : "Plan geri çevrildi, montaja bildirildi");
+    adim === "gonder" ? "Plan onaya gönderildi" : adim === "onayla" ? "Plan onaylandı, programa girdi" : "Plan geri gönderildi, montaja bildirildi");
 }
 /** Excel'den yapıştırılan satırları sırayla yazar; ilk hatada durur ve kaçıncı satırda kaldığını söyler. */
 export async function planAktar(L: { sid: number; alan: PlanAlan; deger: string; islem: string }[]): Promise<Sonuc> {

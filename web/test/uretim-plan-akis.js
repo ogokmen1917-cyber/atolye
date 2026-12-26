@@ -11,9 +11,15 @@ await p.goto('http://localhost:3111/uretim/plan',{waitUntil:'networkidle'});
 const cubuk=(re)=>p.locator(`section[aria-label="Plan tahtası"] button[aria-label*="${re}"]`);
 assert.equal(await cubuk('SIP-15500 · Metal kesim merkezi: 12 parça').count(),1,'planlı çubuk görünmeli');
 console.log('bekleyen:',(await p.locator('aside li').allInnerTexts()).map(t=>t.replace(/\s+/g,' ')));
+// 0) Karttaki Planla: gün seçici kartın içinde açılır, tahmini bitişi gösterir; bölüm yükü tek satır, istenince açılır
+const k93=p.locator('aside li').filter({hasText:'SIP-15493'});assert.match(await k93.innerText(),/adım · \d+ bölüm/);
+await k93.getByRole('button',{name:'SIP-15493 planla'}).click();assert.match(await k93.innerText(),/Hangi gün başlasın\?[\s\S]*Tahmini bitiş/);
+assert.ok(await k93.getByRole('combobox',{name:'SIP-15493 başlangıç günü'}).isVisible());await k93.getByRole('button',{name:'Vazgeç'}).click();
+const tahta=p.locator('section[aria-label="Plan tahtası"]');assert.match(await tahta.innerText(),/Bölüm Yükü[\s\S]*Kapasiteyi/i);assert.ok(!/\/gün/.test(await tahta.innerText()),'bölüm yükü kapalı gelir');
+await tahta.getByRole('button',{name:/bölümü göster/}).click();assert.match(await tahta.innerText(),/\/gün/);await tahta.getByRole('button',{name:'Gizle'}).click();
 // 1) Bekleyen siparişi Salı sütununa bırak
 const sali=p.locator('section[aria-label="Plan tahtası"] .sticky.top-0 > div').nth(5);
-await p.locator('aside li').filter({hasText:'SIP-15493'}).locator('button').dragTo(sali);await p.waitForTimeout(1800);
+await p.locator('aside li').filter({hasText:'SIP-15493'}).locator('button').first().dragTo(sali);await p.waitForTimeout(1800);
 const yeni=await p.locator('[aria-label^="SIP-15493 · "]').evaluateAll(e=>e.map(x=>x.getAttribute('aria-label')));
 console.log('yerleşen:',yeni);
 assert.ok(yeni.some(x=>/Mobilya kesim merkezi: 6 parça, \d+ \S+/.test(x))&&yeni.some(x=>/Ahşap tezgahları: 6 parça/.test(x)));
