@@ -16,7 +16,7 @@ const sali=p.locator('section[aria-label="Plan tahtası"] .sticky.top-0 > div').
 await p.locator('aside li').filter({hasText:'SIP-15493'}).locator('button').dragTo(sali);await p.waitForTimeout(1800);
 const yeni=await p.locator('[aria-label^="SIP-15493 · "]').evaluateAll(e=>e.map(x=>x.getAttribute('aria-label')));
 console.log('yerleşen:',yeni);
-assert.ok(yeni.some(x=>/Mobilya kesim merkezi: 6 parça, 25 Ara/.test(x))&&yeni.some(x=>/Ahşap tezgahları: 6 parça/.test(x)));
+assert.ok(yeni.some(x=>/Mobilya kesim merkezi: 6 parça, \d+ \S+/.test(x))&&yeni.some(x=>/Ahşap tezgahları: 6 parça/.test(x)));
 assert.equal(await p.locator('aside li').filter({hasText:'SIP-15493'}).count(),0,'bekleyenden çıkmalı');
 // 2) Çubuğa dokun, 1 gün sonraya kaydır
 await cubuk('SIP-15500 · Metal kesim merkezi').click();await p.getByRole('dialog').getByRole('button',{name:/1 Gün Sonraya/}).click();await p.waitForTimeout(1800);

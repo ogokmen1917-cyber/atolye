@@ -4,7 +4,7 @@
 // Soldaki bekleyen sipariş tahtaya bırakılınca rotası kapasiteye göre yerleşir. Çubuk sürüklenince iş günü kadar kayar,
 // sol listeye bırakılınca havuza döner. Sürükleyemeyen (iPad, klavye) çubuğa ya da siparişe dokunup pencereden yapar.
 // Altta bölüm yükü ısı haritası; sürükleme sırasında o bölümün satırı öne çıkar.
-import { Fragment, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { Fragment, useEffect, useMemo, useOptimistic, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, Inbox, PackagePlus, Wrench } from "lucide-react";
@@ -52,14 +52,33 @@ function cubuklar(K: PKart[], gunler: string[]): (Cubuk & { serit: number })[] {
   return C.map((c, i) => ({ ...c, serit: S[i] }));
 }
 
-export function PlanTahta({ kartlar, siparisler, bolumler, gunler, bugun, kayma, duzenler, stokUrun, bakim = [], makineSay = {}, hafta = 2 }: {
+export function PlanTahta({ kartlar: kartlarS, siparisler, bolumler, gunler, bugun, kayma, duzenler, stokUrun, bakim = [], makineSay = {}, hafta = 2 }: {
   kartlar: PKart[]; siparisler: PSiparis[]; bolumler: PBolum[]; gunler: string[]; bugun: string; kayma: number; duzenler: boolean; /** Tahtanın gösterdiği hafta sayısı: 2 ya da 4. */ hafta?: number; stokUrun: StokUrun[]; bakim?: PBakim[]; makineSay?: Record<number, number>;
 }) {
   const router = useRouter();
   const [bekliyor, baslat] = useTransition();
+  // Bırakılan çubuk sunucu cevabını beklemeden yerine oturur; sunucu reddederse sayfa yenilenir ve eski hali döner.
+  const [kartlar, iyimser] = useOptimistic(kartlarS, (K: PKart[], L: Tasi[]) => {
+    const Y = K.map((k) => ({ ...k }));
+    for (const t of L) {
+      const ayni = (k: PKart, gun: string | null) => k.kalem_id === t.kalem && k.bolum_id === t.bolum && k.sira === t.sira && k.plan_gun === gun;
+      const kay = Y.find((k) => ayni(k, t.kaynak));
+      if (!kay) continue;
+      kay.adet -= t.adet;
+      const hed = Y.find((k) => ayni(k, t.hedef));
+      if (hed) hed.adet += t.adet; else Y.push({ ...kay, plan_gun: t.hedef, adet: t.adet, calisiyor: false });
+    }
+    return Y.filter((k) => k.adet > 0);
+  });
   const [acik, setAcik] = useState<Set<number>>(new Set());
   const [suruklenen, setSuruklenen] = useState<Surukle | null>(null);
-  const [hedefSutun, setHedefSutun] = useState<number | null>(null);
+  // Sürüklerken hedef günün başlığı doğrudan boyanır; durum tutulmaz ki her gün değişiminde bütün tahta baştan çizilmesin.
+  const hedefRef = useRef<number | null>(null);
+  const setHedefSutun = (i: number | null) => {
+    if (hedefRef.current === i) return;
+    const hucre = (n: number | null) => (n === null ? null : tahta.current?.querySelector<HTMLElement>(`[data-gun="${n}"]`));
+    hucre(hedefRef.current)?.classList.remove("hedef-gun"); hucre(i)?.classList.add("hedef-gun"); hedefRef.current = i;
+  };
   const [pencere, setPencere] = useState<Pencere | null>(null);
   const [stokAc, setStokAc] = useState(false);
   const [onayAc, setOnayAc] = useState(false);
@@ -96,6 +115,7 @@ export function PlanTahta({ kartlar, siparisler, bolumler, gunler, bugun, kayma,
   function gonder(L: Tasi[], basari?: string) {
     if (!L.length) { toast.message("Değişecek bir şey yok."); return; }
     baslat(async () => {
+      iyimser(L);
       const r = await planToplu(L, crypto.randomUUID());
       if (r.hata) { toast.error(r.hata); router.refresh(); return; }
       toast.success(basari ?? r.mesaj ?? "Plan güncellendi");
@@ -256,14 +276,14 @@ export function PlanTahta({ kartlar, siparisler, bolumler, gunler, bugun, kayma,
 
         <p className="mb-2 t-yan" data-tv-gizle>{ozet}</p>
         <div ref={tahta} className="overflow-x-auto rounded-lg border bg-card"
-          onDragOver={(e) => { if (!suruklenen || !duzenler) return; e.preventDefault(); const i = sutun(e.clientX); if (i !== hedefSutun) setHedefSutun(i); }}
+          onDragOver={(e) => { if (!suruklenen || !duzenler) return; e.preventDefault(); setHedefSutun(sutun(e.clientX)); }}
           onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setHedefSutun(null); }}
           onDrop={birak}>
           {/* Gün başlığı */}
           <div className="sticky top-0 z-20 flex border-b border-foreground bg-card" style={{ width: genislik }}>
             <div className="sticky left-0 z-10 flex shrink-0 items-end border-r border-border bg-card px-3 py-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase" style={{ width: SOL }}>Sipariş / Kalem</div>
             {gunler.map((g, i) => (
-              <div key={g} className={cn("cetvel shrink-0 border-r border-(--satir-cizgi) pt-1.5 pb-2 text-center", i % 6 === 5 && "border-r-border", i === bugunI && "bg-navy bg-none text-white", hedefSutun === i && i !== bugunI && "bg-navy-soft")} style={{ width: DW }}>
+              <div key={g} className={cn("cetvel shrink-0 border-r border-(--satir-cizgi) pt-1.5 pb-2 text-center", i % 6 === 5 && "border-r-border", i === bugunI && "bg-navy bg-none text-white")} data-gun={i} style={{ width: DW }}>
                 <div className={cn("text-xs", i === bugunI ? "text-white/80" : "text-muted-foreground")}>{haftaGunu(g)}</div>
                 <div className="sayi text-sm font-medium">{gunNo(g)}</div>
               </div>
