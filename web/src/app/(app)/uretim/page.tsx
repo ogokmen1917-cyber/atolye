@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Check, FileText, QrCode, Search, TriangleAlert } from "lucide-react";
 import { BolumBitir, KalemMini, TvDugme, TvModu } from "@/components/atolye";
 import { YalnizMasaustu } from "@/components/masaustu";
+import { UretimTelefon, UretimTelefonBolum, type TSatir } from "./telefon";
 import { Sayfalama } from "@/components/parca";
 import { UretimBasi } from "@/components/uretim-basi";
 import type { BolumAd } from "@/components/uretim-kalem";
@@ -56,7 +57,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
     const bos = bolumler.filter((b) => !dolu.some((d) => d.b.id === b.id));
     const enYogun = dolu[0];
     return (
-      <YalnizMasaustu ad="Üretim" yerine={[{ href: "/uretim/bolum", ad: "Usta Ekranı" }, { href: "/oku", ad: "QR Oku" }]}>
+      <YalnizMasaustu ad="Üretim" yerine={[]} telefon={<UretimTelefonBolum dolu={dolu} bos={bos} tumSayi={tum.length} gecSayi={tum.filter(gec).length} termin={termin} gec={gec} />}>
         <UretimBasi secili="bolum" alt={<>{alt}{enYogun ? <> · en yoğun <b className="font-medium text-foreground">{baslik(enYogun.b.ad)}</b>, <span className="sayi">{enYogun.L.length}</span> sipariş bekliyor</> : null}</>} />
         <div className="grid gap-x-5 gap-y-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {dolu.map(({ b, L }) => (
@@ -152,9 +153,19 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const sonOlay = ((O?.data ?? []) as unknown as { at: string; tip: string; kisi: { ad: string } | null }[])[0];
 
   const gecSayi = tum.filter(gec).length;
+  // Telefon görünümü: plana göre hazır olacağı gün ve son iş bildirimi (yalnız bilinen; bilinmeyen gösterilmez).
+  const [HG, SH] = ids.length ? await Promise.all([
+    sb.from("siparis").select("id,hazir_gun").in("id", ids).not("hazir_gun", "is", null),
+    sb.from("olay").select("siparis_id,at,kisi(ad)").eq("tip", "miktar").in("siparis_id", ids).order("at", { ascending: false }).limit(400),
+  ]) : [null, null];
+  const hazirGun = new Map(((HG?.data ?? []) as { id: number; hazir_gun: string }[]).map((h) => [h.id, h.hazir_gun]));
+  const sonIs = new Map<number, { at: string; kim: string | null }>();
+  for (const o of (SH?.data ?? []) as unknown as { siparis_id: number; at: string; kisi: { ad: string } | null }[]) if (!sonIs.has(o.siparis_id)) sonIs.set(o.siparis_id, { at: o.at, kim: o.kisi?.ad ?? null });
+  const telSatir: TSatir[] = gorunen.map((x) => ({ x, termin: termin(x), kalan: kalanGun(termin(x), bugun), R: satirRota(x.siparis_id).R, hazirGun: hazirGun.get(x.siparis_id) ?? null, son: sonIs.get(x.siparis_id) ?? null }));
+  const haftaSayi = tum.filter((x) => { const g = kalanGun(termin(x), bugun); return g !== null && g >= 0 && g < 7; }).length;
   const SEKME = "anahtar-oge";
   return (
-    <YalnizMasaustu ad="Üretim" yerine={[{ href: "/uretim/bolum", ad: "Usta Ekranı" }, { href: "/oku", ad: "QR Oku" }]}>
+    <YalnizMasaustu ad="Üretim" yerine={[]} telefon={<UretimTelefon satirlar={telSatir} tumSayi={tum.length} gecSayi={gecSayi} haftaSayi={haftaSayi} bolumAd={bolumAd} acikId={acikSiparis ? acikId : 0} kalemler={kalemler} q={p.q ?? ""} gecSecili={!!p.gec} sira={sira} git={git} sayfa={sayfa} toplam={L.length} boy={boy} bugun={bugun} />}>
       <TvModu acik={tv} />
       <header className="mb-3 flex flex-wrap items-end justify-between gap-3">
         <div><ModulIzi /><h1 className="t-sayfa">Atölyede Şu An</h1>

@@ -57,9 +57,14 @@ for(const yol of YOL){await p.goto(U+yol,{waitUntil:'networkidle'});await p.wait
  const aile=await p.evaluate(()=>[...new Set([...document.querySelectorAll('header *, main *')].filter(e=>[...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim())).map(e=>getComputedStyle(e).fontFamily.split(',')[0].replace(/"/g,'').trim()))]);
  assert.deepEqual(aile.filter(a=>!['Inter Tight Variable','IBM Plex Mono'].includes(a)),[],yol+' set dışı font');
  await p.screenshot({path:'/tmp/ur'+yol.replace(/\W+/g,'_')+'.jpg',type:'jpeg',quality:70,fullPage:true});}
-// telefonda yoğun tablo açılmaz: not ve telefona uygun ekranların bağlantısı görünür
-{const t=await ac(390,844);await t.goto(U+'/uretim',{waitUntil:'networkidle'});const not=t.getByRole('region',{name:'Üretim bilgisayarda kullanılır'});await not.waitFor();assert.equal(await t.getByRole('table',{name:'Üretimdeki siparişler'}).isVisible(),false);
- await not.getByRole('link',{name:'Usta Ekranı'}).click();await t.waitForURL('**/uretim/bolum/**');assert.equal(await t.getByRole('region',{name:/bilgisayarda kullanılır/}).count(),0,'Usta Ekranı telefonda açılır');await t.context().close()}
+// telefonda Üretim: izleme görünümü. Kart, şu anki bölüm, dokununca kalem rotası ve Durumu Paylaş; Bölüme Göre
+{const t=await ac(390,844);await t.goto(U+'/uretim',{waitUntil:'networkidle'});const tel=t.getByRole('region',{name:'Üretim, telefon görünümü'});await tel.waitFor();assert.equal(await t.getByRole('table',{name:'Üretimdeki siparişler'}).isVisible(),false);
+ assert.match(await tel.innerText(),/SIP-15834[\s\S]*KARTAL DTM MERKEZ AVM[\s\S]*\d+\/\d+\s*parça[\s\S]*Mobilya Kesim Merkezi/);
+ await tel.getByRole('link',{name:/SIP-15834/}).click();await t.waitForURL(/ac=3/);await tel.getByRole('button',{name:'Durumu Paylaş'}).waitFor();
+ assert.match(await tel.innerText(),/Teşhir Standı[\s\S]*Şimdi:[\s\S]*Siparişi Aç/);assert.ok(await tel.getByRole('list',{name:'Teşhir Standı rotası'}).isVisible());
+ assert.equal(await t.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'açık kart telefonda taşmamalı');
+ await tel.getByRole('link',{name:'Bölüme Göre'}).click();await t.waitForURL(/g=bolum/);assert.match(await t.getByRole('region',{name:'Üretim, telefon görünümü'}).innerText(),/Ahşap Tezgahları[\s\S]*SIP-15834/i);
+ await tel.getByRole('link',{name:'Usta Ekranı'}).count();await t.context().close()}
 for(const yol of YOL){const t=await ac(390,844);await t.goto(U+yol,{waitUntil:'networkidle'});await t.waitForTimeout(300);
  assert.equal(await t.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,yol+' telefonda taşmamalı');assert.deepEqual(t.hatalar,[]);
  if(yol=='/uretim?ac=3')await t.screenshot({path:'/tmp/ur_tel.jpg',type:'jpeg',quality:70});await t.context().close()}
