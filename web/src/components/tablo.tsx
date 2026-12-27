@@ -26,8 +26,11 @@ export type Sutun<T> = {
 export const STIL = {
   kap: "overflow-x-auto rounded-2xl bg-card text-sm shadow-kabarik-kucuk",
   bas: "col-span-full grid grid-cols-subgrid items-center gap-x-3 border-b border-border -mx-5 px-5 py-2 t-kucuk font-medium",
-  grup: "col-span-full -mx-5 border-b border-(--satir-cizgi) bg-tile px-5 py-1.5 text-xs font-semibold text-foreground",
+  grup: "col-span-full -mx-5 max-md:-mx-4 max-md:px-4 border-b border-(--satir-cizgi) bg-tile px-5 py-1.5 text-xs font-semibold text-foreground",
   satir: "relative col-span-full grid grid-cols-subgrid items-center gap-x-3 border-b border-(--satir-cizgi) -mx-5 px-5 py-1.5 last:border-b-0 min-h-11",
+  /** Telefonda satır karta döner: başlık satırı gizlenir, her hücre kendi sütun adını üstünde taşır, geniş sütun tam satır olur. */
+  telSatir: "max-md:flex max-md:flex-wrap max-md:items-start max-md:gap-x-5 max-md:gap-y-1.5 max-md:py-3",
+  telHucre: "max-md:empty:hidden max-md:text-left max-md:before:block max-md:before:text-xs max-md:before:font-normal max-md:before:text-muted-foreground max-md:before:content-[attr(data-ad)]",
   ayak: "col-span-full grid grid-cols-subgrid items-center gap-x-3 border-t border-border bg-tile -mx-5 px-5 py-2.5 font-semibold",
   bos: "col-span-full px-5 py-10 text-center t-yan",
 };
@@ -69,8 +72,8 @@ export function Tablo<T>({ ad, sutunlar, satirlar, anahtar, href, grup, grupSayi
   const ayakVar = sutunlar.some((s) => s.ayak != null);
   return (
     <div role="table" aria-label={ad} className={STIL.kap}>
-      <div className="grid px-5" style={{ ...izgara(sutunlar), minWidth: enAz }}>
-        <div role="row" className={STIL.bas}>
+      <div className="grid px-5 max-md:min-w-0! max-md:grid-cols-1! max-md:px-4" style={{ ...izgara(sutunlar), minWidth: enAz }}>
+        <div role="row" className={cn(STIL.bas, "max-md:hidden")}>
           {sutunlar.map((s) => {
             const sag = s.tip === "sayi" || s.tip === "para", yon = sira === s.k ? "artan" : sira === "-" + s.k ? "azalan" : null;
             const Ok = yon === "artan" ? ArrowUp : yon === "azalan" ? ArrowDown : ChevronsUpDown;
@@ -93,17 +96,17 @@ export function Tablo<T>({ ad, sutunlar, satirlar, anahtar, href, grup, grupSayi
           return (
             <div key={anahtar(x)} className="contents">
               {baslik ? <div role="row" className={STIL.grup}><span role="cell">{g} · {grupSayi ? grupSayi(g!) : <span className="sayi">{sayim.get(g!)}</span>}</span></div> : null}
-              <div role="row" className={cn(STIL.satir, git && "hover:bg-tile")}>
+              <div role="row" className={cn(STIL.satir, STIL.telSatir, "max-md:-mx-4 max-md:px-4", git && "hover:bg-tile")}>
                 {git ? <Link href={git.yol} aria-label={git.ad} className="absolute inset-0 outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-inset" /> : null}
-                {sutunlar.map((s) => { const v = s.hucre(x); return <span key={s.k} role="cell" className={hucreSinif(s.tip)}>{s.tip === "sip" && typeof v === "string" ? <SipNo no={v} /> : v}</span>; })}
+                {sutunlar.map((s, si) => { const v = s.hucre(x); return <span key={s.k} role="cell" data-ad={s.tip === "sip" || si === 0 ? undefined : s.ad || undefined} className={cn(hucreSinif(s.tip), STIL.telHucre, s.en.includes("fr") && "max-md:basis-full", (s.tip === "sip" || si === 0) && "max-md:text-base max-md:font-semibold")}>{s.tip === "sip" && typeof v === "string" ? <SipNo no={v} /> : v}</span>; })}
               </div>
             </div>
           );
         })}
         {!satirlar.length ? <div role="row" className={STIL.bos}><span role="cell">{bos}</span></div> : null}
         {ayakVar && satirlar.length ? (
-          <div role="row" className={STIL.ayak}>
-            {sutunlar.map((s) => <span key={s.k} role="cell" className={hucreSinif(s.tip === "sip" ? "metin" : s.tip)}>{s.ayak}</span>)}
+          <div role="row" className={cn(STIL.ayak, STIL.telSatir, "max-md:-mx-4 max-md:px-4")}>
+            {sutunlar.map((s, si) => <span key={s.k} role="cell" data-ad={si === 0 ? undefined : s.ad || undefined} className={cn(hucreSinif(s.tip === "sip" ? "metin" : s.tip), STIL.telHucre)}>{s.ayak}</span>)}
           </div>
         ) : null}
       </div>

@@ -48,8 +48,8 @@ assert.deepEqual(p.hatalar,[]);console.log('masaüstü hata',p.hatalar);
 // ── Satış rolü: okur, yazamaz
 await fetch(S+'/__rol?rol=satis&kisi=1');const r=await ac(1440,900);await r.goto(U+'/sevk/plan?v=tablo&g=tum',{waitUntil:'networkidle'});
 assert.equal(await r.locator('main table input, main table select').count(),0);assert.equal(await r.getByRole('button',{name:'Yapıştır'}).count(),0);assert.match(await r.locator('main').innerText(),/Planı sevkiyat ve montaj sorumluları yazar/);
-// ── Telefon: bilgisayarda kullanılır notu
-await fetch(S+'/__rol?rol=montaj&kisi=1');const m=await ac(390,844);await m.goto(U+'/sevk/plan',{waitUntil:'networkidle'});assert.match(await m.locator('main').innerText(),/bilgisayarda/i);
+// ── Telefon: pano telefonda da açılır, günler alt alta dizilir
+await fetch(S+'/__rol?rol=montaj&kisi=1');const m=await ac(390,844);await m.goto(U+'/sevk/plan',{waitUntil:'networkidle'});assert.ok(!/bilgisayarda ya da tablette/i.test(await m.locator('main').innerText()));assert.ok(await m.getByRole('region',{name:'Haftanın sevkleri'}).isVisible());assert.ok(await m.getByRole('region',{name:'Sevke hazır, günü olmayan işler'}).isVisible());
 assert.equal(await m.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
 console.log('GEÇTİ: plan tablosu, hücreye yazma, yapıştırma, e-posta, yetki, sevkiyat, takvim, telefon');await b.close();
 })().catch(e=>{console.log('KALDI',e.message.slice(0,1500));process.exit(1)});

@@ -18,10 +18,10 @@ const GUN = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi
 
 function Hazir({ x, dar }: { x: PlanSatir; dar?: boolean }) {
   const yuzde = x.toplam ? Math.round((x.hazir / x.toplam) * 100) : 0;
-  return <span className={cn("flex items-center gap-2", dar ? "min-w-0 flex-1" : "w-[130px] shrink-0")}><span aria-hidden className="block h-1.5 min-w-8 flex-1 overflow-hidden rounded-full bg-cubuk"><i className="block h-full bg-done" style={{ width: `${yuzde}%` }} /></span><span className="sayi shrink-0 t-kucuk">{x.hazir}/{x.toplam}<span className="sr-only"> parça hazır</span></span></span>;
+  return <span className={cn("flex items-center gap-2", dar ? "min-w-0 flex-1" : "shrink-0 max-md:w-full md:w-[130px]")}><span aria-hidden className="block h-1.5 min-w-8 flex-1 overflow-hidden rounded-full bg-cubuk"><i className="block h-full bg-done" style={{ width: `${yuzde}%` }} /></span><span className="sayi shrink-0 t-kucuk">{x.hazir}/{x.toplam}<span className="sr-only"> parça hazır</span></span></span>;
 }
 function Kim({ x }: { x: PlanSatir }) {
-  return <span className="min-w-0 flex-1"><span className="block truncate font-medium" title={x.bayi}>{x.bayi}</span><span className="block truncate t-kucuk"><SipNo no={x.no} /> · {[x.il, x.ilce].filter(Boolean).map(baslik).join(" · ")}</span></span>;
+  return <span className="min-w-0 flex-1 max-md:basis-full"><span className="block truncate font-medium" title={x.bayi}>{x.bayi}</span><span className="block truncate t-kucuk"><SipNo no={x.no} /> · {[x.il, x.ilce].filter(Boolean).map(baslik).join(" · ")}</span></span>;
 }
 const EkipAd = ({ x }: { x: PlanSatir }) => <span className="flex min-w-0 items-center gap-1.5 text-sm"><i aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: x.ekip ? ekipRengi(x.ekip) : "var(--color-muted-foreground)" }} /><span className="truncate">{x.ekipAd || "Ekip yok"}</span></span>;
 
@@ -43,8 +43,8 @@ export function PlanPano({ satirlar, ekipler, bas, bugun, g, yazar, onaylar, git
           <header className="flex flex-wrap items-baseline gap-x-3 gap-y-1 bg-warn-soft px-3.5 py-2.5"><h2 className="t-bolum">{onaylar ? "Onayını Bekleyenler" : "Onay Bekleyenler"} <span className="sayi font-normal text-muted-foreground">{bekleyen.length}</span></h2><p className="t-kucuk">Montaj günü ve ekibi seçti. Onaylanınca programa girer; geri gönderirken nedeni yazılır.</p></header>
           <ul>{bekleyen.map((x) => (
             <li key={x.sid} className="flex min-h-[58px] flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-(--satir-cizgi) px-3.5 py-2">
-              <Kim x={x} /><span className="w-[110px] shrink-0"><EkipAd x={x} /></span>
-              <span className="flex w-[230px] shrink-0 items-center gap-2"><span><span className="block t-kucuk">Sevk</span><span className="sayi text-sm font-medium">{kisaGun(x.sevk)}</span></span><ChevronRight className="size-4 text-muted-foreground" aria-hidden /><span><span className="block t-kucuk">Montaj hedefi</span><span className="sayi text-sm font-medium">{kisaGun(x.randevu)}</span></span></span>
+              <Kim x={x} /><span className="shrink-0 md:w-[110px]"><EkipAd x={x} /></span>
+              <span className="flex shrink-0 items-center gap-2 md:w-[230px]"><span><span className="block t-kucuk">Sevk</span><span className="sayi text-sm font-medium">{kisaGun(x.sevk)}</span></span><ChevronRight className="size-4 text-muted-foreground" aria-hidden /><span><span className="block t-kucuk">Montaj hedefi</span><span className="sayi text-sm font-medium">{kisaGun(x.randevu)}</span></span></span>
               <Hazir x={x} />{durum(x)}
             </li>))}</ul>
         </section>
@@ -55,8 +55,8 @@ export function PlanPano({ satirlar, ekipler, bas, bugun, g, yazar, onaylar, git
           <Link href={git({ g: undefined })} aria-label="Önceki hafta" aria-disabled={g !== "gelecek"} className={cn("grid size-[34px] place-items-center rounded-[9px] border border-border hover:bg-tile", g !== "gelecek" && "pointer-events-none opacity-40")}><ChevronLeft className="size-4" aria-hidden /></Link>
           <Link href={git({ g: "gelecek" })} aria-label="Sonraki hafta" aria-disabled={g === "gelecek"} className={cn("grid size-[34px] place-items-center rounded-[9px] border border-border hover:bg-tile", g === "gelecek" && "pointer-events-none opacity-40")}><ChevronRight className="size-4" aria-hidden /></Link>
           <span className="ml-auto flex flex-wrap gap-x-4 gap-y-1 text-sm">{ekipler.map((e) => <span key={e.id} className="flex items-center gap-1.5"><i aria-hidden className="size-2 rounded-full" style={{ background: ekipRengi(e.id) }} />{e.ad}</span>)}</span></header>
-        <div className="overflow-x-auto"><ol className="grid min-w-[1080px] grid-cols-6 border-t border-border">{gunler.map((gun, i) => { const L = haftada.filter((x) => x.sevk === gun); return (
-          <li key={gun} className={cn("min-h-[220px] px-2 pt-2 pb-3", i && "border-l border-(--satir-cizgi)", gun === bugun ? "bg-navy-soft/60" : !L.length && "bg-tile")}>
+        <div className="md:overflow-x-auto"><ol className="grid border-t border-border md:min-w-[1080px] md:grid-cols-6">{gunler.map((gun, i) => { const L = haftada.filter((x) => x.sevk === gun); return (
+          <li key={gun} className={cn("px-3 pt-2 pb-3 md:min-h-[220px] md:px-2", !L.length && "max-md:pb-2", i && "border-(--satir-cizgi) max-md:border-t md:border-l", gun === bugun ? "bg-navy-soft/60" : !L.length && "bg-tile")}>
             <p className="flex items-baseline gap-1.5 px-0.5 text-sm"><b className="font-semibold">{GUN[i]}</b><span className="sayi t-kucuk">{+gun.slice(8)}</span>{gun === bugun ? <span className="rozet bg-navy text-white">Bugün</span> : null}<span className="ml-auto t-kucuk">{L.length ? `${L.length} sevk` : "boş"}</span></p>
             <ul className="mt-1 grid gap-2">{L.map((x) => (
               <li key={x.sid} className="relative rounded-[9px] border border-border border-l-4 bg-card px-2.5 py-2" style={{ borderLeftColor: x.ekip ? ekipRengi(x.ekip) : "var(--color-border)" }}>
@@ -74,10 +74,10 @@ export function PlanPano({ satirlar, ekipler, bas, bugun, g, yazar, onaylar, git
         {gunsuz.length ? <ul>{gunsuz.slice(0, 12).map((x) => (
           <li key={x.sid} className="flex min-h-[56px] flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-(--satir-cizgi) px-3.5 py-2">
             <Kim x={x} /><Hazir x={x} />
-            {yazar ? <><span className="w-[140px] shrink-0"><PlanEkip sid={x.sid} alan="ekip" deger={x.ekip ? String(x.ekip) : ""} ad={`${x.no} ekip`} ekipler={ekipler} /></span>
-              <label className="w-[124px] shrink-0"><span className="block t-kucuk">Sevk günü</span><PlanTarih sid={x.sid} alan="sevk_plan" deger={x.sevk ?? ""} ad={`${x.no} sevk tarihi`} /></label>
-              <label className="w-[124px] shrink-0"><span className="block t-kucuk">Montaj hedefi</span><PlanTarih sid={x.sid} alan="randevu" deger={x.randevu ?? ""} ad={`${x.no} hedeflenen tarih`} enAz={x.sevk} /></label></> : <span className="w-[110px] shrink-0"><EkipAd x={x} /></span>}
-            <span className="w-[190px] shrink-0">{durum(x)}</span>
+            {yazar ? <><span className="shrink-0 max-md:w-full md:w-[140px]"><PlanEkip sid={x.sid} alan="ekip" deger={x.ekip ? String(x.ekip) : ""} ad={`${x.no} ekip`} ekipler={ekipler} /></span>
+              <label className="shrink-0 max-md:flex-1 md:w-[124px]"><span className="block t-kucuk">Sevk günü</span><PlanTarih sid={x.sid} alan="sevk_plan" deger={x.sevk ?? ""} ad={`${x.no} sevk tarihi`} /></label>
+              <label className="shrink-0 max-md:flex-1 md:w-[124px]"><span className="block t-kucuk">Montaj hedefi</span><PlanTarih sid={x.sid} alan="randevu" deger={x.randevu ?? ""} ad={`${x.no} hedeflenen tarih`} enAz={x.sevk} /></label></> : <span className="w-[110px] shrink-0"><EkipAd x={x} /></span>}
+            <span className="shrink-0 max-md:w-full md:w-[190px]">{durum(x)}</span>
           </li>))}</ul> : <p className="border-t border-(--satir-cizgi) px-5 py-8 text-center t-yan">Günü bekleyen hazır iş yok.</p>}
       </section>
     </>
