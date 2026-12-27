@@ -169,6 +169,7 @@ export function PlanTahta({ kartlar: kartlarS, siparisler, bolumler, gunler, bug
   }
   const tasan = bolumler.flatMap((b) => gunler.filter((g) => (yuk.get(`${b.id}|${g}`) ?? 0) > gunluk(b.id, g)).slice(0, 1).map((g) => `${b.ad} ${new Date(g + "T12:00:00Z").toLocaleDateString("tr-TR", { weekday: "long", timeZone: "UTC" })}`));
   const enDolu = (() => { let e: [number, string] | null = null; for (const b of bolumler) for (const g of gunler) { if (g < bugun) continue; const n = yuk.get(`${b.id}|${g}`) ?? 0; if (!n) continue; const o = n / gunluk(b.id, g); if (!e || o > e[0]) e = [o, `${b.ad} ${gunYaz(g)} (${n}/${gunluk(b.id, g)})`]; } return e?.[1] ?? null; })();
+  const gorBakim = bakim.filter((x) => gunler.includes(x.gun)).sort((a, b) => a.gun.localeCompare(b.gun));
   const ozet = `Bu ${hafta === 4 ? "dört" : "iki"} haftada ${planli.length} sipariş planlı, ${bekleyen.length} sipariş sırada bekliyor` + (tasan.length ? ` · ${tasan.slice(0, 2).join(", ")}${tasan.length > 2 ? ` ve ${tasan.length - 2} bölüm daha` : ""} kapasitenin üstünde` : " · kapasiteyi aşan gün yok");
   const genislik = SOL + gunler.length * DW;
   const bugunI = gunler.indexOf(bugun);
@@ -350,6 +351,8 @@ export function PlanTahta({ kartlar: kartlarS, siparisler, bolumler, gunler, bug
           <div className="border-t border-foreground" style={{ width: genislik }}>
             <div className="sticky left-0 flex items-baseline gap-2 px-3 pt-2.5 pb-1.5" style={{ width: "min(100%, 760px)" }}><h2 className="text-sm font-semibold">Bölüm Yükü</h2><span className={cn("t-kucuk truncate", tasan.length && "text-late")}>{tasan.length ? `Kapasiteyi aşıyor: ${tasan.slice(0, 2).join(", ")}${tasan.length > 2 ? ` ve ${tasan.length - 2} bölüm daha` : ""}` : enDolu ? `Kapasiteyi aşan gün yok · en dolu ${enDolu}` : "Kapasiteyi aşan gün yok"}</span>
               <button type="button" aria-expanded={yukAcik} onClick={() => setYukAcik(!yukAcik)} className="ml-auto shrink-0 rounded-[6px] px-1.5 text-sm font-medium text-navy outline-none hover:underline focus-visible:ring-2 focus-visible:ring-navy">{yukAcik ? "Gizle" : `${bolumler.length} bölümü göster`}</button></div>
+            {!yukAcik && gorBakim.length ? <p className="sticky left-0 flex flex-wrap items-center gap-1.5 px-3 pb-2 text-sm" style={{ width: "min(100%, 760px)" }}><span className="t-kucuk">Bu günlerde kapasiteyi düşüren bakım ve arıza:</span>
+              {gorBakim.slice(0, 4).map((x, i) => <span key={i} title={x.ad} className={cn("rozet max-w-[260px] truncate", x.ariza ? "bg-late-soft text-late" : "bg-warn-soft text-warn")}>{x.ad} · {gunYaz(x.gun)}</span>)}{gorBakim.length > 4 ? <span className="t-kucuk">ve {gorBakim.length - 4} tane daha</span> : null}</p> : null}
             {!yukAcik ? null : bolumler.map((b) => {
               const one = suruklenen?.tip === "cubuk" && suruklenen.bolum === b.id;
               return (
