@@ -65,12 +65,12 @@ function BekleyenSatir({ b, hesapsiz }: { b: Satir; hesapsiz: Hesapsiz[] }) {
       <td className="px-3 py-2.5">
         <span className="grid gap-1.5">
           {b.kaynak === "istek" ? <span className="font-medium">{b.ad ?? "Adsız"}</span> : null}
-          <select aria-label={`${b.eposta}: hangi kişi`} className={cn(SECIM, "w-56")} value={kisi} disabled={bekliyor}
+          <select aria-label={`${b.eposta}: hangi kişi`} className={cn(SECIM, "w-48")} value={kisi} disabled={bekliyor}
             onChange={(e) => { setKisi(e.target.value); const h = hesapsiz.find((x) => String(x.id) === e.target.value); if (h) setRol(h.rol); }}>
             <option value="">{b.kaynak === "istek" ? "Yeni kişi olarak ekle" : "Yeni kişi aç…"}</option>
             {hesapsiz.map((h) => <option key={h.id} value={h.id}>{h.ad} · {ROL_AD[h.rol] ?? h.rol}</option>)}
           </select>
-          {adGerek ? <input aria-label={`${b.eposta}: ad soyad`} placeholder="Ad Soyad" value={ad} onChange={(e) => setAd(e.target.value)} className={cn(SECIM, "w-56")} /> : null}
+          {adGerek ? <input aria-label={`${b.eposta}: ad soyad`} placeholder="Ad Soyad" value={ad} onChange={(e) => setAd(e.target.value)} className={cn(SECIM, "w-48")} /> : null}
           {b.oneri && kisi === String(b.oneri) ? <span className="t-kucuk">Listedeki kişiyle eşleştirildi, kontrol et</span> : null}
         </span>
       </td>
@@ -82,7 +82,7 @@ function BekleyenSatir({ b, hesapsiz }: { b: Satir; hesapsiz: Hesapsiz[] }) {
       <td className="px-3 py-2.5">{b.kaynak === "istek" ? (b.neden ?? <span className="text-muted-foreground">—</span>) : <span className="text-muted-foreground">1.0 son giriş: {ne_zaman(b.son_giris)}</span>}</td>
       <td className="px-3 py-2.5 whitespace-nowrap text-muted-foreground">{ne_zaman(b.olustu).replace("Hiç girmedi", "—")}</td>
       <td className="px-3 py-2.5">
-        <select aria-label={`${kimlik}: rol`} className={cn(SECIM, "w-40", !rol && "text-muted-foreground")} value={rol} disabled={bekliyor} onChange={(e) => setRol(e.target.value)}>
+        <select aria-label={`${kimlik}: rol`} className={cn(SECIM, "w-36", !rol && "text-muted-foreground")} value={rol} disabled={bekliyor} onChange={(e) => setRol(e.target.value)}>
           <option value="">Rol seç</option>{ROLLER.map(([k, a]) => <option key={k} value={k}>{a}</option>)}
         </select>
       </td>
@@ -108,7 +108,7 @@ export function BekleyenListe({ L, baslik, bos, aciklama, hesapsiz, vurgu }: { L
         {aciklama ? <p className="basis-full t-yan">{aciklama}</p> : null}
       </header>
       {L.length ? (
-        <div className="overflow-x-auto"><table className="liste w-full min-w-[1080px] text-sm">
+        <div className="overflow-x-auto"><table className="liste w-full min-w-[1000px] text-sm">
           <thead><tr className="border-b border-border t-kucuk"><th className="px-3 pb-2 text-left font-normal">{L[0].kaynak === "istek" ? "Ad Soyad" : "Kişi"}</th><th className="px-3 pb-2 text-left font-normal">E-posta</th><th className="px-3 pb-2 text-left font-normal">{L[0].kaynak === "istek" ? "Ne için istiyor" : "1.0"}</th><th className="px-3 pb-2 text-left font-normal">{L[0].kaynak === "istek" ? "İstedi" : "Açıldı"}</th><th className="px-3 pb-2 text-left font-normal">Rol</th><th className="px-3 pb-2 text-left font-normal">Ek yetki</th><th><span className="sr-only">İşlem</span></th></tr></thead>
           <tbody>{L.map((b) => <BekleyenSatir key={b.auth_id} b={b} hesapsiz={hesapsiz} />)}</tbody>
         </table></div>
