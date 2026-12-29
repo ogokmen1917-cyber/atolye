@@ -630,13 +630,22 @@ export async function urunEkle(f: Form): Promise<Sonuc & { id?: number }> {
 }
 export async function urunGuncelle(id: number, f: Form): Promise<Sonuc> {
   if (!bos(f.ad)) return { hata: "Ürün adı gerekli." };
-  if (!TURLER.includes(f.tur) || !BIRIMLER.includes(f.birim)) return { hata: "Tür ve birim seç." };
+  if (!BIRIMLER.includes(f.birim)) return { hata: "Birim seç." };
   const sb = await sunucuSb();
-  const { data, error } = await sb.from("urun").update({ ad: f.ad.trim(), katalog: bos(f.katalog), tur: f.tur, birim: f.birim, olcu: bos(f.olcu), malzeme: bos(f.malzeme), boya: bos(f.boya), isikli: f.isikli === "evet" }).eq("id", id).select("id");
+  const { data, error } = await sb.from("urun").update({ ad: f.ad.trim(), katalog: bos(f.katalog), birim: f.birim, olcu: bos(f.olcu), malzeme: bos(f.malzeme), boya: bos(f.boya), isikli: f.isikli === "evet" }).eq("id", id).select("id");
   if (error) return { hata: cevir(error) };
   if (!data?.length) return { hata: "Ürün kartını değiştirme yetkin yok." };
   revalidatePath("/", "layout");
   return { mesaj: "Ürün kartı kaydedildi" };
+}
+/** Ürünün türünü tek adımda değiştirir. Hizmet ya da hazır ürün olunca rota silinir, siparişlerdeki başlanmamış atölye adımları kalkar. */
+export async function urunTurDegis(id: number, tur: string, f: Form): Promise<Sonuc> {
+  if (!TURLER.includes(tur)) return { hata: "Tür seç." };
+  return rpc("urun_tur_degis", { p_urun: id, p_tur: tur }, f, (d) => {
+    const n = Number((d as { kalkan_adim?: number } | null)?.kalkan_adim ?? 0);
+    const ad = tur === "hizmet" ? "Hizmet ürünü oldu" : tur === "hazir" ? "Hazır ürün oldu" : "Üretim ürünü oldu";
+    return n ? `${ad}. ${n} atölye adımı kalktı` : ad;
+  });
 }
 export async function urunAktif(id: number, aktif: boolean): Promise<Sonuc> {
   const sb = await sunucuSb();

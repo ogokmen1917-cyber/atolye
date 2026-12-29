@@ -42,6 +42,9 @@ await ut.getByRole('link',{name:/OP0011/}).click();await p.waitForURL('**/urun/1
 await p.getByRole('button',{name:'İstasyon mobilyası'}).click();assert.equal(await p.getByLabel('1. bölüm',{exact:true}).inputValue(),'1');await p.getByLabel('1. bölüm süresi, dakika').fill('12,5');
 await p.getByRole('button',{name:'3. bölümü çıkar'}).click();await p.getByRole('button',{name:'Rotayı Kaydet'}).click();await p.getByText('Rota kaydedildi: 2 bölüm').waitFor();
 assert.ok(await son(/DELETE urun_rota/));L=await son(/POST urun_rota/);assert.match(L,/"sira":1,"bolum_id":1,"plan_dk":12.5\},\{"urun_id":101,"sira":2,"bolum_id":5,"plan_dk":null/);
+// Tek tıkla tür: Hizmet Yap onay ister, tür değişimi tek çağrıyla gider
+await p.getByRole('button',{name:'Hizmet Yap'}).click();await d.getByText(/üretime ve atölye ekranlarına düşmez/).waitFor();await d.getByRole('button',{name:'Hizmet Yap'}).click();await d.waitFor({state:'hidden'});
+L=await son(/rpc\/urun_tur_degis/);assert.match(L,/"p_urun":101,"p_tur":"hizmet"/);assert.ok(await p.getByRole('button',{name:'Hazır Ürün Yap'}).isVisible());
 await p.goto(U+'/urun',{waitUntil:'networkidle'});await p.getByRole('button',{name:'Yeni Ürün Kartı'}).click();await d.locator('#i-kod').fill('OP9999');await d.locator('#i-ad').fill('Deneme Standı');await d.getByRole('button',{name:'Kartı Aç'}).click();await d.waitFor({state:'hidden'});
 assert.match(await son(/POST urun /),/"kod":"OP9999","ad":"Deneme Standı"/);
 // ── Depo: kritik malzeme, giriş, yeni malzeme, sevk bekleyen ürün, hareketler

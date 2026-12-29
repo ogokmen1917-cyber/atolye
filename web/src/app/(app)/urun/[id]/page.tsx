@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import { ChevronLeft, Pencil } from "lucide-react";
 import { Islem } from "@/components/islem";
 import { KatIkon } from "@/components/parca";
-import { urunAktif, urunGuncelle } from "@/lib/islem";
+import { urunAktif, urunGuncelle, urunTurDegis } from "@/lib/islem";
 import { baslik, katRenk, kisaAd } from "@/lib/satis";
 import { benKimim, sunucuSb } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
@@ -14,6 +14,11 @@ import { RotaForm } from "./rota-form";
 
 export const metadata = { title: "Ürün Kartı · AtOlye 2.0" };
 const TUR_AD: Record<string, string> = { uretim: "Üretim", hazir: "Hazır Ürün", hizmet: "Hizmet" };
+const TUR_GECIS = [
+  { tur: "hizmet", dugme: "Hizmet Yap", aciklama: "Bu ürün üretime ve atölye ekranlarına düşmez; siparişte doğrudan satış ve saha tarafında kalır. Kartın rotası ve malzeme bağları silinir. Siparişlerdeki başlanmamış atölye adımları kalkar; başlanmış ve bitmiş işler geçmişte durur." },
+  { tur: "hazir", dugme: "Hazır Ürün Yap", aciklama: "Bu ürün üretilmez; yeni siparişlerde stoktan düşer, stok girişi olmadan sevk edilemez. Kartın rotası ve malzeme bağları silinir. Siparişlerdeki başlanmamış atölye adımları kalkar, bekleyen parçalar sevke hazır sayılır." },
+  { tur: "uretim", dugme: "Üretime Al", aciklama: "Bu ürün yeniden üretilen ürün olur. Yeni siparişlerde üretime düşmesi için karta rota girmen gerekir. Açık siparişler değişmez." },
+];
 const BIRIM: [string, string][] = [["adet", "adet"], ["takim", "takım"], ["m2", "m²"], ["mtul", "mtül"], ["km", "km"], ["is", "iş"]];
 type U = { id: number; kod: string; ad: string; katalog: string | null; tur: string; birim: string; toplam_sure_dk: number | null; aktif: boolean; olcu: string | null; malzeme: string | null; boya: string | null; isikli: boolean | null };
 
@@ -53,9 +58,12 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
           </div>
           {duzenler ? (
             <span className="flex flex-wrap gap-2">
+              {TUR_GECIS.filter((t) => t.tur !== u.tur).map((t) => (
+                <Islem key={t.tur} gorunum="ikincil" baslik={t.dugme} aciklama={t.aciklama} onay={t.dugme} islem={urunTurDegis.bind(null, id, t.tur)}>{t.dugme}</Islem>
+              ))}
               <Islem gorunum="ikincil" baslik="Ürün Bilgisi" alanlar={[
                 { k: "ad", etiket: "Ürün Adı", zorunlu: true, ilk: u.ad }, { k: "katalog", etiket: "Katalog", tip: "select", ilk: u.katalog ?? "Diğer", secenek: kataloglar.map((k) => [k, k]) },
-                { k: "tur", etiket: "Tür", tip: "select", zorunlu: true, ilk: u.tur, secenek: Object.entries(TUR_AD) }, { k: "birim", etiket: "Birim", tip: "select", zorunlu: true, ilk: u.birim, secenek: BIRIM },
+                { k: "birim", etiket: "Birim", tip: "select", zorunlu: true, ilk: u.birim, secenek: BIRIM },
                 { k: "olcu", etiket: "Ölçü", ilk: u.olcu ?? "" }, { k: "malzeme", etiket: "Malzeme", ilk: u.malzeme ?? "" }, { k: "boya", etiket: "Boya", ilk: u.boya ?? "" },
                 { k: "isikli", etiket: "Işıklı", tip: "select", ilk: u.isikli ? "evet" : "hayir", secenek: [["hayir", "Hayır"], ["evet", "Evet"]] },
               ]} islem={urunGuncelle.bind(null, id)}><Pencil aria-hidden />Düzenle</Islem>
