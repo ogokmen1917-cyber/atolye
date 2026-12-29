@@ -133,11 +133,11 @@ function KullaniciSatir({ k, ben }: { k: Kullanici; ben: boolean }) {
       <td className={cn("px-3 py-2.5 whitespace-nowrap", k.auth_id && !k.son_giris ? "text-warn" : "text-muted-foreground")}>{k.auth_id ? (ben ? "Şimdi" : ne_zaman(k.son_giris)) : "—"}</td>
       <td className="px-3 py-2.5">{k.aktif ? <span className={cn(CIP, "bg-done-soft text-done")}>Aktif</span> : <span className={cn(CIP, "bg-tile text-muted-foreground")}>Pasif</span>}</td>
       <td className="px-3 py-2.5 text-right whitespace-nowrap">
-        {ben ? <span className="t-kucuk">Kendi rolünü değiştiremezsin</span> : <>
-          {k.aktif ? <form action={rolleBak.bind(null, k.rol)} className="mr-1.5 inline"><button type="submit" className={cn(DUGME, CERCEVE)}><Eye className="size-4" aria-hidden />Bu rolle bak</button></form> : null}
-          <button type="button" className={cn(DUGME, CERCEVE)} disabled={bekliyor}
+        {ben ? <span className="t-kucuk">Kendi rolünü değiştiremezsin</span> : <span className="inline-flex items-center justify-end gap-1.5 align-middle">
+          {k.aktif ? <form action={rolleBak.bind(null, k.rol)} className="flex"><button type="submit" className={cn(DUGME, CERCEVE)}><Eye className="size-4" aria-hidden />Bu rolle bak</button></form> : null}
+          <button type="button" className={cn(DUGME, k.aktif ? "bg-card text-late ring-1 ring-late/30 ring-inset hover:bg-late-soft" : CERCEVE)} disabled={bekliyor}
             onClick={() => { if (!k.aktif || confirm(`${k.ad} pasife alınsın mı? 2.0'a giremez, geçmiş kayıtları kalır.`)) kaydet({ aktif: !k.aktif }); }}>{k.aktif ? "Pasife al" : "Aktif et"}</button>
-        </>}
+        </span>}
       </td>
     </tr>
   );
