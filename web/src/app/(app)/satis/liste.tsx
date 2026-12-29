@@ -1,7 +1,7 @@
 
 import Link from "next/link";
 import { OtoSec } from "@/components/oto-sec";
-import { ChevronRight, Funnel, Paperclip, Search, TriangleAlert, UserX, X } from "lucide-react";
+import { ArrowRight, ChevronRight, Funnel, Paperclip, Search, TriangleAlert, UserX, X } from "lucide-react";
 import { ASAMA_IKON, nerede } from "@/components/is-satiri";
 import { Acilir, Etiket, KatIkon, SayfaBasi, Sayfalama, SiraBasligi, SuzgecEtiketi, SuzgecGrubu } from "@/components/parca";
 import { Tablo, type Sutun } from "@/components/tablo";
@@ -200,7 +200,14 @@ export async function SiparisListesi({ sp, kapali }: { sp: Sorgu; kapali?: boole
 
       <Tablo ad={tamam ? "Kapalı siparişler" : "Açık siparişler"} sutunlar={sutunlar} satirlar={grupla ? ozetL : L.slice((sayfa - 1) * SAYFA, sayfa * SAYFA)} anahtar={(x) => x.siparis_id} enAz={tamam ? 1120 : 980}
         grup={grupla ? (x) => x.kategori ?? "Diğer" : undefined}
-        grupSayi={(g) => { const I = L.filter((x) => (x.kategori ?? "Diğer") === g); const n = I.filter(gec).length; return <><span className="sayi">{I.length}</span> sipariş{n ? <span className="text-late"> · <span className="sayi">{n}</span> gecikti</span> : null}{grupla && I.length > GRUP_ILK ? <> · <Link href={git({ kat: g, sayfa: undefined })} className="relative z-10 font-medium text-navy underline-offset-4 hover:underline">ilk {GRUP_ILK} görünüyor, tümünü göster</Link></> : null}</>; }}
+        grupSayi={(g) => { const I = L.filter((x) => (x.kategori ?? "Diğer") === g); const n = I.filter(gec).length; return <><span className="rozet bg-card px-1.5 py-0.5"><span className="sayi">{I.length}</span> sipariş</span>{n ? <span className="rozet bg-card px-1.5 py-0.5 text-late"><span className="sayi">{n}</span> gecikti</span> : null}</>; }}
+        grupRenk={grupla ? (g) => katHex(g) : undefined}
+        grupSag={grupla ? (g) => { const n = L.filter((x) => (x.kategori ?? "Diğer") === g).length; return n > GRUP_ILK
+          ? <><span className="t-etiket max-md:hidden">İlk {GRUP_ILK} görünüyor</span><Link href={git({ kat: g, sayfa: undefined })} aria-label={`${g}: tümünü göster`} className="inline-flex h-8 items-center gap-1.5 bg-card px-3 text-xs font-medium tracking-[0.045em] uppercase ring-1 ring-border ring-inset outline-none hover:bg-background focus-visible:ring-2 focus-visible:ring-navy">Tümünü Göster <ArrowRight className="size-3.5" aria-hidden /></Link></>
+          : <span className="t-etiket">Hepsi görünüyor</span>; } : undefined}
+        grupAlt={grupla ? (g) => { const n = L.filter((x) => (x.kategori ?? "Diğer") === g).length - GRUP_ILK; return n > 0
+          ? <><span><span className="sayi">{n}</span> sipariş daha var</span><Link href={git({ kat: g, sayfa: undefined })} className="relative z-10 inline-flex items-center gap-1.5 font-medium text-foreground underline underline-offset-4 outline-none hover:text-navy focus-visible:ring-2 focus-visible:ring-navy">{g}: tümünü göster <ArrowRight className="size-3.5" aria-hidden /></Link></>
+          : null; } : undefined}
         href={(x) => ({ yol: `/siparis/${x.siparis_id}`, ad: `${x.no} ${kisaAd(x.bayi)} sipariş sayfası` })}
         bos={p.gecik === "1" ? "Termini geçen iş yok." : p.asama ? `${ASAMA_AD[p.asama] ?? p.asama} aşamasında iş yok. Başka bir aşama seç.` : tamam ? "Tamamlanan iş yok. Hakedişi kapanan işler burada birikir." : "Aktif iş yok. Yeni Kayıt ile iş aç."} />
       {grupla ? null : <Sayfalama sayfa={sayfa} toplam={L.length} boy={SAYFA} git={(n) => git({ sayfa: String(n) })} />}

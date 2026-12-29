@@ -17,7 +17,7 @@ assert.equal(bekleyen,altToplam,'senden bekleyen sayısı alt satırdaki sayıla
 assert.ok((await p.locator('main').boundingBox()).width<=1400);assert.equal(await kart('Geciken').locator('b.sayi').first().evaluate(e=>getComputedStyle(e).fontSize),'28px');
 assert.equal(Math.round((await p.locator('header > div').first().boundingBox()).width),248);  // web: modüller solda dikey menü
 const tablo=p.getByRole('table',{name:'Siparişler'});
-assert.match(await tablo.innerText(),new RegExp('Senden Bekleyen · '+bekleyen));
+assert.match(await tablo.innerText(),new RegExp('Senden Bekleyen\\s*'+bekleyen));
 const satir=await tablo.getByRole('link').count();assert.ok(satir>0&&satir<=10,'liste en çok 10 satır');
 // satır sipariş sayfasına gider
 const ilk=tablo.getByRole('link').first();const ad=await ilk.getAttribute('aria-label');await ilk.click();await p.waitForURL('**/siparis/*');

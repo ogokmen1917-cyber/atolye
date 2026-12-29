@@ -26,7 +26,8 @@ export type Sutun<T> = {
 export const STIL = {
   kap: "overflow-x-auto rounded-2xl bg-card text-sm shadow-kabarik-kucuk",
   bas: "col-span-full grid grid-cols-subgrid items-center gap-x-3 border-b border-border -mx-5 px-5 py-2 t-kucuk font-medium",
-  grup: "col-span-full -mx-5 max-md:-mx-4 max-md:px-4 border-b border-(--satir-cizgi) bg-tile px-5 py-1.5 text-xs font-semibold text-foreground",
+  grup: "col-span-full -mx-5 max-md:-mx-4 max-md:px-4 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 border-t-2 border-t-foreground border-b border-b-border bg-warn-soft px-5 py-2 text-foreground",
+  grupAlt: "relative col-span-full -mx-5 max-md:-mx-4 max-md:px-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-(--satir-cizgi) bg-background px-5 py-2 t-etiket",
   satir: "relative col-span-full grid grid-cols-subgrid items-center gap-x-3 border-b border-(--satir-cizgi) -mx-5 px-5 py-1.5 last:border-b-0 min-h-11",
   /** Telefonda satır karta döner: başlık satırı gizlenir, her hücre kendi sütun adını üstünde taşır, geniş sütun tam satır olur. */
   telSatir: "max-md:flex max-md:flex-wrap max-md:items-start max-md:gap-x-5 max-md:gap-y-1.5 max-md:py-3",
@@ -59,11 +60,13 @@ export const izgara = (S: { en: string }[]) => ({ gridTemplateColumns: S.map((s)
  * Salt okunur tablo. `href` verilirse satırın tamamı o sayfaya gider; hücredeki düğmeler `relative z-10` ile üstte kalır.
  * `grup` verilirse art arda aynı gruptaki satırların üstüne grup adı ve sayısı yazılır.
  */
-export function Tablo<T>({ ad, sutunlar, satirlar, anahtar, href, grup, grupSayi, bos, enAz = 720, sira, siraGit }: {
+export function Tablo<T>({ ad, sutunlar, satirlar, anahtar, href, grup, grupSayi, grupRenk, grupSag, grupAlt, bos, enAz = 720, sira, siraGit }: {
   ad: string; sutunlar: Sutun<T>[]; satirlar: T[]; anahtar: (x: T) => string | number;
   href?: (x: T) => { yol: string; ad: string } | undefined; grup?: (x: T) => string;
   /** Grup başlığındaki sayı; verilmezse tablodaki satır sayısı yazılır. Listenin yalnız başı gösterilirken toplamı yazmak için. */
-  grupSayi?: (grup: string) => React.ReactNode; bos: React.ReactNode; enAz?: number;
+  grupSayi?: (grup: string) => React.ReactNode;
+  /** Grup bandında adın solundaki küçük kare rengi, sağdaki düğme alanı ve grubun son satırının altındaki satır. */
+  grupRenk?: (grup: string) => string; grupSag?: (grup: string) => React.ReactNode; grupAlt?: (grup: string) => React.ReactNode; bos: React.ReactNode; enAz?: number;
   /** Geçerli sıralama ("il" ya da "-il") ve yeni sıralamanın adresi. İkisi de verilirse `sirala` tanımlı sütunların başlığı tıklanır olur. */
   sira?: string; siraGit?: (s: string | undefined) => string;
 }) {
@@ -95,11 +98,21 @@ export function Tablo<T>({ ad, sutunlar, satirlar, anahtar, href, grup, grupSayi
           const git = href?.(x);
           return (
             <div key={anahtar(x)} className="contents">
-              {baslik ? <div role="row" className={STIL.grup}><span role="cell">{g} · {grupSayi ? grupSayi(g!) : <span className="sayi">{sayim.get(g!)}</span>}</span></div> : null}
+              {baslik ? (
+                <div role="row" className={cn(STIL.grup, i === 0 && "border-t-0")}>
+                  <span role="cell" className="contents">
+                    {grupRenk ? <i aria-hidden className="size-3 shrink-0 ring-1 ring-border" style={{ background: grupRenk(g!) }} /> : null}
+                    <b className="text-sm font-semibold tracking-[0.045em] uppercase">{g}</b>
+                    <span className="flex flex-wrap items-center gap-2 text-xs font-medium">{grupSayi ? grupSayi(g!) : <span className="rozet sayi bg-card px-1.5 py-0.5">{sayim.get(g!)}</span>}</span>
+                    {grupSag ? <span className="relative z-10 ml-auto flex flex-wrap items-center gap-2.5">{grupSag(g!)}</span> : null}
+                  </span>
+                </div>
+              ) : null}
               <div role="row" className={cn(STIL.satir, STIL.telSatir, "max-md:-mx-4 max-md:px-4", git && "hover:bg-tile")}>
                 {git ? <Link href={git.yol} aria-label={git.ad} className="absolute inset-0 outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-inset" /> : null}
                 {sutunlar.map((s, si) => { const v = s.hucre(x); return <span key={s.k} role="cell" data-ad={s.tip === "sip" || si === 0 ? undefined : s.ad || undefined} className={cn(hucreSinif(s.tip), STIL.telHucre, s.en.includes("fr") && "max-md:basis-full", (s.tip === "sip" || si === 0) && "max-md:text-base max-md:font-semibold")}>{s.tip === "sip" && typeof v === "string" ? <SipNo no={v} /> : v}</span>; })}
               </div>
+              {g != null && grupAlt && (i === satirlar.length - 1 || grup!(satirlar[i + 1]) !== g) ? (() => { const alt = grupAlt(g); return alt ? <div role="row" className={STIL.grupAlt}><span role="cell" className="contents">{alt}</span></div> : null; })() : null}
             </div>
           );
         })}
