@@ -17,7 +17,9 @@ import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Sevkiyat · AtOlye 2.0" };
 type Sorgu = Promise<{ g?: string; kat?: string; t?: string; il?: string; ilce?: string; sira?: string; sayfa?: string; bol?: string; gr?: string }>;
-type Satir = Is & { kacinci: number; yuk: number; ekip: string | null; ekipId: number | null; randevu: string | null; bitis: string | null; plan: string | null };
+type Satir = Is & { kacinci: number; yuk: number; ekip: string | null; ekipId: number | null; randevu: string | null; bitis: string | null; plan: string | null; onaysiz: string | null };
+/** Günü yazılmış ama henüz onaylanmamış plan: listede görünür, etiketi gerçek programla karışmasın diye taşır. */
+const ONAYSIZ: Record<string, string> = { taslak: "Plan taslak", onay_bekliyor: "Plan onay bekliyor", geri_cevrildi: "Plan geri çevrildi" };
 type Giden = { id: number; at: string; siparis_id: number; arac: string | null; plaka: string | null; kisi: { ad: string } | null; sevk_parca: { parca_id: number }[] };
 const SAYFA = 20;
 const TESLIM: Record<string, string> = { montajli: "Montajlı", kargo: "Kargo", fabrika: "Fabrika Teslim" };
@@ -29,7 +31,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const g = p.g === "kargo" || p.g === "giden" || p.g === "hazirlanan" ? p.g : "bekleyen";
   const [tum, M] = await Promise.all([
     hepsi<Is>((s) => s.from("satis_liste").select(IS_SUTUN).in("asama", ["uretim", "sevk", "kargo"]).order("siparis_id"), sb),
-    hepsi<{ siparis_id: number; randevu: string | null; plan_bitis: string | null; sevk_plan: string | null; ekip: { id: number; ad: string } | null }>((s) => s.from("montaj_isi").select("siparis_id,randevu,plan_bitis,sevk_plan,ekip(id,ad)").order("siparis_id"), sb),
+    hepsi<{ siparis_id: number; randevu: string | null; plan_bitis: string | null; sevk_plan: string | null; plan_durum: string | null; ekip: { id: number; ad: string } | null }>((s) => s.from("montaj_isi").select("siparis_id,randevu,plan_bitis,sevk_plan,plan_durum,ekip(id,ad)").order("siparis_id"), sb),
   ]);
   const montaj = new Map(M.map((m) => [m.siparis_id, m]));
   // Kaçıncı sevkiyat: işin daha önce kaç sevki var, bu bir fazlası.
@@ -37,7 +39,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const sevkSay = new Map<number, number>(); for (const x of SV) sevkSay.set(x.siparis_id, (sevkSay.get(x.siparis_id) ?? 0) + 1);
   const bugun = bugunTr();
   const sevkEder = ben?.rol === "sevkiyat" || ben?.rol === "yonetici", kargoKapatir = ben?.rol === "satis" || ben?.rol === "yonetici" || ben?.rol === "sevkiyat";
-  const bekleyen: Satir[] = tum.filter((x) => x.asama !== "kargo").map((x) => { const m = montaj.get(x.siparis_id); return { ...x, kacinci: (sevkSay.get(x.siparis_id) ?? 0) + 1, yuk: (x.parca_hazir ?? 0) - (x.parca_sevk ?? 0), ekip: m?.ekip?.ad ?? null, ekipId: m?.ekip?.id ?? null, randevu: m?.randevu ?? null, bitis: m?.plan_bitis ?? null, plan: m?.sevk_plan ?? null }; })
+  const bekleyen: Satir[] = tum.filter((x) => x.asama !== "kargo").map((x) => { const m = montaj.get(x.siparis_id); return { ...x, kacinci: (sevkSay.get(x.siparis_id) ?? 0) + 1, yuk: (x.parca_hazir ?? 0) - (x.parca_sevk ?? 0), ekip: m?.ekip?.ad ?? null, ekipId: m?.ekip?.id ?? null, randevu: m?.randevu ?? null, bitis: m?.plan_bitis ?? null, plan: m?.sevk_plan ?? null, onaysiz: m && (m.sevk_plan || m.randevu) ? ONAYSIZ[m.plan_durum ?? ""] ?? null : null }; })
     .filter((x) => x.yuk > 0 || x.asama === "sevk").sort((a, b) => (a.plan ?? "9999").localeCompare(b.plan ?? "9999") || (a.termin ?? "9999").localeCompare(b.termin ?? "9999"));
   const kargo = tum.filter((x) => x.asama === "kargo").sort((a, b) => (a.termin ?? "9999").localeCompare(b.termin ?? "9999"));
   const ekipsiz = bekleyen.filter((x) => x.teslim === "montajli" && !x.ekip).length;
@@ -134,7 +136,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const sayiH = (n: number, ad: string, renk: string) => <span className="block text-center leading-tight"><b className={cn("sayi block text-lg font-medium", renk)}>{n}</b><span className="t-kucuk">{ad}</span></span>;
   const sut: Sutun<Satir>[] = [
     { k: "kat", ad: "", en: "4px", hucre: (x) => <i role="img" aria-label={x.kategori ?? "Diğer"} className="absolute inset-y-0 left-0 w-1" style={{ background: katHex(x.kategori) }} /> },
-    { k: "sip", ad: "Sipariş", en: "minmax(240px,1.5fr)", sirala: (x) => x.no, hucre: (x) => <><span className="block truncate font-medium"><span className="sayi font-semibold text-primary">{x.no}</span> · {kisaAd(x.bayi)}</span><span className="block truncate t-yan">{[baslik(x.il), TESLIM[x.teslim ?? ""], `${x.kacinci}. sevkiyat`].filter(Boolean).join(" · ")}</span></> },
+    { k: "sip", ad: "Sipariş", en: "minmax(240px,1.5fr)", sirala: (x) => x.no, hucre: (x) => <><span className="block truncate font-medium"><span className="sayi font-semibold text-primary">{x.no}</span> · {kisaAd(x.bayi)}</span><span className="block truncate t-yan">{[baslik(x.il), TESLIM[x.teslim ?? ""], `${x.kacinci}. sevkiyat`].filter(Boolean).join(" · ")}</span>{x.onaysiz ? <span className="rozet mt-0.5 bg-warn-soft px-1.5 py-0.5 text-warn">{x.onaysiz}</span> : null}</> },
     { k: "il", ad: "İl / İlçe", en: "140px", sirala: (x) => x.il ? `${x.il} ${x.ilce ?? ""}` : null, hucre: (x) => <span className="block truncate text-sm">{[baslik(x.il), baslik(x.ilce ?? null)].filter(Boolean).join(" / ") || "—"}</span> },
     { k: "ekip", ad: "Montaj Ekibi", en: "minmax(150px,1fr)", sirala: (x) => x.ekip, hucre: (x) => x.teslim !== "montajli" ? <span className="t-yan">Montaj yok</span> : x.ekip
       ? <span className="flex min-w-0 items-center gap-2 text-sm"><i aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: ekipRengi(x.ekipId ?? 1) }} /><span className="min-w-0"><span className="block truncate">{baslik(x.ekip)}</span>{x.randevu ? <span className="block t-kucuk"><span className="sayi">{tarih(x.randevu)}</span> sahada</span> : null}</span></span>

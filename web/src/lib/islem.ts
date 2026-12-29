@@ -554,6 +554,17 @@ export async function planDurumDegis(sid: number, adim: "gonder" | "onayla" | "g
   return rpc("plan_durum_degis", { p_siparis: sid, p_adim: adim, p_not: adim === "geri" ? f.neden.trim() : null }, f,
     adim === "gonder" ? "Plan onaya gönderildi" : adim === "onayla" ? "Plan onaylandı, programa girdi" : "Plan geri gönderildi, montaja bildirildi");
 }
+/** Ekibi ve hedeflenen tarihi yazılmış taslak planları sırayla onaya gönderir; ilk hatada durur ve kaçının gittiğini söyler. */
+export async function planTopluGonder(sidler: number[], f: Form): Promise<Sonuc> {
+  if (!sidler.length || sidler.length > 300 || sidler.some((x) => !Number.isInteger(x))) return { hata: "Gönderilecek plan yok." };
+  let n = 0;
+  for (const sid of sidler) {
+    const r = await planDurumDegis(sid, "gonder", { islem: uuid(`${f.islem}-${sid}`) });
+    if (r.hata) return { hata: `${n} plan gönderildi, sonra durdu. ${r.hata}` };
+    n++;
+  }
+  return { mesaj: `${n} plan onaya gönderildi` };
+}
 /** Excel'den yapıştırılan satırları sırayla yazar; ilk hatada durur ve kaçıncı satırda kaldığını söyler. */
 export async function planAktar(L: { sid: number; alan: PlanAlan; deger: string; islem: string }[]): Promise<Sonuc> {
   if (!L.length) return { hata: "Aktarılacak değişiklik yok." };

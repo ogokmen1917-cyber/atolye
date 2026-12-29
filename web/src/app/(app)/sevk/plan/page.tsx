@@ -4,12 +4,14 @@
 import { ModulIzi } from "@/components/modul-izi";
 import { Fragment, Suspense } from "react";
 import Link from "next/link";
-import { ChevronDown, Search, TriangleAlert, Truck, Users } from "lucide-react";
+import { ChevronDown, Search, Send, TriangleAlert, Users } from "lucide-react";
 import { YalnizMasaustu } from "@/components/masaustu";
 import { AcilirSecenek, Sayfalama } from "@/components/parca";
 import { PlanAktar } from "@/components/plan-aktar";
 import { PlanEposta, type EpostaGrup } from "@/components/plan-eposta";
 import { PlanDurum } from "@/components/plan-durum";
+import { Islem } from "@/components/islem";
+import { planTopluGonder } from "@/lib/islem";
 import { PlanPano } from "./pano";
 import { PlanEkip, PlanMetin, PlanTarih } from "@/components/plan-hucre";
 import { ExcelDugme, YazdirDugme } from "@/components/rapor-arac";
@@ -23,7 +25,7 @@ import { benKimim, sunucuSb } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Sevk ve Montaj Planı · AtOlye 2.0" };
-type Sorgu = Promise<{ g?: string; ekip?: string; q?: string; sayfa?: string; v?: string }>;
+type Sorgu = Promise<{ g?: string; ekip?: string; q?: string; sayfa?: string; v?: string; onay?: string }>;
 const SAYFA = 20;
 const KOYU = "flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium whitespace-nowrap text-foreground outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy";
 const HUCRE = "h-9 border-t border-border px-2";
@@ -31,7 +33,7 @@ const TON: Record<string, string> = { yesil: "bg-done-soft text-done", mavi: "bg
 const GORUNUM = [["bu", "Bu Hafta"], ["gelecek", "Gelecek Hafta"], ["tum", "Tümü"]] as const;
 const gunAd = (g: string) => new Date(g + "T00:00:00Z").toLocaleDateString("tr-TR", { day: "numeric", month: "long", weekday: "long", timeZone: "UTC" });
 
-type Grup = { k: string; baslik: string; alt?: string; ton?: "gec"; L: PlanSatir[] };
+type Grup = { k: string; baslik: string; alt?: string; sag?: string; ton?: "gec"; L: PlanSatir[] };
 
 async function Icerik({ sp }: { sp: Sorgu }) {
   const p = await sp;
@@ -44,13 +46,14 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const [bas, son] = hafta(bugun, g === "gelecek" ? 1 : 0);
   const q = (p.q ?? "").trim().toLocaleLowerCase("tr");
   const ekipSec = p.ekip === "yok" ? "yok" : p.ekip && /^\d+$/.test(p.ekip) ? +p.ekip : null;
-  const git = (d: Record<string, string | undefined>) => adres("/sevk/plan", { g: p.g, ekip: p.ekip, q: p.q, v: p.v, ...d, sayfa: d.sayfa });
+  const git = (d: Record<string, string | undefined>) => adres("/sevk/plan", { g: p.g, ekip: p.ekip, q: p.q, v: p.v, onay: p.onay, ...d, sayfa: d.sayfa });
+  const onaySuz = p.onay === "1";
 
   // Açılış görünümü pano; ekibin Excel düzenindeki tablo "Tablo" ile açılır. Aranan bir iş doğrudan tabloda gösterilir.
   if (p.v !== "tablo" && !q) return <YalnizMasaustu ad="Sevk ve Montaj Planı" yerine={[{ href: "/montaj", ad: "Montaj" }, { href: "/takvim", ad: "Takvim" }]}><PlanPano satirlar={V.satirlar} ekipler={V.ekipler} bas={bas} bugun={bugun} g={g} yazar={yazar} onaylar={onaylar} git={git} /></YalnizMasaustu>;
 
   const suz = V.satirlar.filter((x) => (!q || `${x.no} ${x.bayi} ${x.il} ${x.ilce} ${x.aciklama}`.toLocaleLowerCase("tr").includes(q))
-    && (ekipSec === null || (ekipSec === "yok" ? !x.ekip : x.ekip === ekipSec)));
+    && (ekipSec === null || (ekipSec === "yok" ? !x.ekip : x.ekip === ekipSec)) && (!onaySuz || x.planDurum === "onay_bekliyor"));
   const siraGun = (a: PlanSatir, b: PlanSatir) => (a.sevk ?? "").localeCompare(b.sevk ?? "") || (a.randevu ?? "9999").localeCompare(b.randevu ?? "9999") || a.no.localeCompare(b.no, "tr", { numeric: true });
   const gitmedi = (x: PlanSatir) => x.sevkEdilen < x.toplam || x.toplam === 0;
   // Sevke hazır ya da yakında hazır olacak ama günü verilmemiş işler (haftalık görünümde gösterilir).
@@ -60,7 +63,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const gunlereBol = (L: PlanSatir[]) => {
     for (const [gun, A] of Map.groupBy([...L].sort(siraGun), (x) => x.sevk!)) {
       const ek = [...new Set(A.map((x) => x.ekipAd).filter(Boolean))];
-      gruplar.push({ k: gun, baslik: gunAd(gun), alt: `${A.length} sipariş${ek.length ? " · " + ek.join(", ") : ""}`, L: A });
+      gruplar.push({ k: gun, baslik: gunAd(gun), alt: `${A.length} sipariş`, sag: ek.join(", "), L: A });
     }
   };
   let gizliTarihsiz = 0;
@@ -71,12 +74,12 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   } else {
     if (g === "bu") {
       const G = suz.filter((x) => x.sevk && x.sevk < bas && gitmedi(x)).sort(siraGun);
-      if (G.length) gruplar.push({ k: "gec", baslik: "Sevk Günü Geçti, Gitmedi", alt: `${G.length} sipariş · tarihi güncelle ya da sevk et`, ton: "gec", L: G });
+      if (G.length) gruplar.push({ k: "gec", baslik: "Sevk Günü Geçti, Gitmedi", alt: `${G.length} sipariş`, sag: "Tarihi güncelle ya da sevk et", ton: "gec", L: G });
     }
     gunlereBol(suz.filter((x) => x.sevk && x.sevk >= bas && x.sevk <= son));
     const T = suz.filter(tarihsizHazir).sort((a, b) => (a.termin ?? "9999").localeCompare(b.termin ?? "9999"));
     gizliTarihsiz = suz.filter((x) => !x.sevk).length - T.length;
-    if (T.length) gruplar.push({ k: "yok", baslik: "Sevke Hazır, Tarih Bekliyor", alt: `${T.length} sipariş · parçaların hepsi hazır`, L: T });
+    if (T.length) gruplar.push({ k: "yok", baslik: "Sevke Hazır, Tarih Bekliyor", alt: `${T.length} sipariş`, sag: "Parçaların hepsi hazır", L: T });
   }
 
   // Sayfalama satıra göre: bir sayfada en çok 20 satır; grup başlıkları sayfaya göre tekrar eder.
@@ -88,6 +91,9 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const ekipSay = new Set(haftaIci.map((x) => x.ekip).filter(Boolean)).size;
   const eksikli = haftaIci.filter((x) => x.eksik).length;
   const bekleyen = V.satirlar.filter((x) => !x.sevk || !x.ekip).length;
+  // Onay şeridi: yazılmış ama gönderilmemiş planlar ve onay bekleyenler.
+  const gonderilecek = V.satirlar.filter((x) => (x.planDurum === "taslak" || x.planDurum === "geri_cevrildi") && x.ekip && x.randevu);
+  const onayBekleyen = V.satirlar.filter((x) => x.planDurum === "onay_bekliyor");
   const ekipAd = ekipSec === "yok" ? "Ekipsiz" : ekipSec ? V.ekipler.find((e) => e.id === ekipSec)?.ad ?? "Tümü" : "Tümü";
   const donem = g === "tum" ? "bütün açık montajlı işler" : `${tarih(bas, true)} – ${tarih(son, true)} ${son.slice(0, 4)}`;
 
@@ -98,7 +104,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   ];
   const ilIlce = (x: PlanSatir) => [x.il, x.ilce].filter(Boolean).join(" / ");
   const xSat: Sat[] = duz.map(({ x }) => ({ id: String(x.sid), h: { no: x.no, bayi: x.bayi, il: ilIlce(x), proje: x.proje, durum: x.durum.ad, aciklama: x.aciklama, ekip: x.ekipAd, sevk: x.sevk, montaj: x.randevu, hazir: `${x.hazir} / ${x.toplam}`, plan: PLAN_DURUM[x.planDurum].ad } }));
-  const eposta: EpostaGrup[] = gruplar.map((gr) => ({ baslik: `${gr.baslik} · ${gr.alt ?? ""}`, satirlar: gr.L.map((x) => [x.no, x.bayi, ilIlce(x), x.proje, x.durum.ad, x.aciklama, x.ekipAd, tarih(x.sevk) ?? "", tarih(x.randevu) ?? "", `${x.hazir} / ${x.toplam}`]) }));
+  const eposta: EpostaGrup[] = gruplar.map((gr) => ({ baslik: [gr.baslik, gr.alt, gr.sag].filter(Boolean).join(" · "), satirlar: gr.L.map((x) => [x.no, x.bayi, ilIlce(x), x.proje, x.durum.ad, x.aciklama, x.ekipAd, tarih(x.sevk) ?? "", tarih(x.randevu) ?? "", `${x.hazir} / ${x.toplam}`]) }));
 
   return (
     <YalnizMasaustu ad="Sevk ve Montaj Planı" yerine={[{ href: "/montaj", ad: "Montaj" }, { href: "/takvim", ad: "Takvim" }]}>
@@ -135,12 +141,25 @@ async function Icerik({ sp }: { sp: Sorgu }) {
           <span><b className="sayi mr-1 text-sm font-medium text-foreground">{bekleyen}</b>sipariş ekip ya da tarih bekliyor</span>
           <span className="ml-auto print:hidden">{yazar ? "Hücreye yazınca kaydedilir" : "Planı sevkiyat ve montaj sorumluları yazar"}</span>
         </div>
+        {(yazar && gonderilecek.length) || onayBekleyen.length || onaySuz ? (
+          <div aria-label="Plan onayı" role="region" className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-3.5 py-2.5 print:hidden">
+            {yazar && gonderilecek.length ? <>
+              <b className="sayi text-xl font-semibold">{gonderilecek.length}</b><span className="t-etiket leading-tight">plan hazır,<br />onaya gönderilmedi</span>
+              <Islem gorunum="birincil" baslik="Hazır Planları Onaya Gönder" aciklama={`Ekibi ve hedeflenen tarihi yazılmış ${gonderilecek.length} plan yöneticinin ve üretim müdürünün onayına gider: ${gonderilecek.slice(0, 8).map((x) => x.no).join(", ")}${gonderilecek.length > 8 ? " ve diğerleri" : ""}.`} onay="Hepsini Onaya Gönder" islem={planTopluGonder.bind(null, gonderilecek.map((x) => x.sid))}><Send aria-hidden />Hepsini Onaya Gönder</Islem>
+              {onayBekleyen.length || onaySuz ? <i aria-hidden className="mx-1.5 w-px self-stretch bg-border" /> : null}
+            </> : null}
+            {onayBekleyen.length || onaySuz ? <>
+              <b className="sayi text-xl font-semibold">{onayBekleyen.length}</b><span className="t-etiket leading-tight">plan<br />onay bekliyor</span>
+              <Link href={onaySuz ? git({ onay: undefined, sayfa: undefined }) : git({ onay: "1", g: "tum", v: "tablo", sayfa: undefined })} aria-current={onaySuz ? "true" : undefined} className="inline-flex h-9 items-center bg-card px-3 text-xs font-medium tracking-[0.045em] uppercase ring-1 ring-border ring-inset outline-none hover:bg-background focus-visible:ring-2 focus-visible:ring-navy aria-[current]:bg-foreground aria-[current]:text-background">{onaySuz ? "Bütün Planı Göster" : "Onay Bekleyenleri Göster"}</Link>
+            </> : null}
+          </div>
+        ) : null}
         <div className="overflow-x-auto rounded-b-xl">
-          <table aria-label="Sevk ve montaj planı" className="w-full min-w-[1200px] table-fixed border-collapse text-xs">
-            <colgroup><col className="w-[88px]" /><col className="w-[250px]" /><col className="w-[100px]" /><col /><col className="w-[128px]" /><col className="w-[104px]" /><col className="w-[104px]" /><col className="w-[124px]" /><col className="w-[220px]" /></colgroup>
+          <table aria-label="Sevk ve montaj planı" className="w-full min-w-[1250px] 2xl:min-w-[1320px] table-fixed border-collapse text-xs">
+            <colgroup><col className="w-[96px]" /><col className="w-[180px]" /><col className="w-[116px]" /><col /><col className="w-[150px]" /><col className="w-[112px]" /><col className="w-[112px]" /><col className="w-[88px]" /><col className="w-[250px] 2xl:w-[318px]" /></colgroup>
             <thead>
               <tr className="bg-tile text-left text-muted-foreground [&>th]:h-10 [&>th]:px-2 [&>th]:font-semibold">
-                <th scope="col">No</th><th scope="col">Bayi · İl / İlçe</th><th scope="col">Durum</th><th scope="col">Açıklama</th><th scope="col">Ekip</th><th scope="col">Sevk Tarihi</th><th scope="col">Hedeflenen Tarih</th><th scope="col">Hazır Parça</th><th scope="col">Plan Durumu</th>
+                <th scope="col">No</th><th scope="col">Bayi · İl / İlçe</th><th scope="col">Durum</th><th scope="col">Açıklama</th><th scope="col">Ekip</th><th scope="col">Sevk Tarihi</th><th scope="col">Hedeflenen</th><th scope="col">Hazır</th><th scope="col" className="sticky right-0 bg-tile [box-shadow:inset_1px_0_0_var(--border)] print:static">Plan</th>
               </tr>
             </thead>
             <tbody>
@@ -150,8 +169,13 @@ async function Icerik({ sp }: { sp: Sorgu }) {
                 return (
                   <Fragment key={x.sid}>
                     {grupBasi ? (
-                      <tr><th scope="rowgroup" colSpan={9} className={cn("h-[30px] border-t border-border px-2 text-left text-xs font-semibold", gr.ton === "gec" ? "text-late" : "text-foreground")}>
-                        {gr.ton === "gec" ? <TriangleAlert className="mr-1.5 inline size-3.5 -translate-y-px" aria-hidden /> : <Truck className="mr-1.5 inline size-3.5 -translate-y-px text-navy" aria-hidden />}{gr.baslik}<span className="ml-2 font-normal text-muted-foreground">{gr.alt}</span>
+                      <tr><th scope="rowgroup" colSpan={9} className={cn("h-10 border-b border-b-border bg-warn-soft px-3 text-left font-normal", i > 0 && "border-t-2 border-t-foreground")}>
+                        <span className="flex items-center gap-2.5">
+                          {gr.ton === "gec" ? <TriangleAlert className="size-4 shrink-0 text-late" aria-hidden /> : null}
+                          <b className={cn("text-sm font-semibold tracking-[0.045em] uppercase", gr.ton === "gec" && "text-late")}>{gr.baslik}</b>
+                          {gr.alt ? <span className="rozet bg-card px-1.5 py-0.5">{gr.alt}</span> : null}
+                          {gr.sag ? <span className="ml-auto truncate t-etiket">{gr.sag}</span> : null}
+                        </span>
                       </th></tr>
                     ) : null}
                     <tr className="align-middle">
@@ -169,12 +193,12 @@ async function Icerik({ sp }: { sp: Sorgu }) {
                         <span className="relative block h-5 overflow-hidden rounded-[3px] bg-cubuk"><i aria-hidden className={cn("absolute inset-y-0 left-0 block", oran >= 1 ? "bg-cubuk-tam" : "bg-cubuk-orta")} style={{ width: `${oran * 100}%` }} /><b className="sayi relative block px-1.5 leading-5 font-medium">{x.hazir} / {x.toplam}</b></span>
                         {x.eksik && x.sevk ? <span className="mt-1 flex items-center gap-1 rounded-[4px] bg-warn-soft px-1 text-warn" title={`${x.eksik.adet} parça henüz hazır değil (en çok ${x.eksik.yer}). Sevk günü verildiği için Usta Ekranı'nda en üste çıkar.`}><TriangleAlert className="size-3 shrink-0" aria-hidden /><span className="truncate"><span className="sayi">{x.eksik.adet}</span> parça öne alındı</span></span> : null}
                       </td>
-                      <td className={cn(HUCRE, "py-1")}><PlanDurum sid={x.sid} no={x.no} durum={x.planDurum} not={x.planNot} hazir={!!x.ekip && !!x.randevu} yazar={yazar} onaylar={onaylar} /></td>
+                      <td className={cn(HUCRE, "sticky right-0 bg-card py-1 [box-shadow:inset_1px_0_0_var(--border)] print:static")}><PlanDurum sid={x.sid} no={x.no} durum={x.planDurum} not={x.planNot} ekipVar={!!x.ekip} tarihVar={!!x.randevu} yazar={yazar} onaylar={onaylar} /></td>
                     </tr>
                   </Fragment>
                 );
               })}
-              {!gorunen.length ? <tr><td colSpan={9} className="px-4 py-10 text-center text-sm text-muted-foreground">{q || ekipSec !== null ? "Bu aramaya uyan iş yok." : g === "tum" ? "Açık montajlı iş yok." : `Bu dönemde sevk günü verilmiş iş yok. Tümü'nde bütün işler var; ekip ve sevk günü yazınca iş buraya gelir.`}</td></tr> : null}
+              {!gorunen.length ? <tr><td colSpan={9} className="px-4 py-10 text-center text-sm text-muted-foreground">{onaySuz ? "Onay bekleyen plan yok." : q || ekipSec !== null ? "Bu aramaya uyan iş yok." : g === "tum" ? "Açık montajlı iş yok." : `Bu dönemde sevk günü verilmiş iş yok. Tümü'nde bütün işler var; ekip ve sevk günü yazınca iş buraya gelir.`}</td></tr> : null}
             </tbody>
           </table>
         </div>

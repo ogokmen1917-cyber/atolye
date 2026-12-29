@@ -32,7 +32,7 @@ export function PlanPano({ satirlar, ekipler, bas, bugun, g, yazar, onaylar, git
   const bekleyen = satirlar.filter((x) => x.planDurum === "onay_bekliyor").sort((a, b) => (a.sevk ?? a.randevu ?? "9").localeCompare(b.sevk ?? b.randevu ?? "9"));
   const haftada = satirlar.filter((x) => x.sevk && x.sevk >= gunler[0] && x.sevk <= gunler[5]);
   const gunsuz = satirlar.filter((x) => !x.sevk && x.toplam > 0 && x.sevkEdilen < x.toplam && x.hazir > 0).sort((a, b) => (b.planDurum === "geri_cevrildi" ? 1 : 0) - (a.planDurum === "geri_cevrildi" ? 1 : 0) || b.hazir / b.toplam - a.hazir / a.toplam || (a.termin ?? "9").localeCompare(b.termin ?? "9"));
-  const durum = (x: PlanSatir) => <PlanDurum sid={x.sid} no={x.no} durum={x.planDurum} not={x.planNot} hazir={!!x.ekip && !!x.randevu} yazar={yazar} onaylar={onaylar} />;
+  const durum = (x: PlanSatir) => <PlanDurum sid={x.sid} no={x.no} durum={x.planDurum} not={x.planNot} ekipVar={!!x.ekip} tarihVar={!!x.randevu} yazar={yazar} onaylar={onaylar} />;
   return (
     <>
       <header className="mb-3 flex flex-wrap items-end gap-3"><div className="mr-auto"><ModulIzi /><h1 className="t-sayfa">Sevk ve Montaj Planı</h1><p className="t-yan">{haftaAd} {haftada.length} sevk · {bekleyen.length} plan onay bekliyor · {gunsuz.length} hazır işin günü yok</p></div>
