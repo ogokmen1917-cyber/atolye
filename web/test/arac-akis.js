@@ -2,7 +2,7 @@
 const {chromium}=require(process.env.PLAYWRIGHT || 'playwright');const assert=require('assert');const fs=require('fs');const {unzipSync,zipSync}=require('fflate');const {PDFDocument}=require('pdf-lib');
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROME});const U='http://localhost:3111';
 const ses=Buffer.from(JSON.stringify({access_token:'x.eyJzdWIiOiJ1MSIsImV4cCI6NDEwMjQ0NDgwMH0.x',refresh_token:'r',expires_at:4102444800,expires_in:3600,token_type:'bearer',user:{id:'u1',email:'a@b.c'}})).toString('base64url');
-const ac=async(w,h)=>{const ctx=await b.newContext({viewport:{width:w,height:h},acceptDownloads:true});await ctx.addCookies([{name:'sb-localhost-auth-token',value:'base64-'+ses,domain:'localhost',path:'/'}]);const p=await ctx.newPage();p.hatalar=[];p.on('console',m=>{if(m.type()==='error')p.hatalar.push(m.text().slice(0,200))});return p};
+const ac=async(w,h)=>{const ctx=await b.newContext({viewport:{width:w,height:h},acceptDownloads:true});await ctx.addCookies([{name:'duz',value:'1',domain:'localhost',path:'/'},{name:'sb-localhost-auth-token',value:'base64-'+ses,domain:'localhost',path:'/'}]);const p=await ctx.newPage();p.hatalar=[];p.on('console',m=>{if(m.type()==='error')p.hatalar.push(m.text().slice(0,200))});return p};
 const p=await ac(1440,900);await p.goto(U+'/arac',{waitUntil:'networkidle'});await p.getByRole('heading',{level:1,name:'Dosya Araçları'}).waitFor();
 // 1x1 PNG iki kez: iki sayfalı PDF
 const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==','base64');
@@ -20,7 +20,7 @@ const z=Buffer.from(zipSync({'klasor/':new Uint8Array(0),'klasor/rapor.txt':new 
 await p.getByLabel('ZIP Seç').setInputFiles([dos('gelen.zip',z,'application/zip')]);await p.getByText('gelen.zip · 2 dosya').waitFor();
 [d]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'rapor.txt dosyasını indir'}).click()]);assert.equal(fs.readFileSync(await d.path()).toString(),'A');
 console.log('masaüstü hata',p.hatalar);assert.deepEqual(p.hatalar,[]);
-const SET=[12,14,16,18,20,24,28];const boy=await p.evaluate(()=>[...new Set([...document.querySelectorAll('main *')].filter(e=>[...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim())).map(e=>parseFloat(getComputedStyle(e).fontSize)))]);
+const SET=[11,13,14,16,18,20,24,28];const boy=await p.evaluate(()=>[...new Set([...document.querySelectorAll('main *')].filter(e=>[...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim())).map(e=>parseFloat(getComputedStyle(e).fontSize)))]);
 assert.deepEqual(boy.filter(x=>!SET.includes(x)),[],'set dışı yazı boyu');
 // sipariş sayfası açılıyor ve Mesajlar düğmesi yerinde
 await p.goto(U+'/siparis/3',{waitUntil:'networkidle'});await p.getByRole('heading',{name:'Dosyalar'}).waitFor();

@@ -2,7 +2,7 @@
 const assert=require('assert');const {chromium}=require(process.env.PLAYWRIGHT);
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROME,args:['--no-sandbox']});const U='http://localhost:3111';
 const ses=Buffer.from(JSON.stringify({access_token:'x.eyJzdWIiOiJ1MSIsImV4cCI6NDEwMjQ0NDgwMH0.x',refresh_token:'r',expires_at:4102444800,expires_in:3600,token_type:'bearer',user:{id:'u1',email:'a@b.c'}})).toString('base64');await fetch('http://localhost:9999/__rol?rol=yonetici&kisi=1');
-const ac=async(w,h)=>{const c=await b.newContext({viewport:{width:w,height:h}});await c.addCookies([{name:'sb-localhost-auth-token',value:'base64-'+ses,domain:'localhost',path:'/'}]);return c.newPage();};
+const ac=async(w,h)=>{const c=await b.newContext({viewport:{width:w,height:h}});await c.addCookies([{name:'duz',value:'1',domain:'localhost',path:'/'},{name:'sb-localhost-auth-token',value:'base64-'+ses,domain:'localhost',path:'/'}]);return c.newPage();};
 const p=await ac(1440,900);
 await p.goto(U+'/musteri',{waitUntil:'networkidle'});const t=p.getByRole('table');await t.waitFor();
 const adlar=async()=>(await t.getByRole('row').allInnerTexts()).slice(1).map(x=>x.split('\n')[0]);

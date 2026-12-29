@@ -80,7 +80,7 @@
   --card-foreground: #0E1113;
   --popover: #FFFFFF;
   --popover-foreground: #0E1113;
-  --primary: #A85515;
+  --primary: #0E1113;
   --primary-foreground: #FFFFFF;
   --secondary: #FAFAF8;
   --secondary-foreground: #0E1113;
@@ -89,15 +89,15 @@
   --accent: #EDEEE9;
   --accent-foreground: #0E1113;
   --destructive: #A3221B;
-  --border: #D5D7D1;
-  --input: #9FA39C;
+  --border: #232B31;
+  --input: #232B31;
   --ring: #232B31;
-  --chart-1: #A85515;
+  --chart-1: #0E1113;
   --chart-2: #1E8E5A;
   --chart-3: #E0940F;
   --chart-4: #4A5157;
   --chart-5: #0E1113;
-  --radius: 0.5rem;
+  --radius: 0rem;
   --sidebar: #0E1113;
   --sidebar-foreground: #FFFFFF;
   --sidebar-primary: #232B31;
@@ -111,11 +111,11 @@
   --row: #FFFFFF;
   --done: #17764A;
   --done-soft: #DFF3E7;
-  --warn: #7A4D05;
-  --warn-soft: #FCEFD2;
-  --late: #C42B22;
+  --warn: #0E1113;
+  --warn-soft: #E6E7E2;
+  --late: #B3261E;
   --late-soft: #FCE3E0;
-  --font-sans: "Inter Tight Variable", "Inter Tight", Arial, sans-serif;
+  --font-sans: "IBM Plex Mono", ui-monospace, "Courier New", monospace;
   /* Vurgu rengi (değişken adı navy olarak kaldı). */
   --cizgi: #D5D7D1;
   --satir-acik: #FAFAF8;
@@ -147,8 +147,8 @@
   --card-foreground: #ECEEF0;
   --popover: #1C2125;
   --popover-foreground: #ECEEF0;
-  --primary: #E08A4A;
-  --primary-foreground: #1A0E08;
+  --primary: #ECEEF0;
+  --primary-foreground: #0F1214;
   --secondary: #1C2125;
   --secondary-foreground: #ECEEF0;
   --muted: #1C2125;
@@ -156,8 +156,8 @@
   --accent: #252B30;
   --accent-foreground: #ECEEF0;
   --destructive: #F27A6E;
-  --border: #323A41;
-  --input: #46505A;
+  --border: #5A646D;
+  --input: #5A646D;
   --ring: #C9D0D6;
   --chart-4: #A7AFB6;
   --chart-5: #ECEEF0;
@@ -166,8 +166,8 @@
   --row: #171B1E;
   --done: #62C08C;
   --done-soft: #17362B;
-  --warn: #E3AC4F;
-  --warn-soft: #3A2F18;
+  --warn: #ECEEF0;
+  --warn-soft: #2A3137;
   --late: #F27A6E;
   --late-soft: #3E2023;
   --cizgi: #323A41;
@@ -211,18 +211,13 @@
   main h1 { color: var(--foreground); }
 }
 /* Yazı seti: beş boy, üç ağırlık. Ekranlar bu sınıfları kullanır, elle boy verilmez. */
-@utility t-sayfa { font-size: 20px; line-height: 1.2; font-weight: 600; letter-spacing: -0.01em; @media (min-width: 768px) { font-size: 20px; } }
-@utility t-bolum { font-size: 18px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; }
-@utility t-etiket { font-size: 14px; line-height: 1.5; font-weight: 500; color: var(--muted-foreground); }
-@utility t-yan { font-size: 14px; line-height: 1.5; color: var(--muted-foreground); }
-@utility t-kucuk { font-size: 12px; line-height: 1.4; color: var(--muted-foreground); }
 /* Sayı, para, tarih ve SIP numarası: aynı yazı tipi, yalnız rakamlar eş genişlikte; haneler alt alta gelir. */
 @utility sayi { font-variant-numeric: tabular-nums; }
 
 /* Durum etiketi: simge + yazı, zemin yok. Etiket ve Durum bileşenleri bunu kullanır. */
-@utility durum { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; line-height: 1.4; white-space: nowrap; & > svg { width: 16px; height: 16px; flex: none; } }
+@utility durum { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; line-height: 1.4; white-space: nowrap; & > svg { width: 16px; height: 16px; flex: none; } }
 /* Rozet: kısa bilgi kutucuğu ("3 Gün Gecikti", "Hazır", bölüm adı). Renk sınıfla verilir; biçim hep aynıdır. */
-@utility rozet { display: inline-flex; align-items: center; gap: 4px; min-height: 20px; padding: 0 7px; border-radius: 4px; font-size: 12px; line-height: 1.4; font-weight: 600; white-space: nowrap; }
+@utility rozet { display: inline-flex; align-items: center; gap: 4px; min-height: 20px; padding: 0 7px; border-radius: 4px; font-size: 11px; line-height: 1.4; font-weight: 600; white-space: nowrap; }
 
 /* Elle yazılmış liste tabloları (<table class="liste">): ortak tabloyla aynı satır yüksekliği, aynı satır çizgisi, aynı başlık.
    Yatay boşluğu hücreler kendi verir; takvim ve çizelge gibi ızgara tablolar bu sınıfı almaz. */
@@ -239,7 +234,7 @@
 @utility anahtar { display: flex; max-width: 100%; width: fit-content; gap: 2px; padding: 3px; border-radius: 9px; background: var(--anahtar-zemin); box-shadow: inset 0 0 0 1px var(--border); overflow-x: auto; scrollbar-width: none; }
 @utility anahtar-oge {
   display: inline-flex; flex-shrink: 0; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 7px;
-  font-size: 0.875rem; font-weight: 500; white-space: nowrap; color: var(--muted-foreground); outline: none;
+  font-size: 13px; font-weight: 500; white-space: nowrap; color: var(--muted-foreground); outline: none;
   &:hover { color: var(--foreground); }
   &:focus-visible { box-shadow: 0 0 0 2px var(--navy); }
   &[aria-current]:not([aria-current="false"]), &[aria-pressed="true"] { background: var(--anahtar-secili); color: var(--foreground); box-shadow: 0 0 0 1px var(--input); font-weight: 600; }
@@ -251,7 +246,7 @@
 @media (prefers-reduced-motion: reduce) { .hale { animation: none; } }
 
 /* TV modu (Atölye): menü ve düğmeler gizlenir, sayfa tüm genişliği kullanır. */
-html.tv header.sticky, html.tv [data-tv-gizle] { display: none !important; }
+html.tv header[data-menu], html.tv [data-tv-gizle] { display: none !important; }
 html.tv main { max-width: none; }
 
 /* Ortak başlık takımı: her ekranda bölüm başlığı ve tablo başlığı aynı görünür. Kağıt çıktıları (.kagit) dışında. */
@@ -291,3 +286,42 @@ main header.cetvel:has(> h1, > div > h1):not(.kagit *) { padding-bottom: 20px; b
 /* Yana kayan kutu, içindeki mutlak konumlu öğelerin (ekran okuyucu metni gibi) de sınırıdır;
    yoksa o öğeler kutudan taşıp telefonda bütün sayfayı yana kaydırır. */
 .overflow-x-auto { position: relative; }
+
+/* ── Kutulu tema (Aralık 2026, son tema): tek font (IBM Plex Mono), keskin köşe, gölge yok, Mimari Beyaz zemin.
+   Renk kuralı: siyah yazı ve seçili olan; kırmızı yalnız gecikme ve hata; yeşil yalnız hazır ve biten; gri ikincil bilgi;
+   modül rengi yalnız küçük karede. Kağıt çıktıları (.kagit) kendi düzenini korur. */
+@theme inline {
+  --text-xs: 0.6875rem; --text-sm: 0.8125rem; --text-base: 0.875rem; --text-lg: 1rem; --text-xl: 1.125rem;
+  --shadow-2xs: 0 0 0 1px var(--border); --shadow-xs: 0 0 0 1px var(--border); --shadow-sm: 0 0 0 1px var(--border); --shadow-md: 0 0 0 1px var(--border);
+  --shadow-lg: 0 0 0 1px var(--border); --shadow-xl: 0 0 0 1px var(--border); --shadow-2xl: 0 0 0 1px var(--border);
+}
+:root { --menu-en: 248px; }
+@media (max-width: 1359px) { :root { --menu-en: 60px; } }
+html.menu-dar { --menu-en: 60px; }
+html.menu-genis { --menu-en: 248px; }
+@media (min-width: 768px) {
+  html.menu-dar .menu-yazi { display: none; }
+  @media (max-width: 1359px) { html:not(.menu-genis) .menu-yazi { display: none; } }
+}
+@media screen {
+  *:not(.kagit *, .kagit, input[type="radio"], .yuvarlak) { border-radius: 0 !important; }
+  body { font-size: 0.8125rem; }
+  :is(th, [role="columnheader"], label, .anahtar-oge, .rozet, .t-etiket):not(.kagit *, .duz-yazi) { text-transform: uppercase; letter-spacing: 0.045em; }
+  .rozet { font-weight: 500; font-size: 11px; box-shadow: inset 0 0 0 1px currentColor; }
+  [data-slot="button"]:not(.kagit *, .duz-yazi) { text-transform: uppercase; letter-spacing: 0.045em; font-weight: 500; }
+  main h2:not(.kagit *, .sr-only) { font-size: 16px; }
+  [class*="backdrop-blur"] { backdrop-filter: none; }
+  .anahtar { padding: 0; gap: 0; background: var(--muted); box-shadow: inset 0 0 0 1px var(--border); }
+  .anahtar-oge { height: 34px; border-right: 1px solid var(--border); }
+  .anahtar-oge:last-child { border-right: 0; }
+  .anahtar-oge[aria-current]:not([aria-current="false"]), .anahtar-oge[aria-pressed="true"] { background: var(--foreground); color: var(--background); box-shadow: none; font-weight: 500; }
+  main :is(h1, h2):not(.kagit *, .sr-only) { letter-spacing: 0.05em; font-weight: 500; }
+  main h2:not(.kagit *, .sr-only, :has(svg))::before { width: 8px; height: 8px; vertical-align: 0; background: var(--foreground); }
+  main header:has(> h1, > div > h1):not(.kagit *) { border-color: var(--border); }
+  main :is(thead th, [role="row"]:has(> [role="columnheader"])):not(.kagit *) { font-size: 11px; font-weight: 500; border-bottom: 1px solid var(--border); }
+}
+@utility t-sayfa { font-size: 20px; line-height: 1.2; font-weight: 500; letter-spacing: 0.05em; }
+@utility t-bolum { font-size: 16px; line-height: 1.3; font-weight: 500; letter-spacing: 0.04em; }
+@utility t-etiket { font-size: 11px; line-height: 1.5; font-weight: 500; color: var(--muted-foreground); }
+@utility t-yan { font-size: 13px; line-height: 1.5; color: var(--muted-foreground); }
+@utility t-kucuk { font-size: 11px; line-height: 1.4; color: var(--muted-foreground); }

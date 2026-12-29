@@ -7,7 +7,7 @@ const KOK = 'http://localhost:3111', hata = [];
 async function sayfa(b, rol, gen = 1240, ek = '') {
   await fetch(`http://localhost:9999/__rol?rol=${rol}&kisi=1${ek}`);
   const ctx = await b.newContext({ viewport: { width: gen, height: gen < 500 ? 844 : 780 }, deviceScaleFactor: 1.5 });
-  await ctx.addCookies([{ name: 'sb-localhost-auth-token', value: 'base64-' + ses, domain: 'localhost', path: '/' }]);
+  await ctx.addCookies([{ name: 'duz', value: '1', domain: 'localhost', path: '/' }, { name: 'sb-localhost-auth-token', value: 'base64-' + ses, domain: 'localhost', path: '/' }]);
   const p = await ctx.newPage();
   p.on('pageerror', (e) => hata.push(rol + ' ' + p.url() + ' ' + e)); p.on('console', (m) => { if (m.type() === 'error') hata.push(rol + ' ' + p.url() + ' ' + m.text()); });
   return p;

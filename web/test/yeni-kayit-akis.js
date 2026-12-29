@@ -12,7 +12,7 @@ const assert = require("assert");
   await p.waitForTimeout(1000);
   assert.equal(new URL(p.url()).pathname, "/giris", "girişsiz kullanıcı /giris sayfasına gitmeli");
   const s = { access_token: "h." + Buffer.from(JSON.stringify({ sub: "u1", exp: 4102444800 })).toString("base64url") + ".s", refresh_token: "r", expires_at: 4102444800, expires_in: 99999, token_type: "bearer", user: { id: "u1" } };
-  await ctx.addCookies([{ name: "sb-localhost-auth-token", value: "base64-" + Buffer.from(JSON.stringify(s)).toString("base64url"), domain: "localhost", path: "/" }]);
+  await ctx.addCookies([{ name: 'duz', value: '1', domain: 'localhost', path: '/' }, { name: "sb-localhost-auth-token", value: "base64-" + Buffer.from(JSON.stringify(s)).toString("base64url"), domain: "localhost", path: "/" }]);
   await p.goto("http://localhost:3111/yeni");
   await p.waitForSelector("#no");
   await p.waitForTimeout(1500);

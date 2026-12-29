@@ -7,7 +7,7 @@ const KOK = 'http://localhost:3111', hata = [], PNG = { name: 'a.png', mimeType:
 async function sayfa(b, rol, gen = 1366) {
   await fetch(`http://localhost:9999/__rol?rol=${rol}&kisi=1`);
   const ctx = await b.newContext({ viewport: { width: gen, height: gen < 500 ? 844 : 820 }, deviceScaleFactor: 1.5 });
-  await ctx.addCookies([{ name: 'sb-localhost-auth-token', value: 'base64-' + ses, domain: 'localhost', path: '/' }]);
+  await ctx.addCookies([{ name: 'duz', value: '1', domain: 'localhost', path: '/' }, { name: 'sb-localhost-auth-token', value: 'base64-' + ses, domain: 'localhost', path: '/' }]);
   const p = await ctx.newPage(); p.setDefaultTimeout(15000);
   p.on('pageerror', (e) => hata.push(rol + ' ' + p.url() + ' ' + e)); p.on('console', (m) => { if (m.type() === 'error') hata.push(rol + ' ' + p.url() + ' ' + m.text()); });
   return p;
@@ -58,7 +58,7 @@ const resim = (p, ad) => process.env.RESIM && p.screenshot({ path: `${process.en
   // 6. Üretim müdürü bakımı bitirir, takvimde sürükler, üretim planında görür; kalite kaydına karar verir.
   p = await sayfa(b, 'uretim_mudur'); await p.goto(KOK + '/makine?s=5', { waitUntil: 'networkidle' }); await p.getByRole('button', { name: 'Bitir' }).click(); await p.locator('[role=dialog]').getByRole('button', { name: 'Kaydet' }).click(); await p.getByText('Bakım kaydedildi').waitFor();
   await p.goto(KOK + '/uretim/plan', { waitUntil: 'networkidle' }); await p.getByTitle('CNC router: Filtre değişimi').first().waitFor(); await resim(p, '7-plan');
-  await p.goto(KOK + '/makine?t=takvim', { waitUntil: 'networkidle' }); await resim(p, '8-takvim'); const k = p.locator('[draggable=true]').first(), hucre = k.locator('xpath=ancestor::tr/td').last(); await k.dragTo(hucre); await p.locator('[data-sonner-toast]').first().waitFor();
+  await p.goto(KOK + '/makine?t=takvim', { waitUntil: 'networkidle' }); await resim(p, '8-takvim'); const k = p.locator('[draggable=true]').first(), hucre = k.locator('xpath=ancestor::tr/td').nth(4); await k.dragTo(hucre); await p.locator('[data-sonner-toast]').first().waitFor();
   await p.goto(KOK + '/ik/olay', { waitUntil: 'networkidle' }); await p.getByRole('link', { name: /U-003/ }).first().click({ position: { x: 20, y: 20 } }); await p.getByRole('button', { name: 'Yeniden Üret' }).click(); await p.getByText('Karar kaydedildi').waitFor();
   await p.getByRole('button', { name: 'Kayıt Aç' }).click(); await p.getByLabel('Ne Oldu').selectOption('kontrol'); await p.getByLabel('Anlat').fill('İlk parça ölçüsü'); await p.locator('[role=dialog]').getByRole('button', { name: 'Kaydet' }).click(); await p.getByText('Kayıt açıldı').waitFor();
   assert.deepEqual(hata, []); console.log('eys akışı tamam'); await b.close();

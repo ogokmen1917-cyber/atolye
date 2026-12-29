@@ -2,7 +2,7 @@
 const {chromium}=require(process.env.PLAYWRIGHT || 'playwright');const assert=require('assert');
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROME});const U='http://localhost:3111';
 const ses=Buffer.from(JSON.stringify({access_token:'x.eyJzdWIiOiJ1MSIsImV4cCI6NDEwMjQ0NDgwMH0.x',refresh_token:'r',expires_at:4102444800,expires_in:3600,token_type:'bearer',user:{id:'u1',email:'a@b.c'}})).toString('base64url');
-const ctx=await b.newContext({viewport:{width:390,height:800}});await ctx.addCookies([{name:'sb-localhost-auth-token',value:'base64-'+ses,domain:'localhost',path:'/'}]);const p=await ctx.newPage();const hatalar=[];p.on('console',m=>{if(m.type()==='error')hatalar.push(m.text().slice(0,200))});
+const ctx=await b.newContext({viewport:{width:390,height:800}});await ctx.addCookies([{name:'duz',value:'1',domain:'localhost',path:'/'},{name:'sb-localhost-auth-token',value:'base64-'+ses,domain:'localhost',path:'/'}]);const p=await ctx.newPage();const hatalar=[];p.on('console',m=>{if(m.type()==='error')hatalar.push(m.text().slice(0,200))});
 await p.goto(U+'/montaj/ziyaret/3',{waitUntil:'networkidle'});await p.getByRole('heading',{level:1,name:'Montaj Ziyareti'}).waitFor();
 // hizmet kalemi listede yok; üç kalem var
 assert.equal(await p.getByText('Montaj Bedeli').count(),0);assert.equal(await p.locator('form li').count(),3);

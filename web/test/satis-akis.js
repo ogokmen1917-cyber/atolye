@@ -10,7 +10,7 @@ const KOK = "http://localhost:3111";
   p.on("pageerror", (e) => errs.push(e.message));
   p.on("console", (m) => { if (m.type() === "error" && !/404|406/.test(m.text())) errs.push(m.text().slice(0, 200)); });
   const s = { access_token: "h." + Buffer.from(JSON.stringify({ sub: "u1", exp: 4102444800 })).toString("base64url") + ".s", refresh_token: "r", expires_at: 4102444800, expires_in: 99999, token_type: "bearer", user: { id: "u1" } };
-  await ctx.addCookies([{ name: "sb-localhost-auth-token", value: "base64-" + Buffer.from(JSON.stringify(s)).toString("base64url"), domain: "localhost", path: "/", httpOnly: true }]);
+  await ctx.addCookies([{ name: 'duz', value: '1', domain: 'localhost', path: '/' }, { name: "sb-localhost-auth-token", value: "base64-" + Buffer.from(JSON.stringify(s)).toString("base64url"), domain: "localhost", path: "/", httpOnly: true }]);
   const git = async (u, bekle = "main h1") => { await p.goto(KOK + u); await p.waitForSelector(bekle); await p.waitForTimeout(900); };
   const log = async () => (await (await fetch("http://localhost:9999/__log")).json()).join("\n");
   const pencere = () => p.getByRole("dialog");

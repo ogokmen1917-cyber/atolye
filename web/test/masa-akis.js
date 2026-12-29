@@ -6,7 +6,7 @@ const ses = Buffer.from(JSON.stringify({ access_token: 'x.eyJzdWIiOiJ1MSIsImV4cC
 async function sayfa(b, rol, gen = 1440) {
   await fetch(`http://localhost:9999/__rol?rol=${rol}&kisi=1`);
   const ctx = await b.newContext({ viewport: { width: gen, height: 950 } });
-  await ctx.addCookies([{ name: 'sb-localhost-auth-token', value: 'base64-' + ses, domain: 'localhost', path: '/' }]);
+  await ctx.addCookies([{ name: 'duz', value: '1', domain: 'localhost', path: '/' }, { name: 'sb-localhost-auth-token', value: 'base64-' + ses, domain: 'localhost', path: '/' }]);
   const p = await ctx.newPage(); p.kon = [];
   p.on('pageerror', (e) => p.kon.push(String(e))); p.on('console', (m) => { if (m.type() === 'error') p.kon.push(m.text()); });
   p.on('dialog', (d) => d.accept());

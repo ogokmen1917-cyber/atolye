@@ -7,7 +7,7 @@ const GORSEL = process.env.GORSEL || '/tmp/ayar';
   const ses = Buffer.from(JSON.stringify({ access_token: 'x.eyJzdWIiOiJ1MSIsImV4cCI6NDEwMjQ0NDgwMH0.x', refresh_token: 'r', expires_at: 4102444800, expires_in: 3600, token_type: 'bearer', user: { id: 'u1', email: 'a@b.c' } })).toString('base64');
   await fetch('http://localhost:9999/__rol?rol=yonetici&kisi=1');
   const ctx = await b.newContext({ viewport: { width: 1440, height: 1000 } });
-  await ctx.addCookies([{ name: 'sb-localhost-auth-token', value: 'base64-' + ses, domain: 'localhost', path: '/' }]);
+  await ctx.addCookies([{ name: 'duz', value: '1', domain: 'localhost', path: '/' }, { name: 'sb-localhost-auth-token', value: 'base64-' + ses, domain: 'localhost', path: '/' }]);
   const p = await ctx.newPage(); const kon = [];
   p.on('pageerror', (e) => kon.push(String(e)));
 

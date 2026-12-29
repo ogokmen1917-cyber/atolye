@@ -2,7 +2,7 @@
 const {chromium}=require(process.env.PLAYWRIGHT || 'playwright');const assert=require('assert');
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROME});
 const ses=Buffer.from(JSON.stringify({access_token:'x.eyJzdWIiOiJ1MSIsImV4cCI6NDEwMjQ0NDgwMH0.x',refresh_token:'r',expires_at:4102444800,expires_in:3600,token_type:'bearer',user:{id:'u1',email:'a@b.c'}})).toString('base64url');
-const ac=async(w,h)=>{const ctx=await b.newContext({viewport:{width:w,height:h},acceptDownloads:true});await ctx.addCookies([{name:'sb-localhost-auth-token',value:'base64-'+ses,domain:'localhost',path:'/'}]);const p=await ctx.newPage();p.hatalar=[];p.on('console',m=>{if(m.type()==='error')p.hatalar.push(m.text().slice(0,200))});return p};
+const ac=async(w,h)=>{const ctx=await b.newContext({viewport:{width:w,height:h},acceptDownloads:true});await ctx.addCookies([{name:'duz',value:'1',domain:'localhost',path:'/'},{name:'sb-localhost-auth-token',value:'base64-'+ses,domain:'localhost',path:'/'}]);const p=await ctx.newPage();p.hatalar=[];p.on('console',m=>{if(m.type()==='error')p.hatalar.push(m.text().slice(0,200))});return p};
 const U='http://localhost:3111';const log=async()=>(await (await fetch('http://localhost:9999/__log')).json()).filter(x=>x.includes('rpc/adim_')).map(x=>JSON.parse(x.slice(x.indexOf('{'))));
 const p=await ac(1440,900);p.on('dialog',d=>d.accept());await p.goto(U+'/uretim',{waitUntil:'networkidle'});
 // Atölye: sade liste. Satır: sipariş, rota noktaları, şu anki bölüm, termin, bölümü bitir düğmesi.
@@ -50,7 +50,7 @@ assert.equal(await it.getByRole('link',{name:/iş kartı/}).first().getAttribute
 await p.goto(U+'/uretim/rapor',{waitUntil:'networkidle'});assert.match(await p.getByRole('region',{name:'Bu Hafta Bitmesi Gerekenler'}).innerText(),/Kartal/i);assert.match(await p.getByRole('region',{name:'Bölümler'}).innerText(),/açık adım/);
 console.log('masaüstü hata',p.hatalar);assert.deepEqual(p.hatalar,[]);
 const YOL=['/uretim','/uretim?ac=3','/uretim?g=bolum','/uretim/bolum/0','/uretim/is/3','/uretim/rapor'];
-const SET=[12,14,16,18,20,24,28];
+const SET=[11,13,14,16,18,20,24,28];
 for(const yol of YOL){await p.goto(U+yol,{waitUntil:'networkidle'});await p.waitForTimeout(300);
  const boy=await p.evaluate(()=>[...new Set([...document.querySelectorAll('header *, main *')].filter(e=>[...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim())).map(e=>parseFloat(getComputedStyle(e).fontSize)))]);
  const dis=boy.filter(b=>!SET.includes(b));assert.deepEqual(dis,[],yol+' set dışı yazı boyu: '+dis);

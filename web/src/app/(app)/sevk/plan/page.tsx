@@ -121,7 +121,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
               {V.ekipler.map((e) => <AcilirSecenek key={e.id} href={git({ ekip: String(e.id), sayfa: undefined })} secili={ekipSec === e.id}>{e.ad}</AcilirSecenek>)}
             </div>
           </details>
-          <span className="ml-auto flex items-center gap-1">
+          <span className="ml-auto flex flex-wrap items-center gap-1">
             {yazar ? <PlanAktar ekipler={V.ekipler} satirlar={V.satirlar.map((x) => ({ sid: x.sid, no: x.no, bayi: x.bayi, proje: x.proje, aciklama: x.aciklama, ekip: x.ekip, sevk: x.sevk, randevu: x.randevu }))} /> : null}
             <ExcelDugme koyu ad={`Sevk ve Montaj Planı ${bas}`} sutunlar={xSut} satirlar={xSat} />
             <YazdirDugme koyu />

@@ -3,7 +3,7 @@ const assert=require('assert');const {chromium}=require(process.env.PLAYWRIGHT||
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome'});
 const ses=Buffer.from(JSON.stringify({access_token:'x.eyJzdWIiOiJ1MSIsImV4cCI6NDEwMjQ0NDgwMH0.x',refresh_token:'r',expires_at:4102444800,expires_in:3600,token_type:'bearer',user:{id:'u1',email:'a@b.c'}})).toString('base64url');
 await fetch('http://localhost:9999/__rol?rol=yonetici&kisi=1');
-const ctx=await b.newContext({viewport:{width:1440,height:1000}});await ctx.addCookies([{name:'sb-localhost-auth-token',value:'base64-'+ses,domain:'localhost',path:'/'}]);
+const ctx=await b.newContext({viewport:{width:1440,height:1000}});await ctx.addCookies([{name:'duz',value:'1',domain:'localhost',path:'/'},{name:'sb-localhost-auth-token',value:'base64-'+ses,domain:'localhost',path:'/'}]);
 const p=await ctx.newPage();const kon=[];p.on('pageerror',e=>kon.push(String(e)));p.on('console',m=>{if(m.type()==='error')kon.push(m.text())});
 await p.goto('http://localhost:3111/ik/personel/2',{waitUntil:'networkidle'});const m=p.getByRole('region',{name:'Maaş'});await m.waitFor();
 // net 45.000 sabit: Ocak brütü 56.703,61, vergi 3.018,39; yıl neti 540.000

@@ -3,7 +3,7 @@ const {chromium}=require(process.env.PLAYWRIGHT || 'playwright');const assert=re
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROME});
 const ses=Buffer.from(JSON.stringify({access_token:'x.eyJzdWIiOiJ1MSIsImV4cCI6NDEwMjQ0NDgwMH0.x',refresh_token:'r',expires_at:4102444800,expires_in:3600,token_type:'bearer',user:{id:'u1',email:'a@b.c'}})).toString('base64url');
 const log=async()=>(await (await fetch('http://localhost:9999/__log')).json());
-const ac=async(w,h)=>{const ctx=await b.newContext({viewport:{width:w,height:h}});await ctx.addCookies([{name:'sb-localhost-auth-token',value:'base64-'+ses,domain:'localhost',path:'/'}]);const p=await ctx.newPage();p.hatalar=[];p.on('console',m=>{if(m.type()==='error')p.hatalar.push(m.text().slice(0,200))});return p};
+const ac=async(w,h)=>{const ctx=await b.newContext({viewport:{width:w,height:h}});await ctx.addCookies([{name:'duz',value:'1',domain:'localhost',path:'/'},{name:'sb-localhost-auth-token',value:'base64-'+ses,domain:'localhost',path:'/'}]);const p=await ctx.newPage();p.hatalar=[];p.on('console',m=>{if(m.type()==='error')p.hatalar.push(m.text().slice(0,200))});return p};
 const p=await ac(1440,900);
 await p.goto('http://localhost:3111/fiyat?k=OPET%20Market',{waitUntil:'networkidle'});
 const satir=()=>p.locator('main [role=table] [data-satir]').count();

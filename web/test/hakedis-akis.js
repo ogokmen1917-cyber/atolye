@@ -3,7 +3,7 @@ const {chromium}=require(process.env.PLAYWRIGHT || 'playwright');const assert=re
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROME});
 const ses=Buffer.from(JSON.stringify({access_token:'x.eyJzdWIiOiJ1MSIsImV4cCI6NDEwMjQ0NDgwMH0.x',refresh_token:'r',expires_at:4102444800,expires_in:3600,token_type:'bearer',user:{id:'u1',email:'a@b.c'}})).toString('base64url');
 const log=async()=>(await (await fetch('http://localhost:9999/__log')).json()).join('\n');
-for(const [ad,w,h] of [['m',1440,900],['t',390,844]]){const ctx=await b.newContext({viewport:{width:w,height:h}});await ctx.addCookies([{name:'sb-localhost-auth-token',value:'base64-'+ses,domain:'localhost',path:'/'}]);const p=await ctx.newPage();const e=[];p.on('console',m=>{if(m.type()==='error')e.push(m.text().slice(0,160))});
+for(const [ad,w,h] of [['m',1440,900],['t',390,844]]){const ctx=await b.newContext({viewport:{width:w,height:h}});await ctx.addCookies([{name:'duz',value:'1',domain:'localhost',path:'/'},{name:'sb-localhost-auth-token',value:'base64-'+ses,domain:'localhost',path:'/'}]);const p=await ctx.newPage();const e=[];p.on('console',m=>{if(m.type()==='error')e.push(m.text().slice(0,160))});
  const r=await p.goto('http://localhost:3111/hakedis/6',{waitUntil:'networkidle'});
  const satir=()=>p.locator('main [role=table] [data-satir]').count();
  console.log(ad,r.status(),'satır',await satir(),'toplam',await p.locator('.fixed b').first().innerText(),'taşma',await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),e);

@@ -109,7 +109,7 @@ export async function AnaEkran({ ad, yonetici, sb }: { ad: string; yonetici: boo
           <h2 className="mb-2 flex items-center gap-1.5 text-sm font-semibold"><ChartColumn className="size-4 text-navy" aria-hidden />Aşamalar<span className="ml-auto t-kucuk font-normal"><span className="sayi">{tum.length}</span> sipariş</span></h2>
           <ul>
             {ASAMALAR.map(([k, a]) => (
-              <li key={k}><Link href={`/satis?asama=${k}`} className={cn("grid h-6 grid-cols-[96px_1fr_28px] items-center gap-2.5 text-sm hover:underline", !say(k) && "text-muted-foreground")}>
+              <li key={k}><Link href={`/satis?asama=${k}`} className={cn("grid h-6 grid-cols-[132px_1fr_28px] items-center gap-2.5 text-sm whitespace-nowrap hover:underline", !say(k) && "text-muted-foreground")}>
                 <span>{a}</span>
                 <span aria-hidden className="h-[5px] overflow-hidden rounded-full bg-tile"><i className="block h-full rounded-full bg-[var(--kat-kurumsal)]" style={{ width: `${(say(k) / enCok) * 100}%` }} /></span>
                 <b className="sayi text-right font-medium">{say(k)}</b>
@@ -118,7 +118,7 @@ export async function AnaEkran({ ad, yonetici, sb }: { ad: string; yonetici: boo
           </ul>
         </section>
         <section aria-label="Bu hafta sevk ve montaj" className={cn(KART, "min-w-0")}>
-          <h2 className="mb-2 flex items-center gap-1.5 text-sm font-semibold"><CalendarDays className="size-4 text-navy" aria-hidden /><Link href="/takvim?g=hafta" className="outline-none hover:underline focus-visible:ring-2 focus-visible:ring-navy">Bu Hafta</Link><span className="ml-auto t-kucuk font-normal whitespace-nowrap">sevk ve montaj · <Link href="/sevk/plan" className="hover:underline">Sevk ve Montaj Planı</Link>&apos;ndan</span></h2>
+          <h2 className="mb-2 flex flex-wrap items-center gap-1.5 text-sm font-semibold"><CalendarDays className="size-4 text-navy" aria-hidden /><Link href="/takvim?g=hafta" className="outline-none hover:underline focus-visible:ring-2 focus-visible:ring-navy">Bu Hafta</Link><span className="ml-auto t-kucuk font-normal">sevk ve montaj · <Link href="/sevk/plan" className="hover:underline">Sevk ve Montaj Planı</Link>&apos;ndan</span></h2>
           <div className="overflow-x-auto">
             <ol className="grid min-w-[620px] grid-cols-7 gap-1.5">
               {hafta.map((g, i) => { const L = olay.filter((o) => o.gun === g).sort((a, b) => a.tur.localeCompare(b.tur)); return (

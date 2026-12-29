@@ -3,7 +3,7 @@ const {chromium}=require(process.env.PLAYWRIGHT || 'playwright');const assert=re
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROME});
 const ses=Buffer.from(JSON.stringify({access_token:'x.eyJzdWIiOiJ1MSIsImV4cCI6NDEwMjQ0NDgwMH0.x',refresh_token:'r',expires_at:4102444800,expires_in:3600,token_type:'bearer',user:{id:'u1',email:'a@b.c'}})).toString('base64url');
 const log=async()=>(await (await fetch('http://localhost:9999/__log')).json()).join('\n');
-const ac=async(rol)=>{await fetch(`http://localhost:9999/__rol?rol=${rol}&kisi=1`);const c=await b.newContext({viewport:{width:1440,height:900}});await c.addCookies([{name:'sb-localhost-auth-token',value:'base64-'+ses,domain:'localhost',path:'/'}]);return c.newPage();};
+const ac=async(rol)=>{await fetch(`http://localhost:9999/__rol?rol=${rol}&kisi=1`);const c=await b.newContext({viewport:{width:1440,height:900}});await c.addCookies([{name:'duz',value:'1',domain:'localhost',path:'/'},{name:'sb-localhost-auth-token',value:'base64-'+ses,domain:'localhost',path:'/'}]);return c.newPage();};
 // Üretim müdürü: onay bekleyen planı onaylar, sebep yazmadan geri gönderemez
 let p=await ac('uretim_mudur');
 await p.goto('http://localhost:3111/sevk/plan?v=tablo&g=tum',{waitUntil:'networkidle'});

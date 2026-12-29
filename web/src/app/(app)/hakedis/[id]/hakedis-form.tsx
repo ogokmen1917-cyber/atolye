@@ -132,7 +132,7 @@ export function HakedisForm({ hid, sid, no, acik: ilkAcik, duzeltme = false, ilk
         ) : null} />
 
       {acik ? (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-card/95 backdrop-blur">
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-card md:left-(--menu-en)">
           <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-3 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:px-9">
             <p className="flex-1 text-sm text-muted-foreground">
               <b className="text-base font-semibold text-foreground sayi">{paraYaz(toplam)}</b>

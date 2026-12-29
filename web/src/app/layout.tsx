@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import "@fontsource-variable/inter-tight";
+import "@fontsource/ibm-plex-mono/300.css";
 import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
+import "@fontsource/ibm-plex-mono/600.css";
 import "./globals.css";
 import { Toaster } from "sonner";
 import { TEMA_BETIGI } from "@/lib/tema";
@@ -21,7 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="flex min-h-full flex-col">
         {children}
         {/* Bildirim kutusu üst menünün altında açılır, menüyü örtmez. */}
-        <Toaster position="top-center" richColors closeButton offset={{ top: 156 }} mobileOffset={{ top: 156 }} />
+        <Toaster position="top-center" richColors closeButton offset={{ top: 72 }} mobileOffset={{ top: 156 }} />
       </body>
     </html>
   );

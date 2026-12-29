@@ -2,7 +2,7 @@
 const {chromium}=require(process.env.PLAYWRIGHT || 'playwright');const assert=require('assert');const {execFileSync}=require('child_process');
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROME});
 const ses=Buffer.from(JSON.stringify({access_token:'x.eyJzdWIiOiJ1MSIsImV4cCI6NDEwMjQ0NDgwMH0.x',refresh_token:'r',expires_at:4102444800,expires_in:3600,token_type:'bearer',user:{id:'u1',email:'a@b.c'}})).toString('base64url');
-const ac=async(w,h)=>{const ctx=await b.newContext({viewport:{width:w,height:h},acceptDownloads:true});await ctx.addCookies([{name:'sb-localhost-auth-token',value:'base64-'+ses,domain:'localhost',path:'/'}]);const p=await ctx.newPage();p.hatalar=[];p.on('console',m=>{if(m.type()==='error')p.hatalar.push(m.text().slice(0,200))});return p};
+const ac=async(w,h)=>{const ctx=await b.newContext({viewport:{width:w,height:h},acceptDownloads:true});await ctx.addCookies([{name:'duz',value:'1',domain:'localhost',path:'/'},{name:'sb-localhost-auth-token',value:'base64-'+ses,domain:'localhost',path:'/'}]);const p=await ctx.newPage();p.hatalar=[];p.on('console',m=>{if(m.type()==='error')p.hatalar.push(m.text().slice(0,200))});return p};
 const U='http://localhost:3111',S='http://localhost:9999';const log=async()=>(await (await fetch(S+'/__log')).json());const son=async(re)=>(await log()).filter(x=>re.test(x)).pop();
 const p=await ac(1440,900);const gor=(l)=>l.locator('visible=true'); // gezinince önceki sayfa gizli olarak DOM'da kalır; yalnız görünen alınır
 const ozet=(ad)=>p.getByRole('group',{name:new RegExp('^'+ad+':')});
@@ -76,7 +76,7 @@ await p.goto(U+'/uretim',{waitUntil:'networkidle'});await p.waitForTimeout(600);
 await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await p.getByText('Canlı Deneme Petrol').first().waitFor({timeout:8000});
 console.log('masaüstü hata',p.hatalar);assert.deepEqual(p.hatalar,[]);
 const YOL=['/rapor/satis','/rapor/satis?grup=urun','/rapor/uretim','/rapor/kapasite','/rapor/sevk','/rapor/parcali','/rapor/montaj','/rapor/hakedis','/rapor/termin','/rapor/liste?donem=tum','/oku','/oku/00000000-0000-4000-8000-000000000106','/uretim/is/3/etiket'];
-const SET=[12,14,16,18,20,24,28];
+const SET=[11,13,14,16,18,20,24,28];
 for(const yol of YOL){await p.goto(U+yol,{waitUntil:'networkidle'});await p.waitForTimeout(300);
  const boy=await p.evaluate(()=>[...new Set([...document.querySelectorAll('header *, main *')].filter(e=>[...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim())).map(e=>parseFloat(getComputedStyle(e).fontSize)))]);
  const dis=boy.filter(b=>!SET.includes(b));assert.deepEqual(dis,[],yol+' set dışı yazı boyu: '+dis);

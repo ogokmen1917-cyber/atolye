@@ -2,7 +2,7 @@
 const {chromium}=require(process.env.PLAYWRIGHT || 'playwright');const assert=require('assert');
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROME});
 const ses=Buffer.from(JSON.stringify({access_token:'x.eyJzdWIiOiJ1MSIsImV4cCI6NDEwMjQ0NDgwMH0.x',refresh_token:'r',expires_at:4102444800,expires_in:3600,token_type:'bearer',user:{id:'u1',email:'a@b.c'}})).toString('base64url');
-const ac=async(w,h)=>{const ctx=await b.newContext({viewport:{width:w,height:h}});await ctx.addCookies([{name:'sb-localhost-auth-token',value:'base64-'+ses,domain:'localhost',path:'/'}]);const p=await ctx.newPage();p.hatalar=[];p.on('console',m=>{if(m.type()==='error')p.hatalar.push(m.text().slice(0,200))});return p};
+const ac=async(w,h)=>{const ctx=await b.newContext({viewport:{width:w,height:h}});await ctx.addCookies([{name:'duz',value:'1',domain:'localhost',path:'/'},{name:'sb-localhost-auth-token',value:'base64-'+ses,domain:'localhost',path:'/'}]);const p=await ctx.newPage();p.hatalar=[];p.on('console',m=>{if(m.type()==='error')p.hatalar.push(m.text().slice(0,200))});return p};
 const p=await ac(1440,900);await p.goto('http://localhost:3111/ana',{waitUntil:'networkidle'});
 assert.ok(await p.getByRole('heading',{level:1,name:/^Merhaba, /}).isVisible());
 // kutulardaki sayılar listeyle tutarlı
@@ -13,9 +13,9 @@ assert.equal(acik,asamaToplam,'açık sipariş sayısı aşamaların toplamına 
 const bekleyen=+(await kart('Senden Bekleyen').locator('b.sayi').first().innerText());
 const altToplam=(await kart('Senden Bekleyen').locator('span b.sayi').allInnerTexts()).reduce((a,x)=>a+ +x,0);
 assert.equal(bekleyen,altToplam,'senden bekleyen sayısı alt satırdaki sayıların toplamına eşit olmalı');
-// kibar düzen: içerik dar orta sütunda, büyük rakam 28, üst bar 56 (tek satır; alt sekme satırı yalnız çok ekranlı modülde)
+// kibar düzen: içerik dar orta sütunda, büyük rakam 28, sol menü 248 (ekran sekmeleri içeriğin üstünde)
 assert.ok((await p.locator('main').boundingBox()).width<=1400);assert.equal(await kart('Geciken').locator('b.sayi').first().evaluate(e=>getComputedStyle(e).fontSize),'28px');
-assert.equal(Math.round((await p.locator('header > div').first().boundingBox()).height),56);
+assert.equal(Math.round((await p.locator('header > div').first().boundingBox()).width),248);  // web: modüller solda dikey menü
 const tablo=p.getByRole('table',{name:'Siparişler'});
 assert.match(await tablo.innerText(),new RegExp('Senden Bekleyen · '+bekleyen));
 const satir=await tablo.getByRole('link').count();assert.ok(satir>0&&satir<=10,'liste en çok 10 satır');
@@ -31,7 +31,7 @@ assert.ok(await p.getByRole('navigation',{name:'Üretim ekranları'}).isVisible(
 await p.goto('http://localhost:3111/ana',{waitUntil:'networkidle'});await p.getByRole('link',{name:'Yönetici'}).click();await p.waitForURL('**gorunum=yonetici');
 console.log('masaüstü hata',p.hatalar);
 // Satış ekranlarının hepsi aynı yazı setini kullanır: 12, 14, 16, 18, 28 ve büyük rakamlar için 40, 56.
-const SET=[12,14,16,18,20,24,28];
+const SET=[11,13,14,16,18,20,24,28];
 for(const yol of ['/ana','/satis','/siparis/3','/survey','/hakedis','/hakedis/6','/musteri','/yeni','/ara?q=petrol','/fiyat']){await p.goto('http://localhost:3111'+yol,{waitUntil:'networkidle'});
  const boy=await p.evaluate(()=>[...new Set([...document.querySelectorAll('header *, main *')].filter(e=>[...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim())).map(e=>parseFloat(getComputedStyle(e).fontSize)))]);
  const dis=boy.filter(b=>!SET.includes(b));assert.deepEqual(dis,[],yol+' set dışı yazı boyu: '+dis);
