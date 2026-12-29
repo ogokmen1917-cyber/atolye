@@ -111,7 +111,7 @@ export async function AnaEkran({ ad, yonetici, sb }: { ad: string; yonetici: boo
             {ASAMALAR.map(([k, a]) => (
               <li key={k}><Link href={`/satis?asama=${k}`} className={cn("grid h-6 grid-cols-[132px_1fr_28px] items-center gap-2.5 text-sm whitespace-nowrap hover:underline", !say(k) && "text-muted-foreground")}>
                 <span>{a}</span>
-                <span aria-hidden className="h-[5px] overflow-hidden rounded-full bg-tile"><i className="block h-full rounded-full bg-[var(--kat-kurumsal)]" style={{ width: `${(say(k) / enCok) * 100}%` }} /></span>
+                <span aria-hidden className="h-[5px] overflow-hidden rounded-full bg-tile"><i className="block h-full rounded-full bg-foreground" style={{ width: `${(say(k) / enCok) * 100}%` }} /></span>
                 <b className="sayi text-right font-medium">{say(k)}</b>
               </Link></li>
             ))}
@@ -124,7 +124,7 @@ export async function AnaEkran({ ad, yonetici, sb }: { ad: string; yonetici: boo
               {hafta.map((g, i) => { const L = olay.filter((o) => o.gun === g).sort((a, b) => a.tur.localeCompare(b.tur)); return (
                 <li key={g} className={cn("flex min-h-[132px] min-w-0 flex-col gap-1 rounded-xl bg-tile px-2 py-1.5 ring-1 ring-border ring-inset", g === bugun && "bg-card ring-[1.5px] ring-navy ring-inset")}>
                   <span className="flex justify-between text-sm"><span className={cn(g === bugun ? "font-semibold" : "font-medium")}>{GUN[i]}</span><b className="sayi font-normal text-muted-foreground">{+g.slice(8)}</b></span>
-                  {L.slice(0, 3).map((o) => { const Ik = o.tur === "sevk" ? Truck : Wrench; return <Link key={o.tur + o.x.siparis_id} href={`/siparis/${o.x.siparis_id}`} title={`${o.tur === "sevk" ? "Sevk" : "Montaj"} · ${o.x.no} ${kisaAd(o.x.bayi)}`} className="flex items-center gap-1 truncate rounded-md border-l-[3px] px-1.5 py-1 text-xs hover:underline" style={{ borderColor: katHex(o.x.kategori), background: `color-mix(in srgb, ${katHex(o.x.kategori)} 22%, white)` }}><Ik className="size-3 shrink-0" aria-label={o.tur === "sevk" ? "Sevk" : "Montaj"} /><span className="truncate"><b className="sayi font-medium">{o.x.no.replace("SIP-", "")}</b> {kisaAd(o.x.bayi)}</span></Link>; })}
+                  {L.slice(0, 3).map((o) => { const Ik = o.tur === "sevk" ? Truck : Wrench; return <Link key={o.tur + o.x.siparis_id} href={`/siparis/${o.x.siparis_id}`} title={`${o.tur === "sevk" ? "Sevk" : "Montaj"} · ${o.x.no} ${kisaAd(o.x.bayi)}`} className="flex items-center gap-1 truncate rounded-md border-l-[3px] px-1.5 py-1 text-xs hover:underline" style={{ borderColor: katHex(o.x.kategori), background: `color-mix(in srgb, ${katHex(o.x.kategori)} 22%, var(--card))` }}><Ik className="size-3 shrink-0" aria-label={o.tur === "sevk" ? "Sevk" : "Montaj"} /><span className="truncate"><b className="sayi font-medium">{o.x.no.replace("SIP-", "")}</b> {kisaAd(o.x.bayi)}</span></Link>; })}
                   {L.length > 3 ? <Link href="/sevk/plan" className="t-kucuk hover:underline">+{L.length - 3} daha</Link> : null}
                 </li>
               ); })}

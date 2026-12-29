@@ -90,7 +90,7 @@ function BekleyenSatir({ b, hesapsiz }: { b: Satir; hesapsiz: Hesapsiz[] }) {
       <td className="px-3 py-2.5 text-right whitespace-nowrap">
         <button type="button" className={cn(DUGME, CERCEVE, "mr-1.5")} disabled={bekliyor}
           onClick={() => { if (confirm(`${kimlik} reddedilsin mi? 2.0'a giremez; 1.0 hesabı etkilenmez.`)) calistir(() => hesapReddet(b.auth_id)); }}>Reddet</button>
-        <button type="button" className={cn(DUGME, "bg-done text-white hover:bg-done/85")} disabled={bekliyor || !hazir}
+        <button type="button" className={cn(DUGME, "bg-primary text-primary-foreground hover:bg-primary/85")} disabled={bekliyor || !hazir}
           title={!b.dogrulandi ? "Kişi e-postasındaki bağlantıya basmadan onaylanamaz" : !rol ? "Önce rol seç" : undefined}
           onClick={() => calistir(() => hesapOnayla({ auth: b.auth_id, kisi: kisi ? +kisi : null, ad: ad.trim(), rol, yetki, islem }))}>Onayla</button>
       </td>

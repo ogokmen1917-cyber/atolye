@@ -31,7 +31,7 @@ export type Alan = {
 const GORUNUM = {
   birincil: "bg-navy text-white hover:bg-navy/85",
   koyu: "bg-navy text-white hover:bg-navy/85",
-  yesil: "bg-done text-white hover:bg-done/85",
+  yesil: "bg-primary text-primary-foreground hover:bg-primary/85",
   ikincil: "bg-card text-foreground ring-1 ring-border ring-inset hover:bg-tile",
   ikon: "size-9 rounded-md bg-card px-0 text-foreground ring-1 ring-border ring-inset hover:bg-tile [&_svg]:size-[18px]",
   hayalet: "text-done hover:bg-done-soft",
