@@ -15,6 +15,7 @@ export async function kaydet(_: KayitDurum, f: FormData): Promise<KayitDurum> {
   if (!marka) alan.marka = "Marka seç";
   if (!ist) alan.ist = "İstasyon seç";
   if (!(tg > 0)) alan.tg = "Termin gün sayısı gir";
+  const cizimci = +s(f, "cizimci") || null;
   let kalem: { id: number; adet: number }[] = [];
   try {
     kalem = JSON.parse(s(f, "kalem") || "[]");
@@ -34,7 +35,7 @@ export async function kaydet(_: KayitDurum, f: FormData): Promise<KayitDurum> {
   }
   const { data: sp, error } = await sb.from("siparis").insert({
     no, bayi_id: ist, katalog: bos(s(f, "katalog")), teslim: TESLIM[s(f, "teslim")] ?? "montajli", termin_gun: tg,
-    acan_id: ben ?? null, sorumlu_id: ben ?? null, fatura_musteri_id: firma || null, siparis_tarihi: bos(s(f, "tarih")),
+    acan_id: ben ?? null, sorumlu_id: ben ?? null, ...(cizimci ? { cizimci_id: cizimci } : {}), fatura_musteri_id: firma || null, siparis_tarihi: bos(s(f, "tarih")),
     // "Survey yok" işaretliyse montajlı iş Survey beklemez; işaretli değilse teslim şekline göre kendiliğinden belirlenir.
     ...(s(f, "survey_yok") && (TESLIM[s(f, "teslim")] ?? "montajli") === "montajli" ? { survey_gerekli: false } : {}),
   }).select("id").single();
@@ -56,6 +57,19 @@ export async function kaydet(_: KayitDurum, f: FormData): Promise<KayitDurum> {
   const q = new URLSearchParams({ yeni: "1" });
   if (uyari.length) q.set("uyari", uyari.join(", "));
   redirect(`/siparis/${sp.id}?${q.toString()}`);
+}
+
+const BIRIM_KOD = ["adet", "takim", "m2", "mtul", "km", "is"], TUR_KOD = ["uretim", "hazir", "hizmet"];
+/** Listede olmayan ürün için sipariş açarken ürün kartı açar. Kart rotasız açılır; rotayı üretim ya da çizim sonra girer. */
+export async function urunHizliEkle(v: { ad: string; katalog: string; birim: string; tur: string; islem: string }): Promise<{ id?: number; kod?: string; hata?: string }> {
+  const ad = v.ad.trim();
+  if (!ad) return { hata: "Ürün adını yaz" };
+  if (!v.katalog) return { hata: "Önce fiyat listesini seç" };
+  if (!BIRIM_KOD.includes(v.birim) || !TUR_KOD.includes(v.tur)) return { hata: "Birim ve tür seç" };
+  const sb = await sunucuSb();
+  const { data, error } = await sb.rpc("urun_hizli_ekle", { p_ad: ad, p_katalog: v.katalog, p_birim: v.birim, p_tur: v.tur, p_islem: v.islem });
+  const d = data as { id?: number; kod?: string } | null;
+  return error || !d?.id ? { hata: /Yetki yok/.test(error?.message ?? "") ? "Ürün ekleme yetkin yok." : "Ürün eklenemedi. Tekrar dene." } : { id: d.id, kod: d.kod };
 }
 
 export async function markaEkle(ad: string, ust: number | null): Promise<{ id?: number; hata?: string }> {

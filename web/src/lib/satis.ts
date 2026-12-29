@@ -26,10 +26,10 @@ export function kalanGun(termin: string | null, bugun: string): number | null {
 }
 
 /** Bu işte sırada ne var: temsilcinin yapacağı ya da beklediği adım. */
-export function siradaki(x: Is & { onay_kayitli?: boolean | null }): string {
+export function siradaki(x: Is & { onay_kayitli?: boolean | null; survey_gerekli?: boolean | null }): string {
   switch (x.asama) {
     case "survey": return x.survey_durum === "planlandi" ? "Survey Sonucunu Gir" : "Survey Planla";
-    case "onay": return x.onay_kayitli ? "Siparişi Onayla" : "Müşteri Onayını Kaydet";
+    case "onay": return x.onay_kayitli || x.survey_gerekli === false ? "Siparişi Onayla" : "Müşteri Onayını Kaydet";
     case "uretim": return x.parca_toplam ? `Üretimde · ${x.parca_hazir ?? 0}/${x.parca_toplam} Hazır` : "Üretim Sürüyor";
     case "sevk": return "Sevk Bekliyor";
     case "montaj": return x.montaj_randevu ? "Montajı Kapat" : "Randevu Ver";
@@ -52,12 +52,12 @@ export const tarih = (d: string | null | undefined, uzun = false) =>
 export const bugunTr = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Istanbul" });
 
 /** İşi şu an ne tutuyor. Yoksa null. */
-export function engel(x: Is & { onay_kayitli?: boolean | null }, bugun: string): string | null {
+export function engel(x: Is & { onay_kayitli?: boolean | null; survey_gerekli?: boolean | null }, bugun: string): string | null {
   const g = kalanGun(x.termin, bugun);
   const gec = g !== null && g < 0 && !["hakedis", "tamam", "iptal"].includes(x.asama) ? `${-g} gün gecikme` : null;
   let e: string | null = null;
   if (x.asama === "survey") e = x.survey_durum === "planlandi" ? "Survey yapılması bekleniyor" : "Survey planlanmadı";
-  else if (x.asama === "onay") e = x.onay_kayitli ? "Sipariş onayı bekleniyor" : "Müşteri onayı bekleniyor";
+  else if (x.asama === "onay") e = x.onay_kayitli || x.survey_gerekli === false ? "Sipariş onayı bekleniyor" : "Müşteri onayı bekleniyor";
   else if (x.asama === "uretim" && x.parca_toplam) e = `${x.parca_toplam - (x.parca_hazir ?? 0)} parça üretimde`;
   else if (x.asama === "sevk" && x.parca_toplam) e = `${x.parca_toplam - (x.parca_sevk ?? 0)} parça sevk bekliyor`;
   else if (x.asama === "montaj" && !x.montaj_randevu) e = "Montaj randevusu yok";

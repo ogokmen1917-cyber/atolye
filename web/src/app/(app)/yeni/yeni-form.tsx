@@ -1,8 +1,9 @@
 "use client";
-import { useActionState, useMemo, useState, useTransition } from "react";
+import { useActionState, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronLeft, FileSpreadsheet, Plus, Trash2 } from "lucide-react";
+import { ChevronLeft, FileSpreadsheet, PencilLine, Plus, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -10,7 +11,9 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { IstasyonAra } from "./istasyon-ara";
-import { istasyonEkle, kaydet, markaEkle, type KayitDurum } from "./actions";
+import { istasyonEkle, kaydet, markaEkle, urunHizliEkle, type KayitDurum } from "./actions";
+import { excelOku } from "@/lib/hakedis-excel";
+import { MIKTAR } from "@/lib/para";
 
 export type Musteri = { id: number; ad: string; ust: number | null; vd?: string; vn?: string; fa?: string };
 export type Istasyon = { id: number; ad: string; musteri: number; uhk?: string; il?: string; ilce?: string; adres?: string; yetkili?: string; telefon?: string };
@@ -24,6 +27,8 @@ const TESLIM = [
   { k: "Fabrika Teslim", s: "Üretim, Müşteri Teslim Alır" },
 ];
 const SECIM = "!h-11 w-full bg-card text-base md:text-sm";
+const YERLI = "h-11 w-full border border-input bg-card px-3 text-base outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm";
+const BIRIM_AD: Record<string, string> = { adet: "Adet", takim: "Takım", m2: "m²", mtul: "Metretül", km: "Km", is: "İş" };
 
 function Bolum({ baslik, aciklama, children }: { baslik: string; aciklama: string; children: React.ReactNode }) {
   return (
@@ -47,8 +52,8 @@ function Alan({ id, etiket, hata, not, className, ...p }: { id: string; etiket: 
   );
 }
 
-export function YeniForm({ temsilci, musteriler, istasyonlar, urunler, onerilenNo, bugun }: {
-  temsilci: string; musteriler: Musteri[]; istasyonlar: Istasyon[]; urunler: Urun[]; onerilenNo: string; bugun: string;
+export function YeniForm({ temsilci, musteriler, istasyonlar, urunler: listeUrun, cizimciler, onerilenNo, bugun }: {
+  temsilci: string; musteriler: Musteri[]; istasyonlar: Istasyon[]; urunler: Urun[]; cizimciler: { id: number; ad: string }[]; onerilenNo: string; bugun: string;
 }) {
   const router = useRouter();
   const [durum, action, bekliyor] = useActionState<KayitDurum, FormData>(kaydet, {});
@@ -56,8 +61,16 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler, onerilenN
   const [pHata, setPHata] = useState("");
   const [ekleniyor, baslat] = useTransition();
 
+  // Listede olmayıp bu formda elle açılan ürünler; sayfa yenilenene kadar listeye eklenmiş sayılır.
+  const [ekUrun, setEkUrun] = useState<Urun[]>([]);
+  const urunler = useMemo(() => [...listeUrun, ...ekUrun.filter((e) => !listeUrun.some((u) => u.id === e.id))], [listeUrun, ekUrun]);
+  const [cizimci, setCizimci] = useState("");
+  const [elle, setElle] = useState(false);
+  const [elleHata, setElleHata] = useState("");
+  const [elleIslem, setElleIslem] = useState("");
+  const excel = useRef<HTMLInputElement>(null);
   const firmalar = musteriler.filter((m) => !m.ust);
-  const kataloglar = useMemo(() => [...new Set(urunler.map((u) => u.katalog))], [urunler]);
+  const kataloglar = useMemo(() => [...new Set(listeUrun.map((u) => u.katalog))], [listeUrun]);
   const [no, setNo] = useState(onerilenNo);
   const [firma, setFirma] = useState<string | null>(null);
   const [marka, setMarka] = useState<number | null>(null);
@@ -95,6 +108,45 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler, onerilenN
   const secili = urunler.filter((u) => u.id in kalem);
   const hata = durum.alan ?? {};
 
+  function elleEkle(fd: FormData) {
+    setElleHata("");
+    const adet = +String(fd.get("adet") ?? "1").replace(",", ".");
+    const v = { ad: String(fd.get("ad") ?? ""), katalog: katalog ?? "", birim: String(fd.get("birim") ?? "adet"), tur: String(fd.get("tur") ?? "uretim"), islem: elleIslem };
+    baslat(async () => {
+      const r = await urunHizliEkle(v);
+      if (r.hata || !r.id) { setElleHata(r.hata ?? "Eklenemedi"); return; }
+      setEkUrun((E) => [...E, { id: r.id!, kod: r.kod ?? "", ad: v.ad.trim(), katalog: v.katalog, tur: v.tur, birim: BIRIM_AD[v.birim] ?? v.birim }]);
+      setKalem((k) => ({ ...k, [r.id!]: adet > 0 ? adet : 1 }));
+      setElle(false);
+      toast.success(v.tur === "uretim" ? "Ürün kartı açıldı. Rotası girilince üretime aktarılabilir." : "Ürün kartı açıldı, siparişe eklendi.");
+    });
+  }
+  /** Excel'deki Kod ve Miktar sütunlarını okur; kodu listede olanları siparişe ekler, olmayanları söyler. */
+  async function excelYukle(d: File | undefined) {
+    if (!d) return;
+    try {
+      const { default: readXlsxFile } = await import("read-excel-file/browser");
+      const sayfalar = (await readXlsxFile(d)) as unknown as { data: unknown[][] }[];
+      let r = excelOku([]);
+      for (const sy of sayfalar) { r = excelOku(sy?.data ?? []); if (!r.hata) break; }
+      if (r.hata) { toast.error(r.hata); return; }
+      const kodla = (k: string) => k.trim().toLocaleUpperCase("tr");
+      const yeni: Record<number, number> = {}; const yok: string[] = [];
+      for (const x of r.satirlar) {
+        const A = urunler.filter((u) => kodla(u.kod) === kodla(x.kod));
+        const u = A.find((y) => y.katalog === katalog) ?? A[0];
+        const n = Number(x.miktar) / 10 ** MIKTAR;
+        if (u && n > 0) yeni[u.id] = (yeni[u.id] ?? 0) + n; else if (!u) yok.push(x.kod);
+      }
+      const n = Object.keys(yeni).length;
+      if (n) setKalem((k) => ({ ...k, ...yeni }));
+      if (yok.length) toast.warning(`${n} kalem eklendi. Listede olmayan ${yok.length} kod atlandı: ${yok.slice(0, 6).join(", ")}${yok.length > 6 ? " ve diğerleri" : ""}`, { duration: 12000 });
+      else if (n) toast.success(`${n} kalem Excel'den eklendi`);
+      else toast.error("Dosyada eklenecek kalem bulunamadı.");
+    } catch { toast.error("Dosya okunamadı. Excel (.xlsx) dosyası seç."); }
+    finally { if (excel.current) excel.current.value = ""; }
+  }
+
   function ekle(fd: FormData) {
     setPHata("");
     baslat(async () => {
@@ -117,6 +169,7 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler, onerilenN
         <input type="hidden" name="teslim" value={teslim} />
         <input type="hidden" name="survey_yok" value={teslim === "Montajlı" && surveyYok ? "1" : ""} />
         <input type="hidden" name="katalog" value={katalog ?? ""} />
+        <input type="hidden" name="cizimci" value={teslim === "Montajlı" ? cizimci : ""} />
         <input type="hidden" name="kalem" value={JSON.stringify(secili.map((u) => ({ id: u.id, adet: kalem[u.id] })))} />
 
         <Link href="/satis" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
@@ -127,9 +180,12 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler, onerilenN
             <h1 className="t-sayfa">Yeni Kayıt</h1>
             <p className="mt-1 text-sm text-muted-foreground">Sipariş no elle girilir, kayıt taslak olarak açılır</p>
           </div>
-          <Button type="button" variant="outline" className="h-10 bg-card px-4" disabled title="Yakında">
-            <FileSpreadsheet aria-hidden /> Excel ile Yükle
-          </Button>
+          <span>
+            <input ref={excel} type="file" accept=".xlsx" className="sr-only" aria-label="Kalemleri yükleyeceğin Excel dosyası" onChange={(e) => excelYukle(e.target.files?.[0])} />
+            <Button type="button" variant="outline" className="h-10 bg-card px-4" title="Kod ve Miktar sütunu olan Excel dosyasındaki kalemleri siparişe ekler" onClick={() => excel.current?.click()}>
+              <FileSpreadsheet aria-hidden /> Excel ile Yükle
+            </Button>
+          </span>
         </div>
 
         {durum.hata ? <p role="alert" className="mb-4 rounded-xl border border-late/30 bg-late-soft px-4 py-3 text-sm text-late">{durum.hata}</p> : null}
@@ -208,6 +264,16 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler, onerilenN
                 <span><span className="font-medium">Survey yok</span> <span className="text-muted-foreground">· yerinde ölçü gerekmiyor, iş Survey beklemeden çizime geçer</span></span>
               </label>
             ) : null}
+            {teslim === "Montajlı" ? (
+              <div className="mt-4 grid gap-2 sm:w-72">
+                <Label htmlFor="cizimci">Çizimci</Label>
+                <select id="cizimci" value={cizimci} onChange={(e) => setCizimci(e.target.value)} className={YERLI}>
+                  <option value="">Sonra atanacak</option>
+                  {cizimciler.map((c) => <option key={c.id} value={c.id}>{c.ad}</option>)}
+                </select>
+                <p className="text-xs text-muted-foreground">Montajlı iş çizimci atanmadan üretime aktarılamaz. Burada seçersen ayrı adım çıkmaz.</p>
+              </div>
+            ) : null}
           </Bolum>
 
           <Bolum baslik="Kalemler" aciklama="Ürün Ekle ile fiyat listesi açılır. Listeden seç ya da arayarak bul, sonra adedi gir.">
@@ -221,6 +287,9 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler, onerilenN
               </div>
               <Button type="button" className="h-11 px-5 max-sm:w-full" onClick={() => setUrunAcik(true)}>
                 <Plus aria-hidden /> Ürün Ekle
+              </Button>
+              <Button type="button" variant="outline" className="h-11 bg-card px-4 max-sm:w-full" onClick={() => { setElleHata(""); setElleIslem(crypto.randomUUID()); setElle(true); }}>
+                <PencilLine aria-hidden /> Listede Yok, Elle Ekle
               </Button>
             </div>
             <h3 className="mt-6 text-sm font-semibold">Siparişe Eklenenler</h3>
@@ -251,6 +320,28 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler, onerilenN
 
       <UrunSec acik={urunAcik} kapat={() => setUrunAcik(false)} urunler={urunler} katalog={katalog} ekli={Object.keys(kalem).map(Number)}
         sec={(U, m) => { setKalem({ ...kalem, ...Object.fromEntries(U.map((u) => { const v = +String(m[u.id] ?? "").replace(",", "."); return [u.id, v > 0 ? v : 1]; })) }); setUrunAcik(false); }} />
+
+      <Dialog open={elle} onOpenChange={(a) => { if (!a) setElle(false); }}>
+        <DialogContent>
+          <form action={elleEkle} className="grid gap-4">
+            <DialogHeader>
+              <DialogTitle>Listede Olmayan Ürün</DialogTitle>
+              <DialogDescription>{katalog ?? "Fiyat listesi"} listesine yeni ürün kartı açılır ve siparişe eklenir. Üretilecek ürünün rotasını üretim ya da çizim sonra girer; rota girilmeden üretime aktarılamaz.</DialogDescription>
+            </DialogHeader>
+            {elleHata ? <p role="alert" className="border border-late/30 bg-late-soft px-3 py-2 text-sm text-late">{elleHata}</p> : null}
+            <div className="grid gap-2"><Label htmlFor="e-ad">Ürün Adı</Label><Input id="e-ad" name="ad" required maxLength={200} className="h-11 bg-card text-base md:text-sm" /></div>
+            <div className="grid grid-cols-3 gap-3">
+              <div className="grid gap-2"><Label htmlFor="e-tur">Tür</Label><select id="e-tur" name="tur" defaultValue="uretim" className={YERLI}><option value="uretim">Üretim</option><option value="hazir">Hazır Ürün</option><option value="hizmet">Hizmet</option></select></div>
+              <div className="grid gap-2"><Label htmlFor="e-birim">Birim</Label><select id="e-birim" name="birim" defaultValue="adet" className={YERLI}>{Object.entries(BIRIM_AD).map(([k, a]) => <option key={k} value={k}>{a}</option>)}</select></div>
+              <div className="grid gap-2"><Label htmlFor="e-adet">Adet</Label><Input id="e-adet" name="adet" type="number" min={0} step="any" defaultValue={1} className="h-11 bg-card text-right text-base md:text-sm" /></div>
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" className="h-11 px-5" onClick={() => setElle(false)}>Vazgeç</Button>
+              <Button type="submit" className="h-11 px-5" disabled={ekleniyor}>{ekleniyor ? "Ekleniyor…" : "Kartı Aç ve Ekle"}</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={pencere !== null} onOpenChange={(a) => { if (!a) setPencere(null); }}>
         <DialogContent>

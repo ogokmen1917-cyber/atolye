@@ -137,7 +137,7 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
 
   const adimlar: [string, string][] = [
     ["Survey", sd === "yapildi" ? tarih(survey?.tarih) ?? "yapıldı" : sd === "atlandi" ? "atlandı" : x.survey_gerekli === false ? "gerekmiyor" : sd === "planlandi" ? `planlandı · ${tarih(survey?.tarih) ?? ""}` : "bekleniyor"],
-    ["Müşteri Onayı", x.onay_at ? tarih(x.onay_at)! : x.onay_kayitli ? "kaydedildi" : "bekleniyor"],
+    ["Müşteri Onayı", x.onay_kayitli ? (x.onay_at ? tarih(x.onay_at)! : "kaydedildi") : x.survey_gerekli === false ? "gerekmiyor" : x.onay_at ? tarih(x.onay_at)! : "bekleniyor"],
     ["Üretim", x.parca_toplam ? `${x.parca_hazir ?? 0} / ${x.parca_toplam} hazır` : "bekleniyor"],
     ["Sevk", x.sevk_sayisi ? `${x.sevk_sayisi} çıkış` : "bekleniyor"],
     montajli ? ["Montaj", x.montaj_ekip ? baslik(x.montaj_ekip) : x.montaj_randevu ? tarih(x.montaj_randevu)! : "ekip atanmadı"] : ["Kargo", x.kargo_no ?? "girilmedi"],
@@ -161,10 +161,10 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
           <Islem buyuk baslik="Survey Atla" aciklama="Survey yapılmayacak. Sebep sipariş geçmişine yazılır." alanlar={[{ k: "sebep", etiket: "Sebep", tip: "textarea", zorunlu: true }]} onay="Atla" islem={surveyAtla.bind(null, id)}>Atla</Islem>
         </>
       ) : null}
-      {x.asama === "onay" && !x.onay_kayitli ? (
+      {x.asama === "onay" && !x.onay_kayitli && x.survey_gerekli !== false ? (
         <Islem buyuk gorunum="birincil" baslik="Müşteri Onayı" aciklama="Onayı müşteri verir, sen kayda işlersin. Belgeyi Dosyalar bölümünden ekle." alanlar={[{ k: "kim", etiket: "Onaylayan Kişi", zorunlu: true }, { k: "tarih", etiket: "Onay Tarihi", tip: "date", ilk: bugun }, { k: "aciklama", etiket: "Açıklama", tip: "textarea" }]} islem={musteriOnayKaydet.bind(null, id)}><Check aria-hidden /> Müşteri Onayını Kaydet</Islem>
       ) : null}
-      {x.asama === "onay" && x.onay_kayitli ? (
+      {x.asama === "onay" && (x.onay_kayitli || x.survey_gerekli === false) ? (
         <Islem buyuk gorunum="birincil" baslik="Siparişi Onayla" aciklama={`${x.no} üretime geçecek: parçalar ve rota adımları oluşur, termin bugünden başlar. Bu işlem geri alınamaz.`} onay="Onayla ve Üretime Aktar" islem={siparisOnayla.bind(null, id)}><Send aria-hidden /> Onayla ve Üretime Aktar</Islem>
       ) : null}
       {acik && x.durum === "taslak" && montajli && !S.cizimci_id ? (
@@ -416,7 +416,7 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
           <Kart baslik="Kayıt Bilgisi">
             <dl>
               <Satir ad="Sipariş Tarihi">{tarih(S.siparis_tarihi ?? S.olusturma, true)}</Satir>
-              <Satir ad="Müşteri Onayı" bos="bekleniyor">{onay ? `${baslik(onay.onaylayan)}${onay.onay_tarihi ? ` · ${tarih(onay.onay_tarihi)}` : ""}` : null}</Satir>
+              <Satir ad="Müşteri Onayı" bos={x.survey_gerekli === false ? "gerekmiyor" : "bekleniyor"}>{onay ? `${baslik(onay.onaylayan)}${onay.onay_tarihi ? ` · ${tarih(onay.onay_tarihi)}` : ""}` : null}</Satir>
               <Satir ad="Çizimci" bos={montajli ? "atanmadı" : "gerekmiyor"}>{kisi.get(S.cizimci_id ?? 0)}</Satir>
               {montajli ? (<><Satir ad="Montaj Ekibi" bos="atanmadı">{baslik(x.montaj_ekip)}</Satir><Satir ad="Montaj Randevusu" bos="verilmedi">{tarih(x.montaj_randevu, true)}</Satir><Satir ad="Saha Dosyası"><Link href={`/saha/${id}`} className="underline underline-offset-4">Aç</Link></Satir></>) : (<><Satir ad="Kargo Firması">{kargo?.firma}</Satir><Satir ad="Kargo No">{kargo?.kargo_no ?? x.kargo_no}</Satir></>)}
               <Satir ad="Hakediş" bos="bekleniyor">{hk ? `${HAKEDIS_AD[hk.durum] ?? hk.durum}${hk.fatura_no ? ` · Fatura ${hk.fatura_no}` : ""}` : null}</Satir>
