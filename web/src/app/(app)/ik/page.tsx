@@ -64,7 +64,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
         ["Eksik Evrak", eksikKisi, "kişide eksik var", eksikKisi ? "text-warn" : "", "/ik/personel?e=1"],
         ["Açık Olay", (O.data ?? []).length, "karar ya da düzeltme bekliyor", "", "/ik/olay"],
       ] as [string, number, string, string, string][]).map(([a, n, alt, renk, yol]) => (
-        <Link key={a} href={yol} className={cn(KART, "block px-4 py-3 outline-none hover:bg-tile focus-visible:ring-2 focus-visible:ring-navy")}><span className="block text-xs font-medium text-muted-foreground">{a}</span><span className="mt-0.5 flex items-baseline gap-2"><b className={cn("sayi text-[28px] leading-8 font-medium", renk)}>{n}</b><span className="t-kucuk">{alt}</span></span></Link>))}</div>
+        <Link key={a} href={yol} className={cn(KART, "block px-4 py-3 outline-none hover:bg-tile focus-visible:ring-2 focus-visible:ring-navy")}><span className="block text-xs font-medium text-muted-foreground">{a}</span><span className="mt-0.5 flex items-baseline gap-2"><b className={cn("sayi text-2xl leading-8 font-semibold", renk)}>{n}</b><span className="t-kucuk">{alt}</span></span></Link>))}</div>
       <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_330px]">
         <section className={cn(KART, "min-w-0")}>
           <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border p-3"><Sekmeler ad="Süzgeç" L={[...SUZ.map(([k, a, f]) => ({ href: k === "tumu" ? "/ik" : `/ik?g=${k}`, ad: a, secili: g === k, sayi: isler.filter(f).length })), { href: "/ik?g=yapilan", ad: "Yapılan", secili: g === "yapilan" }]} /></header>

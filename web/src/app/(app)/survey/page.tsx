@@ -40,7 +40,7 @@ async function Liste({ sp }: { sp: Arama }) {
           <Link key={k} href={k === "bekliyor" ? "/survey" : `/survey?d=${k}`} aria-current={secili === k ? "true" : undefined}
             className={cn("flex h-[68px] min-w-[120px] flex-1 shrink-0 flex-col justify-center rounded-2xl bg-card shadow-kabarik-kucuk px-5 hover:shadow-kabarik", secili === k && "ring-[1.5px] ring-navy")}>
             <span className="t-yan">{SURVEY_AD[k]}</span>
-            <b className="sayi text-[28px] leading-none font-normal ">{isler.filter((x) => durum(x) === k).length}</b>
+            <b className="sayi text-2xl leading-none font-semibold ">{isler.filter((x) => durum(x) === k).length}</b>
           </Link>
         ))}
       </nav>
@@ -56,7 +56,7 @@ async function Liste({ sp }: { sp: Arama }) {
               <p className="truncate text-base font-semibold">{baslik(x.bayi)}</p>
               <p className="truncate t-yan">{[[baslik(x.il), baslik(x.ilce ?? null)].filter(Boolean).join(" / "), TESLIM_AD[x.teslim ?? ""]].filter(Boolean).join(" · ")}</p>
               <p className="mt-1.5 flex flex-wrap items-center gap-2 text-sm">
-                <span className={cn("inline-flex h-7 items-center rounded-lg px-2.5 text-sm font-medium whitespace-nowrap", HAP[secili])}>{SURVEY_AD[secili]}</span>
+                <span className={cn("rozet", HAP[secili])}>{SURVEY_AD[secili]}</span>
                 <span className="text-muted-foreground">{x.survey_tarih ? tarih(x.survey_tarih, true) : "tarih verilmedi"}</span>
               </p>
             </div>
@@ -73,7 +73,7 @@ async function Liste({ sp }: { sp: Arama }) {
                   <Islem baslik="Survey Tarihini Değiştir" alanlar={planAlan} islem={surveyPlanla.bind(null, x.siparis_id)}>Tarih</Islem>
                 </>
               ) : null}
-              <Link href={`/siparis/${x.siparis_id}`} className="inline-flex h-10 items-center rounded-lg bg-navy px-4 text-sm font-medium text-white hover:bg-navy/85">Aç</Link>
+              <Link href={`/siparis/${x.siparis_id}`} className="dugme inline-flex items-center rounded-lg bg-navy px-4 text-white hover:bg-navy/85">Aç</Link>
             </div>
           </li>
         ))}

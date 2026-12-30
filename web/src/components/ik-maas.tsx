@@ -23,7 +23,7 @@ export function Maas({ pid, bugun, kayit, yil, ay, sabit, adres }: { pid: number
     <section aria-label="Maaş" className={cn(KART, "min-w-0 print:hidden")}>
       <KartBasi baslik={<span className="inline-flex items-center gap-1.5">Maaş<Lock className="size-3.5 text-muted-foreground" aria-label="Yalnız maaş yetkisi olanlar görür" /></span>} sag={<span className="sayi">{ggaayyyy(kayit.gecerli)} itibarıyla</span>} />
       <div className="flex flex-wrap items-end gap-x-7 gap-y-3 border-b border-(--satir-cizgi) px-4 py-3">
-        {ust.map(([k, v]) => <div key={k}><div className="t-kucuk">{k}</div><div className="sayi text-2xl font-medium">{v}</div></div>)}
+        {ust.map(([k, v]) => <div key={k}><div className="t-kucuk">{k}</div><div className="sayi text-2xl font-semibold">{v}</div></div>)}
         {aylar ? <div className="ml-auto flex items-center gap-2"><span className="t-kucuk">Sabit tutulan</span>
           <nav aria-label="Sabit tutulan" className="anahtar"><Link href={adres("net")} scroll={false} aria-current={sabit === "net" ? "true" : undefined} className="anahtar-oge">Net</Link><Link href={adres("brut")} scroll={false} aria-current={sabit === "brut" ? "true" : undefined} className="anahtar-oge">Brüt</Link></nav></div> : null}
         <Islem gorunum="ikincil" className={aylar ? undefined : "ml-auto"} baslik="Maaşı Değiştir" aciklama="Yeni net maaş, seçtiğin günden itibaren geçerli olur. Önceki kayıt silinmez." islem={maasYaz.bind(null, pid)}

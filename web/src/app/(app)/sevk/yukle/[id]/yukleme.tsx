@@ -67,7 +67,7 @@ export function Yukleme({ siparis, no, ad, veri, gitmez, onceki, kacinci, ekip, 
     <div className="grid items-start gap-4 lg:grid-cols-[340px_minmax(0,1fr)]">
       <section aria-label="Sevkiyat özeti" className="rounded-2xl bg-card p-4 shadow-kabarik-kucuk lg:sticky lg:top-40">
         <div className="flex items-center">
-          <span><span className="t-kucuk">Hazırlanan</span><b className="block text-[28px] leading-tight font-semibold tracking-[-0.02em]"><span className="sayi font-medium">{kacinci}.</span> Sevkiyat</b></span>
+          <span><span className="t-kucuk">Hazırlanan</span><b className="block text-2xl leading-tight font-semibold"><span className="sayi font-medium">{kacinci}.</span> Sevkiyat</b></span>
           <span aria-hidden className="ml-auto grid size-12 place-items-center rounded-full bg-navy text-white"><Truck className="size-5" /></span>
         </div>
         <div className="my-3.5 grid grid-cols-2 gap-2">
@@ -156,7 +156,7 @@ export function Yukleme({ siparis, no, ad, veri, gitmez, onceki, kacinci, ekip, 
 
         {gitmez.length ? (
           <section aria-label="Bu sevkiyatta gitmeyecekler" className="overflow-hidden rounded-2xl bg-card shadow-kabarik-kucuk">
-            <h2 className="flex items-center px-4 py-3 font-medium">Bu sevkiyatta gitmeyecekler<span className="ml-auto inline-flex h-7 items-center rounded-lg bg-late-soft px-2.5 text-sm font-medium text-late"><span className="sayi">{gitmez.length}</span>&nbsp;kalem · <span className="sayi">{gitmez.reduce((a, g) => a + g.adet, 0)}</span>&nbsp;parça</span></h2>
+            <h2 className="flex items-center px-4 py-3 font-medium">Bu sevkiyatta gitmeyecekler<span className="rozet ml-auto bg-late-soft text-late"><span className="sayi">{gitmez.length}</span>&nbsp;kalem · <span className="sayi">{gitmez.reduce((a, g) => a + g.adet, 0)}</span>&nbsp;parça</span></h2>
             {gitmez.map((g) => (
               <div key={g.kod + g.ad} className="flex flex-wrap items-baseline gap-x-3 border-t border-border px-4 py-2.5">
                 <span className="min-w-0 flex-1"><span className="font-medium">{g.ad}</span> <span className="t-yan">· {g.kod}</span></span>

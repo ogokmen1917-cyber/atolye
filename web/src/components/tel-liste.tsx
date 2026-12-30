@@ -32,7 +32,7 @@ export function TelListe({ gruplar }: { gruplar: TelGrup[] }) {
                   {x.uyari ? <span className="block truncate text-sm font-medium text-late">{x.uyari}</span> : null}
                 </span>
                 {x.sayi ? <span className="shrink-0 text-right leading-tight"><b className="sayi block text-base font-semibold">{x.sayi}</b>{x.sayiAd ? <span className="t-kucuk">{x.sayiAd}</span> : null}</span> : null}
-                {x.eylem ? <Link href={x.eylem.href} className="relative z-10 inline-flex h-11 shrink-0 items-center rounded-md bg-navy px-3.5 text-sm font-semibold text-white">{x.eylem.ad}</Link> : <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />}
+                {x.eylem ? <Link href={x.eylem.href} className="dugme relative z-10 inline-flex shrink-0 items-center rounded-md bg-navy px-3.5 text-white">{x.eylem.ad}</Link> : <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />}
               </li>
             ))}
             {!g.satirlar.length ? <li className="px-4 py-6 text-center t-yan">{g.bos ?? "Yok."}</li> : null}

@@ -62,7 +62,7 @@ export function KalemMini({ ad, adimlar, kalan, bolumAd }: { ad: string; adimlar
   const bir = kalan !== "1";
   return (
     <span data-tv-gizle className="inline-flex items-center gap-1.5">
-      {bir ? <button type="button" disabled={bekliyor} className="inline-flex h-[34px] items-center rounded-[9px] border border-border bg-card px-2.5 text-xs font-semibold whitespace-nowrap hover:bg-tile disabled:opacity-50" aria-label={`${ad}: ${bolumAd} bölümünde 1 adet bitti`} title="1 adet bitti"
+      {bir ? <button type="button" disabled={bekliyor} className="dugme inline-flex items-center rounded-[9px] border border-border bg-card px-2.5 hover:bg-tile disabled:opacity-50" aria-label={`${ad}: ${bolumAd} bölümünde 1 adet bitti`} title="1 adet bitti"
         onClick={() => calistir(() => adimMiktarBildir(adimlar, { miktar: "1", islem: crypto.randomUUID() }))}>1 Bitti</button> : null}
       <button type="button" disabled={bekliyor} className="inline-flex h-[34px] items-center gap-1 rounded-[9px] bg-done px-2.5 text-xs font-semibold whitespace-nowrap text-white hover:bg-done/90 disabled:opacity-50" aria-label={`${ad}: ${bolumAd} bölümünde kalan ${kalan} bitti`} title={`Kalan ${kalan} bitti`}
         onClick={() => calistir(() => adimMiktarBildir(adimlar, { miktar: kalan, islem: crypto.randomUUID() }))}><Check className="size-3.5" strokeWidth={2.4} aria-hidden />{bir ? "Hepsi Bitti" : "Bitti"}</button>

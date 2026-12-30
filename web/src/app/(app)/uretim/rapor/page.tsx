@@ -99,7 +99,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
           <Link key={k.id} href={`/uretim/bolum/${k.id}`} aria-label={`${baslik(k.ad)}: ${k.toplam} açık adım, ${k.gecikmis} gecikmiş. Usta ekranını aç`}
             className={cn("flex flex-col gap-2.5 rounded-2xl bg-card px-4 pt-3.5 pb-3 shadow-kabarik-kucuk outline-none break-inside-avoid hover:shadow-kabarik focus-visible:ring-2 focus-visible:ring-navy", sikisik(k) && "ring-2 ring-late/45")}>
             <span className="flex items-center gap-2.5"><span className={cn("sayi grid h-7 min-w-9 place-items-center rounded-lg px-1.5 text-xs font-medium", sikisik(k) ? "bg-navy text-white" : "bg-navy-soft text-foreground")}>{k.kod}</span><span className="truncate font-medium">{baslik(k.ad)}</span></span>
-            <span className="flex items-baseline gap-2"><b className="sayi text-[28px] leading-none font-medium">{k.toplam}</b><span className="t-yan">açık adım</span><span className={cn("ml-auto sayi text-sm", k.gecikmis ? "text-late" : "text-muted-foreground")}>{k.gecikmis} gecikmiş</span></span>
+            <span className="flex items-baseline gap-2"><b className="sayi text-2xl leading-none font-semibold">{k.toplam}</b><span className="t-yan">açık adım</span><span className={cn("ml-auto sayi text-sm", k.gecikmis ? "text-late" : "text-muted-foreground")}>{k.gecikmis} gecikmiş</span></span>
             <span aria-hidden className="grid h-12 grid-cols-5 items-end gap-1.5">
               {k.yuk.map((y, i) => <i key={y.ad} className={cn("block rounded-t-[5px]", i === 0 ? "bg-late/35" : "bg-cubuk-orta")} style={{ height: `${y.n ? Math.max(8, (y.n / ust) * 100) : 4}%` }} title={`${y.ad}: ${y.n}`} />)}
             </span>

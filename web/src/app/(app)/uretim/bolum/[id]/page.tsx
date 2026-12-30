@@ -91,12 +91,12 @@ async function Icerik({ params, sp }: { params: Promise<{ id: string }>; sp: Sor
   const dugmeler = (x: Satir, buyuk = false) => (
     <>
       {gerialabilir && x.biten > 0n ? (
-        <Islem gorunum="ikincil" buyuk={buyuk} className="px-3" baslik="Miktarı Geri Al" aciklama={`${x.no} · ${x.ad}: bu bölümde ${m(x.biten)} ${x.birim} bitmiş görünüyor. Yanlış girildiyse geri al; kayıt silinmez, düzeltme olarak işlenir.`}
+        <Islem gorunum="ikincil" className="px-3" baslik="Miktarı Geri Al" aciklama={`${x.no} · ${x.ad}: bu bölümde ${m(x.biten)} ${x.birim} bitmiş görünüyor. Yanlış girildiyse geri al; kayıt silinmez, düzeltme olarak işlenir.`}
           alanlar={[{ k: "miktar", etiket: `Geri Alınacak Miktar (${x.birim})`, zorunlu: true, ilk: kutu(x.biten, MIKTAR) }, { k: "neden", etiket: "Neden", tip: "textarea", zorunlu: true }]}
           onay="Geri Al" islem={adimMiktarGeriAl.bind(null, x.adimlar)}><Undo2 aria-hidden /><span className="sr-only">{x.ad} miktarını geri al</span></Islem>
       ) : null}
       {x.yap > 0n ? (
-        <Islem gorunum="koyu" buyuk={buyuk} className={buyuk ? "flex-1" : undefined} baslik="Biten Miktarı Bildir" aciklama={`${x.no} · ${x.ad}. Şu an en çok ${m(x.yap)} ${x.birim} bildirilebilir.`}
+        <Islem gorunum="koyu" className={buyuk ? "flex-1" : undefined} baslik="Biten Miktarı Bildir" aciklama={`${x.no} · ${x.ad}. Şu an en çok ${m(x.yap)} ${x.birim} bildirilebilir.`}
           alanlar={[{ k: "miktar", etiket: `Biten Miktar (${x.birim})`, zorunlu: true, ilk: kutu(x.yap, MIKTAR) }]}
           onay="Bildir" islem={adimMiktarBildir.bind(null, x.adimlar)}>Miktar Gir<span className="sr-only">: {x.no} {x.ad}</span></Islem>
       ) : null}

@@ -27,7 +27,7 @@ import { cn } from "@/lib/utils";
 export const metadata = { title: "Sevk ve Montaj Planı · AtOlye 2.0" };
 type Sorgu = Promise<{ g?: string; ekip?: string; q?: string; sayfa?: string; v?: string; onay?: string }>;
 const SAYFA = 20;
-const KOYU = "flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium whitespace-nowrap text-foreground outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy";
+const KOYU = "dugme flex shrink-0 items-center gap-1.5 rounded-md px-2.5 text-foreground outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy";
 const HUCRE = "h-9 border-t border-border px-2";
 const TON: Record<string, string> = { yesil: "bg-done-soft text-done", mavi: "bg-navy-soft text-foreground", sari: "bg-warn-soft text-warn", lila: "bg-kat-market-soft text-navy", turuncu: "bg-warn-soft text-warn", kirmizi: "bg-late-soft text-late", gri: "bg-tile text-muted-foreground" };
 const GORUNUM = [["bu", "Bu Hafta"], ["gelecek", "Gelecek Hafta"], ["tum", "Tümü"]] as const;
@@ -150,7 +150,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
             </> : null}
             {onayBekleyen.length || onaySuz ? <>
               <b className="sayi text-xl font-semibold">{onayBekleyen.length}</b><span className="t-etiket leading-tight">plan<br />onay bekliyor</span>
-              <Link href={onaySuz ? git({ onay: undefined, sayfa: undefined }) : git({ onay: "1", g: "tum", v: "tablo", sayfa: undefined })} aria-current={onaySuz ? "true" : undefined} className="inline-flex h-9 items-center bg-card px-3 text-xs font-medium tracking-[0.045em] uppercase ring-1 ring-border ring-inset outline-none hover:bg-background focus-visible:ring-2 focus-visible:ring-navy aria-[current]:bg-foreground aria-[current]:text-background">{onaySuz ? "Bütün Planı Göster" : "Onay Bekleyenleri Göster"}</Link>
+              <Link href={onaySuz ? git({ onay: undefined, sayfa: undefined }) : git({ onay: "1", g: "tum", v: "tablo", sayfa: undefined })} aria-current={onaySuz ? "true" : undefined} className="dugme inline-flex items-center bg-card px-3 ring-1 ring-border ring-inset outline-none hover:bg-background focus-visible:ring-2 focus-visible:ring-navy aria-[current]:bg-foreground aria-[current]:text-background">{onaySuz ? "Bütün Planı Göster" : "Onay Bekleyenleri Göster"}</Link>
             </> : null}
           </div>
         ) : null}

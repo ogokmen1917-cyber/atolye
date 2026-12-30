@@ -59,7 +59,7 @@ async function Icerik({ pr }: { pr: Promise<{ id: string }> }) {
 
       <article aria-label="Sevk listesi" className="kagit mx-auto max-w-[800px] rounded-2xl bg-white p-8 text-foreground shadow-kabarik print:max-w-none print:rounded-none print:p-0 print:shadow-none">
         <BelgeBasligi belge="Sevk Listesi" alt={<>{kacinci > 0 ? `${kacinci}. sevkiyat · ` : ""}{tarih}</>}
-          sag={<><p className="sayi text-2xl font-medium">{is.no}</p><p className="sayi">Sevk No S{s.id}</p></>} />
+          sag={<><p className="sayi text-2xl font-semibold">{is.no}</p><p className="sayi">Sevk No S{s.id}</p></>} />
 
         <dl className="grid grid-cols-2 gap-x-8 gap-y-3 border-b border-border py-4 text-sm">
           <div><dt className="text-muted-foreground">Alıcı</dt><dd className="font-medium">{kisaAd(is.bayi)}</dd></div>

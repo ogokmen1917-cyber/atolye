@@ -47,7 +47,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const uretimde = DU.reduce((t, x) => t + Number(x.uretimde), 0);
   const sekmeler: [string, string, number | null, typeof Package][] = [["stok", "Ürün Stoğu", DU.length, Boxes], ["urun", "Sevk Bekleyen", BK.length, Package], ["malzeme", "Malzeme", M.length, Warehouse], ["hareket", "Hareketler", null, ClipboardCheck]];
   const kutu = (Ikon: typeof Package, ad: string, n: number, alt: string, ton?: string, href?: string) => {
-    const ic = <><span className={cn("grid size-10 shrink-0 place-items-center rounded-xl", ton ?? "bg-tile text-foreground")}><Ikon className="size-5" aria-hidden /></span><span className="min-w-0"><span className="block t-yan">{ad}</span><span className="sayi block text-[28px] leading-tight font-semibold">{n.toLocaleString("tr-TR")}</span><span className="block truncate t-kucuk">{alt}</span></span></>;
+    const ic = <><span className={cn("grid size-10 shrink-0 place-items-center rounded-xl", ton ?? "bg-tile text-foreground")}><Ikon className="size-5" aria-hidden /></span><span className="min-w-0"><span className="block t-yan">{ad}</span><span className="sayi block text-2xl leading-tight font-semibold">{n.toLocaleString("tr-TR")}</span><span className="block truncate t-kucuk">{alt}</span></span></>;
     const k = "flex items-center gap-3 rounded-2xl bg-card p-4 shadow-kabarik-kucuk outline-none focus-visible:ring-2 focus-visible:ring-navy";
     return href ? <Link href={href} className={cn(k, "hover:bg-tile")}>{ic}</Link> : <div className={k}>{ic}</div>;
   };
@@ -106,7 +106,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
     const sut: Sutun<Hareket>[] = [
       { k: "at", ad: "Tarih", en: "150px", sirala: (x) => x.at, hucre: (x) => <span className="sayi text-sm">{new Date(x.at).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" })}</span> },
       { k: "malzeme", ad: "Ürün ya da Malzeme", en: "minmax(220px,1.4fr)", hucre: (x) => <span className="block truncate"><span className="sayi mr-2 text-sm font-medium">{x.malzeme?.kod}</span>{x.malzeme?.ad}</span> },
-      { k: "tip", ad: "İşlem", en: "100px", sirala: (x) => x.tip, hucre: (x) => <span className={cn("inline-flex h-7 items-center rounded-lg px-2.5 text-sm font-medium", x.tip === "giris" ? "bg-done-soft text-done" : x.tip === "cikis" ? "bg-warn-soft text-warn" : "bg-navy-soft text-foreground")}>{TIP[x.tip] ?? x.tip}</span> },
+      { k: "tip", ad: "İşlem", en: "100px", sirala: (x) => x.tip, hucre: (x) => <span className={cn("rozet", x.tip === "giris" ? "bg-done-soft text-done" : x.tip === "cikis" ? "bg-warn-soft text-warn" : "bg-navy-soft text-foreground")}>{TIP[x.tip] ?? x.tip}</span> },
       { k: "miktar", ad: "Miktar", en: "120px", tip: "sayi", sirala: (x) => Number(x.miktar), hucre: (x) => <>{m(x.miktar)} <span className="font-sans text-sm text-muted-foreground">{x.malzeme?.birim}</span></> },
       { k: "sonra", ad: "Sonra Eldeki", en: "120px", tip: "sayi", hucre: (x) => (x.sonra == null ? "—" : m(x.sonra)) },
       { k: "kisi", ad: "Kişi", en: "minmax(120px,1fr)", sirala: (x) => x.kisi?.ad, hucre: (x) => <span className="block truncate text-sm">{baslik(x.kisi?.ad ?? null) || "—"}</span> },

@@ -14,7 +14,7 @@ export function DurumPaylas({ baslik, metin }: { baslik: string; metin: string }
     }
   };
   return (
-    <button type="button" onClick={paylas} className="flex h-11 flex-1 items-center justify-center gap-2 rounded-[9px] bg-navy px-4 text-sm font-medium text-white outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2">
+    <button type="button" onClick={paylas} className="dugme flex flex-1 items-center justify-center gap-2 rounded-[9px] bg-navy px-4 text-white outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2">
       <Share2 className="size-4" aria-hidden /> Durumu Paylaş
     </button>
   );

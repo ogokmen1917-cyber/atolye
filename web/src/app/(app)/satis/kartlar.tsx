@@ -21,7 +21,7 @@ export function KategoriKartlari({ kartlar: tum, hepsi }: { kartlar: Kart[]; hep
             <i aria-hidden className="absolute inset-x-0 top-0 h-1" style={{ background: k.renk }} />
             <span className="flex items-center gap-2.5 font-medium"><KatIkon kat={k.ad === "Diğer" ? null : k.ad} />{k.ad}</span>
             <span className="flex items-baseline gap-2">
-              <b className="sayi text-[28px] leading-none font-medium">{k.sayi}</b>
+              <b className="sayi text-2xl leading-none font-semibold">{k.sayi}</b>
               {k.gecikti ? <span className="text-sm text-late"><span className="sayi">{k.gecikti}</span> gecikti</span> : null}
             </span>
             <span aria-hidden className="flex h-2 gap-0.5 overflow-hidden rounded-full bg-tile">
@@ -36,7 +36,7 @@ export function KategoriKartlari({ kartlar: tum, hepsi }: { kartlar: Kart[]; hep
       <div className={cn("relative flex flex-col justify-center gap-1 rounded-2xl bg-card px-4 py-4 shadow-kabarik-kucuk hover:shadow-kabarik", hepsi.secili && "ring-[1.5px] ring-navy")}>
         <Link href={hepsi.href} aria-current={hepsi.secili ? "true" : undefined} className="flex flex-col gap-1 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-navy">
           <span className="text-sm text-muted-foreground">Hepsi</span>
-          <b className="sayi text-[28px] leading-none font-medium">{hepsi.sayi}</b>
+          <b className="sayi text-2xl leading-none font-semibold">{hepsi.sayi}</b>
           <span className="text-sm text-muted-foreground">{hepsi.gecikti ? <span className="text-late"><span className="sayi">{hepsi.gecikti}</span> gecikti</span> : "Geciken yok"}</span>
         </Link>
         {kucuk.length ? (

@@ -24,7 +24,7 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
   --color-yuz: var(--yuz);
   --color-navy: var(--navy);
   --color-navy-soft: var(--navy-soft);
@@ -115,7 +115,7 @@
   --warn-soft: #E6E7E2;
   --late: #B3261E;
   --late-soft: #FCE3E0;
-  --font-sans: "IBM Plex Mono", ui-monospace, "Courier New", monospace;
+  --font-sans: "JetBrains Mono", ui-monospace, "Courier New", monospace;
   /* Vurgu rengi (değişken adı navy olarak kaldı). */
   --cizgi: #D5D7D1;
   --satir-acik: #FAFAF8;
@@ -287,7 +287,7 @@ main header.cetvel:has(> h1, > div > h1):not(.kagit *) { padding-bottom: 20px; b
    yoksa o öğeler kutudan taşıp telefonda bütün sayfayı yana kaydırır. */
 .overflow-x-auto { position: relative; }
 
-/* ── Kutulu tema (Aralık 2026, son tema): tek font (IBM Plex Mono), keskin köşe, gölge yok, Mimari Beyaz zemin.
+/* ── Kutulu tema (Aralık 2026, son tema): tek font (JetBrains Mono), keskin köşe, gölge yok, Mimari Beyaz zemin.
    Renk kuralı: siyah yazı ve seçili olan; kırmızı yalnız gecikme ve hata; yeşil yalnız hazır ve biten; gri ikincil bilgi;
    modül rengi yalnız küçük karede. Kağıt çıktıları (.kagit) kendi düzenini korur. */
 @theme inline {
@@ -320,8 +320,36 @@ html.menu-genis { --menu-en: 248px; }
   main header:has(> h1, > div > h1):not(.kagit *) { border-color: var(--border); }
   main :is(thead th, [role="row"]:has(> [role="columnheader"])):not(.kagit *) { font-size: 11px; font-weight: 500; border-bottom: 1px solid var(--border); }
 }
-@utility t-sayfa { font-size: 20px; line-height: 1.2; font-weight: 500; letter-spacing: 0.05em; }
-@utility t-bolum { font-size: 16px; line-height: 1.3; font-weight: 500; letter-spacing: 0.04em; }
-@utility t-etiket { font-size: 11px; line-height: 1.5; font-weight: 500; color: var(--muted-foreground); }
+@utility t-sayfa { font-size: 20px; line-height: 1.4; font-weight: 600; letter-spacing: 0.03em; }
+@utility t-bolum { font-size: 15px; line-height: 1.35; font-weight: 600; letter-spacing: 0.03em; }
+@utility t-etiket { font-size: 11px; line-height: 1.5; font-weight: 400; color: var(--muted-foreground); }
 @utility t-yan { font-size: 13px; line-height: 1.5; color: var(--muted-foreground); }
-@utility t-kucuk { font-size: 11px; line-height: 1.4; color: var(--muted-foreground); }
+@utility t-kucuk { font-size: 11px; line-height: 1.5; color: var(--muted-foreground); }
+
+/* ── Yazı düzeni (30 Aralık 2026): bütün ekranlarda aynı.
+   Dört punto: sayfa başlığı 20, bölüm başlığı 15, metin 13, etiket ve düğme 11.
+   İki kalınlık: normal (400) ve kalın (600). Kalın yalnız başlık, önemli değer ve düğmede. font-medium normal sayılır.
+   Büyük harf yalnız etiket, bölüm başlığı, düğme ve durum kutusunda; isim, adres ve ürün normal yazılır.
+   Düğme ve giriş kutusu tek boy: 36 piksel; dokunmatik ekranda düğme en az 44. */
+@theme inline {
+  --text-base: 0.8125rem; --text-lg: 0.9375rem; --text-xl: 0.9375rem; --text-2xl: 1.25rem;
+  --font-weight-medium: 400; --font-weight-bold: 600;
+}
+@layer base {
+  body { font-variant-ligatures: none; }
+  b, strong { font-weight: 600; }
+}
+@media screen {
+  main h1:not(.kagit *, .sr-only) { font-size: 20px; font-weight: 600; letter-spacing: 0.03em; }
+  main h2:not(.kagit *, .sr-only) { font-size: 15px; font-weight: 600; letter-spacing: 0.03em; }
+  .rozet { font-weight: 600; }
+  .anahtar-oge { height: 36px; font-size: 11px; font-weight: 400; }
+  .anahtar-oge[aria-current]:not([aria-current="false"]), .anahtar-oge[aria-pressed="true"] { font-weight: 600; }
+  main :is(thead th, [role="row"]:has(> [role="columnheader"])):not(.kagit *) { font-weight: 400; color: var(--muted-foreground); }
+  :is([data-slot="button"], .dugme):not(.kagit *) { height: 36px; font-size: 11px; font-weight: 600; letter-spacing: 0.05em; white-space: nowrap; }
+  :is([data-slot="button"], .dugme):not(.kagit *, .duz-yazi) { text-transform: uppercase; }
+  :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"], .sr-only), select:not([multiple], [size], .sr-only), [data-slot="select-trigger"]):not(.kagit *) { height: 36px; }
+}
+/* Dar telefonda yazısı gizlenip yalnız simgesi kalan düğmeler. */
+@media (max-width: 639px) { .dugme:is(.max-sm\:px-0) { width: 44px; padding-inline: 0; font-size: 0; } }
+@media (pointer: coarse) { :is([data-slot="button"], .dugme):not(.kagit *) { min-height: 44px; } }

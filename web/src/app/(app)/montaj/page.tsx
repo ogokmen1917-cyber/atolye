@@ -85,7 +85,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
       { k: "tahmin", ad: "Tahmini Hazır", en: "120px", sirala: (x) => x.tahmini ?? "0", hucre: (x) => x.hazir >= x.toplam ? <span className="rozet bg-done-soft text-done">Hazır</span> : <span className={cn("sayi text-sm", x.tahmini && x.termin && x.tahmini > x.termin && "font-semibold text-late")}>{tarih(x.tahmini) ?? "—"}</span> },
       { k: "termin", ad: "Termin", en: "90px", sirala: (x) => x.termin, hucre: (x) => <span className="sayi text-sm">{tarih(x.termin) ?? "—"}</span> },
       { k: "plan", ad: "Plan", en: "130px", sirala: (x) => PLAN_DURUM[x.plan].ad, hucre: (x) => <span className={cn("rozet", PLAN_DURUM[x.plan].renk)}>{PLAN_DURUM[x.plan].ad}</span> },
-      { k: "git", ad: "", en: "110px", hucre: (x) => <Link href={`/sevk/plan?g=tum&q=${encodeURIComponent(x.no)}`} className="relative z-10 inline-flex h-8 items-center rounded-md bg-card px-2.5 text-sm font-medium ring-1 ring-border ring-inset hover:bg-tile">{x.plan === "yok" ? "Plana Al" : "Planı Gör"}</Link> },
+      { k: "git", ad: "", en: "110px", hucre: (x) => <Link href={`/sevk/plan?g=tum&q=${encodeURIComponent(x.no)}`} className="dugme relative z-10 inline-flex items-center rounded-md bg-card px-2.5 ring-1 ring-border ring-inset hover:bg-tile">{x.plan === "yok" ? "Plana Al" : "Planı Gör"}</Link> },
     ];
     const L = p.sira ? sirali(once, sut, p.sira) : once;
     const hazirSay = hepsiU.filter((x) => x.hazir >= x.toplam).length;

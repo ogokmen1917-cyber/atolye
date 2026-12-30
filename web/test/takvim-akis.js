@@ -13,6 +13,7 @@ assert.equal(await p.getByRole('list',{name:'Günler'}).getByRole('listitem').co
 await gun(10).getByRole('link',{name:/gününü aç/}).click();await p.waitForURL(/gun=2026-12-10/);const sg=p.getByRole('region',{name:'Seçili gün'});
 assert.match(await sg.innerText(),/(?:10 Aralık Perşembe|10 ARALIK PERŞEMBE)[\s\S]*Çam Petrol İmrahor[\s\S]*SIP-15831[\s\S]*Müşteri termini[\s\S]*tarihi geçti/);assert.equal(await sg.getByRole('img',{name:'Müşteri termini değişmez'}).count(),1);assert.equal(await sg.getByRole('button',{name:/tarihi değiştir/}).count(),0);
 // ── Sürükle bırak: montaj randevusu başka güne
+await gun(23).scrollIntoViewIfNeeded(); // hedef ekranda değilken Playwright sürüklemeye başlarken sayfayı kaydırıyor
 await gun(4).getByRole('link',{name:/15826/}).dragTo(gun(23));await d.getByRole('heading',{name:'Tarihi Değiştir'}).waitFor();assert.match(await d.innerText(),/montaj randevusu[\s\S]*4 Aralık Cuma[\s\S]*23 Aralık Çarşamba/);
 await d.getByRole('button',{name:'Kaydet'}).click();await d.waitFor({state:'hidden'});assert.match(await son(/PATCH montaj_isi/),/\{"randevu":"2026-12-23"\}/);
 // iç termin: neden yazmadan kaydedilmez
@@ -56,7 +57,7 @@ await fetch(S+'/__rol?rol=usta&kisi=1');await p.goto(U+'/takvim?g=ay&t=2026-12-1
 assert.equal(await p.getByRole('button',{name:/görev ekle/i}).count(),0);assert.equal(await gun(4).getByRole('link',{name:/15826/}).getAttribute('draggable'),'false');assert.equal(await p.getByRole('button',{name:/tarihi değiştir|tarih ver/}).count(),0);
 await fetch(S+'/__rol?rol=yonetici&kisi=1');
 console.log('masaüstü hata',p.hatalar);assert.deepEqual(p.hatalar,[]);
-const YOL=['/takvim?t=2026-12-13','/takvim?g=ay&t=2026-12-13&gun=2026-12-16','/takvim?g=hafta&t=2026-12-13','/takvim?g=ajanda&t=2026-12-13'];const SET=[11,13,14,16,18,20,24,28];
+const YOL=['/takvim?t=2026-12-13','/takvim?g=ay&t=2026-12-13&gun=2026-12-16','/takvim?g=hafta&t=2026-12-13','/takvim?g=ajanda&t=2026-12-13'];const SET=[11,13,15,20];
 for(const yol of YOL){await p.goto(U+yol,{waitUntil:'networkidle'});await p.waitForTimeout(300);
  const boy=await p.evaluate(()=>[...new Set([...document.querySelectorAll('header *, main *')].filter(e=>[...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim())).map(e=>parseFloat(getComputedStyle(e).fontSize)))]);
  const dis=boy.filter(b=>!SET.includes(b));assert.deepEqual(dis,[],yol+' set dışı yazı boyu: '+dis);assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,yol+' masaüstünde taşmamalı');

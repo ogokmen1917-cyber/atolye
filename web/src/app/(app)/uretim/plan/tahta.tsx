@@ -216,7 +216,7 @@ export function PlanTahta({ kartlar: kartlarS, siparisler, bolumler, gunler, bug
   }
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[272px_minmax(0,1fr)]">
+    <div className="grid gap-4 lg:grid-cols-[292px_minmax(0,1fr)]">
       {/* Bekleyen siparişler: tahtaya sürüklenir; çubuk buraya bırakılırsa havuza döner. */}
       <aside data-tv-gizle aria-label="Bekleyen siparişler"
         onDragOver={(e) => { if (suruklenen?.tip === "cubuk") e.preventDefault(); }}
@@ -265,7 +265,7 @@ export function PlanTahta({ kartlar: kartlarS, siparisler, bolumler, gunler, bug
                     );
                   })() : (
                     <button type="button" disabled={bekliyor} onClick={() => setHizli({ sid: s.id, gun: baslangic[0] })} aria-label={`${s.no} planla`}
-                      className="flex h-[34px] w-full items-center justify-center border-t border-(--satir-cizgi) text-sm font-medium text-navy outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-inset">Planla</button>
+                      className="dugme flex w-full items-center justify-center border-t border-(--satir-cizgi) outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-inset">Planla</button>
                   )) : null}
                 </li>
               );

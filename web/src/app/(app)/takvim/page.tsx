@@ -165,7 +165,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
             <h2 className="mr-1 text-lg font-semibold">{A.ad}</h2>
             <Link href={git({ t: A.onceki, gun: undefined, sayfa: undefined })} aria-label={g === "hafta" ? "Önceki hafta" : "Önceki ay"} className={cn(DAIRE, "bg-yuz print:hidden")}><ChevronLeft className="size-4" aria-hidden /></Link>
             <Link href={git({ t: A.sonraki, gun: undefined, sayfa: undefined })} aria-label={g === "hafta" ? "Sonraki hafta" : "Sonraki ay"} className={cn(DAIRE, "bg-yuz print:hidden")}><ChevronRight className="size-4" aria-hidden /></Link>
-            <Link href={git({ t: undefined, gun: undefined, sayfa: undefined })} className="flex h-8 items-center rounded-md bg-yuz px-3 text-sm font-medium shadow-gomuk print:hidden">Bugün</Link>
+            <Link href={git({ t: undefined, gun: undefined, sayfa: undefined })} className="dugme flex items-center bg-yuz px-3 shadow-gomuk print:hidden">Bugün</Link>
             <span className="ml-auto flex flex-wrap gap-x-3 t-kucuk max-md:hidden">{V.kategoriler.filter((k) => katHex(k) !== "#D9D5CA").map((k) => <span key={k} className="inline-flex items-center gap-1"><i aria-hidden className="size-2.5 rounded-[3px]" style={{ background: katHex(k) }} />{k.replace(/^OPET /, "")}</span>)}<span className="inline-flex items-center gap-1"><i aria-hidden className="size-2.5 rounded-[3px] bg-late-soft outline outline-1 outline-late" />Tarihi Geçti</span></span>
           </div>
           {g === "ajanda" ? (

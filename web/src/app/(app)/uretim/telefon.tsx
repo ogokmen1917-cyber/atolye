@@ -45,7 +45,7 @@ function Rota({ k, bolumAd }: { k: UKalem; bolumAd: BolumAd }) {
 export function UretimTelefon({ satirlar, tumSayi, gecSayi, haftaSayi, bolumAd, acikId, kalemler, q, gecSecili, sira, git, sayfa, toplam, boy, bugun }: {
   satirlar: TSatir[]; tumSayi: number; gecSayi: number; haftaSayi: number; bolumAd: BolumAd; acikId: number; kalemler: UKalem[]; q: string; gecSecili: boolean; sira: string; git: Git; sayfa: number; toplam: number; boy: number; bugun: string;
 }) {
-  const CIP = "flex h-[34px] shrink-0 items-center gap-1.5 rounded-[9px] border border-border bg-card px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-navy aria-[current=page]:border-navy aria-[current=page]:bg-navy aria-[current=page]:text-white";
+  const CIP = "dugme flex shrink-0 items-center gap-1.5 rounded-[9px] border border-border bg-card px-3 outline-none focus-visible:ring-2 focus-visible:ring-navy aria-[current=page]:border-navy aria-[current=page]:bg-navy aria-[current=page]:text-white";
   return (
     <section aria-label="Üretim, telefon görünümü">
       <Bas secili="siparis" ozet={[["Üretimde", tumSayi], ["Geciken", gecSayi, "text-late"], ["Bu Hafta Termin", haftaSayi]]} />
@@ -91,7 +91,7 @@ export function UretimTelefon({ satirlar, tumSayi, gecSayi, haftaSayi, bolumAd, 
                   {x.termin ? <div className="flex gap-2"><dt className="text-muted-foreground">Müşteri termini</dt><dd className="sayi ml-auto">{tarih(x.termin, true)}</dd></div> : null}
                   {son ? <div className="flex gap-2"><dt className="text-muted-foreground">Son iş bildirimi</dt><dd className="ml-auto text-right"><span className="sayi">{saat(son.at)}</span>{son.kim ? <span className="t-kucuk"> · {son.kim}</span> : null}</dd></div> : null}
                 </dl>
-                <p className="flex gap-2 px-3 pb-3"><DurumPaylas baslik={`${x.no} üretim durumu`} metin={metin} /><Link href={`/siparis/${x.siparis_id}`} className="flex h-11 items-center justify-center rounded-[9px] border border-border bg-card px-4 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-navy">Siparişi Aç</Link></p>
+                <p className="flex gap-2 px-3 pb-3"><DurumPaylas baslik={`${x.no} üretim durumu`} metin={metin} /><Link href={`/siparis/${x.siparis_id}`} className="dugme flex items-center justify-center rounded-[9px] border border-border bg-card px-4 outline-none focus-visible:ring-2 focus-visible:ring-navy">Siparişi Aç</Link></p>
               </div>
             ) : null}
           </li>);

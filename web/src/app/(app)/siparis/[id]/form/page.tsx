@@ -52,7 +52,7 @@ async function Icerik({ pr, sp }: { pr: Promise<{ id: string }>; sp: Promise<{ t
 
       <article aria-label={FORM[t]} className="kagit mx-auto max-w-[800px] rounded-lg border border-border bg-white p-8 text-foreground print:max-w-none print:rounded-none print:border-0 print:p-0">
         <BelgeBasligi belge={FORM[t]} alt={[is.musteri ? baslik(is.musteri) : null, is.kategori].filter(Boolean).join(" · ") || undefined}
-          sag={<><p className="sayi text-2xl font-medium">{is.no}</p><p className="sayi">Basım {tarih(bugunTr())}</p></>} />
+          sag={<><p className="sayi text-2xl font-semibold">{is.no}</p><p className="sayi">Basım {tarih(bugunTr())}</p></>} />
 
         <dl className="grid grid-cols-2 gap-x-8 gap-y-3 border-b border-border py-4 text-sm">
           <div><dt className="text-muted-foreground">İstasyon / Bayi</dt><dd className="font-medium">{kisaAd(is.bayi)}</dd></div>

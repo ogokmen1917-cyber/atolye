@@ -136,7 +136,7 @@ export async function SiparisListesi({ sp, kapali }: { sp: Sorgu; kapali?: boole
           <OtoSec name="ilce" deger={p.il ? p.ilce ?? "" : ""} etiket="İlçe" className={cn("h-10 max-w-36 rounded-md bg-yuz px-3 text-sm shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy", !p.il && "text-muted-foreground")}>
             <option value="">{p.il ? "Tüm İlçeler" : "Önce il seç"}</option>{ilceler.map((i) => <option key={i} value={i}>{baslik(i)}</option>)}
           </OtoSec>
-          <button type="submit" className="h-10 rounded-md bg-navy px-4 text-sm font-medium text-white">Ara</button>
+          <button type="submit" className="dugme rounded-md bg-navy px-4 text-white">Ara</button>
         </form>
         <Acilir ikon={Funnel} etiket="Süzgeç" sayi={(p.sor ? 1 : 0) + (p.teslim ? 1 : 0) + (p.yil ? 1 : 0)} genis>
           <SuzgecGrubu ad="Teslim Şekli" secenek={[{ href: git({ teslim: undefined }), ad: "Hepsi", secili: !p.teslim }, ...Object.entries(TESLIM_AD).map(([k, ad]) => ({ href: git({ teslim: k }), ad, secili: p.teslim === k }))]} />
@@ -203,7 +203,7 @@ export async function SiparisListesi({ sp, kapali }: { sp: Sorgu; kapali?: boole
         grupSayi={(g) => { const I = L.filter((x) => (x.kategori ?? "Diğer") === g); const n = I.filter(gec).length; return <><span className="rozet bg-card px-1.5 py-0.5"><span className="sayi">{I.length}</span> sipariş</span>{n ? <span className="rozet bg-card px-1.5 py-0.5 text-late"><span className="sayi">{n}</span> gecikti</span> : null}</>; }}
         grupRenk={grupla ? (g) => katHex(g) : undefined}
         grupSag={grupla ? (g) => { const n = L.filter((x) => (x.kategori ?? "Diğer") === g).length; return n > GRUP_ILK
-          ? <><span className="t-etiket max-md:hidden">İlk {GRUP_ILK} görünüyor</span><Link href={git({ kat: g, sayfa: undefined })} aria-label={`${g}: tümünü göster`} className="inline-flex h-8 items-center gap-1.5 bg-card px-3 text-xs font-medium tracking-[0.045em] uppercase ring-1 ring-border ring-inset outline-none hover:bg-background focus-visible:ring-2 focus-visible:ring-navy">Tümünü Göster <ArrowRight className="size-3.5" aria-hidden /></Link></>
+          ? <><span className="t-etiket max-md:hidden">İlk {GRUP_ILK} görünüyor</span><Link href={git({ kat: g, sayfa: undefined })} aria-label={`${g}: tümünü göster`} className="dugme inline-flex items-center gap-1.5 bg-card px-3 ring-1 ring-border ring-inset outline-none hover:bg-background focus-visible:ring-2 focus-visible:ring-navy">Tümünü Göster <ArrowRight className="size-3.5" aria-hidden /></Link></>
           : <span className="t-etiket">Hepsi görünüyor</span>; } : undefined}
         grupAlt={grupla ? (g) => { const n = L.filter((x) => (x.kategori ?? "Diğer") === g).length - GRUP_ILK; return n > 0
           ? <><span><span className="sayi">{n}</span> sipariş daha var</span><Link href={git({ kat: g, sayfa: undefined })} className="relative z-10 inline-flex items-center gap-1.5 font-medium text-foreground underline underline-offset-4 outline-none hover:text-navy focus-visible:ring-2 focus-visible:ring-navy">{g}: tümünü göster <ArrowRight className="size-3.5" aria-hidden /></Link></>

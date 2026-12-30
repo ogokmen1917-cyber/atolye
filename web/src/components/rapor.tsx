@@ -21,7 +21,7 @@ export function Ozetler({ ozet }: { ozet: Ozet[] }) {
         return (
           <div key={o.ad} role="group" aria-label={`${o.ad}: ${o.deger}${o.birim ? ` ${o.birim}` : ""}`} className="min-w-0 rounded-2xl bg-card px-4 py-3.5 shadow-kabarik-kucuk">
             <p className="flex items-center gap-2.5 font-medium"><span className={cn("grid size-9 shrink-0 place-items-center rounded-xl", IKON_RENK[o.ikon] ?? "bg-navy-soft text-navy")}><Ikon className="size-[18px]" aria-hidden /></span><span className="truncate">{o.ad}</span></p>
-            <p className={cn("sayi mt-2.5 text-[28px] leading-[1.15]", o.ton && RENK[o.ton])}>{o.deger}{o.birim ? <span className="ml-1 font-sans text-sm tracking-normal text-muted-foreground">{o.birim}</span> : null}</p>
+            <p className={cn("sayi mt-2.5 text-2xl leading-[1.15]", o.ton && RENK[o.ton])}>{o.deger}{o.birim ? <span className="ml-1 font-sans text-sm tracking-normal text-muted-foreground">{o.birim}</span> : null}</p>
             {o.alt ? <p className="mt-0.5 truncate t-kucuk" title={o.alt}>{o.alt}</p> : null}
           </div>
         );

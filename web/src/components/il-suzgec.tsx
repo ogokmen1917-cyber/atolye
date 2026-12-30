@@ -32,7 +32,7 @@ export function IlSuzgec<T extends Yer>({ yol, satirlar, p, sakla, className }: 
         {ilceler.map((i) => <option key={i} value={i}>{baslik(i)}</option>)}
       </OtoSec>
       {p.il ? <Link href={adres(yol, { ...sakla })} className="inline-flex h-10 items-center gap-1 rounded-md px-2.5 text-sm text-muted-foreground hover:bg-tile"><X className="size-4" aria-hidden />Temizle</Link> : null}
-      <noscript><button type="submit" className="h-10 rounded-md bg-navy px-4 text-sm font-medium text-white">Süz</button></noscript>
+      <noscript><button type="submit" className="dugme rounded-md bg-navy px-4 text-white">Süz</button></noscript>
     </form>
   );
 }

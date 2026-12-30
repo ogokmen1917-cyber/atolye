@@ -34,7 +34,7 @@ function Kutu({ ikon: I, renk, zemin, ad, sayi, alt }: { ikon: LucideIcon; renk:
   return (
     <div className="flex items-center gap-3 rounded-2xl bg-card px-4 py-3 shadow-kabarik-kucuk">
       <span className="grid size-10 shrink-0 place-items-center rounded-xl" style={{ background: zemin, color: renk }}><I className="size-5" aria-hidden /></span>
-      <span className="min-w-0"><span className="t-etiket block">{ad}</span><b className="sayi block text-[28px] leading-tight font-normal">{sayi}</b><span className="block truncate t-kucuk">{alt}</span></span>
+      <span className="min-w-0"><span className="t-etiket block">{ad}</span><b className="sayi block text-2xl leading-tight font-semibold">{sayi}</b><span className="block truncate t-kucuk">{alt}</span></span>
     </div>
   );
 }
@@ -262,7 +262,7 @@ export function MontajPano({ isler, ekipler, bugun, planlar, kapatir }: { isler:
                               <span className="block truncate t-kucuk">{x.il} · {x.sahada ? `sahada ${gunAd(x.sahada)}'den beri` : x.randevu ? `${gunAd(x.randevu)}${x.bitis && x.bitis !== x.randevu ? ` – ${gunAd(x.bitis)}` : ""}` : "gün yok"}{x.asama !== "montaj" ? ` · ${DURUM[x.asama]?.ad ?? x.asama}` : ""}</span>
                             </span>
                             <span className="flex items-center gap-1">
-                              {kapatir && x.asama === "montaj" ? <Link href={`/montaj/ziyaret/${x.sid}`} className="relative z-10 inline-flex h-8 items-center rounded-md border border-border bg-card px-2.5 text-sm font-medium hover:bg-tile">Ziyaret Yaz</Link> : null}
+                              {kapatir && x.asama === "montaj" ? <Link href={`/montaj/ziyaret/${x.sid}`} className="dugme relative z-10 inline-flex items-center rounded-md border border-border bg-card px-2.5 hover:bg-tile">Ziyaret Yaz</Link> : null}
                               {kapatir && x.asama === "montaj" && x.sahada ? <Islem gorunum="yesil" className="h-8 px-2.5" baslik="Montajı Bitir" aciklama={`${x.no} teslim edildi olarak kapanır ve hakedişe düşer. Teslim tutanağı kapanışı engellemez; fotoğraf düğmesinden yüklenir.`} alanlar={[{ k: "ta", etiket: "Teslim Alan Kişi", zorunlu: true }]} onay="Montajı Kapat" islem={montajKapat.bind(null, x.sid)}><CheckCheck aria-hidden />Bitir</Islem>
                                 : kapatir && x.asama === "montaj" && x === ilk && !["onayli", "sahada", "muaf"].includes(x.saha ?? "") ? <Link href={`/saha?s=${x.sid}`} title="Saha formu onaylanmadan ekip sahaya çıkamaz" className="inline-flex h-8 items-center gap-1.5 rounded-md bg-late-soft px-2.5 text-sm font-medium whitespace-nowrap text-late hover:underline"><Lock className="size-4" aria-hidden />Saha Formu</Link>
                                 : kapatir && x.asama === "montaj" && x === ilk ? <Islem gorunum="ikincil" className="h-8 px-2.5" baslik="Sahaya Çıkar" aciklama={`${x.no} · ${e.ad} montaja başlıyor olarak işaretlenir.`} alanlar={[{ k: "gun", etiket: "Sahaya Çıkış Günü", tip: "date", ilk: bugun }]} onay="Sahaya Çıkar" islem={montajSahaya.bind(null, x.sid)}><Truck aria-hidden />Sahaya Çıkar</Islem> : null}

@@ -43,7 +43,7 @@ export function Sohbet({ kanal, ad, alt, siparis, ben, adlar, mesajlar, okunmami
       <header className="flex items-center gap-2 border-b border-border px-3 py-2.5">
         <Link href="/mesaj" aria-label="Sohbetlere dön" className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-tile md:hidden"><ChevronLeft className="size-5" aria-hidden /></Link>
         <div className="min-w-0 flex-1"><h2 className={cn("truncate t-bolum", siparis && "sayi text-primary")}>{ad}</h2>{alt ? <p className="truncate t-kucuk">{alt}</p> : null}</div>
-        {siparis ? <Link href={`/siparis/${siparis}`} className="flex h-10 shrink-0 items-center gap-1.5 rounded-md border border-border px-3 text-sm font-medium hover:bg-tile"><ExternalLink className="size-4" aria-hidden />Siparişi Aç</Link> : null}
+        {siparis ? <Link href={`/siparis/${siparis}`} className="dugme flex shrink-0 items-center gap-1.5 rounded-md border border-border px-3 hover:bg-tile"><ExternalLink className="size-4" aria-hidden />Siparişi Aç</Link> : null}
       </header>
       <div role="log" aria-live="polite" aria-label="Mesajlar" className="flex-1 space-y-1.5 overflow-y-auto px-3 py-3">
         {!mesajlar.length ? <p className="py-10 text-center t-yan">Henüz mesaj yok. İlk mesajı sen yaz.</p> : null}

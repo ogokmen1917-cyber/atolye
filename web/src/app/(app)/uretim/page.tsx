@@ -187,7 +187,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
             <Link href={git({ sira: "termin", sayfa: undefined })} aria-current={sira === "termin" ? "page" : undefined} className={SEKME}>Termine Göre</Link>
             <Link href={git({ sira: "gelis", sayfa: undefined })} aria-current={gelis ? "page" : undefined} className={SEKME}>Geliş Sırasına Göre</Link>
             <Link href="/uretim?g=bolum" className={SEKME}>Bölüme Göre</Link></div>
-            <Link href={git({ gec: p.gec ? undefined : "1", sayfa: undefined })} aria-pressed={!!p.gec} className={cn("ml-auto inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-navy", p.gec ? "bg-late-soft text-late" : "text-muted-foreground hover:bg-tile")}><TriangleAlert className="size-3.5" aria-hidden />Yalnız Geciken</Link>
+            <Link href={git({ gec: p.gec ? undefined : "1", sayfa: undefined })} aria-pressed={!!p.gec} className={cn("dugme ml-auto inline-flex items-center gap-1.5 px-3 outline-none focus-visible:ring-2 focus-visible:ring-navy", p.gec ? "bg-late-soft text-late" : "text-muted-foreground hover:bg-tile")}><TriangleAlert className="size-3.5" aria-hidden />Yalnız Geciken</Link>
           </nav>
           <ul>
             {gorunen.map((x, sn) => {
@@ -250,7 +250,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
                         <span className="t-kucuk">Üretim Çizimi</span>
                         <div className="flex flex-wrap gap-2">
                           {cizimler.slice(0, 2).map((d, i) => (
-                            <a key={d.id} href={imza.get(d.yol) ?? undefined} target="_blank" rel="noopener noreferrer" className="inline-flex h-8 max-w-full items-center gap-1.5 rounded-md border border-input bg-card px-2.5 font-medium outline-none hover:bg-tile focus-visible:ring-2 focus-visible:ring-navy">
+                            <a key={d.id} href={imza.get(d.yol) ?? undefined} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 max-w-full items-center gap-1.5 border border-input bg-card px-2.5 outline-none hover:bg-tile focus-visible:ring-2 focus-visible:ring-navy">
                               <FileText className="size-4 shrink-0 text-navy" aria-hidden /><span className="truncate">{dosyaAdi(d.yol)}</span>{d.surum ? <span className="sayi t-kucuk">rev {d.surum}</span> : null}{i ? <span className="t-kucuk">eski</span> : null}
                             </a>
                           ))}

@@ -54,7 +54,7 @@ export function ZiyaretForm({ sid, bugun, kalemler, araclar = [], ilkArac = null
     <form onSubmit={(e) => { e.preventDefault(); kaydet(); }} className="space-y-3">
       <div className="flex flex-wrap items-end gap-3 rounded-2xl bg-card p-4 shadow-kabarik-kucuk">
         <label className="grid gap-1 text-sm font-medium">Ziyaret Günü<input type="date" value={gun} max={bugun} onChange={(e) => setGun(e.target.value)} required className="h-11 rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-navy" /></label>
-        <button type="button" onClick={() => setA(Object.fromEntries(kalemler.map((k) => [k.id, { takilan: kalan(k), hasarli: 0, gelmeyen: 0 }])))} className="flex h-11 items-center gap-2 rounded-md border border-border px-3.5 text-sm font-medium hover:bg-tile"><Check className="size-4" aria-hidden />Kalanların Hepsi Takıldı</button>
+        <button type="button" onClick={() => setA(Object.fromEntries(kalemler.map((k) => [k.id, { takilan: kalan(k), hasarli: 0, gelmeyen: 0 }])))} className="dugme flex items-center gap-2 rounded-md border border-border px-3.5 hover:bg-tile"><Check className="size-4" aria-hidden />Kalanların Hepsi Takıldı</button>
       </div>
       <fieldset className="rounded-2xl bg-card p-4 shadow-kabarik-kucuk">
         <legend className="float-left mb-3 w-full text-sm font-medium">Araç, Ekip ve Saatler <span className="font-normal text-muted-foreground">· isteğe bağlı, iş özetine yazılır</span></legend>

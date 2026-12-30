@@ -10,7 +10,7 @@ import { hesapOnayla, hesapReddet, kullaniciGuncelle, rolleBak, type Sonuc } fro
 import { cn } from "@/lib/utils";
 
 const SECIM = "h-9 rounded-md bg-yuz px-2.5 text-sm shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy disabled:opacity-60";
-const DUGME = "inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-navy disabled:pointer-events-none disabled:opacity-45";
+const DUGME = "dugme inline-flex items-center gap-1.5 rounded-md px-3 outline-none focus-visible:ring-2 focus-visible:ring-navy disabled:pointer-events-none disabled:opacity-45";
 const CERCEVE = "bg-card text-foreground ring-1 ring-border ring-inset hover:bg-tile";
 const CIP = "rozet";
 

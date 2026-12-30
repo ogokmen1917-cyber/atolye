@@ -19,7 +19,7 @@ type Satir = U & { rota: string[] };
 const SAYFA = 20;
 const TUR_AD: Record<string, string> = { uretim: "Üretim", hazir: "Hazır Ürün", hizmet: "Hizmet" };
 const BIRIM: [string, string][] = [["adet", "adet"], ["takim", "takım"], ["m2", "m²"], ["mtul", "mtül"], ["km", "km"], ["is", "iş"]];
-const HAP = "inline-flex h-9 items-center gap-1.5 rounded-md bg-yuz px-3.5 text-sm font-medium whitespace-nowrap text-muted-foreground shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy";
+const HAP = "dugme inline-flex items-center gap-1.5 rounded-md bg-yuz px-3.5 text-muted-foreground shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy";
 
 async function Icerik({ sp }: { sp: Sorgu }) {
   const p = await sp;

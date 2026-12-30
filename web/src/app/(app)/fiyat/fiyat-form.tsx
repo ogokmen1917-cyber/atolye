@@ -72,7 +72,7 @@ export function FiyatForm({ musteri, katalog, urunler, ilk, duzenler }: { muster
         <div role="group" aria-label="Süzgeç" className="flex flex-wrap gap-2">
           {CIP.map(([k, ad]) => (
             <button key={k} type="button" aria-pressed={suzgec === k} onClick={() => { setSuzgec(k); setSayfa(0); }}
-              className={cn("inline-flex h-[34px] items-center gap-1.5 rounded-[9px] border bg-card px-3.5 text-sm font-medium text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-navy", suzgec === k && "border-navy bg-navy text-white")}>
+              className={cn("dugme inline-flex items-center gap-1.5 rounded-[9px] border bg-card px-3.5 text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-navy", suzgec === k && "border-navy bg-navy text-white")}>
               {ad} <span className="sayi opacity-80">{sayim[k]}</span>
             </button>
           ))}

@@ -57,7 +57,7 @@ export function Dugme({ href, tur = "cerceve", ikon: Ikon, children, className }
 export function Acilir({ ikon: Ikon, etiket, deger, sayi, genis, children }: { ikon: LucideIcon; etiket: string; deger?: string; sayi?: number; genis?: boolean; children: React.ReactNode }) {
   return (
     <details name="arac" className="group relative">
-      <summary className={cn("flex h-9 cursor-pointer list-none items-center gap-1.5 rounded-md bg-yuz px-3 text-sm font-medium whitespace-nowrap text-muted-foreground shadow-kabarik-kucuk outline-none focus-visible:ring-2 focus-visible:ring-navy group-open:shadow-gomuk [&::-webkit-details-marker]:hidden", sayi ? "bg-navy-soft text-foreground" : null)}>
+      <summary className={cn("dugme flex cursor-pointer list-none items-center gap-1.5 bg-yuz px-3 text-foreground shadow-kabarik-kucuk outline-none focus-visible:ring-2 focus-visible:ring-navy group-open:shadow-gomuk [&::-webkit-details-marker]:hidden", sayi ? "bg-navy-soft text-foreground" : null)}>
         <Ikon className="size-4 text-navy" aria-hidden />{etiket}
         {deger ? <span className="text-foreground">{deger}</span> : null}
         {sayi ? <span className="sayi grid h-5 min-w-5 place-items-center rounded-full bg-navy px-1 text-xs text-white">{sayi}</span> : <ChevronDown className="size-3.5 transition-transform group-open:rotate-180" aria-hidden />}
@@ -177,7 +177,7 @@ export function OzetKutu({ sayi, ad, ikon, ton = "yesil", href }: { sayi: number
     <>
       <Yuvarlak ikon={ikon} ton={ton} />
       <span>
-        <b className={cn("sayi block text-[28px] leading-none font-normal tracking-[-0.05em]", ton === "turuncu" && "text-primary")}>{sayi}</b>
+        <b className={cn("sayi block text-2xl leading-none font-semibold", ton === "turuncu" && "text-primary")}>{sayi}</b>
         <span className="t-etiket">{ad}</span>
       </span>
     </>

@@ -137,7 +137,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
       <dl className="mb-3 grid grid-cols-2 overflow-hidden rounded-2xl bg-card shadow-kabarik-kucuk sm:grid-cols-5">
         {kutular.map(([ad, n, alt]) => (
           <div key={ad} className="border-(--satir-cizgi) px-5 py-3 max-sm:border-b sm:border-r sm:last:border-r-0">
-            <dt className="t-yan">{ad}</dt><dd className="sayi text-[28px] leading-tight">{sy(n)}</dd><dd className="t-kucuk">{alt}</dd>
+            <dt className="t-yan">{ad}</dt><dd className="sayi text-2xl leading-tight">{sy(n)}</dd><dd className="t-kucuk">{alt}</dd>
           </div>
         ))}
       </dl>

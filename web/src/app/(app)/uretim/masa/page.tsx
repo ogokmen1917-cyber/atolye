@@ -31,7 +31,7 @@ function Kutu({ ikon: I, ad, sayi, birim, alt, ton, href }: { ikon: LucideIcon; 
       <span className={cn("grid size-11 shrink-0 place-items-center rounded-xl", zemin)}><I className="size-5" aria-hidden /></span>
       <span className="min-w-0">
         <span className="t-etiket block">{ad}</span>
-        <span className="flex items-baseline gap-1.5"><b className={cn("sayi text-[28px] leading-tight font-normal tracking-[-0.04em]", ton === "kirmizi" && "text-late")}>{sayi}</b><span className="text-sm">{birim}</span></span>
+        <span className="flex items-baseline gap-1.5"><b className={cn("sayi text-2xl leading-tight font-semibold", ton === "kirmizi" && "text-late")}>{sayi}</b><span className="text-sm">{birim}</span></span>
         <span className="block truncate t-yan">{alt}</span>
       </span>
     </Link>
@@ -114,8 +114,8 @@ async function Icerik({ sp }: { sp: Sorgu }) {
           <Link href={`/uretim/masa?h=${kayma + 1}`} aria-label="Sonraki hafta" className="grid size-8 place-items-center rounded-lg hover:bg-tile"><ChevronRight className="size-4" aria-hidden /></Link>
         </nav>
         <span className="flex gap-2">
-          {kayma !== 0 ? <Link href="/uretim/masa" className="inline-flex h-10 items-center rounded-md bg-card px-3 text-sm ring-1 ring-border hover:bg-tile">Bu Haftaya Dön</Link> : null}
-          <Link href="/uretim/plan" className="inline-flex h-10 items-center gap-1.5 rounded-md bg-card px-3 text-sm ring-1 ring-border hover:bg-tile">Plana Git<ArrowRight className="size-4" aria-hidden /></Link>
+          {kayma !== 0 ? <Link href="/uretim/masa" className="dugme inline-flex items-center rounded-md bg-card px-3 ring-1 ring-border hover:bg-tile">Bu Haftaya Dön</Link> : null}
+          <Link href="/uretim/plan" className="dugme inline-flex items-center gap-1.5 rounded-md bg-card px-3 ring-1 ring-border hover:bg-tile">Plana Git<ArrowRight className="size-4" aria-hidden /></Link>
           <Yazdir />
         </span>
       </div>

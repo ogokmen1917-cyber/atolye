@@ -44,8 +44,8 @@ const kalemDurum = (z: Kalem): [string, string] =>
 function Kart({ baslik: b, yan, children, id, className }: { baslik: string; yan?: React.ReactNode; children: React.ReactNode; id?: string; className?: string }) {
   return (
     <section id={id} className={cn("scroll-mt-24 rounded-2xl bg-yuz shadow-kabarik", className)}>
-      <header className="flex min-h-14 flex-wrap items-center justify-between gap-2 px-5 py-2.5">
-        <h2 className="text-base font-semibold">{b}</h2>
+      <header className="flex min-h-[52px] flex-wrap items-center justify-between gap-2 px-5 py-2">
+        <h2>{b}</h2>
         <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">{yan}</div>
       </header>
       {children}
@@ -150,47 +150,47 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
     <>
       {x.asama === "survey" && sd !== "planlandi" ? (
         <>
-          <Islem buyuk gorunum="birincil" baslik="Survey Planla" aciklama={`${x.no} için keşif günü ve ekibi seç.`} alanlar={planAlan} onay="Planla" islem={surveyPlanla.bind(null, id)}><CalendarClock aria-hidden /> Survey Planla</Islem>
-          <Islem buyuk baslik="Survey Atla" aciklama="Survey yapılmayacak. Sebep sipariş geçmişine yazılır." alanlar={[{ k: "sebep", etiket: "Sebep", tip: "textarea", zorunlu: true, ipucu: "ör. Ölçüler elimizde, aynı istasyonda daha önce çalıştık" }]} onay="Atla" islem={surveyAtla.bind(null, id)}>Atla</Islem>
+          <Islem gorunum="birincil" baslik="Survey Planla" aciklama={`${x.no} için keşif günü ve ekibi seç.`} alanlar={planAlan} onay="Planla" islem={surveyPlanla.bind(null, id)}><CalendarClock aria-hidden /> Survey Planla</Islem>
+          <Islem baslik="Survey Atla" aciklama="Survey yapılmayacak. Sebep sipariş geçmişine yazılır." alanlar={[{ k: "sebep", etiket: "Sebep", tip: "textarea", zorunlu: true, ipucu: "ör. Ölçüler elimizde, aynı istasyonda daha önce çalıştık" }]} onay="Atla" islem={surveyAtla.bind(null, id)}>Atla</Islem>
         </>
       ) : null}
       {x.asama === "survey" && sd === "planlandi" ? (
         <>
-          <Islem buyuk gorunum="birincil" baslik="Survey Sonucu" aciklama="Ölçüleri gir. Fotoğraf yüklediysen ölçüleri boş bırakabilirsin." alanlar={[{ k: "olcu", etiket: "Ölçüler", tip: "olcu" }]} onay="Surveyi Tamamla" islem={surveyTamamla.bind(null, id)}><Check aria-hidden /> Survey Sonucunu Gir</Islem>
-          <Islem buyuk baslik="Survey Tarihini Değiştir" alanlar={planAlan} onay="Kaydet" islem={surveyPlanla.bind(null, id)}>Tarihi Değiştir</Islem>
-          <Islem buyuk baslik="Survey Atla" aciklama="Survey yapılmayacak. Sebep sipariş geçmişine yazılır." alanlar={[{ k: "sebep", etiket: "Sebep", tip: "textarea", zorunlu: true }]} onay="Atla" islem={surveyAtla.bind(null, id)}>Atla</Islem>
+          <Islem gorunum="birincil" baslik="Survey Sonucu" aciklama="Ölçüleri gir. Fotoğraf yüklediysen ölçüleri boş bırakabilirsin." alanlar={[{ k: "olcu", etiket: "Ölçüler", tip: "olcu" }]} onay="Surveyi Tamamla" islem={surveyTamamla.bind(null, id)}><Check aria-hidden /> Survey Sonucunu Gir</Islem>
+          <Islem baslik="Survey Tarihini Değiştir" alanlar={planAlan} onay="Kaydet" islem={surveyPlanla.bind(null, id)}>Tarihi Değiştir</Islem>
+          <Islem baslik="Survey Atla" aciklama="Survey yapılmayacak. Sebep sipariş geçmişine yazılır." alanlar={[{ k: "sebep", etiket: "Sebep", tip: "textarea", zorunlu: true }]} onay="Atla" islem={surveyAtla.bind(null, id)}>Atla</Islem>
         </>
       ) : null}
       {x.asama === "onay" && !x.onay_kayitli && x.survey_gerekli !== false ? (
-        <Islem buyuk gorunum="birincil" baslik="Müşteri Onayı" aciklama="Onayı müşteri verir, sen kayda işlersin. Belgeyi Dosyalar bölümünden ekle." alanlar={[{ k: "kim", etiket: "Onaylayan Kişi", zorunlu: true }, { k: "tarih", etiket: "Onay Tarihi", tip: "date", ilk: bugun }, { k: "aciklama", etiket: "Açıklama", tip: "textarea" }]} islem={musteriOnayKaydet.bind(null, id)}><Check aria-hidden /> Müşteri Onayını Kaydet</Islem>
+        <Islem gorunum="birincil" baslik="Müşteri Onayı" aciklama="Onayı müşteri verir, sen kayda işlersin. Belgeyi Dosyalar bölümünden ekle." alanlar={[{ k: "kim", etiket: "Onaylayan Kişi", zorunlu: true }, { k: "tarih", etiket: "Onay Tarihi", tip: "date", ilk: bugun }, { k: "aciklama", etiket: "Açıklama", tip: "textarea" }]} islem={musteriOnayKaydet.bind(null, id)}><Check aria-hidden /> Müşteri Onayını Kaydet</Islem>
       ) : null}
       {x.asama === "onay" && (x.onay_kayitli || x.survey_gerekli === false) ? (
-        <Islem buyuk gorunum="birincil" baslik="Siparişi Onayla" aciklama={`${x.no} üretime geçecek: parçalar ve rota adımları oluşur, termin bugünden başlar. Bu işlem geri alınamaz.`} onay="Onayla ve Üretime Aktar" islem={siparisOnayla.bind(null, id)}><Send aria-hidden /> Onayla ve Üretime Aktar</Islem>
+        <Islem gorunum="birincil" baslik="Siparişi Onayla" aciklama={`${x.no} üretime geçecek: parçalar ve rota adımları oluşur, termin bugünden başlar. Bu işlem geri alınamaz.`} onay="Onayla ve Üretime Aktar" islem={siparisOnayla.bind(null, id)}><Send aria-hidden /> Onayla ve Üretime Aktar</Islem>
       ) : null}
       {acik && x.durum === "taslak" && montajli && !S.cizimci_id ? (
-        <Islem buyuk baslik="Çizimci Ata" aciklama="Montajlı iş çizimci atanmadan üretime aktarılamaz." alanlar={[{ k: "cizimci", etiket: "Çizimci", tip: "select", zorunlu: true, secenek: [["", "Çizimci seç"], ...(cizimciler.data ?? []).map((c) => [String(c.id), baslik(c.ad)] as [string, string])] }]} onay="Ata" islem={cizimciAta.bind(null, id)}><UserRoundPen aria-hidden /> Çizimci Ata</Islem>
+        <Islem baslik="Çizimci Ata" aciklama="Montajlı iş çizimci atanmadan üretime aktarılamaz." alanlar={[{ k: "cizimci", etiket: "Çizimci", tip: "select", zorunlu: true, secenek: [["", "Çizimci seç"], ...(cizimciler.data ?? []).map((c) => [String(c.id), baslik(c.ad)] as [string, string])] }]} onay="Ata" islem={cizimciAta.bind(null, id)}><UserRoundPen aria-hidden /> Çizimci Ata</Islem>
       ) : null}
-      <Link href={`/siparis/${id}/form`} className="inline-flex h-[34px] items-center gap-1.5 rounded-[9px] border border-border bg-card px-3.5 text-sm font-medium whitespace-nowrap text-foreground hover:bg-tile"><FileText className="size-4" aria-hidden />Formlar</Link>
+      <Link href={`/siparis/${id}/form`} className="dugme inline-flex items-center gap-1.5 rounded-[9px] border border-border bg-card px-3.5 text-foreground hover:bg-tile"><FileText className="size-4" aria-hidden />Formlar</Link>
       {acik && vergiGorur && montajli ? (
-        <Islem buyuk baslik="Saha Formu Muafiyeti" aciklama="Küçük işte saha güvenlik formu gerekmez. Sebebi yaz; İK bunu Saha Dosyaları listesinde görür. Muafiyeti kaldırmak için sebebi boş bırak." alanlar={[{ k: "neden", etiket: "Sebep", tip: "textarea", ilk: S.saha_muaf_neden ?? "", ipucu: "ör. Tek tabela değişimi, yüksekte çalışma yok" }]} onay="Kaydet" islem={sahaMuaf.bind(null, id)}>{S.saha_muaf_neden ? "Saha Formu: Muaf" : "Saha Formu Gerekmez"}</Islem>
+        <Islem baslik="Saha Formu Muafiyeti" aciklama="Küçük işte saha güvenlik formu gerekmez. Sebebi yaz; İK bunu Saha Dosyaları listesinde görür. Muafiyeti kaldırmak için sebebi boş bırak." alanlar={[{ k: "neden", etiket: "Sebep", tip: "textarea", ilk: S.saha_muaf_neden ?? "", ipucu: "ör. Tek tabela değişimi, yüksekte çalışma yok" }]} onay="Kaydet" islem={sahaMuaf.bind(null, id)}>{S.saha_muaf_neden ? "Saha Formu: Muaf" : "Saha Formu Gerekmez"}</Islem>
       ) : null}
       {acik && vergiGorur ? (
-        <Islem buyuk baslik="Termini Değiştir" aciklama={`${x.no} için müşteri termini. Neden sipariş geçmişine yazılır${x.durum === "onayli" ? ", üretim müdürüne bildirim gider" : ""}.`} alanlar={[{ k: "termin", etiket: "Yeni Termin", tip: "date", zorunlu: true, ilk: x.termin?.slice(0, 10) ?? bugun }, { k: "neden", etiket: "Neden", tip: "textarea", zorunlu: true, ipucu: "ör. Müşteri açılışı erteledi" }]} onay="Termini Kaydet" islem={terminDegistir.bind(null, id)}>Termini Değiştir</Islem>
+        <Islem baslik="Termini Değiştir" aciklama={`${x.no} için müşteri termini. Neden sipariş geçmişine yazılır${x.durum === "onayli" ? ", üretim müdürüne bildirim gider" : ""}.`} alanlar={[{ k: "termin", etiket: "Yeni Termin", tip: "date", zorunlu: true, ilk: x.termin?.slice(0, 10) ?? bugun }, { k: "neden", etiket: "Neden", tip: "textarea", zorunlu: true, ipucu: "ör. Müşteri açılışı erteledi" }]} onay="Termini Kaydet" islem={terminDegistir.bind(null, id)}>Termini Değiştir</Islem>
       ) : null}
       {acik && vergiGorur ? (
-        <Islem buyuk baslik="Siparişi İptal Et" aciklama={x.durum === "onayli" ? `${x.no} iptal edilir: bütün parçaları üretim kuyruğundan ve depodan düşer, başlanmış ya da bitmiş parçalar stoğa alınmaz. Üretim müdürüne bildirim gider. Sevki ya da gönderilmiş hakedişi olan iş iptal edilemez. Bu işlem geri alınamaz.` : `${x.no} iptal edilir, listelerden düşer; kaydı ve nedeni saklanır. Bu işlem geri alınamaz.`} alanlar={[{ k: "neden", etiket: "İptal Nedeni", tip: "textarea", zorunlu: true, ipucu: "ör. Müşteri vazgeçti" }]} onay="İptal Et" islem={siparisIptal.bind(null, id)}>İptal Et</Islem>
+        <Islem gorunum="tehlike" baslik="Siparişi İptal Et" aciklama={x.durum === "onayli" ? `${x.no} iptal edilir: bütün parçaları üretim kuyruğundan ve depodan düşer, başlanmış ya da bitmiş parçalar stoğa alınmaz. Üretim müdürüne bildirim gider. Sevki ya da gönderilmiş hakedişi olan iş iptal edilemez. Bu işlem geri alınamaz.` : `${x.no} iptal edilir, listelerden düşer; kaydı ve nedeni saklanır. Bu işlem geri alınamaz.`} alanlar={[{ k: "neden", etiket: "İptal Nedeni", tip: "textarea", zorunlu: true, ipucu: "ör. Müşteri vazgeçti" }]} onay="İptal Et" islem={siparisIptal.bind(null, id)}>İptal Et</Islem>
       ) : null}
       {x.asama === "kargo" ? (
-        <Islem buyuk gorunum="birincil" baslik="Kargo Girişi" aciklama="Kayıttan sonra sipariş kapanır ve hakedişe düşer." alanlar={[{ k: "firma", etiket: "Kargo Firması", tip: "select", zorunlu: true, secenek: KARGO }, { k: "no", etiket: "Kargo / Takip No", zorunlu: true }, { k: "fatura", etiket: "Fatura No" }]} onay="Kargoyu Kapat" islem={kargoKapat.bind(null, id)}><PackageCheck aria-hidden /> Kargoyu Kapat</Islem>
+        <Islem gorunum="birincil" baslik="Kargo Girişi" aciklama="Kayıttan sonra sipariş kapanır ve hakedişe düşer." alanlar={[{ k: "firma", etiket: "Kargo Firması", tip: "select", zorunlu: true, secenek: KARGO }, { k: "no", etiket: "Kargo / Takip No", zorunlu: true }, { k: "fatura", etiket: "Fatura No" }]} onay="Kargoyu Kapat" islem={kargoKapat.bind(null, id)}><PackageCheck aria-hidden /> Kargoyu Kapat</Islem>
       ) : null}
       {x.asama === "hakedis" && x.hakedis_durum !== "odendi" ? (
-        <Link href={`/hakedis/${id}`} className={cn("inline-flex h-12 shrink-0 items-center justify-center gap-2 px-5 text-sm font-medium tracking-[0.045em] whitespace-nowrap uppercase outline-none focus-visible:ring-2 focus-visible:ring-navy [&_svg]:size-4", x.hakedis_durum === "gonderildi" ? "bg-card ring-1 ring-border ring-inset hover:bg-tile" : "bg-primary text-primary-foreground")}><Pencil aria-hidden /> Hakediş Kalemleri</Link>
+        <Link href={`/hakedis/${id}`} className={cn("dugme inline-flex shrink-0 items-center justify-center gap-2 px-3.5 outline-none focus-visible:ring-2 focus-visible:ring-navy [&_svg]:size-4", x.hakedis_durum === "gonderildi" ? "bg-card ring-1 ring-border ring-inset hover:bg-tile" : "bg-primary text-primary-foreground")}><Pencil aria-hidden /> Hakediş Kalemleri</Link>
       ) : null}
       {x.asama === "hakedis" && x.hakedis_durum !== "gonderildi" ? (
-        <Islem buyuk gorunum="ikincil" baslik="Hakediş Gönderildi" aciklama={`${x.no} hakedişi gönderildi olarak işaretlenecek.`} alanlar={[{ k: "fatura", etiket: "Fatura No" }]} onay="İşaretle" islem={hakedisIlerle.bind(null, id, "gonderildi")}><Send aria-hidden /> Hakedişi Gönderildi İşaretle</Islem>
+        <Islem gorunum="ikincil" baslik="Hakediş Gönderildi" aciklama={`${x.no} hakedişi gönderildi olarak işaretlenecek.`} alanlar={[{ k: "fatura", etiket: "Fatura No" }]} onay="İşaretle" islem={hakedisIlerle.bind(null, id, "gonderildi")}><Send aria-hidden /> Hakedişi Gönderildi İşaretle</Islem>
       ) : null}
       {x.asama === "hakedis" && x.hakedis_durum === "gonderildi" ? (
-        <Islem buyuk gorunum="yesil" baslik="Hakediş Ödendi" aciklama={`${x.no} hakedişi ödendi olarak işaretlenecek ve iş tamamlananlara geçecek.`} onay="İşaretle" islem={hakedisIlerle.bind(null, id, "odendi")}><Check aria-hidden /> Ödendi İşaretle</Islem>
+        <Islem gorunum="yesil" baslik="Hakediş Ödendi" aciklama={`${x.no} hakedişi ödendi olarak işaretlenecek ve iş tamamlananlara geçecek.`} onay="İşaretle" islem={hakedisIlerle.bind(null, id, "odendi")}><Check aria-hidden /> Ödendi İşaretle</Islem>
       ) : null}
     </>
   );
@@ -200,18 +200,18 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
       <Link href="/satis" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ChevronLeft className="size-4" aria-hidden /> Açık Siparişler</Link>
       {yeni ? (
         <p role="status" className="mt-3 rounded-2xl bg-done-soft px-4 py-3 text-sm text-done">
-          <b className="font-semibold">{x.no}</b> taslak olarak kaydedildi.{uyari ? ` Not: ${uyari}.` : ""} Sıradaki adım üstteki turuncu düğmede.
+          <b className="font-semibold">{x.no}</b> taslak olarak kaydedildi.{uyari ? ` Not: ${uyari}.` : ""} Sıradaki adım üstteki siyah düğmede.
         </p>
       ) : null}
 
       <div className="mt-3 overflow-hidden rounded-2xl bg-yuz shadow-kabarik">
-        <div className="flex flex-wrap items-end justify-between gap-4 border-t-[3px] px-5 py-5 md:px-7" style={{ borderTopColor: katHex(x.kategori) }}>
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t-[3px] px-5 py-4" style={{ borderTopColor: katHex(x.kategori) }}>
           <div className="min-w-0">
-            <p className="text-sm text-foreground/70">{[x.kategori, TESLIM_AD[x.teslim ?? ""], baslik(x.musteri)].filter(Boolean).join(" · ")}</p>
-            <h1 className="sayi mt-1 t-sayfa text-primary">{x.no}</h1>
-            <p className="mt-1 text-base font-medium">{baslik(x.bayi)}{x.il ? <span className="font-normal text-foreground/70"> · {baslik(x.il)}</span> : null}</p>
+            <p className="t-etiket">{[x.kategori, TESLIM_AD[x.teslim ?? ""], baslik(x.musteri)].filter(Boolean).join(" · ")}</p>
+            <h1 className="sayi">{x.no}</h1>
+            <p>{[baslik(x.bayi), x.il ? baslik(x.il) : null].filter(Boolean).join(", ")}</p>
           </div>
-          <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:[&>button]:flex-1"><Link href={`/mesaj?s=${x.siparis_id}`} className="flex h-10 items-center gap-2 rounded-md border border-border bg-card px-3.5 text-sm font-medium hover:bg-tile"><MessageSquare className="size-4" aria-hidden />Mesajlar</Link>{islemler}</div>
+          <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:[&>button]:flex-1"><Link href={`/mesaj?s=${x.siparis_id}`} className="dugme flex items-center gap-2 rounded-md border border-border bg-card px-3.5 hover:bg-tile"><MessageSquare className="size-4" aria-hidden />Mesajlar</Link>{islemler}</div>
         </div>
         <dl className="grid grid-cols-2 divide-x divide-y border-t md:grid-cols-5 md:divide-y-0">
           {[
@@ -221,15 +221,15 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
             ["Termin", x.termin ? tarih(x.termin, true) : null],
           ].map(([ad, v]) => (
             <div key={ad} className="px-5 py-3.5">
-              <dt className="t-yan">{ad}</dt>
-              <dd className="mt-0.5 text-sm font-semibold">{v ?? <span className="font-normal text-muted-foreground">{ad === "Sorumlu" ? "atanmadı" : "girilmedi"}</span>}
-                {ad === "Termin" && x.termin ? <span className={cn("ml-2 inline-flex h-7 items-center rounded-lg px-2.5 align-middle text-sm font-medium whitespace-nowrap", HAP[a])}>{sure}</span> : null}
+              <dt className="t-etiket">{ad}</dt>
+              <dd className="mt-1 text-sm font-semibold">{v ?? <span className="font-normal text-muted-foreground">{ad === "Sorumlu" ? "atanmadı" : "girilmedi"}</span>}
+                {ad === "Termin" && x.termin && a !== "gecikti" ? <span className={cn("rozet ml-2 align-middle", HAP[a])}>{sure}</span> : null}
               </dd>
             </div>
           ))}
           <div className="px-5 py-3.5 max-md:col-span-2">
-            <dt className="t-yan">Engel</dt>
-            <dd className={cn("mt-0.5 text-sm font-semibold", a === "gecikti" ? "text-late" : !en && "text-done")}>{en ?? "Yok"}</dd>
+            <dt className="t-etiket">Engel</dt>
+            <dd className={cn("mt-1 text-sm font-semibold", a === "gecikti" ? "text-late" : !en && "text-done")}>{en ?? "Yok"}</dd>
           </div>
         </dl>
       </div>
@@ -242,8 +242,8 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
               {i ? <i className={cn("absolute top-1/2 h-[1.5px] -translate-y-1/2 max-md:hidden", i <= sira ? "bg-done" : "bg-cubuk")} style={{ left: "calc(-50% + 12px)", right: "calc(50% + 12px)" }} /> : null}
               <i className={cn("relative mx-auto grid size-4 place-items-center rounded-full", i < sira ? "bg-done text-white" : i === sira ? "bg-card ring-[3px] ring-inset ring-navy" : "bg-cubuk")}>{i < sira ? <Check className="size-2.5" aria-hidden /> : null}</i>
             </span>
-            <span className={cn("mt-2 block text-center text-sm", i === sira ? "font-semibold" : "font-medium", i > sira && "text-muted-foreground")}>{ad}</span>
-            <span className="block truncate text-center t-kucuk" title={alt}>{alt}</span>
+            <span className={cn("mt-2 block text-center text-sm font-semibold", i > sira && "text-muted-foreground")}>{ad}</span>
+            <span className="block truncate text-center t-kucuk" title={alt}>{i < sira && alt === "bekleniyor" ? "kayıt yok" : alt}</span>
           </li>
         ))}
       </ol>
@@ -254,23 +254,24 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
             <span>{kalemler.length} kalem</span>
             {acik || x.durum === "kapandi" ? <EkKalem siparis={id} onayli={x.durum !== "taslak"} kapali={x.durum === "kapandi"} hakedisGitti={x.hakedis_durum === "gonderildi" || x.hakedis_durum === "odendi"} katalog={x.kategori} urunler={urunler} ekli={urunler.filter((u) => kalemler.some((k) => k.kod === u.kod)).map((u) => u.id)} /> : null}
           </>}>
+            {kalemler.length ? <div aria-hidden className="grid h-8 items-center gap-x-4 border-t bg-tile px-5 t-etiket max-md:hidden md:grid-cols-[136px_minmax(0,1fr)_104px_132px_128px]"><span>Kod</span><span>Ürün</span><span className="text-right">Miktar</span><span>Hazır</span><span className="text-right">Durum</span></div> : null}
             <ul className="divide-y border-t">
               {kalemler.map((z) => {
                 const adetAzaltir = x.durum === "onayli" && (ben?.rol === "yonetici" || ben?.rol === "satis");
                 const [etiket, renk] = kalemDurum(z), top = z.parca_toplam ?? 0, biten = z.hazir + z.sevk + z.teslim;
                 return (
-                  <li key={z.kalem_id} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 px-5 py-3 text-sm md:grid-cols-[88px_minmax(0,1fr)_128px_140px_120px]">
-                    <span className="sayi font-medium text-primary max-md:order-1">{z.kod}</span>
-                    <span className="min-w-0 max-md:order-3 max-md:col-span-2 max-md:font-medium">{baslik(z.ad)}{z.su_an_bolum ? <span className="block t-yan">Şu an: {baslik(z.su_an_bolum)}</span> : null}</span>
-                    <span className="flex items-center gap-1 text-muted-foreground max-md:order-4">{z.miktar} {baslik(z.birim)}
+                  <li key={z.kalem_id} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 px-5 py-3 text-sm md:grid-cols-[136px_minmax(0,1fr)_104px_132px_128px]">
+                    <span className="sayi [overflow-wrap:anywhere] max-md:order-1">{z.kod}</span>
+                    <span className="min-w-0 max-md:order-3 max-md:col-span-2"><b>{baslik(z.ad)}</b>{z.su_an_bolum ? <span className="block t-yan">Şu an: {baslik(z.su_an_bolum)}</span> : null}</span>
+                    <span className="flex items-center gap-1 max-md:order-4 md:justify-end">{z.miktar} {baslik(z.birim)}
                       {adetAzaltir && z.miktar > 1 && z.sevk + z.teslim < top ? <Islem gorunum="ikon" className="size-7 ring-0 print:hidden" baslik="Adedi Azalt" aciklama={`${z.kod} şu an ${z.miktar} ${baslik(z.birim)}. Fazla parçalar üretim kuyruğundan düşer; başlanmış olanlar stoğa alınmaz, üretim müdürüne bildirilir.`} onay="Azalt" islem={adetAzalt.bind(null, z.kalem_id)}
                         alanlar={[{ k: "yeni", etiket: "Yeni Adet", zorunlu: true, ipucu: `${z.miktar} değerinden küçük` }, { k: "neden", etiket: "Neden", zorunlu: true, ipucu: "ör. Bayi iki totemden vazgeçti" }]}><Minus aria-label={`${z.kod} adedini azalt`} /></Islem> : null}</span>
                     <span className="max-md:order-5 max-md:justify-self-end">
                       {z.tur !== "hizmet" && top > 0 ? (
-                        <span className="flex items-center gap-2 t-yan"><span className="h-1.5 w-20 overflow-hidden rounded-full bg-border" role="img" aria-label={`${biten} / ${top} parça hazır`}><span className="block h-full bg-done" style={{ width: `${Math.min(100, (100 * biten) / top)}%` }} /></span>{biten}/{top}</span>
+                        <span className="flex items-center gap-2"><span className="h-1.5 w-16 overflow-hidden rounded-full bg-border" role="img" aria-label={`${biten} / ${top} parça hazır`}><span className="block h-full bg-done" style={{ width: `${Math.min(100, (100 * biten) / top)}%` }} /></span>{biten}/{top}</span>
                       ) : null}
                     </span>
-                    <span className={cn("inline-flex h-7 items-center justify-self-end rounded-lg px-2.5 text-sm font-medium whitespace-nowrap max-md:order-2", renk)}>{etiket}</span>
+                    <span className={cn("rozet justify-self-end max-md:order-2", renk)}>{etiket}</span>
                   </li>
                 );
               })}
@@ -284,7 +285,7 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
                 <li key={d.id} className="flex items-center gap-3 px-5 py-2.5 text-sm">
                   <FileText className="size-4 shrink-0 text-muted-foreground" aria-hidden />
                   <span className="min-w-0 flex-1"><span className="block truncate font-medium">{dosyaAdi(d.yol)}</span><span className="t-yan">{DOSYA_TIP[d.tip] ?? baslik(d.tip)}{d.surum ? ` · v${d.surum}` : ""}{d.at ? ` · ${tarih(d.at)}` : ""}</span></span>
-                  {imza.get(d.yol) ? <a href={imza.get(d.yol)} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center rounded-md bg-navy-soft px-3 text-foreground text-sm font-medium hover:bg-accent">Aç</a> : <span className="t-yan">açılamıyor</span>}
+                  {imza.get(d.yol) ? <a href={imza.get(d.yol)} target="_blank" rel="noopener noreferrer" className="dugme inline-flex items-center rounded-md px-3 text-foreground bg-card ring-1 ring-border ring-inset hover:bg-tile">Aç</a> : <span className="t-yan">açılamıyor</span>}
                 </li>
               ))}
               {!belgeler.length ? <li className="px-5 py-8 text-center text-sm text-muted-foreground">Henüz dosya yok. Çizimi ya da müşteri onay belgesini buradan yükle.</li> : null}
@@ -292,7 +293,7 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
           </Kart>
 
           {x.teslim === "montajli" && (ziyaretler.length || (x.durum === "onayli" && ["sevk", "montaj"].includes(x.asama))) ? (
-            <Kart id="ziyaret" baslik="Montaj Ziyaretleri" yan={x.durum !== "onayli" ? (ziyaretler.length ? <Link href={`/siparis/${id}/ozet`} className="inline-flex h-10 items-center gap-2 rounded-md bg-navy-soft px-3.5 text-sm font-medium text-foreground hover:opacity-90">İş Özeti</Link> : null) : <span className="flex gap-2">{ziyaretler.length ? <Link href={`/siparis/${id}/ozet`} className="inline-flex h-10 items-center gap-2 rounded-md bg-navy-soft px-3.5 text-sm font-medium text-foreground hover:opacity-90">İş Özeti</Link> : null}<Link href={`/montaj/ziyaret/${id}`} className="inline-flex h-10 items-center gap-2 rounded-md bg-navy px-3.5 text-sm font-medium text-white hover:opacity-90"><Plus className="size-4" aria-hidden />Ziyaret Yaz</Link></span>}>
+            <Kart id="ziyaret" baslik="Montaj Ziyaretleri" yan={x.durum !== "onayli" ? (ziyaretler.length ? <Link href={`/siparis/${id}/ozet`} className="dugme inline-flex items-center gap-2 rounded-md px-3.5 text-foreground bg-card ring-1 ring-border ring-inset hover:bg-tile">İş Özeti</Link> : null) : <span className="flex gap-2">{ziyaretler.length ? <Link href={`/siparis/${id}/ozet`} className="dugme inline-flex items-center gap-2 rounded-md px-3.5 text-foreground bg-card ring-1 ring-border ring-inset hover:bg-tile">İş Özeti</Link> : null}<Link href={`/montaj/ziyaret/${id}`} className="dugme inline-flex items-center gap-2 rounded-md bg-navy px-3.5 text-white hover:opacity-90"><Plus className="size-4" aria-hidden />Ziyaret Yaz</Link></span>}>
               <div className="px-5 pb-4">
                 {ziyaretler.length ? (
                   <>

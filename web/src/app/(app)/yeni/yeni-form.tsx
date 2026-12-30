@@ -225,7 +225,7 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler: listeUrun
                       {m.ad}
                     </button>
                   ))}
-                  <Button type="button" variant="ghost" className="h-10 px-3 text-done" onClick={() => { setPHata(""); setPencere("marka"); }}><Plus aria-hidden /> Yeni Marka</Button>
+                  <Button type="button" variant="ghost" className="h-9 px-3" onClick={() => { setPHata(""); setPencere("marka"); }}><Plus aria-hidden /> Yeni Marka</Button>
                 </div>
                 {hata.marka ? <p className="text-xs text-late">{hata.marka}</p> : null}
               </fieldset>
@@ -312,7 +312,7 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler: listeUrun
         <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-card md:left-(--menu-en)">
           <div className="mx-auto flex max-w-[1440px] items-center gap-3 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:px-9">
             <p className="flex-1 text-sm text-muted-foreground"><b className="font-semibold text-foreground">{secili.length} Kalem</b><span className="max-sm:hidden"> · Taslak, onaylanana kadar üretime düşmez</span></p>
-            <Link href="/satis" className="inline-flex h-10 items-center rounded-md bg-navy-soft px-4 text-sm font-medium text-foreground shadow-kabarik-kucuk hover:bg-navy-soft/80">Vazgeç</Link>
+            <Link href="/satis" className="dugme inline-flex items-center rounded-md px-4 text-foreground hover:bg-navy-soft/80 bg-card ring-1 ring-border ring-inset hover:bg-tile">Vazgeç</Link>
             <Button type="submit" disabled={bekliyor} className="h-11 px-5">{bekliyor ? "Kaydediliyor…" : "Taslağı Kaydet"}</Button>
           </div>
         </div>

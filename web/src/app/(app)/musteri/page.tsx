@@ -24,7 +24,7 @@ const adres = (p: Record<string, string | undefined>) => {
   const q = new URLSearchParams(Object.entries(p).filter(([, v]) => v) as [string, string][]).toString();
   return q ? "/musteri?" + q : "/musteri";
 };
-const HAP = "inline-flex h-9 items-center gap-1.5 rounded-md bg-yuz px-3.5 text-sm font-medium whitespace-nowrap text-muted-foreground shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy";
+const HAP = "dugme inline-flex items-center gap-1.5 rounded-md bg-yuz px-3.5 text-muted-foreground shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy";
 
 async function AktarDugmesi() {
   const ben = await benKimim();
@@ -123,7 +123,7 @@ async function Icerik({ sp }: { sp: Arama }) {
           <Building2 className="size-5 text-navy" aria-hidden />
           <h2 className="min-w-0 truncate t-bolum">{baslik(sec.f.ad)}</h2>
           {sec.son ? <span className="t-yan">Son sipariş <span className="sayi">{tarih(sec.son, true)}</span></span> : null}
-          {sec.eksik ? <Link href={git({ goster: "eksik" })} className="inline-flex h-7 items-center gap-1 rounded-lg bg-late-soft px-2.5 text-sm font-medium text-late"><TriangleAlert className="size-3.5" aria-hidden /><span className="sayi">{sec.eksik}</span> istasyonda yetkili ya da telefon eksik</Link> : null}
+          {sec.eksik ? <Link href={git({ goster: "eksik" })} className="rozet bg-late-soft text-late"><TriangleAlert className="size-3.5" aria-hidden /><span className="sayi">{sec.eksik}</span> istasyonda yetkili ya da telefon eksik</Link> : null}
           {vergiGorur ? <span className="ml-auto"><Islem gorunum="hayalet" baslik="Firma Bilgisi" aciklama="Vergi bilgisi yalnız Satış ve Yönetici rolünde görünür." alanlar={[{ k: "vd", etiket: "Vergi Dairesi", ilk: sec.f.vergi_dairesi ?? "" }, { k: "vn", etiket: "Vergi No", ilk: sec.f.vergi_no ?? "" }, { k: "fa", etiket: "Fatura Adresi", tip: "textarea", ilk: sec.f.fatura_adresi ?? "" }]} islem={firmaGuncelle.bind(null, sec.f.id)}><Pencil aria-hidden /> Firma Bilgisi</Islem></span> : null}
         </header>
         <dl className="grid grid-cols-2 border-t border-(--satir-cizgi) sm:grid-cols-3 lg:grid-cols-5">
@@ -155,7 +155,7 @@ async function Icerik({ sp }: { sp: Arama }) {
             <option value="">{il ? "Tüm İlçeler" : "Önce il seç"}</option>
             {ilceler.map((i) => <option key={i} value={i}>{baslik(i)}</option>)}
           </OtoSec>
-          <button type="submit" className="h-10 rounded-md bg-navy px-4 text-sm font-medium text-white">Ara</button>
+          <button type="submit" className="dugme rounded-md bg-navy px-4 text-white">Ara</button>
         </form>
         <div role="group" aria-label="Göster" className="anahtar">
           {([["", "Tümü", sec.I.length], ["acik", "Açık İşi Olan", sec.I.filter((b) => b.acik).length], ["geciken", "Termini Geçen", sec.I.filter((b) => b.geciken).length], ["eksik", "Bilgisi Eksik", sec.eksik]] as [string, string, number][]).map(([k, ad, n]) => (
@@ -169,7 +169,7 @@ async function Icerik({ sp }: { sp: Arama }) {
             ))}
           </div>
         ) : null}
-        <Link href="/yeni" className="ml-auto inline-flex h-10 items-center gap-1.5 rounded-md bg-navy-soft px-4 text-sm font-medium text-foreground shadow-kabarik-kucuk"><Plus className="size-4" aria-hidden /> Yeni İstasyon</Link>
+        <Link href="/yeni" className="dugme ml-auto inline-flex items-center gap-1.5 rounded-md px-4 text-foreground bg-card ring-1 ring-border ring-inset hover:bg-tile"><Plus className="size-4" aria-hidden /> Yeni İstasyon</Link>
       </div>
 
       <Tablo ad={`${baslik(sec.f.ad)} istasyonları`} sutunlar={sutunlar} satirlar={L.slice((sayfa - 1) * SAYFA, sayfa * SAYFA)} anahtar={(b) => b.id} enAz={1120} sira={sira} siraGit={(x) => git({ sira: x })}

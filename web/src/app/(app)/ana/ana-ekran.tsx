@@ -27,7 +27,7 @@ function Ozet({ ikon: Ikon, ikonRenk, ad, href, n, renk, alt, ek }: { ikon: Luci
   return (
     <Link href={href} aria-label={`${ad}: ${n}`} className={cn(KART, "block min-w-0 outline-none hover:shadow-kabarik focus-visible:ring-2 focus-visible:ring-navy")}>
       <span className="flex items-center gap-2.5 font-medium"><span className={cn("grid size-9 place-items-center rounded-xl", ikonRenk)}><Ikon className="size-[18px]" aria-hidden /></span>{ad}<ChevronRight className="ml-auto size-4 text-muted-foreground" aria-hidden /></span>
-      <b className={cn("sayi mt-2.5 block text-[28px] leading-tight font-normal", renk)}>{n}</b>
+      <b className={cn("sayi mt-2.5 block text-2xl leading-tight font-semibold", renk)}>{n}</b>
       {ek}
       <span className="mt-0.5 block truncate t-kucuk">{alt}</span>
     </Link>
@@ -140,7 +140,7 @@ export async function AnaEkran({ ad, yonetici, sb }: { ad: string; yonetici: boo
         <ul aria-label="Kategori renkleri" className="ml-auto flex flex-wrap gap-x-3 gap-y-1 t-kucuk max-md:hidden">
           {["OPET Kurumsal Kimlik", "OPET Market", "Siemens"].map((k) => <li key={k} className="flex items-center gap-1.5"><i aria-hidden className="h-3 w-1 rounded-full" style={{ background: katHex(k) }} />{k.replace("OPET ", "")}</li>)}
         </ul>
-        <Link href="/satis" className="flex h-8 items-center gap-1.5 rounded-md bg-card px-3 text-sm font-medium ring-1 ring-border hover:bg-tile"><List className="size-4" aria-hidden />Bütün Açık Siparişler</Link>
+        <Link href="/satis" className="dugme flex items-center gap-1.5 rounded-md bg-card px-3 ring-1 ring-border hover:bg-tile"><List className="size-4" aria-hidden />Bütün Açık Siparişler</Link>
       </div>
       <Tablo ad="Siparişler" sutunlar={sutunlar} satirlar={liste} anahtar={(x) => x.siparis_id} enAz={1100} grup={(x) => x.grup} grupSayi={(g) => grupToplam[g]}
         href={(x) => ({ yol: `/siparis/${x.siparis_id}`, ad: `${x.no} ${kisaAd(x.bayi)} sipariş sayfası` })} bos="Açık sipariş yok. Yeni Kayıt ile ilk işi aç." />

@@ -66,7 +66,7 @@ async function Liste({ sp }: { sp: Arama }) {
           <Link key={k} href={git({ d: k === "hazirlanacak" ? undefined : k, sira: undefined })} aria-current={secili === k ? "true" : undefined}
             className={cn("flex min-h-[84px] min-w-[150px] flex-1 shrink-0 flex-col justify-center rounded-2xl bg-card shadow-kabarik-kucuk px-5 py-2 hover:shadow-kabarik", secili === k && "ring-2 ring-navy")}>
             <span className="t-yan">{HAKEDIS_AD[k]} · {ALT[k]}</span>
-            <b className="text-[28px] leading-none font-normal"><span className="sayi">{tum.filter((x) => durum(x) === k).length}</span> <span className="text-sm font-medium">iş</span></b>
+            <b className="text-2xl leading-none font-semibold"><span className="sayi">{tum.filter((x) => durum(x) === k).length}</span> <span className="text-sm font-medium">iş</span></b>
             <span className="t-yan">{toplam(k) ?? "tutar girilmedi"}</span>
           </Link>
         ))}
