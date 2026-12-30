@@ -268,7 +268,7 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
                         alanlar={[{ k: "yeni", etiket: "Yeni Adet", zorunlu: true, ipucu: `${z.miktar} değerinden küçük` }, { k: "neden", etiket: "Neden", zorunlu: true, ipucu: "ör. Bayi iki totemden vazgeçti" }]}><Minus aria-label={`${z.kod} adedini azalt`} /></Islem> : null}</span>
                     <span className="max-md:order-5 max-md:justify-self-end">
                       {z.tur !== "hizmet" && top > 0 ? (
-                        <span className="flex items-center gap-2"><span className="h-1.5 w-16 overflow-hidden rounded-full bg-border" role="img" aria-label={`${biten} / ${top} parça hazır`}><span className="block h-full bg-done" style={{ width: `${Math.min(100, (100 * biten) / top)}%` }} /></span>{biten}/{top}</span>
+                        <span className="flex items-center gap-2"><span className="h-1.5 w-16 overflow-hidden rounded-full bg-cubuk" role="img" aria-label={`${biten} / ${top} parça hazır`}><span className="block h-full bg-done" style={{ width: `${Math.min(100, (100 * biten) / top)}%` }} /></span>{biten}/{top}</span>
                       ) : null}
                     </span>
                     <span className={cn("rozet justify-self-end max-md:order-2", renk)}>{etiket}</span>

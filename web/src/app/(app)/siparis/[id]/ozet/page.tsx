@@ -164,7 +164,7 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
               <ul>{U.map((u) => { const y = (n: number) => `${u.miktar ? (n / u.miktar) * 100 : 0}%`; return (
                 <li key={u.kalem_id} className="grid grid-cols-[minmax(0,1fr)_minmax(90px,1fr)_64px] items-center gap-3 border-b border-border py-2 last:border-0">
                   <span className="min-w-0"><span className="block truncate text-sm font-medium" title={baslik(u.ad)}>{baslik(u.ad)}</span>{u.hasarli || u.gelmeyen ? <span className="block truncate t-kucuk">{[u.hasarli && `${u.hasarli} hasarlı`, u.gelmeyen && `${u.gelmeyen} ilk seferde gelmedi`].filter(Boolean).join(", ")}</span> : null}</span>
-                  <span className="flex h-3 overflow-hidden rounded-full bg-border" role="img" aria-label={`${u.takilan} / ${u.miktar} takıldı`}><i className="bg-done" style={{ width: y(u.ilk) }} /><i className="bg-warn" style={{ width: y(u.sonra) }} /></span>
+                  <span className="flex h-3 overflow-hidden rounded-full bg-cubuk" role="img" aria-label={`${u.takilan} / ${u.miktar} takıldı`}><i className="bg-done" style={{ width: y(u.ilk) }} /><i className="bg-warn" style={{ width: y(u.sonra) }} /></span>
                   <span className="sayi text-right text-sm font-semibold">{u.takilan} / {u.miktar}</span>
                 </li>
               ); })}</ul>
