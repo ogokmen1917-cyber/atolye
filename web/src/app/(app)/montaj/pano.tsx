@@ -6,7 +6,7 @@
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CalendarClock, Camera, CheckCheck, ChevronDown, Coffee, Factory, GripVertical, HardHat, List, ListFilter, Lock, MapPin, PackageCheck, Receipt, Route, Search, Truck, UserPlus, UserRoundX, Users, X, type LucideIcon } from "lucide-react";
+import { CalendarClock, Camera, CheckCheck, ChevronDown, Coffee, Factory, GripVertical, HardHat, List, ListFilter, MapPin, PackageCheck, PencilLine, Receipt, Route, Search, Truck, UserPlus, UserRoundX, Users, X, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Islem, type Alan } from "@/components/islem";
 import { MontajBitti } from "@/components/montaj-bitti";
@@ -17,10 +17,10 @@ const gunYaz = (d: string) => new Date(d + "T12:00:00").toLocaleDateString("tr-T
 export type PIs = { sid: number; mid: number | null; no: string; ad: string; il: string; kat: string; asama: string; ekipId: number | null; randevu: string | null; bitis: string | null; sahada: string | null; sevk: string | null; hazir: string; termin: string | null; parca: number; saha?: string | null; hazirGun?: string | null };
 export type PEkip = { id: number; ad: string; il: string | null };
 const MASRAF: [string, string][] = ["Yakıt", "Konaklama", "Yemek", "Malzeme", "Diğer"].map((x) => [x, x]);
-const DURUM: Record<string, { ad: string; ikon: LucideIcon; renk: string; zemin: string }> = {
-  montaj: { ad: "Malzeme gitti", ikon: PackageCheck, renk: "var(--done)", zemin: "var(--done-soft)" },
-  sevk: { ad: "Sevk bekliyor", ikon: Truck, renk: "var(--navy)", zemin: "var(--navy-soft)" },
-  uretim: { ad: "Üretimde", ikon: Factory, renk: "var(--muted-foreground)", zemin: "var(--cubuk)" },
+const DURUM: Record<string, { ad: string; ikon: LucideIcon; renk: string }> = {
+  montaj: { ad: "Malzeme gitti", ikon: PackageCheck, renk: "var(--done)" },
+  sevk: { ad: "Sevk bekliyor", ikon: Truck, renk: "var(--navy)" },
+  uretim: { ad: "Üretimde", ikon: Factory, renk: "var(--muted-foreground)" },
 };
 const EKIP_RENK = ["#3D6FB4", "#2AA198", "#E07A3F", "#8E6BBF", "#C2477A", "#4E8A3E", "#B8862B", "#3A8FB7", "#7A6A58", "#D05A4E", "#5B6B7A", "#6C7FD1"];
 const SUZ = [["hepsi", "Tüm durumlar"], ["montaj", "Malzeme gitti"], ["sevk", "Sevk bekliyor"], ["uretim", "Üretimde"]] as const;
@@ -44,7 +44,7 @@ function Gecikme({ termin, bugun }: { termin: string | null; bugun: string }) {
   if (!termin) return <span className="t-kucuk">termin yok</span>;
   const g = gunFark(bugun, termin);
   if (g <= 0) return <span className="sayi t-kucuk whitespace-nowrap" title="Termin">{gunAd(termin)}</span>;
-  return <span className={cn("sayi rozet", g > 14 ? "bg-late-soft text-late" : "bg-warn-soft text-warn")} title={`Termin ${gunAd(termin)}`}>{g} gün</span>;
+  return <span className={cn("sayi text-xs whitespace-nowrap", g > 14 ? "font-medium text-late" : "text-foreground")} title={`Termin ${gunAd(termin)}`}>{g} gün</span>;
 }
 
 export function MontajPano({ isler, ekipler, bugun, planlar, kapatir }: { isler: PIs[]; ekipler: PEkip[]; bugun: string; planlar: boolean; kapatir: boolean }) {
@@ -125,19 +125,19 @@ export function MontajPano({ isler, ekipler, bugun, planlar, kapatir }: { isler:
     const D = d.ikon;
     return (
       <li key={x.sid} draggable={planlar} onDragStart={tut([x.sid])} onDragEnd={birakti}
-        className={cn("relative grid grid-cols-[16px_minmax(0,1fr)_auto] items-center gap-3 border-b border-border/70 py-2.5 pr-3 pl-4 last:border-0 hover:bg-tile md:grid-cols-[16px_minmax(0,1fr)_150px_72px_auto]", planlar && "cursor-grab active:cursor-grabbing", surukle?.includes(x.sid) && "opacity-40")}>
-        <i aria-hidden className="absolute inset-y-2 left-0 w-1 rounded-r" style={{ background: x.kat }} />
-        <GripVertical className="size-4 text-muted-foreground/60" aria-hidden />
+        className={cn("relative grid grid-cols-[16px_minmax(0,1fr)_auto] items-center gap-x-3 border-b border-border/70 py-1.5 pr-3 pl-3.5 text-sm last:border-0 hover:bg-tile md:grid-cols-[14px_minmax(0,1fr)_112px_56px_auto]", planlar && "cursor-grab active:cursor-grabbing", surukle?.includes(x.sid) && "opacity-40")}>
+        <i aria-hidden className="absolute inset-y-0 left-0 w-[3px]" style={{ background: x.kat }} />
+        <GripVertical className="size-3.5 text-muted-foreground/40" aria-hidden />
         <span className="min-w-0">
-          <Link href={`/siparis/${x.sid}`} className="block truncate font-medium hover:underline" draggable={false}>
-            <span className="sayi text-primary">{x.no}</span> {x.ad}{x.parca ? <span className="font-normal text-muted-foreground"> · <span className="sayi">{x.parca}</span> parça</span> : null}
+          <Link href={`/siparis/${x.sid}`} className="flex items-baseline gap-1.5 font-medium hover:underline" draggable={false}>
+            <span className="sayi shrink-0 text-primary">{x.no}</span><span className="truncate">{x.ad}</span>{x.parca ? <span className="shrink-0 t-kucuk max-sm:hidden">{x.parca} parça</span> : null}
           </Link>
           {ilGoster || x.il !== anaIl(x.il) ? <span className="flex items-center gap-1 t-kucuk"><MapPin className="size-3.5" aria-hidden />{x.il}</span> : null}
           <span className="mt-0.5 flex items-center gap-2 md:hidden"><span className="inline-flex items-center gap-1 text-xs font-medium" style={{ color: d.renk }}><D className="size-3.5" aria-hidden />{d.ad}</span><Gecikme termin={x.termin} bugun={bugun} /></span>
         </span>
-        <span className="max-md:hidden"><span className="rozet" style={{ background: d.zemin, color: d.renk }}><D className="size-3" aria-hidden />{d.ad}</span></span>
-        <span className="max-md:hidden"><Gecikme termin={x.termin} bugun={bugun} /></span>
-        {planlar && x.mid ? <Islem gorunum="koyu" className="h-8 px-3" baslik="Montaj Ekibi" aciklama={`${x.no} · ${x.ad} için ekip ve sahaya çıkış günü.`} alanlar={ekipAlan(x)} islem={montajEkipAta.bind(null, x.sid)}><UserPlus aria-hidden /><span className="max-sm:sr-only">Ekip Ata</span></Islem> : <span />}
+        <span className="flex items-center gap-1.5 whitespace-nowrap t-kucuk max-md:hidden"><i aria-hidden className="size-1.5 shrink-0 rounded-full" style={{ background: d.renk }} />{d.ad}</span>
+        <span className="text-right max-md:hidden"><Gecikme termin={x.termin} bugun={bugun} /></span>
+        {planlar && x.mid ? <Islem gorunum="ikincil" className="kucuk" baslik="Montaj Ekibi" aciklama={`${x.no} · ${x.ad} için ekip ve sahaya çıkış günü.`} alanlar={ekipAlan(x)} islem={montajEkipAta.bind(null, x.sid)}><UserPlus aria-hidden /><span className="max-sm:sr-only">Ekip Ata</span></Islem> : <span />}
       </li>
     );
   };
@@ -191,19 +191,18 @@ export function MontajPano({ isler, ekipler, bugun, planlar, kapatir }: { isler:
                 return (
                   <section key={g.il} aria-label={`${g.il}, ${g.L.length} iş`} className={cn("rounded-2xl bg-card shadow-kabarik-kucuk", surukle && sids.every((s) => surukle.includes(s)) && "opacity-50")}>
                     <header draggable={planlar} onDragStart={tut(sids)} onDragEnd={birakti}
-                      className={cn("flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-t-2xl bg-tile px-4 py-2.5", acik ? "border-b border-border" : "rounded-b-2xl", planlar && "cursor-grab active:cursor-grabbing")}>
-                      <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-navy-soft text-navy"><MapPin className="size-4" aria-hidden /></span>
+                      className={cn("flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-t-2xl bg-tile px-3.5 py-2", acik ? "border-b border-border" : "rounded-b-2xl", planlar && "cursor-grab active:cursor-grabbing")}>
                       <button type="button" onClick={() => setGrupAcik((s) => ({ ...s, [g.il]: !acik }))} aria-expanded={acik} className="flex min-w-0 items-baseline gap-1.5 rounded text-left outline-none focus-visible:ring-2 focus-visible:ring-navy">
                         <b className="text-base font-semibold">{g.il}</b>
                         <span className="t-yan">· <span className="sayi">{g.L.length}</span> iş{gec > 0 ? <> · en eskisi <span className="sayi text-late">{gec}</span> gün</> : null}</span>
                       </button>
                       {giden.slice(0, 1).map((y) => (
-                        <span key={y.ekip.id} className="rozet bg-done-soft text-done">
+                        <span key={y.ekip.id} className="flex items-center gap-1.5 t-kucuk text-done">
                           <Route className="size-3.5" aria-hidden />{y.ekip.ad} {y.gun ? `${gunAd(y.gun)} bu ilde` : `bu ilde ${y.n} işte`}
                         </span>
                       ))}
                       <span className="ml-auto flex items-center gap-1">
-                        {planlar && g.L.length > 1 ? <Islem gorunum="ikincil" className="h-8 px-3" baslik={`${g.il} · ${g.L.length} iş`} aciklama={`${g.il} ilindeki ${g.L.length} işin hepsi seçilen ekibe eklenir. Gün girersen hepsine yazılır.`} alanlar={topluAlan} onay="Hepsini Ata" islem={montajTopluAta.bind(null, sids)}><Users aria-hidden /><span className="max-sm:sr-only">Hepsini ekibe ata</span></Islem> : null}
+                        {planlar && g.L.length > 1 ? <Islem gorunum="ikincil" className="kucuk" baslik={`${g.il} · ${g.L.length} iş`} aciklama={`${g.il} ilindeki ${g.L.length} işin hepsi seçilen ekibe eklenir. Gün girersen hepsine yazılır.`} alanlar={topluAlan} onay="Hepsini Ata" islem={montajTopluAta.bind(null, sids)}><Users aria-hidden /><span className="max-sm:sr-only">Hepsini ekibe ata</span></Islem> : null}
                         <button type="button" onClick={() => setGrupAcik((s) => ({ ...s, [g.il]: !acik }))} aria-label={acik ? `${g.il} grubunu kapat` : `${g.il} grubunu aç`} className="grid size-8 place-items-center rounded-lg text-muted-foreground hover:bg-tile">
                           <ChevronDown className={cn("size-4 transition-transform", acik && "rotate-180")} aria-hidden />
                         </button>
@@ -227,24 +226,23 @@ export function MontajPano({ isler, ekipler, bugun, planlar, kapatir }: { isler:
               const saha = I.find((x) => x.sahada && x.asama === "montaj"), ilk = I.find((x) => !x.sahada);
               const rota = [...new Set(I.map((x) => anaIl(x.il)))];
               const kalan = ilk?.randevu ? gunFark(ilk.randevu, bugun) : null;
-              const durum = saha ? { ad: `Sahada · ${gunFark(bugun, saha.sahada!) + 1}. gün`, c: "var(--done)", z: "var(--done-soft)" }
-                : kalan === 0 ? { ad: "Bugün yola çıkıyor", c: "var(--warn)", z: "var(--warn-soft)" }
-                : kalan === 1 ? { ad: "Yarın yola çıkıyor", c: "var(--warn)", z: "var(--warn-soft)" }
-                : ilk?.randevu ? { ad: `${gunAd(ilk.randevu)} çıkış`, c: "var(--muted-foreground)", z: "var(--cubuk)" } : null;
+              const durum = saha ? { ad: `Sahada · ${gunFark(bugun, saha.sahada!) + 1}. gün`, c: "var(--done)" }
+                : kalan === 0 ? { ad: "Bugün yola çıkıyor", c: "var(--warn)" }
+                : kalan === 1 ? { ad: "Yarın yola çıkıyor", c: "var(--warn)" }
+                : ilk?.randevu ? { ad: `${gunAd(ilk.randevu)} çıkış`, c: "var(--muted-foreground)" } : null;
               const acik = ekipAcik.has(e.id);
               return (
                 <article key={e.id} aria-label={e.ad} onDragOver={(ev) => { if (surukle) { ev.preventDefault(); setHedef(e.id); } }} onDragLeave={() => setHedef(null)} onDrop={(ev) => { ev.preventDefault(); birak(e); }}
                   className={cn("border-b border-border/70 first:rounded-t-2xl last:rounded-b-2xl last:border-0", hedef === e.id && "bg-tile ring-2 ring-navy ring-inset")}>
                   <button type="button" onClick={() => setEkipAcik((s) => { const n = new Set(s); if (n.has(e.id)) n.delete(e.id); else n.add(e.id); return n; })} aria-expanded={acik}
-                    className="grid w-full grid-cols-[34px_minmax(0,1fr)_auto] items-center gap-2.5 rounded-[inherit] px-3.5 py-2.5 text-left outline-none hover:bg-tile focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-inset">
-                    <span aria-hidden className="grid size-[34px] place-items-center rounded-full text-xs font-semibold text-white" style={{ background: r }}>{basHarf(e.ad)}</span>
+                    className="grid w-full grid-cols-[28px_minmax(0,1fr)_auto] items-center gap-2.5 rounded-[inherit] px-3.5 py-2 text-left outline-none hover:bg-tile focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-inset">
+                    <span aria-hidden className="grid size-7 place-items-center rounded-full text-xs font-semibold text-white" style={{ background: r }}>{basHarf(e.ad)}</span>
                     <span className="min-w-0">
                       <b className="block truncate text-sm font-medium">{e.ad}</b>
                       <span className="flex min-w-0 items-center gap-1 t-kucuk">
                         {I.length ? <Route className="size-3.5 shrink-0" aria-hidden /> : <Coffee className="size-3.5 shrink-0" aria-hidden />}
-                        <span className="truncate">{I.length ? rota.join(" → ") : "boşta"}</span>
+                        <span className="truncate">{I.length ? rota.join(" → ") : "boşta"}</span>{durum ? <span className="shrink-0 whitespace-nowrap" style={{ color: durum.c }}>· {durum.ad}</span> : null}
                       </span>
-                      {durum ? <span className="mt-1 rozet" style={{ background: durum.z, color: durum.c }}>{durum.ad}</span> : null}
                     </span>
                     <span className="flex items-center gap-[3px]" role="img" aria-label={`${I.length} iş`}>
                       {Array.from({ length: 5 }, (_, k) => <i key={k} className="h-5 w-[9px] rounded-[3px]" style={{ background: k < I.length ? r : "var(--cubuk)" }} />)}
@@ -256,33 +254,32 @@ export function MontajPano({ isler, ekipler, bugun, planlar, kapatir }: { isler:
                       <ol className="border-t border-border/70 bg-tile/60">
                         {I.map((x) => (
                           <li key={x.sid} draggable={planlar && !x.sahada} onDragStart={tut([x.sid])} onDragEnd={birakti}
-                            className="grid grid-cols-[4px_minmax(0,1fr)] items-center gap-x-2.5 gap-y-1.5 border-b border-border/60 py-2 pr-3 last:border-0">
-                            <i aria-hidden className="row-span-2 h-full min-h-7 rounded-r" style={{ background: r }} />
+                            className="grid grid-cols-[3px_minmax(0,1fr)_auto] items-center gap-x-2.5 border-b border-border/60 py-1.5 pr-2 last:border-0">
+                            <i aria-hidden className="h-full min-h-9" style={{ background: r }} />
                             <span className="min-w-0">
                               <Link href={`/siparis/${x.sid}`} className="block truncate text-sm font-medium hover:underline"><span className="sayi text-primary">{x.no}</span> · {x.ad}</Link>
                               <span className="block truncate t-kucuk">{x.il} · {x.sahada ? `sahada ${gunAd(x.sahada)}'den beri` : x.randevu ? `${gunAd(x.randevu)}${x.bitis && x.bitis !== x.randevu ? ` – ${gunAd(x.bitis)}` : ""}` : "gün yok"}{x.asama !== "montaj" ? ` · ${DURUM[x.asama]?.ad ?? x.asama}` : ""}</span>
                             </span>
-                            <span className="col-start-2 flex flex-wrap items-center gap-1">
-                              {kapatir && x.asama === "montaj" ? <Link href={`/montaj/ziyaret/${x.sid}`} className="dugme relative z-10 inline-flex items-center rounded-md border border-border bg-card px-2.5 hover:bg-tile">Ziyaret Yaz</Link> : null}
-                              {kapatir && !planlar && x.asama === "montaj" && x.sahada ? <Islem gorunum="yesil" className="h-8 px-2.5" baslik="Montajı Bitir" aciklama={`${x.no} teslim edildi olarak kapanır ve hakedişe düşer. Teslim tutanağı kapanışı engellemez; fotoğraf düğmesinden yüklenir.`} alanlar={[{ k: "ta", etiket: "Teslim Alan Kişi", zorunlu: true }]} onay="Montajı Kapat" islem={montajKapat.bind(null, x.sid)}><CheckCheck aria-hidden />Bitir</Islem>
-                                : kapatir && !x.sahada && x.asama === "montaj" && x === ilk && !["onayli", "sahada", "muaf"].includes(x.saha ?? "") ? <Link href={`/saha?s=${x.sid}`} title="Saha formu onaylanmadan ekip sahaya çıkamaz" className="inline-flex h-8 items-center gap-1.5 rounded-md bg-late-soft px-2.5 text-sm font-medium whitespace-nowrap text-late hover:underline"><Lock className="size-4" aria-hidden />Saha Formu</Link>
-                                : kapatir && !x.sahada && x.asama === "montaj" && x === ilk ? <Islem gorunum="ikincil" className="h-8 px-2.5" baslik="Sahaya Çıkar" aciklama={`${x.no} · ${e.ad} montaja başlıyor olarak işaretlenir.`} alanlar={[{ k: "gun", etiket: "Sahaya Çıkış Günü", tip: "date", ilk: bugun }]} onay="Sahaya Çıkar" islem={montajSahaya.bind(null, x.sid)}><Truck aria-hidden />Sahaya Çıkar</Islem> : null}
-                              {planlar && (x.asama === "montaj" || x.asama === "sevk") ? <MontajBitti className="h-8 px-2.5" sid={x.sid} no={x.no} ad={x.ad} sevk={x.asama === "sevk"} /> : null}
-                              <details className="relative ml-auto">
+                            <span className="flex items-center gap-0.5">
+                              {kapatir && !planlar && x.asama === "montaj" && x.sahada ? <Islem gorunum="yesil" className="kucuk" baslik="Montajı Bitir" aciklama={`${x.no} teslim edildi olarak kapanır ve hakedişe düşer. Teslim tutanağı kapanışı engellemez; fotoğraf düğmesinden yüklenir.`} alanlar={[{ k: "ta", etiket: "Teslim Alan Kişi", zorunlu: true }]} onay="Montajı Kapat" islem={montajKapat.bind(null, x.sid)}><CheckCheck aria-hidden />Bitir</Islem> : null}
+                              {planlar && (x.asama === "montaj" || x.asama === "sevk") ? <MontajBitti sade className="kucuk" sid={x.sid} no={x.no} ad={x.ad} sevk={x.asama === "sevk"} /> : null}
+                              <details className="relative">
                                 <summary aria-label={`${x.no} diğer işlemler`} className="grid size-8 cursor-pointer list-none place-items-center rounded-lg text-muted-foreground hover:bg-tile [&::-webkit-details-marker]:hidden"><ChevronDown className="size-4" aria-hidden /></summary>
-                                <div className="absolute right-0 z-20 mt-1 grid grid-cols-1 w-52 gap-1 rounded-xl bg-card p-1.5 shadow-kabarik">
+                                <div className="absolute right-0 z-20 mt-1 grid grid-cols-1 w-60 gap-0.5 rounded-xl bg-card p-1.5 shadow-kabarik">
+                                  {kapatir && x.asama === "montaj" ? <Link href={`/montaj/ziyaret/${x.sid}`} className="flex h-9 items-center gap-2 rounded-lg px-2 text-sm hover:bg-tile"><PencilLine className="size-4" aria-hidden />Ziyaret yaz</Link> : null}
+                                  {kapatir && !x.sahada && x.asama === "montaj" && x === ilk && ["onayli", "sahada", "muaf"].includes(x.saha ?? "") ? <Islem gorunum="hayalet" className="w-full justify-start px-2 ring-0 !font-normal" baslik="Sahaya Çıkar" aciklama={`${x.no} · ${e.ad} montaja başlıyor olarak işaretlenir.`} alanlar={[{ k: "gun", etiket: "Sahaya Çıkış Günü", tip: "date", ilk: bugun }]} onay="Sahaya Çıkar" islem={montajSahaya.bind(null, x.sid)}><Truck aria-hidden />Sahaya çıkar</Islem> : null}
                                   <Link href={`/siparis/${x.sid}#foto`} className="flex h-9 items-center gap-2 rounded-lg px-2 text-sm hover:bg-tile"><Camera className="size-4" aria-hidden />Fotoğraf ve tutanak</Link>
-                                  <Link href={`/saha?s=${x.sid}`} className="flex h-9 items-center gap-2 rounded-lg px-2 text-sm hover:bg-tile"><HardHat className="size-4" aria-hidden />Saha dosyası</Link>
-                                  {planlar && x.mid ? <Islem gorunum="ikincil" className="h-9 justify-start px-2 shadow-none" baslik="Montaj Masrafı" aciklama={`${x.no} · işe bağlı masraf. Yalnız yönetici ve montaj sorumlusu görür.`}
+                                  <Link href={`/saha?s=${x.sid}`} className="flex h-9 items-center gap-2 rounded-lg px-2 text-sm hover:bg-tile"><HardHat className="size-4" aria-hidden />Saha dosyası{["onayli", "sahada", "muaf"].includes(x.saha ?? "") ? null : <span className="ml-auto t-kucuk text-late">onay yok</span>}</Link>
+                                  {planlar && x.mid ? <Islem gorunum="hayalet" className="w-full justify-start px-2 ring-0 !font-normal" baslik="Montaj Masrafı" aciklama={`${x.no} · işe bağlı masraf. Yalnız yönetici ve montaj sorumlusu görür.`}
                                     alanlar={[{ k: "tur", etiket: "Masraf Türü", tip: "select", zorunlu: true, secenek: MASRAF }, { k: "tutar", etiket: "Tutar (TL)", zorunlu: true }, { k: "tarih", etiket: "Tarih", tip: "date", ilk: bugun }, { k: "aciklama", etiket: "Açıklama" }]} islem={montajMasraf.bind(null, x.mid)}><Receipt aria-hidden />Masraf ekle</Islem> : null}
-                                  {planlar && !x.sahada && x.mid ? <Islem gorunum="ikincil" className="h-9 justify-start px-2 shadow-none" baslik="Montaj Ekibi" aciklama={`${x.no} · ${x.ad}: ekibi ya da sahaya çıkış gününü değiştir.`} alanlar={ekipAlan(x)} islem={montajEkipAta.bind(null, x.sid)}><UserPlus aria-hidden />Ekibi ya da günü değiştir</Islem> : null}
+                                  {planlar && !x.sahada && x.mid ? <Islem gorunum="hayalet" className="w-full justify-start px-2 ring-0 !font-normal" baslik="Montaj Ekibi" aciklama={`${x.no} · ${x.ad}: ekibi ya da sahaya çıkış gününü değiştir.`} alanlar={ekipAlan(x)} islem={montajEkipAta.bind(null, x.sid)}><UserPlus aria-hidden />Ekibi ya da günü değiştir</Islem> : null}
                                 </div>
                               </details>
                             </span>
                           </li>
                         ))}
                       </ol>
-                    ) : <p className="border-t border-border/70 bg-[repeating-linear-gradient(135deg,var(--tile)_0_8px,var(--muted)_8px_16px)] px-4 py-3 text-center t-kucuk">{planlar ? "İşi ya da ili buraya sürükle" : "Atanmış iş yok"}</p>
+                    ) : <p className="border-t border-border/70 px-3.5 py-2 t-kucuk">{planlar ? "İşi ya da ili buraya sürükle" : "Atanmış iş yok"}</p>
                   ) : null}
                 </article>
               );

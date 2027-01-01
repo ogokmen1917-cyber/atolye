@@ -354,6 +354,8 @@ html.menu-genis { --menu-en: 248px; }
   :is([data-slot="button"], .dugme):not(.kagit *) { height: 38px; border-radius: 6px; font-size: 14px; font-weight: 500; white-space: nowrap; }
   :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"], .sr-only), select:not([multiple], [size], .sr-only), [data-slot="select-trigger"]):not(.kagit *) { height: 38px; }
 }
+/* Sık liste satırındaki düğme: satırı şişirmesin diye kısa. Dokunmatikte alttaki kural yine 44 piksele çıkarır. */
+@media screen { .dugme.kucuk:not(.kagit *) { height: 30px; padding-inline: 10px; gap: 6px; } .dugme.kucuk > svg { width: 14px; height: 14px; } }
 /* Dar telefonda yazısı gizlenip yalnız simgesi kalan düğmeler. */
 @media (max-width: 639px) { .dugme:is(.max-sm\:px-0) { width: 44px; padding-inline: 0; font-size: 0; } }
 @media (pointer: coarse) { :is([data-slot="button"], .dugme):not(.kagit *) { min-height: 44px; } }
