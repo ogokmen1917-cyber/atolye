@@ -45,8 +45,8 @@ export async function SiparisListesi({ sp, kapali }: { sp: Sorgu; kapali?: boole
     tamam ? hepsi<Kapanis>((s) => s.from("hakedis").select("siparis_id,tutar,fatura_no,gonderildi_at,odendi_at").order("id"), sb) : Promise.resolve([] as Kapanis[]),
   ]);
   const hk = new Map(H.map((h) => [h.siparis_id, h]));
-  /** Kapanış: hakedişin ödendiği gün, yoksa gönderildiği gün. */
-  const kapanis = (sid: number) => { const h = hk.get(sid); return (h?.odendi_at ?? h?.gonderildi_at)?.slice(0, 10) ?? null; };
+  /** Kapanış: hakedişin gönderildiği ya da bedelsiz kapatıldığı gün. */
+  const kapanis = (sid: number) => { const h = hk.get(sid); return (h?.gonderildi_at ?? h?.odendi_at)?.slice(0, 10) ?? null; };
   // Üretimdeki işin en çok açık adımı olan bölümü; başka bölümler de varsa sayısı eklenir.
   const yer = new Map<number, string>();
   for (const [sid, L] of Map.groupBy(B, (b) => b.siparis_id)) {

@@ -20,8 +20,8 @@ const KOK = "http://localhost:3111";
   const SATIR = "main [role=table] a[href^='/siparis/']";
   await git("/satis", SATIR);
   const satir = () => p.locator(SATIR).count();
-  assert.equal(await satir(), 9, "aktif işlerin hepsi listelenmeli");
-  await git("/satis?asama=hakedis", SATIR); assert.equal(await satir(), 2, "aşama süzgeci");
+  assert.equal(await satir(), 8, "aktif işlerin hepsi listelenmeli; hakedişi gönderilen iş kapalıdır");
+  await git("/satis?asama=hakedis", SATIR); assert.equal(await satir(), 1, "aşama süzgeci");
   await git("/satis?sor=DERYA", SATIR); assert.equal(await satir(), 3, "sorumlu süzgeci");
   // tablo başlıkları, kalem ve doküman sayısı, başlıktan sıralama
   await git("/satis", SATIR);
@@ -31,9 +31,9 @@ const KOK = "http://localhost:3111";
   await T.getByRole("link", { name: "Sip No" }).click(); await p.waitForURL("**sira=no**"); await p.waitForTimeout(600);
   const nolar = (await T.locator("[role=row] > [role=cell]:nth-child(3)").allInnerTexts()); assert.deepEqual(nolar, [...nolar].sort((a, b) => a.localeCompare(b, "tr", { numeric: true })), "Sip No artan sıralı");
   await T.getByRole("link", { name: "Sip No" }).click(); await p.waitForURL("**yon=azalan**");
-  assert.ok(await p.getByRole("navigation", { name: "Aşama" }).getByRole("link", { name: /Hakediş 2/ }).isVisible());
+  assert.ok(await p.getByRole("navigation", { name: "Aşama" }).getByRole("link", { name: /Hakediş 1/ }).isVisible());
   assert.ok(await T.getByRole("img", { name: "OPET Market" }).first().isVisible());
-  await git("/satis?sor=-", SATIR); assert.equal(await satir(), 5, "atanmamış süzgeci");
+  await git("/satis?sor=-", SATIR); assert.equal(await satir(), 4, "atanmamış süzgeci");
 
   // Üretimdeki sipariş: detay bölümleri
   await git("/siparis/3");
@@ -90,8 +90,7 @@ const KOK = "http://localhost:3111";
   await p.getByRole("button", { name: "Gönderildi" }).click(); await pencere().locator("#i-fatura").fill("F-2026-200"); await kaydet("İşaretle");
   assert.match(await log(), /rpc\/hakedis_ilerle .*"p_hakedis":1.*gonderildi.*F-2026-200/);
   await git("/hakedis?d=gonderildi", "main [role=table] a"); assert.ok((await p.locator("main").innerText()).includes("48.500,00 ₺"), "tutar görünmeli");
-  await p.getByRole("button", { name: "Ödendi" }).click(); await kaydet("İşaretle");
-  assert.match(await log(), /rpc\/hakedis_ilerle .*"p_hakedis":2.*odendi/);
+  assert.equal(await p.getByRole("button", { name: "Ödendi" }).count(), 0, "ödeme takibi yok");
   await git("/musteri"); let mt = await p.locator("main").innerText();
   for (const t of ["Opet Petrolcülük A.Ş.", "istasyon ·", "Kavaklıdere", "Atapet Gölbaşı", "Açık İş", "Termini Geçen", "Telefon"]) assert.ok(mt.includes(t), "müşteride olmalı: " + t);
   await git("/musteri?q=kartal"); mt = await p.locator("main").innerText();

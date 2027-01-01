@@ -51,7 +51,7 @@ const D = {
     is({ siparis_id: 5, no: "SIP-15840", bayi: "EKMEKÇİLER 2 PETROL", il: "KASTAMONU", kategori: "OPET Kurumsal Kimlik", teslim: "kargo", asama: "kargo", termin: "2026-12-11", kargo_no: null, survey_gerekli: false, parca_toplam: 4, parca_hazir: 4, parca_sevk: 4 }),
     is({ siparis_id: 6, no: "SIP-15812", bayi: "DORUK PETROL KURUÇEŞME", il: "KOCAELİ", kategori: "OPET Kurumsal Kimlik", teslim: "montajli", asama: "hakedis", durum: "kapandi", termin: "2026-11-28", hakedis_durum: "hazirlanacak" }),
     is({ siparis_id: 7, no: "SIP-15843", bayi: "ESENTEPE PETROL", il: "ANKARA", kategori: "OPET Market", teslim: "fabrika", asama: "sevk", termin: null, yetkili: null, telefon: null, parca_toplam: 8, parca_hazir: 8, parca_sevk: 0 }),
-    is({ siparis_id: 8, no: "SIP-15800", bayi: "ATAPET GÖLBAŞI", il: "ANKARA", kategori: "OPET Market", teslim: "kargo", asama: "hakedis", durum: "kapandi", termin: "2026-11-20", hakedis_durum: "gonderildi", bayi_id: 11 }),
+    is({ siparis_id: 8, no: "SIP-15800", bayi: "ATAPET GÖLBAŞI", il: "ANKARA", kategori: "OPET Market", teslim: "kargo", asama: "tamam", durum: "kapandi", termin: "2026-11-20", hakedis_durum: "gonderildi", bayi_id: 11 }),
     is({ siparis_id: 9, no: "SIP-15850", bayi: "KIZILAY İSTASYONU 3", il: "ANKARA", kategori: "OPET Market", teslim: "montajli", asama: "survey", durum: "taslak", onay_kayitli: false, termin: "2026-12-28", survey_durum: "planlandi", survey_tarih: "2026-12-12" }),
   ],
   kalem_durum: [

@@ -336,40 +336,40 @@ async function montaj(sb: Sb, T: Taban): Promise<Rapor> {
 const HAKEDIS_GRUP = [["musteri", "Müşteri"], ["il", "İl"]] as const;
 async function hakedis(sb: Sb, T: Taban): Promise<Rapor> {
   const { D, O, bugun, f, fiyat } = T;
-  const H = await hepsi<{ siparis_id: number; durum: string; tutar: number | null; gonderildi_at: string | null; odendi_at: string | null }>((s) => s.from("hakedis").select("siparis_id,durum,tutar,gonderildi_at,odendi_at").order("id"), sb);
+  const H = await hepsi<{ siparis_id: number; olustu_at: string | null; gonderildi_at: string | null; odendi_at: string | null }>((s) => s.from("hakedis").select("siparis_id,olustu_at,gonderildi_at,odendi_at").order("id"), sb);
   const hk = new Map(H.map((h) => [h.siparis_id, h]));
   const K = O.filter((x) => KAPALI.has(x.asama));
-  const yas = (x: S) => { const g = hk.get(x.siparis_id)?.gonderildi_at; return g ? gunFark(trGun(g), bugun) : 0; };
-  const hazir = (x: S) => x.asama === "hakedis" && x.hakedis_durum !== "gonderildi", gitti = (x: S) => x.asama === "hakedis" && x.hakedis_durum === "gonderildi";
-  const odendi = (x: S) => { const o = hk.get(x.siparis_id)?.odendi_at; return x.asama === "tamam" && !!o && icinde(trGun(o), D); };
+  // Ödeme takibi yok: hakedişi gönderilen ya da bedelsiz kapatılan iş biter. Yaş, hakedişin açıldığı günden sayılır.
+  const yas = (x: S) => { const g = hk.get(x.siparis_id)?.olustu_at; return g ? gunFark(trGun(g), bugun) : 0; };
+  const hazir = (x: S) => x.asama === "hakedis";
+  const gitti = (x: S) => { const h = hk.get(x.siparis_id), g = h?.gonderildi_at ?? h?.odendi_at; return x.asama === "tamam" && !!g && icinde(trGun(g), D); };
   const tut = (L: S[]) => (fiyat ? Number(topla(L.map((x) => x.hPara ?? x.para))) : 0);
   const hucre = (L: S[]): Record<string, Hucre> => {
-    const G = L.filter(gitti);
-    return { hazirN: say(L, hazir), hazir: tut(L.filter(hazir)), gittiN: G.length, bekleyen: tut(G), y30: tut(G.filter((x) => yas(x) <= 30)), y60: tut(G.filter((x) => yas(x) > 30 && yas(x) <= 60)), y61: tut(G.filter((x) => yas(x) > 60)), odenen: tut(L.filter(odendi)) };
+    const B = L.filter(hazir), G = L.filter(gitti);
+    return { hazirN: B.length, hazir: tut(B), y30: B.filter((x) => yas(x) <= 30).length, y60: B.filter((x) => yas(x) > 30 && yas(x) <= 60).length, y61: B.filter((x) => yas(x) > 60).length, gittiN: G.length, gitti: tut(G) };
   };
   const grup = HAKEDIS_GRUP.some(([k]) => k === f.grup) ? f.grup! : "musteri";
-  const ilgili = K.filter((x) => hazir(x) || gitti(x) || odendi(x));
+  const ilgili = K.filter((x) => hazir(x) || gitti(x));
   const satirlar: Sat[] = [...Map.groupBy(ilgili, (x) => (grup === "il" ? x.il ?? "" : x.kat))].map(([k, L]) => ({
     id: k || "-", kat: grup === "musteri" ? k : undefined, href: liste(f, "hakedis", grup === "il" ? { il: k || undefined, asama: "hakedis" } : { kat: k, asama: "hakedis" }), hrefAd: `${k} hakediş siparişleri`,
     h: { ad: grup === "il" ? baslik(k) || "İl Yok" : k, ...hucre(L) },
   }));
-  const t = hucre(ilgili), gec = ilgili.filter((x) => gitti(x) && yas(x) > 60);
+  const t = hucre(ilgili);
   const p = (v: Hucre): [string, string] => (fiyat ? kisaPara(BigInt(Number(v ?? 0))) : ["—", ""]);
   return {
-    baslik: "Hakediş Raporu", alt: `Bekleyenler şu an · ödenen: ${donemAlt(D)} · tutarlar KDV hariç`,
+    baslik: "Hakediş Raporu", alt: `Hazırlanacaklar şu an · gönderilen: ${donemAlt(D)} · tutarlar KDV hariç`,
     ozet: [
       { ikon: "para", ad: "Hazırlanacak Hakediş", deger: String(t.hazirN), ton: t.hazirN ? "turuncu" : undefined, alt: `${p(t.hazir).join(" ")} · henüz gönderilmedi` },
-      { ikon: "saat", ad: "Ödeme Bekleyen", deger: p(t.bekleyen)[0], birim: p(t.bekleyen)[1], alt: `${t.gittiN} hakediş gönderildi` },
-      { ikon: "uyari", ad: "60 Günü Geçen", deger: p(t.y61)[0], birim: p(t.y61)[1], ton: gec.length ? "kirmizi" : undefined, alt: `${gec.length} hakediş` },
-      { ikon: "onay", ad: "Dönemde Ödenen", deger: p(t.odenen)[0], birim: p(t.odenen)[1], alt: `${say(ilgili, odendi)} hakediş kapandı` },
+      { ikon: "uyari", ad: "30 Günü Geçen", deger: String(Number(t.y60) + Number(t.y61)), ton: Number(t.y60) + Number(t.y61) ? "kirmizi" : undefined, alt: "iş bitti, hakediş bekliyor" },
+      { ikon: "onay", ad: "Dönemde Gönderilen", deger: p(t.gitti)[0], birim: p(t.gitti)[1], alt: `${t.gittiN} hakediş gönderildi, iş kapandı` },
     ],
-    grafik: [{ tip: "yatay", ad: "Ödeme Bekleyenin Yaşı", yan: "gönderildiği günden bu yana", satir: [{ ad: "0–30 Gün", v: Number(t.y30) / 100, yan: p(t.y30).join(" ") }, { ad: "31–60 Gün", v: Number(t.y60) / 100, yan: p(t.y60).join(" ") }, { ad: "60 Gün Üstü", v: Number(t.y61) / 100, yan: p(t.y61).join(" ") }] }],
-    tabloAd: "Döküm", gruplar: HAKEDIS_GRUP, grup, satirlar, sira: ["bekleyen", "azalan"], toplam: { ad: "Toplam", ...t },
-    bos: fiyat ? "Bekleyen ya da bu dönemde ödenen hakediş yok." : "Hakediş tutarlarını yalnızca fiyat yetkisi olanlar görür.",
+    grafik: [{ tip: "yatay", ad: "Hazırlanacak Hakedişin Yaşı", yan: "işin bittiği günden bu yana", satir: [{ ad: "0–30 Gün", v: Number(t.y30) }, { ad: "31–60 Gün", v: Number(t.y60) }, { ad: "60 Gün Üstü", v: Number(t.y61) }] }],
+    tabloAd: "Döküm", gruplar: HAKEDIS_GRUP, grup, satirlar, sira: ["hazirN", "azalan"], toplam: { ad: "Toplam", ...t },
+    bos: "Hazırlanacak ya da bu dönemde gönderilen hakediş yok.",
     uyari: fiyat ? undefined : "Hakediş tutarlarını görme yetkin yok; yalnızca sayılar görünür.",
     sutunlar: ([
-      { k: "ad", ad: grup === "il" ? "İl" : "Müşteri", en: "minmax(190px,1.3fr)" }, { k: "hazirN", ad: "Hazırlanacak", tip: "sayi", en: "104px" }, { k: "hazir", ad: "Hazırlanacak ₺", tip: "para", en: "140px" }, { k: "gittiN", ad: "Gönderildi", tip: "sayi", en: "92px" },
-      { k: "bekleyen", ad: "Ödeme Bekleyen ₺", tip: "para", en: "150px" }, { k: "y30", ad: "0–30 Gün ₺", tip: "para", en: "130px" }, { k: "y60", ad: "31–60 Gün ₺", tip: "para", en: "130px" }, { k: "y61", ad: "60+ Gün ₺", tip: "para", en: "130px" }, { k: "odenen", ad: "Ödenen ₺", tip: "para", en: "130px" },
+      { k: "ad", ad: grup === "il" ? "İl" : "Müşteri", en: "minmax(190px,1.3fr)" }, { k: "hazirN", ad: "Hazırlanacak", tip: "sayi", en: "112px" }, { k: "hazir", ad: "Hazırlanacak ₺", tip: "para", en: "150px" }, { k: "y30", ad: "0–30 Gün", tip: "sayi", en: "96px" }, { k: "y60", ad: "31–60 Gün", tip: "sayi", en: "100px" }, { k: "y61", ad: "60+ Gün", tip: "sayi", en: "92px" },
+      { k: "gittiN", ad: "Gönderilen", tip: "sayi", en: "104px" }, { k: "gitti", ad: "Gönderilen ₺", tip: "para", en: "150px" },
     ] as Sut[]).filter((s) => fiyat || s.tip !== "para"),
   };
 }

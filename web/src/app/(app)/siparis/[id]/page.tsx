@@ -183,14 +183,11 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
       {x.asama === "kargo" ? (
         <Islem gorunum="birincil" baslik="Kargo Girişi" aciklama="Kayıttan sonra sipariş kapanır ve hakedişe düşer." alanlar={[{ k: "firma", etiket: "Kargo Firması", tip: "select", zorunlu: true, secenek: KARGO }, { k: "no", etiket: "Kargo / Takip No", zorunlu: true }, { k: "fatura", etiket: "Fatura No" }]} onay="Kargoyu Kapat" islem={kargoKapat.bind(null, id)}><PackageCheck aria-hidden /> Kargoyu Kapat</Islem>
       ) : null}
-      {x.asama === "hakedis" && x.hakedis_durum !== "odendi" ? (
+      {x.asama === "hakedis" || (x.asama === "tamam" && x.hakedis_durum === "gonderildi") ? (
         <Link href={`/hakedis/${id}`} className={cn("dugme inline-flex shrink-0 items-center justify-center gap-2 px-3.5 outline-none focus-visible:ring-2 focus-visible:ring-navy [&_svg]:size-4", x.hakedis_durum === "gonderildi" ? "bg-card ring-1 ring-border ring-inset hover:bg-tile" : "bg-primary text-primary-foreground")}><Pencil aria-hidden /> Hakediş Kalemleri</Link>
       ) : null}
-      {x.asama === "hakedis" && x.hakedis_durum !== "gonderildi" ? (
-        <Islem gorunum="ikincil" baslik="Hakediş Gönderildi" aciklama={`${x.no} hakedişi gönderildi olarak işaretlenecek.`} alanlar={[{ k: "fatura", etiket: "Fatura No" }]} onay="İşaretle" islem={hakedisIlerle.bind(null, id, "gonderildi")}><Send aria-hidden /> Hakedişi Gönderildi İşaretle</Islem>
-      ) : null}
-      {x.asama === "hakedis" && x.hakedis_durum === "gonderildi" ? (
-        <Islem gorunum="yesil" baslik="Hakediş Ödendi" aciklama={`${x.no} hakedişi ödendi olarak işaretlenecek ve iş tamamlananlara geçecek.`} onay="İşaretle" islem={hakedisIlerle.bind(null, id, "odendi")}><Check aria-hidden /> Ödendi İşaretle</Islem>
+      {x.asama === "hakedis" ? (
+        <Islem gorunum="ikincil" baslik="Hakediş Gönderildi" aciklama={`${x.no} hakedişi gönderildi olarak işaretlenecek ve iş kapanacak.`} alanlar={[{ k: "fatura", etiket: "Fatura No" }]} onay="İşaretle" islem={hakedisIlerle.bind(null, id, "gonderildi")}><Send aria-hidden /> Hakedişi Gönderildi İşaretle</Islem>
       ) : null}
     </>
   );

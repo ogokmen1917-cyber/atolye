@@ -66,7 +66,7 @@ export function engel(x: Is & { onay_kayitli?: boolean | null; survey_gerekli?: 
 }
 
 export const ADIM_SIRA: Record<string, number> = { survey: 0, onay: 1, uretim: 2, sevk: 3, montaj: 4, kargo: 4, hakedis: 5, tamam: 6 };
-export const HAKEDIS_AD: Record<string, string> = { hazirlanacak: "Hazırlanacak", gonderildi: "Gönderildi", odendi: "Ödendi" };
+export const HAKEDIS_AD: Record<string, string> = { hazirlanacak: "Hazırlanacak", gonderildi: "Gönderildi", odendi: "Kapandı" };
 export const SURVEY_AD: Record<string, string> = { bekliyor: "Bekliyor", planlandi: "Planlandı", yapildi: "Yapıldı", atlandi: "Atlandı" };
 
 // Kategori renkleri: durum renkleriyle (kırmızı, sarı, yeşil) karışmasın diye mavi, lila ve kum.

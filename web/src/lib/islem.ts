@@ -222,12 +222,12 @@ export async function stoktanKarsila(kalem: number, adet: number, islem: string)
   return rpc("stoktan_karsila", { p_kalem: kalem, p_adet: adet }, { islem }, (d) => `${(d as { adet?: number } | null)?.adet ?? adet} parça stoktan karşılandı, sevke hazır`);
 }
 
-export async function hakedisIlerle(sid: number, yeni: "gonderildi" | "odendi", f: Form): Promise<Sonuc> {
+export async function hakedisIlerle(sid: number, yeni: "gonderildi", f: Form): Promise<Sonuc> {
   const sb = await sunucuSb();
   const onceki = yeni === "gonderildi" ? "hazirlanacak" : "gonderildi";
   const { data } = await sb.from("hakedis").select("id").eq("siparis_id", sid).eq("durum", onceki).order("id").limit(1);
   if (!data?.[0]) return { hata: "Bu durumda hakediş kaydı yok. Sayfayı yenile." };
-  return rpc("hakedis_ilerle", { p_hakedis: data[0].id, p_yeni: yeni, p_fatura_no: bos(f.fatura) }, f, yeni === "gonderildi" ? "Hakediş gönderildi" : "Hakediş ödendi");
+  return rpc("hakedis_ilerle", { p_hakedis: data[0].id, p_yeni: yeni, p_fatura_no: bos(f.fatura) }, f, "Hakediş gönderildi, iş kapandı");
 }
 
 export type HakedisSatir = { id?: number; urun_id?: number; miktar: number; birim_fiyat: number | null; dahil?: boolean; aciklama?: string | null; sil?: boolean };

@@ -37,7 +37,7 @@ assert.match(await ozet('Süresi Girilmemiş Adım').getAttribute('aria-label'),
 await p.goto(U+'/rapor/sevk?donem=tum',{waitUntil:'networkidle'});assert.match(await p.getByRole('table',{name:'Sevkler'}).innerText(),/SIP-15826[\s\S]*1 \/ 1[\s\S]*06 ABC 123[\s\S]*Tamamı Gitti/);
 await p.goto(U+'/rapor/parcali',{waitUntil:'networkidle'});await p.getByText('Parçalı giden, kalanı bekleyen sipariş yok.').waitFor();
 await p.goto(U+'/rapor/montaj?donem=tum',{waitUntil:'networkidle'});assert.match(await p.getByRole('table',{name:'Döküm'}).innerText(),/Ekip 1[\s\S]*Toplam/);
-await p.goto(U+'/rapor/hakedis',{waitUntil:'networkidle'});assert.match(await ozet('Hazırlanacak Hakediş').getAttribute('aria-label'),/: \d+$/);assert.match(await p.getByRole('table',{name:'Döküm'}).innerText(),/Ödeme Bekleyen ₺/);
+await p.goto(U+'/rapor/hakedis',{waitUntil:'networkidle'});assert.match(await ozet('Hazırlanacak Hakediş').getAttribute('aria-label'),/: \d+$/);assert.match(await p.getByRole('table',{name:'Döküm'}).innerText(),/Gönderilen ₺/);
 await p.goto(U+'/rapor/yok',{waitUntil:'networkidle'});assert.equal(await p.getByRole('table').count(),0,'tanımsız rapor açılmaz');
 // ── Excel: dökümün tamamı gerçek .xlsx olarak iner
 await p.goto(U+'/rapor/termin',{waitUntil:'networkidle'});const [inen]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:"Excel'e Aktar"}).click()]);

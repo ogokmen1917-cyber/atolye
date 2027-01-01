@@ -1,7 +1,7 @@
 import { ModulIzi } from "@/components/modul-izi";
 import { Suspense } from "react";
 import Link from "next/link";
-import { Check, Send } from "lucide-react";
+import { Send } from "lucide-react";
 import { Islem } from "@/components/islem";
 import { IlSuzgec, ilSuz } from "@/components/il-suzgec";
 import { Tablo, sirali, type Sutun } from "@/components/tablo";
@@ -17,9 +17,10 @@ export const metadata = { title: "Hakediş · AtOlye 2.0" };
 type Arama = Promise<{ d?: string; il?: string; ilce?: string; sira?: string }>;
 type Satir = Is & { hakedis_tutar: number | null };
 type Hk = { siparis_id: number; durum: string; tutar: number | null; bedelsiz: string | null; fatura_no: string | null; olustu_at: string | null; gonderildi_at: string | null; odendi_at: string | null };
-const SEKME = ["hazirlanacak", "gonderildi", "odendi"];
-const ALT: Record<string, string> = { hazirlanacak: "sizde bekliyor", gonderildi: "ödeme bekliyor", odendi: "kapandı" };
-const TARIH_AD: Record<string, string> = { hazirlanacak: "Açıldı", gonderildi: "Gönderildi", odendi: "Ödendi" };
+// Ödeme takibi yok: hakedişi gönderilen (ya da bedelsiz kapatılan) iş biter ve Kapalı Siparişler'e geçer.
+const SEKME = ["hazirlanacak", "gonderildi"];
+const ALT: Record<string, string> = { hazirlanacak: "sizde bekliyor", gonderildi: "iş kapandı" };
+const TARIH_AD: Record<string, string> = { hazirlanacak: "Açıldı", gonderildi: "Kapandı" };
 
 async function Liste({ sp }: { sp: Arama }) {
   const p = await sp;
@@ -31,7 +32,8 @@ async function Liste({ sp }: { sp: Arama }) {
     hepsi<Hk>((s) => s.from("hakedis").select("siparis_id,durum,tutar,bedelsiz,fatura_no,olustu_at,gonderildi_at,odendi_at").order("id"), sb),
   ]);
   const hk = new Map(H.map((h) => [h.siparis_id, h]));
-  const durum = (x: Satir) => x.hakedis_durum ?? hk.get(x.siparis_id)?.durum ?? "hazirlanacak";
+  const durum = (x: Satir) => ((x.hakedis_durum ?? hk.get(x.siparis_id)?.durum ?? "hazirlanacak") === "hazirlanacak" ? "hazirlanacak" : "gonderildi");
+  const gun = (x: Satir) => { const h = hk.get(x.siparis_id); return secili === "gonderildi" ? h?.gonderildi_at ?? h?.odendi_at : h?.olustu_at; };
   const sekmedeki = tum.filter((x) => durum(x) === secili), suzulmus = ilSuz(sekmedeki, p);
   /** Hakediş tutarı kuruş olarak; girilmediyse 0. */
   const kurus = (x: Satir) => sayidan(hk.get(x.siparis_id)?.tutar ?? x.hakedis_tutar, PARA) ?? 0n;
@@ -48,13 +50,12 @@ async function Liste({ sp }: { sp: Arama }) {
     ) },
     { k: "il", ad: "İl / İlçe", en: "150px", sirala: (x) => x.il ? `${x.il} ${x.ilce ?? ""}` : null, hucre: (x) => <span className="block truncate text-sm">{[baslik(x.il), baslik(x.ilce ?? null)].filter(Boolean).join(" / ") || "—"}</span> },
     { k: "kat", ad: "Kategori", en: "190px", sirala: (x) => x.kategori, hucre: (x) => <span className="flex items-center gap-2 t-yan"><i aria-hidden className="size-3 shrink-0 rounded-[4px]" style={{ background: katHex(x.kategori) }} /><span className="truncate">{x.kategori}</span></span> },
-    { k: "tarih", ad: TARIH_AD[secili], en: "104px", sirala: (x) => { const h = hk.get(x.siparis_id); return secili === "odendi" ? h?.odendi_at : secili === "gonderildi" ? h?.gonderildi_at : h?.olustu_at; }, hucre: (x) => { const h = hk.get(x.siparis_id); return <span className="sayi text-sm">{tarih(secili === "odendi" ? h?.odendi_at : secili === "gonderildi" ? h?.gonderildi_at : h?.olustu_at) ?? "—"}</span>; } },
+    { k: "tarih", ad: TARIH_AD[secili], en: "104px", sirala: gun, hucre: (x) => <span className="sayi text-sm">{tarih(gun(x)) ?? "—"}</span> },
     { k: "fatura", ad: "Fatura No", en: "130px", sirala: (x) => hk.get(x.siparis_id)?.fatura_no, hucre: (x) => hk.get(x.siparis_id)?.fatura_no ? <span className="sayi text-sm">{hk.get(x.siparis_id)!.fatura_no}</span> : <span className="t-yan">girilmedi</span> },
     { k: "tutar", ad: "Tutar · KDV Hariç", en: "170px", tip: "para", sirala: (x) => Number(kurus(x)), ayak: paraYaz(topla(L.map(kurus))), hucre: (x) => { const h = hk.get(x.siparis_id); return h?.bedelsiz ? <span className="font-sans t-yan">{h.bedelsiz === "garanti" ? "Garanti Kapsamında" : "Bedelsiz"}</span> : kurus(x) > 0n ? paraYaz(kurus(x)) : <span className="font-sans t-yan">fiyat girilmedi</span>; } },
     { k: "islem", ad: "", en: "150px", hucre: (x) => (
       <span className="relative z-10 flex justify-end">
-        {secili === "hazirlanacak" ? <Islem gorunum="birincil" baslik="Hakediş Gönderildi" aciklama={`${x.no} hakedişi gönderildi olarak işaretlenecek.`} alanlar={[{ k: "fatura", etiket: "Fatura No" }]} onay="İşaretle" islem={hakedisIlerle.bind(null, x.siparis_id, "gonderildi")}><Send aria-hidden /> Gönderildi</Islem> : null}
-        {secili === "gonderildi" ? <Islem gorunum="yesil" baslik="Hakediş Ödendi" aciklama={`${x.no} hakedişi ödendi olarak işaretlenecek ve iş tamamlananlara geçecek.`} onay="İşaretle" islem={hakedisIlerle.bind(null, x.siparis_id, "odendi")}><Check aria-hidden /> Ödendi</Islem> : null}
+        {secili === "hazirlanacak" ? <Islem gorunum="birincil" baslik="Hakediş Gönderildi" aciklama={`${x.no} hakedişi gönderildi olarak işaretlenecek ve iş kapanacak.`} alanlar={[{ k: "fatura", etiket: "Fatura No" }]} onay="İşaretle" islem={hakedisIlerle.bind(null, x.siparis_id, "gonderildi")}><Send aria-hidden /> Gönderildi</Islem> : null}
       </span>
     ) },
   ];
@@ -84,7 +85,7 @@ export default function Hakedis({ searchParams }: { searchParams: Arama }) {
     <>
       <div className="mb-5">
         <ModulIzi /><h1 className="t-sayfa">Hakediş</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Montajı ya da kargosu kapanan işler. Kalemleri ve fiyatları düzenle, gönderildi ve ödendi adımlarını işaretle</p>
+        <p className="mt-1 text-sm text-muted-foreground">Montajı ya da kargosu kapanan işler. Kalemleri ve fiyatları düzenle, gönderilince iş kapanır</p>
       </div>
       <Suspense fallback={<div aria-busy="true" className="h-[60dvh] animate-pulse rounded-2xl bg-yuz" />}>
         <Liste sp={searchParams} />
