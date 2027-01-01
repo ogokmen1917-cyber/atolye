@@ -40,7 +40,7 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
     ["İç Termin", ic ? <>{tarih(ic, true)}{g !== null ? <span className="ml-2 font-sans text-sm font-normal">{g < 0 ? `${-g} gün gecikti` : g === 0 ? "bugün" : `${g} gün kaldı`}</span> : null}</> : "yok", g !== null && g < 0 ? "text-late" : undefined],
     ["Müşteri Termini", x.termin ? tarih(x.termin, true) : "yok"],
     ["Müşteri Onayı", s?.onay_at ? tarih(s.onay_at.slice(0, 10), true) : "yok"],
-    ["Parça", <span key="p" className="whitespace-nowrap">{hazir} / {top} <span className="text-sm font-normal text-muted-foreground">hazır</span> · {sevk} <span className="text-sm font-normal text-muted-foreground">sevk</span></span>],
+    ["Parça", <span key="p" className="lg:whitespace-nowrap">{hazir} / {top} <span className="text-sm font-normal text-muted-foreground">hazır</span> · {sevk} <span className="text-sm font-normal text-muted-foreground">sevk</span></span>],
     ["Teslim", <span key="t" className="font-sans">{TESLIM[x.teslim ?? ""] ?? "belli değil"}</span>],
     ["Çizimci", <span key="c" className="font-sans">{baslik(s?.cizimci?.ad ?? null) || "atanmadı"}</span>],
   ];
@@ -58,7 +58,7 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
           </div>
           <span className="ml-auto flex flex-wrap items-center gap-2 print:hidden">
             <Link href={`/uretim/is/${id}/etiket`} className="dugme flex items-center gap-2 rounded-md bg-card px-3.5 shadow-kabarik-kucuk outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy"><QrCode className="size-4 text-navy" aria-hidden />QR Etiketleri</Link>
-            <span className="flex items-center gap-2 rounded-2xl bg-card/70 px-3 py-2 text-sm"><Printer className="size-4" aria-hidden />Yazdırmak için Ctrl P</span>
+            <span className="flex items-center gap-2 rounded-2xl bg-card/70 px-3 py-2 text-sm max-md:hidden"><Printer className="size-4" aria-hidden />Yazdırmak için Ctrl P</span>
           </span>
         </header>
         <dl className="grid grid-cols-2 border-t border-(--satir-cizgi) md:grid-cols-3 xl:grid-cols-6">
@@ -74,7 +74,7 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
       <section id="dosyalar" aria-label="Çizimler ve Dosyalar" className="mt-4 scroll-mt-28 rounded-2xl bg-yuz shadow-kabarik print:hidden">
         <h2 className="px-5 py-3 t-bolum">Çizimler ve Dosyalar</h2>
         {dosyalar.length ? (
-          <ul className="grid gap-2 border-t border-(--satir-cizgi) p-4 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-2 border-t border-(--satir-cizgi) p-4 sm:grid-cols-2 xl:grid-cols-3">
             {dosyalar.map((d) => (
               <li key={d.id}>
                 <a href={imza.get(d.yol) ?? undefined} target="_blank" rel="noopener noreferrer" aria-disabled={!imza.get(d.yol)} className="flex items-center gap-3 rounded-2xl bg-card px-3 py-2.5 shadow-kabarik-kucuk outline-none hover:bg-navy-soft focus-visible:ring-2 focus-visible:ring-navy aria-disabled:pointer-events-none aria-disabled:opacity-60">

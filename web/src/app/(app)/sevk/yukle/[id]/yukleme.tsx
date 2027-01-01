@@ -64,7 +64,7 @@ export function Yukleme({ siparis, no, ad, veri, gitmez, onceki, kacinci, ekip, 
   const bos = !kalemler.length && !veri.stok.length;
 
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[340px_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[340px_minmax(0,1fr)]">
       <section aria-label="Sevkiyat özeti" className="rounded-2xl bg-card p-4 shadow-kabarik-kucuk lg:sticky lg:top-40">
         <div className="flex items-center">
           <span><span className="t-kucuk">Hazırlanan</span><b className="block text-2xl leading-tight font-semibold"><span className="sayi font-medium">{kacinci}.</span> Sevkiyat</b></span>
@@ -81,7 +81,7 @@ export function Yukleme({ siparis, no, ad, veri, gitmez, onceki, kacinci, ekip, 
             {randevu && !ekipsiz ? <span className="ml-auto t-kucuk whitespace-nowrap"><span className="sayi">{tarih(randevu)}</span> sahada</span> : null}
           </div>
         ) : null}
-        <div className="mb-2 grid gap-2">
+        <div className="mb-2 grid grid-cols-1 gap-2">
           <input value={arac.plaka} onChange={(e) => setArac({ ...arac, plaka: e.target.value })} maxLength={20} autoComplete="off" aria-label="Araç plakası" placeholder="Araç plakası (isteğe bağlı)"
             className="h-10 w-full rounded-xl bg-card px-3 text-base uppercase ring-1 ring-border outline-none placeholder:text-muted-foreground placeholder:normal-case focus-visible:ring-2 focus-visible:ring-navy" />
           <input value={arac.sofor} onChange={(e) => setArac({ ...arac, sofor: e.target.value })} maxLength={80} aria-label="Şoför" placeholder="Şoför (isteğe bağlı)"
@@ -102,7 +102,7 @@ export function Yukleme({ siparis, no, ad, veri, gitmez, onceki, kacinci, ekip, 
         <p className="mt-2 text-center t-kucuk">{!yetki ? "Sevk etme yetkisi sevkiyat sorumlusunda ve yöneticide." : `${no} · ${ad} için ${kacinci}. sevkiyat kaydı oluşur.`}</p>
       </section>
 
-      <div className="grid min-w-0 gap-3.5">
+      <div className="grid grid-cols-1 min-w-0 gap-3.5">
         {!bos ? (
           <div className="flex flex-wrap items-center gap-3.5 rounded-2xl bg-done-soft/50 px-4 py-3.5 ring-1 ring-done/30">
             <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-xl bg-done text-white"><Box className="size-5" /></span>

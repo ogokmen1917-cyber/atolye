@@ -30,7 +30,7 @@ async function Icerik() {
   const makineler = makineAdlari((MK.data ?? []) as Makine[]);
   const simdi = new Date().toLocaleString("sv-SE", { timeZone: "Europe/Istanbul" }).slice(0, 16).replace(" ", "T");
   return (
-    <div className="grid gap-3 md:grid-cols-3">
+    <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
       <Kart ikon={<TriangleAlert aria-hidden />} baslik="Makine Arızası" ne="Makine durdu, ses yapıyor ya da koruyucusu çalışmıyor. Üretim müdürüne ve yöneticiye bildirim gider; duran makine planda kapasiteden düşer.">
         <ArizaDugme id={null} L={makineler} />
       </Kart>

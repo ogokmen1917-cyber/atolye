@@ -31,26 +31,26 @@ export function SahaForm({ sid, no, yer, marka, is, randevu, bitis, ekip, kisile
   return (
     <>
       <MenuDugme yol={`/saha/${sid}/form`}><span role="status" className={cn("inline-flex items-center gap-1.5 text-sm", kayit === "hata" ? "text-late" : "text-muted-foreground")}>{kayit === "hata" ? <><CloudOff className="size-4" aria-hidden />Kaydedilemedi</> : kayit === "yaziliyor" ? "Kaydediliyor…" : kayit === "tamam" ? <><CloudCheck className="size-4" aria-hidden />Kaydedildi</> : null}</span></MenuDugme>
-      <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-[minmax(0,1fr)_300px]">
         <section className={cn(KART, "min-w-0 p-4 sm:p-5")}>
           <header className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-1"><Link href={`/saha?s=${sid}`} aria-label="Saha dosyalarına dön" className="grid size-9 place-items-center rounded-xl hover:bg-navy-soft"><ArrowLeft className="size-[18px]" aria-hidden /></Link><span className="sayi font-semibold text-primary">{no}</span><h1 className="t-bolum">Saha Formu, {yer}</h1><span className="ml-auto flex items-center gap-2"><Cubuk dolu={y} toplam={100} ton={y === 100 ? "done" : "warn"} className="w-24" /><span className="sayi text-sm text-muted-foreground">%{y}</span></span></header>
           {geri ? <p className="mb-5 rounded-xl bg-warn-soft px-3 py-2.5 text-sm"><b className="font-semibold text-warn">Geri geldi:</b> {geri}</p> : null}
 
           <Baslik n={1} ad="İş Bilgileri" sag={<><Link2 className="size-3.5" aria-hidden />Siparişten geldi</>} />
-          <div className="mb-7 grid gap-3 sm:grid-cols-2 xl:grid-cols-[1.3fr_1.2fr_1fr_.8fr]">
-            <label className="grid gap-1 t-kucuk">Yapılacak İş<input value={c.is ?? ""} onChange={(e) => yaz("is", e.target.value)} className={cn(KUTU, "text-foreground")} /></label>
-            <label className="grid gap-1 t-kucuk">Çalışma Yöntemi<select value={c.yontem ?? ""} onChange={(e) => yaz("yontem", e.target.value)} className={cn(KUTU, "text-foreground", bos("yontem") && "ring-1 ring-warn")}><option value="">Seç</option>{YONTEMLER.map(([k, a]) => <option key={k} value={k}>{k === "İŞE ÖZEL" ? a : `${a} (${k})`}</option>)}</select></label>
-            <p className="grid content-start gap-1 t-kucuk">Montaj Ekibi<span className={cn("flex h-10 items-center rounded-xl bg-tile px-3 text-sm", ekip ? "text-foreground" : "text-late")}>{ekip ?? "Atanmadı"}</span></p>
-            <p className="grid content-start gap-1 t-kucuk">Montaj Günü<span className={cn("sayi flex h-10 items-center rounded-xl bg-tile px-3 text-sm", randevu ? "text-foreground" : "text-late")}>{randevu ? ggaayyyy(randevu) : "Verilmedi"}{randevu && bitis && bitis > randevu ? `, ${gunAz(randevu, bitis) + 1} gün` : ""}</span></p>
+          <div className="mb-7 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[1.3fr_1.2fr_1fr_.8fr]">
+            <label className="grid grid-cols-1 gap-1 t-kucuk">Yapılacak İş<input value={c.is ?? ""} onChange={(e) => yaz("is", e.target.value)} className={cn(KUTU, "text-foreground")} /></label>
+            <label className="grid grid-cols-1 gap-1 t-kucuk">Çalışma Yöntemi<select value={c.yontem ?? ""} onChange={(e) => yaz("yontem", e.target.value)} className={cn(KUTU, "text-foreground", bos("yontem") && "ring-1 ring-warn")}><option value="">Seç</option>{YONTEMLER.map(([k, a]) => <option key={k} value={k}>{k === "İŞE ÖZEL" ? a : `${a} (${k})`}</option>)}</select></label>
+            <p className="grid grid-cols-1 content-start gap-1 t-kucuk">Montaj Ekibi<span className={cn("flex h-10 items-center rounded-xl bg-tile px-3 text-sm", ekip ? "text-foreground" : "text-late")}>{ekip ?? "Atanmadı"}</span></p>
+            <p className="grid grid-cols-1 content-start gap-1 t-kucuk">Montaj Günü<span className={cn("sayi flex h-10 items-center rounded-xl bg-tile px-3 text-sm", randevu ? "text-foreground" : "text-late")}>{randevu ? ggaayyyy(randevu) : "Verilmedi"}{randevu && bitis && bitis > randevu ? `, ${gunAz(randevu, bitis) + 1} gün` : ""}</span></p>
           </div>
 
           <Baslik n={2} ad="Sahada Ne Var?" sag="Cevaba göre belgeler sağda oluşur" />
-          <div className="mb-7 grid gap-x-8 md:grid-cols-2">{SORULAR.map((s) => (
+          <div className="mb-7 grid grid-cols-1 gap-x-8 md:grid-cols-2">{SORULAR.map((s) => (
             <fieldset key={s.k} className="flex min-h-[58px] items-center justify-between gap-3 border-b border-border py-2"><legend className="sr-only">{s.soru}</legend><span className="min-w-0 text-sm leading-snug" aria-hidden>{s.soru}{c[s.k] === "evet" ? <span className="block text-xs text-primary">{s.sonuc}</span> : null}</span>
               <span className="flex shrink-0 gap-1">{([["evet", "Evet"], ["hayir", "Hayır"]] as const).map(([v, a]) => <button key={v} type="button" aria-pressed={c[s.k] === v} onClick={() => yaz(s.k, v)} className={cn("h-10 rounded-md px-3.5 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-navy md:h-9", c[s.k] === v ? "bg-navy text-white" : "bg-navy-soft text-muted-foreground hover:text-foreground")}>{a}</button>)}</span></fieldset>))}</div>
 
           <Baslik n={3} ad="İstasyon ve Acil Durum" sag={yeni && hatirlandi ? <><Link2 className="size-3.5" aria-hidden />Bu istasyonun geçen işinden geldi, kontrol et</> : null} />
-          <div className="mb-7 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{ALANLAR.map((a) => <label key={a.k} className={cn("grid gap-1 t-kucuk", bos(a.k) && c.yontem && "text-warn")}>{a.ad}<input value={c[a.k] ?? ""} onChange={(e) => yaz(a.k, e.target.value)} type={a.k === "telefon" ? "tel" : "text"} placeholder={a.ipucu} className={cn(KUTU, "text-foreground", a.k === "telefon" && "sayi")} /></label>)}</div>
+          <div className="mb-7 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">{ALANLAR.map((a) => <label key={a.k} className={cn("grid gap-1 t-kucuk", bos(a.k) && c.yontem && "text-warn")}>{a.ad}<input value={c[a.k] ?? ""} onChange={(e) => yaz(a.k, e.target.value)} type={a.k === "telefon" ? "tel" : "text"} placeholder={a.ipucu} className={cn(KUTU, "text-foreground", a.k === "telefon" && "sayi")} /></label>)}</div>
 
           <Baslik n={4} ad="Ekip ve Araç" sag={kisiler.length ? <><Link2 className="size-3.5" aria-hidden />Personel kartından geldi</> : null} />
           <div className="flex flex-wrap gap-2">

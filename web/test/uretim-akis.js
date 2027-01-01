@@ -57,12 +57,19 @@ for(const yol of YOL){await p.goto(U+yol,{waitUntil:'networkidle'});await p.wait
  const aile=await p.evaluate(()=>[...new Set([...document.querySelectorAll('header *, main *')].filter(e=>[...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim())).map(e=>getComputedStyle(e).fontFamily.split(',')[0].replace(/"/g,'').trim()))]);
  assert.deepEqual(aile.filter(a=>!['Space Grotesk','IBM Plex Mono'].includes(a)),[],yol+' set dışı font');
  await p.screenshot({path:'/tmp/ur'+yol.replace(/\W+/g,'_')+'.jpg',type:'jpeg',quality:70,fullPage:true});}
-// telefonda Üretim: izleme görünümü. Kart, şu anki bölüm, dokununca kalem rotası ve Durumu Paylaş; Bölüme Göre
+// telefonda Üretim: yönetici kalemi ve bölümü ilerletir, usta yalnız izler. Kart, şu anki bölüm, dokununca kalem rotası ve Durumu Paylaş; Bölüme Göre
 {const t=await ac(390,844);await t.goto(U+'/uretim',{waitUntil:'networkidle'});const tel=t.getByRole('region',{name:'Üretim, telefon görünümü'});await tel.waitFor();assert.equal(await t.getByRole('table',{name:'Üretimdeki siparişler'}).isVisible(),false);
  assert.match(await tel.innerText(),/SIP-15834[\s\S]*KARTAL DTM MERKEZ AVM[\s\S]*\d+\/\d+\s*parça[\s\S]*Mobilya Kesim Merkezi/);
  await tel.getByRole('link',{name:/SIP-15834/}).click();await t.waitForURL(/ac=3/);await tel.getByRole('button',{name:'Durumu Paylaş'}).waitFor();
  assert.match(await tel.innerText(),/Teşhir Standı[\s\S]*Şimdi:[\s\S]*Siparişi Aç/);assert.ok(await tel.getByRole('list',{name:'Teşhir Standı rotası'}).isVisible());
  assert.equal(await t.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'açık kart telefonda taşmamalı');
+ const on=(await log()).length;await tel.getByRole('button',{name:'Kasa Bankosu: Mobilya Kesim Merkezi bitti, Yarı Montaj ve Paketleme olarak ilerlet'}).click();await t.waitForTimeout(1200);
+ let G=await log();assert.equal(G.length,on+1,'kalem telefondan ilerler');assert.deepEqual([G.at(-1).p_adim,G.at(-1).p_miktar],[3010,1]);
+ const hep=tel.getByRole('button',{name:/Mobilya Kesim Merkezi bitti, sıradaki bölüme geçir/});assert.match(await hep.innerText(),/^2 Kalemi İlerlet: Yarı Montaj ve Paketleme$/);await hep.click();await t.getByRole('button',{name:'Sıradakine Geçir'}).click();await t.getByRole('dialog').waitFor({state:'hidden'});
+ assert.ok((await log()).length>on+1,'bölüm telefondan ilerler');
+ await t.goto(U+'/siparis/3',{waitUntil:'networkidle'});await t.getByRole('link',{name:'Üretimi İlerlet'}).click();await t.waitForURL(/uretim\?ac=3/);
+ await fetch('http://localhost:9999/__rol?rol=satis&kisi=1');await t.goto(U+'/uretim?ac=3',{waitUntil:'networkidle'});await tel.getByRole('button',{name:'Durumu Paylaş'}).waitFor();assert.equal(await tel.getByRole('button',{name:/ilerlet|sıradaki bölüme/}).count(),0,'yetkisi olmayan ilerletemez');
+ await fetch('http://localhost:9999/__rol?rol=yonetici&kisi=1');await t.goto(U+'/uretim?ac=3',{waitUntil:'networkidle'});
  await tel.getByRole('link',{name:'Bölüme Göre'}).click();await t.waitForURL(/g=bolum/);assert.match(await t.getByRole('region',{name:'Üretim, telefon görünümü'}).innerText(),/Ahşap Tezgahları[\s\S]*SIP-15834/i);
  await tel.getByRole('link',{name:'Usta Ekranı'}).count();await t.context().close()}
 for(const yol of YOL){const t=await ac(390,844);await t.goto(U+yol,{waitUntil:'networkidle'});await t.waitForTimeout(300);

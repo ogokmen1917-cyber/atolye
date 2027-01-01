@@ -181,7 +181,7 @@ export function MontajPano({ isler, ekipler, bugun, planlar, kapatir }: { isler:
               {!bekleyen.length ? <p className="px-4 py-8 text-center t-yan">{bekleyenHepsi.length ? "Bu süzgeçte iş yok." : "Ekip bekleyen iş yok."}</p> : null}
             </div>
           ) : (
-            <div className="grid gap-3">
+            <div className="grid grid-cols-1 gap-3">
               {gruplar.map((g, i) => {
                 const acik = grupAcik[g.il] ?? (!!aranan || i < ACIK_GRUP);
                 const giden = ileGiden.get(g.il) ?? [];
@@ -268,7 +268,7 @@ export function MontajPano({ isler, ekipler, bugun, planlar, kapatir }: { isler:
                                 : kapatir && x.asama === "montaj" && x === ilk ? <Islem gorunum="ikincil" className="h-8 px-2.5" baslik="Sahaya Çıkar" aciklama={`${x.no} · ${e.ad} montaja başlıyor olarak işaretlenir.`} alanlar={[{ k: "gun", etiket: "Sahaya Çıkış Günü", tip: "date", ilk: bugun }]} onay="Sahaya Çıkar" islem={montajSahaya.bind(null, x.sid)}><Truck aria-hidden />Sahaya Çıkar</Islem> : null}
                               <details className="relative">
                                 <summary aria-label={`${x.no} diğer işlemler`} className="grid size-8 cursor-pointer list-none place-items-center rounded-lg text-muted-foreground hover:bg-tile [&::-webkit-details-marker]:hidden"><ChevronDown className="size-4" aria-hidden /></summary>
-                                <div className="absolute right-0 z-20 mt-1 grid w-52 gap-1 rounded-xl bg-card p-1.5 shadow-kabarik">
+                                <div className="absolute right-0 z-20 mt-1 grid grid-cols-1 w-52 gap-1 rounded-xl bg-card p-1.5 shadow-kabarik">
                                   <Link href={`/siparis/${x.sid}#foto`} className="flex h-9 items-center gap-2 rounded-lg px-2 text-sm hover:bg-tile"><Camera className="size-4" aria-hidden />Fotoğraf ve tutanak</Link>
                                   <Link href={`/saha?s=${x.sid}`} className="flex h-9 items-center gap-2 rounded-lg px-2 text-sm hover:bg-tile"><HardHat className="size-4" aria-hidden />Saha dosyası</Link>
                                   {planlar && x.mid ? <Islem gorunum="ikincil" className="h-9 justify-start px-2 shadow-none" baslik="Montaj Masrafı" aciklama={`${x.no} · işe bağlı masraf. Yalnız yönetici ve montaj sorumlusu görür.`}

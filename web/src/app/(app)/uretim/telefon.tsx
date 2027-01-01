@@ -1,17 +1,19 @@
-// Üretimin telefon görünümü: yalnız izleme. Her sipariş bir kart; şu an hangi bölümde olduğu, kaç parçanın bittiği,
-// dokununca kalemlerin rotadaki yeri. İş bildirimi Usta Ekranı ve QR ile yapılır.
+// Üretimin telefon görünümü. Her sipariş bir kart; şu an hangi bölümde olduğu, kaç parçanın bittiği,
+// dokununca kalemlerin rotadaki yeri. Yönetici ve üretim müdürü kalemi ya da bölümdeki bütün kalemleri buradan ilerletir.
 import Link from "next/link";
 import { ChevronDown, QrCode, Search } from "lucide-react";
+import { BolumBitir, KalemIlerlet } from "@/components/atolye";
 import { DurumPaylas } from "@/components/durum-paylas";
 import { Sayfalama } from "@/components/parca";
 import { SipNo } from "@/components/tablo";
 import type { BolumAd } from "@/components/uretim-kalem";
+import { MIKTAR, kutu } from "@/lib/para";
 import { baslik, tarih, type Is } from "@/lib/satis";
 import type { UKalem } from "@/lib/uretim";
 import { cn } from "@/lib/utils";
 
 type Git = (d: Record<string, string | undefined>) => string;
-export type TSatir = { x: Is; termin: string | null; kalan: number | null; R: { bid: number; durum: "bitti" | "burada" | "sirada" }[]; hazirGun: string | null; son: { at: string; kim: string | null } | null };
+export type TSatir = { x: Is; termin: string | null; kalan: number | null; R: { bid: number; durum: "bitti" | "burada" | "sirada" }[]; su: number | null; hazirGun: string | null; son: { at: string; kim: string | null } | null };
 const KART = "rounded-[9px] border border-border bg-card";
 const gunFark = (at: string, bugun: string) => Math.floor((Date.parse(bugun + "T00:00:00Z") - Date.parse(at.slice(0, 10) + "T00:00:00Z")) / 864e5);
 const saat = (at: string) => new Date(at).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" });
@@ -42,8 +44,8 @@ function Rota({ k, bolumAd }: { k: UKalem; bolumAd: BolumAd }) {
   );
 }
 
-export function UretimTelefon({ satirlar, tumSayi, gecSayi, haftaSayi, bolumAd, acikId, kalemler, q, gecSecili, sira, git, sayfa, toplam, boy, bugun }: {
-  satirlar: TSatir[]; tumSayi: number; gecSayi: number; haftaSayi: number; bolumAd: BolumAd; acikId: number; kalemler: UKalem[]; q: string; gecSecili: boolean; sira: string; git: Git; sayfa: number; toplam: number; boy: number; bugun: string;
+export function UretimTelefon({ satirlar, tumSayi, gecSayi, haftaSayi, bolumAd, acikId, kalemler, q, gecSecili, sira, git, sayfa, toplam, boy, bugun, ilerletir }: {
+  satirlar: TSatir[]; tumSayi: number; gecSayi: number; haftaSayi: number; bolumAd: BolumAd; acikId: number; kalemler: UKalem[]; q: string; gecSecili: boolean; sira: string; git: Git; sayfa: number; toplam: number; boy: number; bugun: string; /** Yönetici ya da üretim müdürü. */ ilerletir: boolean;
 }) {
   const CIP = "dugme flex shrink-0 items-center gap-1.5 rounded-[9px] border border-border bg-card px-3 outline-none focus-visible:ring-2 focus-visible:ring-navy aria-[current=page]:border-navy aria-[current=page]:bg-navy aria-[current=page]:text-white";
   return (
@@ -59,9 +61,12 @@ export function UretimTelefon({ satirlar, tumSayi, gecSayi, haftaSayi, bolumAd, 
         <Link href={git({ gec: "1", sayfa: undefined, ac: undefined })} aria-current={gecSecili ? "page" : undefined} className={CIP}>Geciken <span className="sayi text-xs opacity-75">{gecSayi}</span></Link>
         <Link href={git({ sira: sira === "termin" ? undefined : "termin", sayfa: undefined, ac: undefined })} aria-pressed={sira === "termin"} className={cn(CIP, "ml-auto", sira === "termin" && "border-navy text-navy")}>Termine Göre</Link>
       </nav>
-      {satirlar.length ? <ul className="mt-2 grid gap-2">{satirlar.map(({ x, termin, kalan, R, hazirGun, son }) => {
+      {satirlar.length ? <ul className="mt-2 grid grid-cols-1 gap-2">{satirlar.map(({ x, termin, kalan, R, su, hazirGun, son }) => {
         const acik = x.siparis_id === acikId, top = x.parca_toplam ?? 0, hz = x.parca_hazir ?? 0, tamam = top > 0 && hz >= top;
         const burada = R.filter((r) => r.durum === "burada").map((r) => baslik(bolumAd.get(r.bid)?.ad ?? "")), gecikti = kalan !== null && kalan < 0;
+        // Bölümde bitirilebilecek kalemler ve gidecekleri yer; hepsi aynı yere gidiyorsa adı düğmede yazar.
+        const gidecek = acik && su !== null ? kalemler.flatMap((k) => { const i = k.rota.findIndex((r) => r.yap > 0n && r.bolum === su); return i < 0 ? [] : [k.rota[i + 1] ? baslik(bolumAd.get(k.rota[i + 1].bolum)?.ad ?? "") : "Hazır"]; }) : [];
+        const sonraki = new Set(gidecek).size === 1 ? gidecek[0] : null;
         const durgun = son && !tamam ? gunFark(son.at, bugun) : 0;
         const metin = `${x.no} ${x.bayi}: ${hz}/${top} parça hazır.${tamam ? " Üretimi tamamlandı." : burada.length ? ` Şu an ${burada.join(", ")} bölümünde.` : ""}${hazirGun && !tamam ? ` Plana göre ${tarih(hazirGun, true)} günü hazır olacak.` : ""}`;
         return (
@@ -80,24 +85,29 @@ export function UretimTelefon({ satirlar, tumSayi, gecSayi, haftaSayi, bolumAd, 
             </Link>
             {acik ? (
               <div className="border-t border-(--satir-cizgi)">
-                {kalemler.length ? <ul>{kalemler.map((k) => (
+                {ilerletir && su !== null && gidecek.length ? <div className="border-b border-(--satir-cizgi) p-3">
+                  <p className="mb-2 t-kucuk"><b className="font-medium text-foreground">{baslik(bolumAd.get(su)?.ad ?? "")}</b> bölümündeki kalemler bittiyse hepsini birden geçir ya da aşağıdan tek tek ilerlet.</p>
+                  <BolumBitir genis sid={x.siparis_id} no={x.no} bolum={su} bolumAd={baslik(bolumAd.get(su)?.ad ?? "")} kalem={gidecek.length} sonraki={sonraki} /></div> : null}
+                {kalemler.length ? <ul>{kalemler.map((k) => { const yi = k.rota.findIndex((r) => r.yap > 0n), yap = yi >= 0 ? k.rota[yi] : null, sn = yap ? k.rota[yi + 1] : null; return (
                   <li key={k.id} className="border-b border-(--satir-cizgi) px-3 py-2.5">
                     <p className="flex items-baseline gap-2 text-sm font-medium"><span className="min-w-0 flex-1">{baslik(k.ad)}</span><span className="sayi shrink-0 font-normal text-muted-foreground">{k.hazir}/{k.parca}</span></p>
                     <Rota k={k} bolumAd={bolumAd} />
                     {k.su >= 0 ? <p className="mt-1 t-kucuk">Şimdi: <b className="font-medium text-foreground">{baslik(bolumAd.get(k.rota[k.su].bolum)?.ad ?? "")}</b></p> : <p className="mt-1 t-kucuk text-done">Bu kalem bitti</p>}
-                  </li>))}</ul> : <p className="px-3 py-3 t-yan">Bu siparişte rotası olan üretim kalemi yok.</p>}
-                <dl className="grid gap-1 px-3 py-2.5 text-sm">
+                    {ilerletir && yap ? <KalemIlerlet ad={baslik(k.ad)} adimlar={yap.adimlar} kalan={kutu(yap.yap, MIKTAR)} bolumAd={baslik(bolumAd.get(yap.bolum)?.ad ?? "")} sonraki={sn ? baslik(bolumAd.get(sn.bolum)?.ad ?? "") : null} /> : null}
+                  </li>); })}</ul> : <p className="px-3 py-3 t-yan">Bu siparişte rotası olan üretim kalemi yok.</p>}
+                <dl className="grid grid-cols-1 gap-1 px-3 py-2.5 text-sm">
                   {hazirGun ? <div className="flex gap-2"><dt className="text-muted-foreground">Plana göre hazır olacağı gün</dt><dd className="sayi ml-auto font-medium">{tarih(hazirGun, true)}</dd></div> : null}
                   {x.termin ? <div className="flex gap-2"><dt className="text-muted-foreground">Müşteri termini</dt><dd className="sayi ml-auto">{tarih(x.termin, true)}</dd></div> : null}
                   {son ? <div className="flex gap-2"><dt className="text-muted-foreground">Son iş bildirimi</dt><dd className="ml-auto text-right"><span className="sayi">{saat(son.at)}</span>{son.kim ? <span className="t-kucuk"> · {son.kim}</span> : null}</dd></div> : null}
                 </dl>
-                <p className="flex gap-2 px-3 pb-3"><DurumPaylas baslik={`${x.no} üretim durumu`} metin={metin} /><Link href={`/siparis/${x.siparis_id}`} className="dugme flex items-center justify-center rounded-[9px] border border-border bg-card px-4 outline-none focus-visible:ring-2 focus-visible:ring-navy">Siparişi Aç</Link></p>
+                {ilerletir ? <p className="px-3 pb-3 t-kucuk">Yanlış bastıysan <Link href={`/uretim/is/${x.siparis_id}`} className="font-medium text-navy underline">İş Kartı</Link>&apos;ndan geri alınır.</p> : null}
+                <p className="flex flex-wrap gap-2 px-3 pb-3"><DurumPaylas baslik={`${x.no} üretim durumu`} metin={metin} /><Link href={`/siparis/${x.siparis_id}`} className="dugme flex items-center justify-center rounded-[9px] border border-border bg-card px-4 outline-none focus-visible:ring-2 focus-visible:ring-navy">Siparişi Aç</Link></p>
               </div>
             ) : null}
           </li>);
       })}</ul> : <p className={cn(KART, "mt-2 px-4 py-8 text-center t-yan")}>{q || gecSecili ? "Bu süzgece uyan iş yok." : "Üretimde iş yok."}</p>}
       <div className="mt-3"><Sayfalama sayfa={sayfa} toplam={toplam} boy={boy} git={(n) => git({ sayfa: String(n), ac: undefined })} /></div>
-      <p className="mt-3 text-center t-kucuk">Burası izleme ekranı. İş bildirmek için <Link href="/uretim/bolum" className="font-medium text-navy underline">Usta Ekranı</Link>.</p>
+      <p className="mt-3 text-center t-kucuk">{ilerletir ? <>İlerletmek için siparişe dokun. Ustaların ekranı: </> : <>Burası izleme ekranı. İş bildirmek için </>}<Link href="/uretim/bolum" className="font-medium text-navy underline">Usta Ekranı</Link>.</p>
     </section>
   );
 }
@@ -106,7 +116,7 @@ export function UretimTelefonBolum({ dolu, bos, tumSayi, gecSayi, termin, gec }:
   return (
     <section aria-label="Üretim, telefon görünümü">
       <Bas secili="bolum" ozet={[["Üretimde", tumSayi], ["Geciken", gecSayi, "text-late"], ["Dolu Bölüm", dolu.length]]} />
-      <ul className="mt-3 grid gap-2">{dolu.map(({ b, L }) => (
+      <ul className="mt-3 grid grid-cols-1 gap-2">{dolu.map(({ b, L }) => (
         <li key={b.id} className={cn(KART, "overflow-hidden")}>
           <Link href={`/uretim/bolum/${b.id}`} className="flex items-center gap-2 px-3 py-2.5 outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-inset">
             <span className="sayi grid h-6 min-w-8 place-items-center rounded-[6px] bg-navy px-1.5 text-xs font-medium text-white">{b.kod}</span><b className="min-w-0 flex-1 truncate font-semibold">{baslik(b.ad)}</b><span className="sayi t-kucuk">{L.length} iş</span></Link>

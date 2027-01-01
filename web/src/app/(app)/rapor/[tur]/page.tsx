@@ -46,7 +46,7 @@ async function Icerik({ params, sp }: { params: Promise<{ tur: string }>; sp: So
   ];
   const kaynak = turOku(f.kaynak ?? "") ?? "satis";
   const secenek = (anahtar: "kat" | "il" | "sor", L: string[], hepsi: string, ad: (v: string) => string = (v) => v) => (
-    <div className="grid max-h-72 gap-0.5 overflow-y-auto">
+    <div className="grid grid-cols-1 max-h-72 gap-0.5 overflow-y-auto">
       <AcilirSecenek href={git({ [anahtar]: undefined })} secili={!f[anahtar]}>{hepsi}</AcilirSecenek>
       {L.map((v) => <AcilirSecenek key={v} href={git({ [anahtar]: v })} secili={f[anahtar] === v}>{ad(v)}</AcilirSecenek>)}
     </div>
@@ -74,7 +74,7 @@ async function Icerik({ params, sp }: { params: Promise<{ tur: string }>; sp: So
               <div role="group" aria-label="Diğer dönemler" className="flex flex-wrap gap-1.5">
                 {DONEMLER.filter(([k]) => !HIZLI.includes(k)).map(([k, ad]) => <Link key={k} href={git({ donem: k, bas: undefined, bit: undefined })} aria-current={T.D.k === k ? "true" : undefined} className="anahtar-oge bg-tile">{ad}</Link>)}
               </div>
-              <form action={yol} className="grid gap-2">
+              <form action={yol} className="grid grid-cols-1 gap-2">
                 {(["kat", "il", "sor", "grup", "asama", "kaynak"] as const).map((k) => (f[k] ? <input key={k} type="hidden" name={k} value={f[k]} /> : null))}
                 <p className="t-etiket">Tarih Aralığı</p>
                 <div className="flex items-center gap-2">

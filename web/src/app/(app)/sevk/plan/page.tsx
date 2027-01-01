@@ -121,7 +121,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
           </nav>
           <details name="arac" className="group relative">
             <summary className={cn(KOYU, "cursor-pointer list-none [&::-webkit-details-marker]:hidden", ekipSec !== null && "bg-navy-soft")}><Users className="size-4 text-navy" aria-hidden /><span className="font-normal text-muted-foreground">Ekip</span>{ekipAd}<ChevronDown className="size-3.5 transition-transform group-open:rotate-180" aria-hidden /></summary>
-            <div className="absolute top-10 left-0 z-30 grid w-56 gap-0.5 rounded-2xl bg-card p-1.5 shadow-kabarik">
+            <div className="absolute top-10 left-0 z-30 grid grid-cols-1 w-56 gap-0.5 rounded-2xl bg-card p-1.5 shadow-kabarik">
               <AcilirSecenek href={git({ ekip: undefined, sayfa: undefined })} secili={ekipSec === null}>Tümü</AcilirSecenek>
               <AcilirSecenek href={git({ ekip: "yok", sayfa: undefined })} secili={ekipSec === "yok"}>Ekip Atanmamış</AcilirSecenek>
               {V.ekipler.map((e) => <AcilirSecenek key={e.id} href={git({ ekip: String(e.id), sayfa: undefined })} secili={ekipSec === e.id}>{e.ad}</AcilirSecenek>)}

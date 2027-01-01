@@ -94,7 +94,7 @@ export function ExcelKarsilastir({ mevcut, urunler, listeFiyat, uygula }: {
             </div>
           ) : null}
           {F ? (
-            <div className="grid gap-3 border-t p-4">
+            <div className="grid grid-cols-1 gap-3 border-t p-4">
               {!fiyatVar ? <p className="t-yan">Dosyada birim fiyat sütunu yok; yalnız miktarlar karşılaştırıldı, fiyatlar hakedişteki gibi kalır.</p> : null}
               {say("bilinmiyor") ? <p className="text-sm text-late">{say("bilinmiyor")} kod ürün listesinde yok; bunlar eklenemez. Önce ürünü tanımla ya da Kalem Ekle ile doğru ürünü seç.</p> : null}
               {say("elle") ? <p className="text-sm text-warn">{say("elle")} kod hakedişte birden çok satırda; bunlara dokunulmaz, elle düzelt.</p> : null}

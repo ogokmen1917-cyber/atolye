@@ -161,7 +161,7 @@ export function HakedisForm({ hid, sid, no, acik: ilkAcik, duzeltme = false, ilk
           <DialogHeader className="gap-3 border-b p-4 pr-12">
             <DialogTitle>Kalem Ekle</DialogTitle>
             <DialogDescription className="sr-only">Listeden ürün ya da hizmet işaretle, sonra Ekle ile hakedişe aktar.</DialogDescription>
-            <div className="grid gap-2 sm:grid-cols-[200px_1fr]">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-[200px_1fr]">
               <Select value={kat} onValueChange={(v) => { setKat(v); setTur(""); }}>
                 <SelectTrigger aria-label="Fiyat listesi" className="!h-11 w-full bg-card text-base md:text-sm"><SelectValue /></SelectTrigger>
                 <SelectContent>{kataloglar.map((k) => <SelectItem key={k} value={k}>{k}</SelectItem>)}</SelectContent>

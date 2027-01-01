@@ -55,7 +55,7 @@ export function Araclar() {
   const gun = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Istanbul" });
 
   return (
-    <div className="grid gap-3 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
       <Kart ikon={<FileImage aria-hidden />} baslik="Resimden PDF" aciklama="Fotoğrafları seç; her biri bir sayfa olacak şekilde tek PDF yapılır. Sıra, seçtiğin sıradır.">
         <Secici kabul="image/*" etiket="Fotoğraf Seç" sec={(F) => { const y = [...resim, ...F.filter((f) => f.type.startsWith("image/"))]; if (sigar(y)) setResim(y); }} />
         <Liste dosyalar={resim.map((f) => ({ ad: f.name, boy: f.size }))} cikar={(i) => setResim(resim.filter((_, j) => j !== i))} />

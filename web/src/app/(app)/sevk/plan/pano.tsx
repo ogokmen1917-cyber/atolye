@@ -58,7 +58,7 @@ export function PlanPano({ satirlar, ekipler, bas, bugun, g, yazar, onaylar, git
         <div className="md:overflow-x-auto"><ol className="grid border-t border-border md:min-w-[1080px] md:grid-cols-6">{gunler.map((gun, i) => { const L = haftada.filter((x) => x.sevk === gun); return (
           <li key={gun} className={cn("px-3 pt-2 pb-3 md:min-h-[220px] md:px-2", !L.length && "max-md:pb-2", i && "border-(--satir-cizgi) max-md:border-t md:border-l", gun === bugun ? "bg-navy-soft/60" : !L.length && "bg-tile")}>
             <p className="flex items-baseline gap-1.5 px-0.5 text-sm"><b className="font-semibold">{GUN[i]}</b><span className="sayi t-kucuk">{+gun.slice(8)}</span>{gun === bugun ? <span className="rozet bg-navy text-white">Bugün</span> : null}<span className="ml-auto t-kucuk">{L.length ? `${L.length} sevk` : "boş"}</span></p>
-            <ul className="mt-1 grid gap-2">{L.map((x) => (
+            <ul className="mt-1 grid grid-cols-1 gap-2">{L.map((x) => (
               <li key={x.sid} className="relative rounded-[9px] border border-border border-l-4 bg-card px-2.5 py-2" style={{ borderLeftColor: x.ekip ? ekipRengi(x.ekip) : "var(--color-border)" }}>
                 <p className="flex items-center gap-1.5"><SipNo no={x.no} /><span className={cn("rozet ml-auto", PLAN_DURUM[x.planDurum].renk)} title={x.planNot || undefined}>{x.planDurum === "programda" ? "Onaylandı" : PLAN_DURUM[x.planDurum].ad}</span></p>
                 <Link href={git({ v: "tablo", g: "tum", q: x.no })} className="block truncate text-sm font-semibold outline-none after:absolute after:inset-0 hover:underline focus-visible:ring-2 focus-visible:ring-navy" title={x.bayi}>{x.bayi}</Link>

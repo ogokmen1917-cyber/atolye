@@ -89,9 +89,9 @@ export function SuzgecEtiketi({ href, children }: { href: string; children: Reac
 /** Yan yana seçenekler (sırala, grupla, süz). Seçili olan lacivert. */
 export function Secim({ etiket, secenek }: { etiket: string; secenek: { href: string; ad: string; secili: boolean }[] }) {
   return (
-    <div role="group" aria-label={etiket} className="flex max-w-full min-w-0 flex-wrap items-center gap-2">
-      <span className="t-yan">{etiket}</span>
-      <div className="anahtar">
+    <div role="group" aria-label={etiket} className="flex max-w-full min-w-0 flex-wrap items-center gap-2 max-sm:w-full">
+      <span className="t-yan max-sm:sr-only">{etiket}</span>
+      <div className="anahtar max-sm:grid max-sm:w-full max-sm:auto-cols-fr max-sm:grid-flow-col max-sm:[&>a]:justify-center">
         {secenek.map((s) => (
           <Link key={s.href} href={s.href} aria-current={s.secili ? "true" : undefined} className="anahtar-oge">
             {s.ad}

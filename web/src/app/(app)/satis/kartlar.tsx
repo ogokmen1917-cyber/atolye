@@ -15,7 +15,7 @@ export function KategoriKartlari({ kartlar: tum, hepsi }: { kartlar: Kart[]; hep
   const sirali = [...tum].sort((a, b) => b.sayi - a.sayi);
   const kartlar = sirali.filter((k, i) => k.sayi >= 5 || i === 0), kucuk = sirali.filter((k) => !kartlar.includes(k));
   return (
-    <nav aria-label="Kategori" className="mb-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-[repeat(var(--n),minmax(0,1fr))_minmax(200px,0.8fr)]" style={{ "--n": kartlar.length } as React.CSSProperties}>
+    <nav aria-label="Kategori" className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[repeat(var(--n),minmax(0,1fr))_minmax(200px,0.8fr)]" style={{ "--n": kartlar.length } as React.CSSProperties}>
       {kartlar.map((k) => {
         const dolu = k.asama.filter((a) => a.n);
         return (

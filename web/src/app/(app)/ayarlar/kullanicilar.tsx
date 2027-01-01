@@ -63,7 +63,7 @@ function BekleyenSatir({ b, hesapsiz }: { b: Satir; hesapsiz: Hesapsiz[] }) {
   return (
     <tr className="border-b border-border align-middle last:border-b-0">
       <td className="px-3 py-2.5">
-        <span className="grid gap-1.5">
+        <span className="grid grid-cols-1 gap-1.5">
           {b.kaynak === "istek" ? <span className="font-medium">{b.ad ?? "Adsız"}</span> : null}
           <select aria-label={`${b.eposta}: hangi kişi`} className={cn(SECIM, "w-48")} value={kisi} disabled={bekliyor}
             onChange={(e) => { setKisi(e.target.value); const h = hesapsiz.find((x) => String(x.id) === e.target.value); if (h) setRol(h.rol); }}>

@@ -185,7 +185,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
           <Link key={k} href={git({ t: k || undefined })} aria-current={sec ? "true" : undefined} className="anahtar-oge">{ad}<span className="sayi text-xs opacity-60">{n}</span></Link>
         ); })}
       </nav>
-      <div className="grid items-start gap-3 lg:grid-cols-[262px_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-[262px_minmax(0,1fr)]">
         <nav aria-label="Gruplar" className="overflow-hidden rounded-[9px] border border-border bg-card">
           <div className="anahtar m-2.5 flex [&_.anahtar-oge]:px-2">{([["gun", "Güne Göre"], ["il", "İle Göre"], ["ekip", "Ekibe Göre"]] as const).map(([k, a]) => <Link key={k} href={git({ bol: k === "gun" ? undefined : k, gr: undefined, sira: undefined })} scroll={false} aria-current={bol === k ? "true" : undefined} className="anahtar-oge flex-1 justify-center">{a}</Link>)}</div>
           <ul className="max-h-[70dvh] overflow-y-auto">{GR.map(([k, a]) => { const z = grupAlt(k), sec = k === secG, gec = bol === "gun" && k === "0"; return (

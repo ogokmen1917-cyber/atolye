@@ -146,7 +146,7 @@ async function Icerik({ params, sp }: { params: Promise<{ id: string }>; sp: Sor
           bos={q ? "Bu aramaya uyan iş yok." : gorunum === "simdi" ? "Şu an yapılabilir iş yok. Önceki bölümden iş gelince burada görünür." : "Önceki bölümü bekleyen iş yok."} />
       </div>
       {gorunen.length ? (
-        <ul aria-label={`${baslik(bolum.ad)} işleri`} className="grid gap-3 md:hidden">
+        <ul aria-label={`${baslik(bolum.ad)} işleri`} className="grid grid-cols-1 gap-3 md:hidden">
           {gorunen.map((x) => { const t = terminYazi(x); return (
             <li key={x.kalem} className="rounded-2xl bg-yuz p-4 shadow-kabarik" style={{ borderLeft: `6px solid ${katHex(x.katalog)}` }}>
               <div className="flex items-baseline justify-between gap-3">

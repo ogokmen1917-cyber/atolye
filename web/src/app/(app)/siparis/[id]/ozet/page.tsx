@@ -119,7 +119,7 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
             </section>
           ) : null}
 
-          <section aria-label="Özet" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+          <section aria-label="Özet" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
             <div className="flex items-center gap-3 rounded-2xl border border-border px-4 py-3">
               <span aria-hidden className="grid size-14 shrink-0 place-items-center rounded-full" style={{ background: `conic-gradient(var(--done) 0 ${toplam ? (takilan / toplam) * 100 : 0}%, var(--border) 0)` }}><i className="sayi grid size-10 place-items-center rounded-full bg-card text-xs font-semibold not-italic">{takilan}/{toplam}</i></span>
               <p className="min-w-0"><b className="block text-xl leading-tight font-semibold">{toplam && takilan >= toplam ? "Hepsi takıldı" : `${toplam - takilan} kaldı`}</b><span className="block t-kucuk">{U.length} kalem · {Zl.length} ziyaret</span></p>
@@ -130,7 +130,7 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
             <Kutu ikon={TriangleAlert} uyari={hasarli + gelmeyen > 0} deger={hasarli + gelmeyen ? `${(hasarli ? 1 : 0) + (gelmeyen ? 1 : 0)} aksama` : "Aksama yok"} alt={hasarli + gelmeyen ? [hasarli && `${hasarli} hasarlı`, gelmeyen && `${gelmeyen} gelmedi`].filter(Boolean).join(", ") : "hasarlı ya da eksik yok"} />
           </section>
 
-          <div className="grid gap-6 lg:grid-cols-[1.15fr_1fr]">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr_1fr]">
             <section aria-label="Ziyaretler">
               <h2 className="mb-3">Ziyaretler</h2>
               {Zl.length ? <ul className="space-y-3">{Zl.map((z, i) => {

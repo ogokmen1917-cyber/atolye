@@ -77,8 +77,8 @@ export function UretimKalemleri({ kalemler, bolum, no, yonetir }: { kalemler: UK
               <span role="cell" className="sayi font-semibold text-primary">{k.kod}</span>
               <span role="cell" className="text-base max-lg:basis-[calc(100%-7rem)] lg:truncate" title={k.ad}>{k.ad}</span>
               <span role="cell" className="sayi whitespace-nowrap">{m(k.miktar)} <span className="font-sans text-muted-foreground">{k.birim}</span></span>
-              <span role="cell" className="max-lg:flex-1"><Rota k={k} bolum={bolum} /></span>
-              <span role="cell" className="min-w-0 max-lg:basis-44 max-lg:flex-1">
+              <span role="cell" className="max-lg:order-1 max-lg:basis-full"><Rota k={k} bolum={bolum} /></span>
+              <span role="cell" className="min-w-0 max-lg:order-2 max-lg:basis-32 max-lg:flex-1">
                 {su ? (
                   <>
                     <span className="block truncate"><b className="font-medium">{baslik(bolum.get(su.bolum)?.ad ?? "")}</b><span className="sayi ml-2 text-muted-foreground">{m(su.biten)} / {m(su.hedef)}</span></span>
@@ -86,7 +86,7 @@ export function UretimKalemleri({ kalemler, bolum, no, yonetir }: { kalemler: UK
                   </>
                 ) : <span className="rozet bg-done-soft text-done"><Check className="size-3.5" strokeWidth={2.6} aria-hidden />Hazır</span>}
               </span>
-              <span role="cell" className="flex items-center justify-end gap-1.5 max-lg:ml-auto"><KalemIslem k={k} bolum={bolum} no={no} yonetir={yonetir} /></span>
+              <span role="cell" className="flex items-center justify-end gap-1.5 max-lg:order-3 max-lg:ml-auto"><KalemIslem k={k} bolum={bolum} no={no} yonetir={yonetir} /></span>
             </div>
           );
         })}

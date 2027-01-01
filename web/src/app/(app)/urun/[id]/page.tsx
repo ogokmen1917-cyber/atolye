@@ -76,7 +76,7 @@ async function Icerik({ params }: { params: Promise<{ id: string }> }) {
         </dl>
       </section>
 
-      <div className="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <div className="mt-4 grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <section aria-label="Rota" className="overflow-hidden rounded-2xl bg-yuz shadow-kabarik">
           <h2 className="flex items-baseline gap-3 px-5 py-3 t-bolum">Rota <span className="t-yan">{u.tur !== "uretim" ? `${TUR_AD[u.tur]} üretime girmez; rota gerekmez` : rota.length ? <><span className="sayi">{rota.length}</span> bölüm{u.toplam_sure_dk ? <> · toplam <span className="sayi">{Number(u.toplam_sure_dk).toLocaleString("tr-TR")}</span> dk</> : " · süre girilmedi"}</> : "tanımlı değil"}</span></h2>
           <RotaForm key={JSON.stringify(rota)} urun={id} ilk={rota} bolumler={bolumler} sablonlar={(SB.data ?? []) as { ad: string; rota: string }[]} duzenler={duzenler} />

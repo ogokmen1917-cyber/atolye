@@ -95,7 +95,7 @@ export function Kararlar({ kararlar, pzt, bugun, duzenler }: { kararlar: Karar[]
         </div>
       ) : <p className="py-4 text-center t-yan">{duzenler ? "Henüz karar yok. Toplantıda aldığınız kararı aşağıya yazın." : "Bu hafta için yazılmış karar yok."}</p>}
       {duzenler ? (
-        <form onSubmit={(e) => { e.preventDefault(); ekle(); }} className="mt-3 grid gap-2 md:grid-cols-[minmax(0,1fr)_180px_150px_auto] print:hidden">
+        <form onSubmit={(e) => { e.preventDefault(); ekle(); }} className="mt-3 grid grid-cols-1 gap-2 md:grid-cols-[minmax(0,1fr)_180px_150px_auto] print:hidden">
           <label className="sr-only" htmlFor="karar-metin">Karar</label>
           <input id="karar-metin" ref={kutu} value={metin} onChange={(e) => setMetin(e.target.value)} maxLength={300} placeholder="Karar yaz… (ör. SIP-15905'i perşembeye çek)" className={GIRDI} />
           <label className="sr-only" htmlFor="karar-sorumlu">Sorumlu</label>

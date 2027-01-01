@@ -75,7 +75,7 @@ export function IstasyonAktar() {
             <input type="file" accept=".xlsx" className="sr-only" aria-label="İstasyon listesi dosyası" onChange={(e) => sec(e.target.files?.[0])} />
           </label>
           {L.length ? (
-            <div className="grid gap-3">
+            <div className="grid grid-cols-1 gap-3">
               <p className="text-sm"><b className="sayi">{L.length.toLocaleString("tr-TR")}</b> istasyon okundu · {tipler.map(([t, n]) => `${t} ${n.toLocaleString("tr-TR")}`).join(" · ")}{kodsuz ? <span className="text-warn"> · {kodsuz} satırda UHK kodu yok</span> : null}</p>
               <ul className="max-h-48 overflow-y-auto rounded-xl bg-tile text-sm">
                 {L.slice(0, 6).map((x, i) => <li key={i} className="border-b border-border/70 px-3 py-2 last:border-0"><span className="block truncate font-medium">{x.ad}</span><span className="block truncate t-kucuk">{[x.uhk && `UHK ${x.uhk}`, x.bayi_kodu && `Bayi ${x.bayi_kodu}`, [x.il, x.ilce].filter(Boolean).join(" / "), x.tip].filter(Boolean).join(" · ")}</span></li>)}

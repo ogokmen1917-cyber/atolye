@@ -45,7 +45,7 @@ async function Liste({ sp }: { sp: Arama }) {
         ))}
       </nav>
       <IlSuzgec yol="/survey" satirlar={sekmedeki} p={p} sakla={{ d: secili === "bekliyor" ? undefined : secili }} className="mb-3" />
-      <ul className="grid gap-2.5">
+      <ul className="grid grid-cols-1 gap-2.5">
         {L.map((x) => (
           <li key={x.siparis_id} className="grid grid-cols-1 overflow-hidden rounded-2xl bg-yuz shadow-kabarik md:grid-cols-[200px_minmax(0,1fr)_auto]">
             <div className={cn("flex flex-col justify-center gap-1 px-4 py-3", katRenk(x.kategori))}>

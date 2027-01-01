@@ -59,7 +59,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
     return (
       <YalnizMasaustu ad="Üretim" yerine={[]} telefon={<UretimTelefonBolum dolu={dolu} bos={bos} tumSayi={tum.length} gecSayi={tum.filter(gec).length} termin={termin} gec={gec} />}>
         <UretimBasi secili="bolum" alt={<>{alt}{enYogun ? <> · en yoğun <b className="font-medium text-foreground">{baslik(enYogun.b.ad)}</b>, <span className="sayi">{enYogun.L.length}</span> sipariş bekliyor</> : null}</>} />
-        <div className="grid gap-x-5 gap-y-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        <div className="grid grid-cols-1 gap-x-5 gap-y-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {dolu.map(({ b, L }) => (
             <section key={b.id} aria-label={baslik(b.ad)} className="min-w-0">
               <Link href={`/uretim/bolum/${b.id}`} className="flex items-center gap-2 border-b-2 border-navy pb-2 outline-none hover:text-navy focus-visible:ring-2 focus-visible:ring-navy">
@@ -161,11 +161,11 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const hazirGun = new Map(((HG?.data ?? []) as { id: number; hazir_gun: string }[]).map((h) => [h.id, h.hazir_gun]));
   const sonIs = new Map<number, { at: string; kim: string | null }>();
   for (const o of (SH?.data ?? []) as unknown as { siparis_id: number; at: string; kisi: { ad: string } | null }[]) if (!sonIs.has(o.siparis_id)) sonIs.set(o.siparis_id, { at: o.at, kim: o.kisi?.ad ?? null });
-  const telSatir: TSatir[] = gorunen.map((x) => ({ x, termin: termin(x), kalan: kalanGun(termin(x), bugun), R: satirRota(x.siparis_id).R, hazirGun: hazirGun.get(x.siparis_id) ?? null, son: sonIs.get(x.siparis_id) ?? null }));
+  const telSatir: TSatir[] = gorunen.map((x) => ({ x, termin: termin(x), kalan: kalanGun(termin(x), bugun), ...satirRota(x.siparis_id), hazirGun: hazirGun.get(x.siparis_id) ?? null, son: sonIs.get(x.siparis_id) ?? null }));
   const haftaSayi = tum.filter((x) => { const g = kalanGun(termin(x), bugun); return g !== null && g >= 0 && g < 7; }).length;
   const SEKME = "anahtar-oge";
   return (
-    <YalnizMasaustu ad="Üretim" yerine={[]} telefon={<UretimTelefon satirlar={telSatir} tumSayi={tum.length} gecSayi={gecSayi} haftaSayi={haftaSayi} bolumAd={bolumAd} acikId={acikSiparis ? acikId : 0} kalemler={kalemler} q={p.q ?? ""} gecSecili={!!p.gec} sira={sira} git={git} sayfa={sayfa} toplam={L.length} boy={boy} bugun={bugun} />}>
+    <YalnizMasaustu ad="Üretim" yerine={[]} telefon={<UretimTelefon satirlar={telSatir} tumSayi={tum.length} gecSayi={gecSayi} haftaSayi={haftaSayi} bolumAd={bolumAd} acikId={acikSiparis ? acikId : 0} kalemler={kalemler} q={p.q ?? ""} gecSecili={!!p.gec} sira={sira} git={git} sayfa={sayfa} toplam={L.length} boy={boy} bugun={bugun} ilerletir={yonetir} />}>
       <TvModu acik={tv} />
       <header className="mb-3 flex flex-wrap items-end justify-between gap-3">
         <div><ModulIzi /><h1 className="t-sayfa">Atölyede Şu An</h1>
@@ -226,7 +226,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
                     {su !== null && suB ? <BolumBitir sid={x.siparis_id} no={x.no} bolum={su} bolumAd={baslik(suB.ad)} kalem={suAdim} sonraki={sonraki ? baslik(sonraki.ad) : null} acil={gecik || (g !== null && g <= 1)} /> : <span className="size-[34px] shrink-0" />}
                   </div>
                   {ac ? (
-                    <div className="grid gap-5 overflow-x-auto border-t border-border px-5 pt-2 pb-4 lg:grid-cols-[1.6fr_1fr]">
+                    <div className="grid grid-cols-1 gap-5 overflow-x-auto border-t border-border px-5 pt-2 pb-4 lg:grid-cols-[1.6fr_1fr]">
                       <table className="liste w-full text-sm">
                         <thead><tr className="text-left t-kucuk [&>th]:py-2 [&>th]:font-medium"><th>Kalem</th><th className="text-right">Adet</th><th className="pl-4">Şu An Nerede</th><th className="pl-4">Bu Bölümde Biten</th><th className="text-right">İlerlet</th></tr></thead>
                         <tbody>
@@ -246,7 +246,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
                         </tbody>
                         {kalemler.length ? <caption className="caption-bottom pt-2 text-left t-kucuk">Her satır bir kalem: şu an hangi bölümde olduğunu ve o bölümde kaçının bittiğini gösterir. Yanlış bastıysan İş Kartı&apos;ndan geri alınır.</caption> : null}
                       </table>
-                      <div className="grid content-start gap-2 text-sm">
+                      <div className="grid grid-cols-1 content-start gap-2 text-sm">
                         <span className="t-kucuk">Üretim Çizimi</span>
                         <div className="flex flex-wrap gap-2">
                           {cizimler.slice(0, 2).map((d, i) => (
@@ -268,7 +268,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
           </ul>
         </section>
         {!tv ? (
-          <aside className="grid content-start gap-4">
+          <aside className="grid grid-cols-1 content-start gap-4">
             <section aria-label="Bölümlerde yük" className="rounded-2xl bg-card p-4 shadow-kabarik-kucuk">
               <h2 className="mb-2 font-semibold">Bölümlerde Yük</h2>
               {yuk.map(({ b, n }) => (

@@ -142,7 +142,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
       {geciken.length ? (
         <section id="geciken" aria-label="Tarihi geçenler" className="mb-3 flex scroll-mt-24 flex-wrap items-stretch gap-x-4 gap-y-2 rounded-lg border border-l-[3px] border-l-late bg-card px-3.5 py-2 print:hidden">
           <h2 className="flex items-center gap-2 text-sm font-semibold whitespace-nowrap">Geciken <span className="sayi font-normal text-late">{geciken.length}</span></h2>
-          <ul className="grid min-w-0 flex-1 gap-x-4 max-md:order-3 max-md:basis-full md:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid grid-cols-1 min-w-0 flex-1 gap-x-4 max-md:order-3 max-md:basis-full md:grid-cols-2 xl:grid-cols-3">
             {geciken.slice(0, 3).map((o, i) => (
               <li key={o.k} className={cn("flex min-w-0 items-center gap-2.5 py-1 md:border-l md:border-(--satir-cizgi) md:pl-4", i === 1 && "max-md:hidden", i === 2 && "max-xl:hidden")}>
                 <i aria-hidden className="size-2 shrink-0 rounded-[2px]" style={{ background: TIP_RENK[o.tip] }} />
@@ -159,7 +159,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
         </section>
       ) : null}
 
-      <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_312px]">
+      <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-[minmax(0,1fr)_312px]">
         <section aria-label={A.ad} className="min-w-0 overflow-hidden rounded-2xl bg-card shadow-kabarik-kucuk">
           <div className="flex flex-wrap items-center gap-2 px-4 py-2.5">
             <h2 className="mr-1 text-lg font-semibold">{A.ad}</h2>
@@ -187,7 +187,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
           )}
         </section>
 
-        <div className="grid min-w-0 items-start gap-3 print:hidden md:max-lg:grid-cols-2 [&>*]:min-w-0">
+        <div className="grid grid-cols-1 min-w-0 items-start gap-3 print:hidden md:max-lg:grid-cols-2 [&>*]:min-w-0">
           {g !== "ajanda" ? (
             <section aria-label="Seçili gün" className={cn("rounded-2xl bg-yuz px-3.5 py-3 shadow-kabarik-kucuk", g === "hafta" && "lg:hidden")}>
               <h2 className="mb-1 flex items-center gap-1.5 text-sm font-semibold"><CalendarDays className="size-4 text-navy" aria-hidden />{uzun(secili)}<span className="ml-auto t-kucuk font-normal"><span className="sayi">{gunun.length}</span> iş</span>

@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CalendarClock, Check, ChevronLeft, FileText, ImagePlus, MessageSquare, Minus, PackageCheck, Pencil, Phone, Plus, Send, Upload, UserRoundPen } from "lucide-react";
+import { CalendarClock, Check, ChevronLeft, FastForward, FileText, ImagePlus, MessageSquare, Minus, PackageCheck, Pencil, Phone, Plus, Send, Upload, UserRoundPen } from "lucide-react";
 import { Islem, type Alan } from "@/components/islem";
 import { PdfYap, TopluIndir } from "@/components/dosya-arac";
 import { Yukle } from "@/components/yukle";
@@ -148,6 +148,8 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
   // Aşamaya göre tek birincil işlem; ikincil olanlar yanında durur.
   const islemler = (
     <>
+      {x.asama === "uretim" && (ben?.rol === "yonetici" || ben?.rol === "uretim_mudur") ? ["md:hidden", "max-md:hidden"].map((g, i) => (
+        <Link key={g} href={`/uretim?ac=${id}#${i ? "s" : "t-"}${id}`} className={cn("dugme inline-flex items-center justify-center gap-2 rounded-md bg-navy px-3.5 text-white outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 max-sm:order-first max-sm:w-full", g)}><FastForward className="size-4" aria-hidden />Üretimi İlerlet</Link>)) : null}
       {x.asama === "survey" && sd !== "planlandi" ? (
         <>
           <Islem gorunum="birincil" baslik="Survey Planla" aciklama={`${x.no} için keşif günü ve ekibi seç.`} alanlar={planAlan} onay="Planla" islem={surveyPlanla.bind(null, id)}><CalendarClock aria-hidden /> Survey Planla</Islem>
@@ -245,8 +247,8 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
         ))}
       </ol>
 
-      <div className="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="grid min-w-0 gap-4">
+      <div className="mt-4 grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
           <Kart baslik="Kalemler" yan={<>
             <span>{kalemler.length} kalem</span>
             {acik || x.durum === "kapandi" ? <EkKalem siparis={id} onayli={x.durum !== "taslak"} kapali={x.durum === "kapandi"} hakedisGitti={x.hakedis_durum === "gonderildi" || x.hakedis_durum === "odendi"} katalog={x.kategori} urunler={urunler} ekli={urunler.filter((u) => kalemler.some((k) => k.kod === u.kod)).map((u) => u.id)} /> : null}
@@ -337,7 +339,7 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
               alanlar={[{ k: "kalem", etiket: "Kalem", tip: "select", zorunlu: true, secenek: kalemler.filter((k) => k.tur !== "hizmet").map((k) => [String(k.kalem_id), `${k.kod ?? ""} · ${baslik(k.ad).slice(0, 50)}`] as [string, string]) }, { k: "aciklama", etiket: "Ne Değişti", tip: "textarea", zorunlu: true, ipucu: "ör. Ölçü 20 cm uzadı, yeni çizim v2" }]}
               onay="Kartı Aç" islem={farkAc.bind(null, id)}><Plus aria-hidden /> Fark Kartı Aç</Islem> : null}
           </>}>
-            <ul className="grid gap-3 border-t p-4 empty:hidden">
+            <ul className="grid grid-cols-1 gap-3 border-t p-4 empty:hidden">
               {farklar.map((f) => {
                 const bek = f.durum === "bekliyor", onayli = f.durum === "onay";
                 const once = belgeler.find((d) => d.tip === "cizim" && d.surum === f.eski_surum), sonra = belgeler.find((d) => d.tip === "cizim" && d.surum === f.eski_surum + 1);
@@ -387,7 +389,7 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
           </Kart>
         </div>
 
-        <div className="grid gap-4">
+        <div className="grid grid-cols-1 gap-4">
           <Kart baslik="Teslim Adresi" yan={bayi ? <Islem gorunum="hayalet" baslik="Yetkili Bilgisi" aciklama="İstasyon yetkilisi ve telefonu." alanlar={[{ k: "yetkili", etiket: "Yetkili", ilk: bayi.yetkili ?? "" }, { k: "telefon", etiket: "Telefon", tip: "tel", ilk: bayi.telefon ?? "" }]} islem={yetkiliGuncelle.bind(null, bayi.id)}><Pencil aria-hidden /> Düzenle</Islem> : null}>
             <dl>
               <Satir ad="İstasyon">{baslik(bayi?.ad ?? x.bayi)}</Satir>

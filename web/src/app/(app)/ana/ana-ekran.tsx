@@ -89,7 +89,7 @@ export async function AnaEkran({ ad, yonetici, sb }: { ad: string; yonetici: boo
           <h1 className="t-sayfa">Merhaba, {baslik(ad).split(" ")[0]}</h1>
           <p className="t-yan">{new Date(bugun + "T00:00:00Z").toLocaleDateString("tr-TR", { day: "numeric", month: "long", weekday: "long", timeZone: "UTC" })}{bugunSevk || bugunMontaj ? <> · bugün {[bugunSevk ? `${bugunSevk} sevk` : "", bugunMontaj ? `${bugunMontaj} montaj başlıyor` : ""].filter(Boolean).join(", ")}</> : " · bugün planlı sevk ve montaj yok"}</p>
         </div>
-        {yonetici ? <div className="ml-auto"><Secim etiket="Görünüm" secenek={[{ href: "/ana", ad: "Satış", secili: true }, { href: "/ana?gorunum=yonetici", ad: "Yönetici", secili: false }]} /></div> : null}
+        {yonetici ? <div className="ml-auto max-sm:w-full"><Secim etiket="Görünüm" secenek={[{ href: "/ana", ad: "Satış", secili: true }, { href: "/ana?gorunum=yonetici", ad: "Yönetici", secili: false }]} /></div> : null}
       </div>
 
       <div className="mb-3 grid grid-cols-2 gap-3 xl:grid-cols-4">

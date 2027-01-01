@@ -59,7 +59,7 @@ async function Icerik({ params }: { params: Promise<{ qr: string }> }) {
 
       <section aria-label="Rota" className="mt-3 rounded-2xl bg-card px-5 py-4 shadow-kabarik-kucuk">
         <h2 className="mb-3 text-sm font-semibold">Rota</h2>
-        <ol className="grid gap-2">
+        <ol className="grid grid-cols-1 gap-2">
           {A.map((a) => {
             const b = bolum.get(a.bolum_id), bitti = !uretimde || a.durum === "bitti", burada = a.id === su?.id;
             return (
@@ -74,7 +74,7 @@ async function Icerik({ params }: { params: Promise<{ qr: string }> }) {
         {!A.length ? <p className="t-yan">Bu parçanın rotası yok.</p> : null}
       </section>
 
-      <section aria-label="İşlem" className="mt-3 grid gap-2">
+      <section aria-label="İşlem" className="mt-3 grid grid-cols-1 gap-2">
         {su && yap > 0n ? (hedef === 1000n
           ? <div className="flex items-center gap-3 rounded-2xl bg-yuz p-3 shadow-kabarik-kucuk"><span className="min-w-0 flex-1 pl-2"><b className="block font-medium">{suAd} Bitti mi?</b><span className="t-yan">Onaylayınca parça sonraki bölüme geçer.</span></span><span className="flex w-28"><Tik buyuk ad={`${suAd} bitti, sonraki bölüme geç`} islem={adimMiktarBildir.bind(null, [{ id: su.id, en: Number(yap) / 1000, biten: Number(m(su.biten)) / 1000 }])} /></span></div>
           : <Islem gorunum="koyu" className="h-12 w-full justify-center rounded-md" baslik="Biten Miktarı Bildir" aciklama={`${x?.no ?? ""} · ${baslik(urun?.ad ?? "")} · ${suAd}. Şu an en çok ${yaz(yap, MIKTAR)} ${birim} bildirilebilir.`}

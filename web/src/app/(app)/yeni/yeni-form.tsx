@@ -32,7 +32,7 @@ const BIRIM_AD: Record<string, string> = { adet: "Adet", takim: "Takım", m2: "m
 
 function Bolum({ baslik, aciklama, children }: { baslik: string; aciklama: string; children: React.ReactNode }) {
   return (
-    <section className="grid gap-x-10 gap-y-4 border-t px-4 py-6 first:border-t-0 md:px-7 lg:grid-cols-[240px_1fr]">
+    <section className="grid grid-cols-1 gap-x-10 gap-y-4 border-t px-4 py-6 first:border-t-0 md:px-7 lg:grid-cols-[240px_1fr]">
       <div>
         <h2 className="text-base font-semibold">{baslik}</h2>
         <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{aciklama}</p>
@@ -191,7 +191,7 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler: listeUrun
         {durum.hata ? <p role="alert" className="mb-4 rounded-xl border border-late/30 bg-late-soft px-4 py-3 text-sm text-late">{durum.hata}</p> : null}
         <div className="rounded-2xl bg-yuz shadow-kabarik">
           <Bolum baslik="Sipariş" aciklama="Taslak için zorunlu alanlar: sipariş no, marka ve istasyon.">
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <Alan id="no" name="no" etiket="Sipariş No" value={no} onChange={(e) => setNo(e.target.value)} hata={hata.no} className="[&_input]:font-semibold [&_input]:text-primary" />
               <Alan id="tem" etiket="Müşteri Temsilcisi" value={temsilci} readOnly className="[&_input]:bg-tile" />
               <Alan id="tg" name="tg" etiket="Termin (Gün)" type="number" min={1} value={tg} onChange={(e) => setTg(e.target.value)} hata={hata.tg} not={terminNot} />
@@ -200,8 +200,8 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler: listeUrun
           </Bolum>
 
           <Bolum baslik="Fatura Firması" aciklama="Faturanın kesileceği üst firma. Vergi bilgisi firma kaydına işlenir.">
-            <div className="grid gap-5 sm:grid-cols-2">
-              <div className="grid content-start gap-2 sm:col-span-2">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <div className="grid grid-cols-1 content-start gap-2 sm:col-span-2">
                 <Label htmlFor="firma">Firma</Label>
                 <Select value={firma} onValueChange={(v) => setFirma(v)} items={firmalar.map((m) => ({ value: String(m.id), label: m.ad }))}>
                   <SelectTrigger id="firma" className={SECIM}><SelectValue placeholder="Firma seç" /></SelectTrigger>
@@ -215,8 +215,8 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler: listeUrun
           </Bolum>
 
           <Bolum baslik="Marka ve İstasyon" aciklama="Üretim ve montaj işi istasyon adıyla görür. Adres, Survey ve sevkiyata buradan gider.">
-            <div className="grid gap-5 sm:grid-cols-2">
-              <fieldset className="grid gap-2 sm:col-span-2">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <fieldset className="grid grid-cols-1 gap-2 sm:col-span-2">
                 <legend className="mb-2 text-sm font-medium">Marka</legend>
                 <div className="flex flex-wrap gap-2">
                   {markalar.map((m) => (
@@ -229,7 +229,7 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler: listeUrun
                 </div>
                 {hata.marka ? <p className="text-xs text-late">{hata.marka}</p> : null}
               </fieldset>
-              <div className="grid content-start gap-2 sm:col-span-2">
+              <div className="grid grid-cols-1 content-start gap-2 sm:col-span-2">
                 <Label htmlFor="ist">İstasyon</Label>
                 <IstasyonAra liste={istListe} secili={secIst ?? null} sec={setIst} hata={!!hata.ist} kapali={!marka} />
                 {hata.ist ? <p className="text-xs text-late">{hata.ist}</p> : null}
@@ -244,7 +244,7 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler: listeUrun
           </Bolum>
 
           <Bolum baslik="Teslim Şekli" aciklama="İşin izleyeceği yolu belirler. Montajlı işte çizimci ve Survey gerekir.">
-            <div role="radiogroup" aria-label="Teslim şekli" className="grid gap-3 sm:grid-cols-3">
+            <div role="radiogroup" aria-label="Teslim şekli" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               {TESLIM.map((t) => (
                 <button key={t.k} type="button" role="radio" aria-checked={teslim === t.k} onClick={() => setTeslim(t.k)}
                   className={cn("rounded-2xl bg-yuz shadow-kabarik-kucuk p-4 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50", teslim === t.k && "border-done bg-done-soft ring-1 ring-done")}>
@@ -265,7 +265,7 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler: listeUrun
               </label>
             ) : null}
             {teslim === "Montajlı" ? (
-              <div className="mt-4 grid gap-2 sm:w-72">
+              <div className="mt-4 grid grid-cols-1 gap-2 sm:w-72">
                 <Label htmlFor="cizimci">Çizimci</Label>
                 <select id="cizimci" value={cizimci} onChange={(e) => setCizimci(e.target.value)} className={YERLI}>
                   <option value="">Sonra atanacak</option>
@@ -278,7 +278,7 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler: listeUrun
 
           <Bolum baslik="Kalemler" aciklama="Ürün Ekle ile fiyat listesi açılır. Listeden seç ya da arayarak bul, sonra adedi gir.">
             <div className="flex flex-wrap items-end gap-3">
-              <div className="grid w-full gap-2 sm:w-60">
+              <div className="grid grid-cols-1 w-full gap-2 sm:w-60">
                 <Label htmlFor="kat">Fiyat Listesi</Label>
                 <Select value={katalog} onValueChange={(v) => setKatalog(v)}>
                   <SelectTrigger id="kat" className={SECIM}><SelectValue /></SelectTrigger>
@@ -323,17 +323,17 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler: listeUrun
 
       <Dialog open={elle} onOpenChange={(a) => { if (!a) setElle(false); }}>
         <DialogContent>
-          <form action={elleEkle} className="grid gap-4">
+          <form action={elleEkle} className="grid grid-cols-1 gap-4">
             <DialogHeader>
               <DialogTitle>Listede Olmayan Ürün</DialogTitle>
               <DialogDescription>{katalog ?? "Fiyat listesi"} listesine yeni ürün kartı açılır ve siparişe eklenir. Üretilecek ürünün rotasını üretim ya da çizim sonra girer; rota girilmeden üretime aktarılamaz.</DialogDescription>
             </DialogHeader>
             {elleHata ? <p role="alert" className="border border-late/30 bg-late-soft px-3 py-2 text-sm text-late">{elleHata}</p> : null}
-            <div className="grid gap-2"><Label htmlFor="e-ad">Ürün Adı</Label><Input id="e-ad" name="ad" required maxLength={200} className="h-11 bg-card text-base md:text-sm" /></div>
+            <div className="grid grid-cols-1 gap-2"><Label htmlFor="e-ad">Ürün Adı</Label><Input id="e-ad" name="ad" required maxLength={200} className="h-11 bg-card text-base md:text-sm" /></div>
             <div className="grid grid-cols-3 gap-3">
-              <div className="grid gap-2"><Label htmlFor="e-tur">Tür</Label><select id="e-tur" name="tur" defaultValue="uretim" className={YERLI}><option value="uretim">Üretim</option><option value="hazir">Hazır Ürün</option><option value="hizmet">Hizmet</option></select></div>
-              <div className="grid gap-2"><Label htmlFor="e-birim">Birim</Label><select id="e-birim" name="birim" defaultValue="adet" className={YERLI}>{Object.entries(BIRIM_AD).map(([k, a]) => <option key={k} value={k}>{a}</option>)}</select></div>
-              <div className="grid gap-2"><Label htmlFor="e-adet">Adet</Label><Input id="e-adet" name="adet" type="number" min={0} step="any" defaultValue={1} className="h-11 bg-card text-right text-base md:text-sm" /></div>
+              <div className="grid grid-cols-1 gap-2"><Label htmlFor="e-tur">Tür</Label><select id="e-tur" name="tur" defaultValue="uretim" className={YERLI}><option value="uretim">Üretim</option><option value="hazir">Hazır Ürün</option><option value="hizmet">Hizmet</option></select></div>
+              <div className="grid grid-cols-1 gap-2"><Label htmlFor="e-birim">Birim</Label><select id="e-birim" name="birim" defaultValue="adet" className={YERLI}>{Object.entries(BIRIM_AD).map(([k, a]) => <option key={k} value={k}>{a}</option>)}</select></div>
+              <div className="grid grid-cols-1 gap-2"><Label htmlFor="e-adet">Adet</Label><Input id="e-adet" name="adet" type="number" min={0} step="any" defaultValue={1} className="h-11 bg-card text-right text-base md:text-sm" /></div>
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" className="h-11 px-5" onClick={() => setElle(false)}>Vazgeç</Button>
@@ -345,7 +345,7 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler: listeUrun
 
       <Dialog open={pencere !== null} onOpenChange={(a) => { if (!a) setPencere(null); }}>
         <DialogContent>
-          <form action={ekle} className="grid gap-4">
+          <form action={ekle} className="grid grid-cols-1 gap-4">
             <DialogHeader>
               <DialogTitle>{pencere === "marka" ? "Yeni Marka" : "Yeni İstasyon"}</DialogTitle>
               <DialogDescription>
@@ -356,7 +356,7 @@ export function YeniForm({ temsilci, musteriler, istasyonlar, urunler: listeUrun
             <Alan id="p-ad" name="ad" etiket={pencere === "marka" ? "Marka Adı" : "İstasyon Adı"} required autoFocus />
             {pencere === "ist" ? (
               <>
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <Alan id="p-il" name="il" etiket="İl" />
                   <Alan id="p-ilce" name="ilce" etiket="İlçe" />
                 </div>

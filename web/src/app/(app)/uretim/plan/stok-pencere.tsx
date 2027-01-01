@@ -38,18 +38,18 @@ export function StokPencere({ urunler, gunler, bugun, kapat }: { urunler: StokUr
     <>
       <Dialog open={!secAcik} onOpenChange={(a) => { if (!a && !bekliyor && !secAcik) kapat(); }}>
         <DialogContent className="sm:max-w-md">
-          <form onSubmit={(e) => { e.preventDefault(); if (gecerli) gonder(); }} className="grid gap-4">
+          <form onSubmit={(e) => { e.preventDefault(); if (gecerli) gonder(); }} className="grid grid-cols-1 gap-4">
             <DialogHeader>
               <DialogTitle>Stok İşi Ekle</DialogTitle>
               <DialogDescription>Müşterisiz üretim. Parçalar bitince ürün depo stoğuna girer; satışta ve hakedişte görünmez.</DialogDescription>
             </DialogHeader>
-            <div className="grid gap-1.5 text-sm font-medium">Ürün
+            <div className="grid grid-cols-1 gap-1.5 text-sm font-medium">Ürün
               <button type="button" onClick={() => setSecAcik(true)} className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-yuz px-3 py-2 text-left text-base font-normal shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy md:text-sm">
                 {urun ? <span className="min-w-0"><span className="block truncate font-medium">{urunAd(urun.ad)}</span><span className="sayi text-xs text-muted-foreground">{urun.kod} · depoda {urun.eldeki}</span></span> : <span className="text-muted-foreground">Ürün seç</span>}
                 <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />
               </button>
             </div>
-            <div className="grid gap-1.5">
+            <div className="grid grid-cols-1 gap-1.5">
               <span className="text-sm font-medium">Adet</span>
               <div className="flex items-center gap-2">
                 <Button type="button" variant="outline" className="size-11 text-lg" aria-label="Azalt" onClick={() => setAdet((a) => Math.max(1, a - 1))}>−</Button>
@@ -59,13 +59,13 @@ export function StokPencere({ urunler, gunler, bugun, kapat }: { urunler: StokUr
               </div>
               {adet > 100 ? <span className="t-yan">100 adedin üstü tek parça olarak izlenir; plan günlere bölünemez.</span> : null}
             </div>
-            <label className="grid gap-1.5 text-sm font-medium">İlk adım ne zaman
+            <label className="grid grid-cols-1 gap-1.5 text-sm font-medium">İlk adım ne zaman
               <select value={gun} onChange={(e) => setGun(e.target.value)} className="h-11 rounded-xl bg-yuz px-3 text-base shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy md:text-sm">
                 {gunler.filter((g) => g >= bugun).map((g) => <option key={g} value={g}>{GUN_UZUN[new Date(g + "T12:00:00Z").getUTCDay()]} · {gunYaz(g)}</option>)}
                 <option value="havuz">Havuza at, sonra planlarım</option>
               </select>
             </label>
-            <label className="grid gap-1.5 text-sm font-medium">Not (İsteğe Bağlı)
+            <label className="grid grid-cols-1 gap-1.5 text-sm font-medium">Not (İsteğe Bağlı)
               <input value={not} onChange={(e) => setNot(e.target.value)} maxLength={500} placeholder="ör. boş haftada stok" className="h-11 rounded-xl bg-yuz px-3 text-base font-normal shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy md:text-sm" />
             </label>
             <DialogFooter>

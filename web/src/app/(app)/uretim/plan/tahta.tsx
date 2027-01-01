@@ -216,7 +216,7 @@ export function PlanTahta({ kartlar: kartlarS, siparisler, bolumler, gunler, bug
   }
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[292px_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[292px_minmax(0,1fr)]">
       {/* Bekleyen siparişler: tahtaya sürüklenir; çubuk buraya bırakılırsa havuza döner. */}
       <aside data-tv-gizle aria-label="Bekleyen siparişler"
         onDragOver={(e) => { if (suruklenen?.tip === "cubuk") e.preventDefault(); }}
@@ -228,7 +228,7 @@ export function PlanTahta({ kartlar: kartlarS, siparisler, bolumler, gunler, bug
         </div>
         {suruklenen?.tip === "cubuk" ? <p className="mb-2 rounded-lg bg-navy-soft px-2.5 py-2 text-sm text-navy">Buraya bırak: plandan çıkar, havuza döner.</p> : null}
         {bekleyen.length ? (
-          <ul className="grid max-h-[60vh] gap-1.5 overflow-y-auto">
+          <ul className="grid grid-cols-1 max-h-[60vh] gap-1.5 overflow-y-auto">
             {bekleyen.map((s) => {
               const K = sipKart.get(s.id)!.filter((k) => !k.plan_gun);
               const rota = [...new Map(K.sort((a, b) => a.sira - b.sira).map((k) => [k.bolum_id, k])).keys()];
@@ -253,8 +253,8 @@ export function PlanTahta({ kartlar: kartlarS, siparisler, bolumler, gunler, bug
                   {duzenler ? (hizli?.sid === s.id ? (() => {
                     const bit = yerlestir(kartlar, s.id, hizli.gun, gunluk).reduce((m, x) => (x.hedef && x.hedef > m ? x.hedef : m), ""), gec = !!t && !!bit && bit > t;
                     return (
-                      <form className="grid gap-1.5 border-t border-(--satir-cizgi) bg-tile px-2.5 py-2" onSubmit={(e) => { e.preventDefault(); siparisiYerlestir(s, hizli.gun); setHizli(null); }}>
-                        <label className="grid gap-1 text-xs font-medium">Hangi gün başlasın?
+                      <form className="grid grid-cols-1 gap-1.5 border-t border-(--satir-cizgi) bg-tile px-2.5 py-2" onSubmit={(e) => { e.preventDefault(); siparisiYerlestir(s, hizli.gun); setHizli(null); }}>
+                        <label className="grid grid-cols-1 gap-1 text-xs font-medium">Hangi gün başlasın?
                           <select autoFocus value={hizli.gun} onChange={(e) => setHizli({ sid: s.id, gun: e.target.value })} aria-label={`${s.no} başlangıç günü`} className="h-[34px] rounded-[9px] border border-border bg-card px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-navy">
                             {baslangic.map((g) => <option key={g} value={g}>{haftaGunu(g)} · {gunYaz(g)}</option>)}
                           </select>
@@ -412,7 +412,7 @@ function CubukPencere({ baslik, c, duzenler, bekliyor, kapat, kaydir, iptal }: {
           <DialogTitle>{baslik}</DialogTitle>
           <DialogDescription>{c.adet} parça planlı. Kaydırınca hepsi aynı sayıda iş günü kayar (Pazar atlanır).</DialogDescription>
         </DialogHeader>
-        <ul className="grid gap-1 text-sm">
+        <ul className="grid grid-cols-1 gap-1 text-sm">
           {[...gunluk].sort().map(([g, n]) => <li key={g} className="flex justify-between rounded-lg bg-yuz px-3 py-1.5"><span>{haftaGunu(g)} {gunYaz(g)}</span><span className="sayi">{n} parça</span></li>)}
         </ul>
         {duzenler ? (
@@ -439,12 +439,12 @@ function SiparisPencere({ s, K, gunler, bugun, duzenler, bekliyor, kapat, planla
   return (
     <Dialog open onOpenChange={(a) => { if (!a && !bekliyor) kapat(); }}>
       <DialogContent className="sm:max-w-sm">
-        <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); if (duzenler) planla(gun); }}>
+        <form className="grid grid-cols-1 gap-4" onSubmit={(e) => { e.preventDefault(); if (duzenler) planla(gun); }}>
           <DialogHeader>
             <DialogTitle>{s.no} Planla</DialogTitle>
             <DialogDescription>Planlanmamış adımlar bu günden başlayarak rota sırasıyla, bölümlerin boş kapasitesine yerleşir.{s.ic_termin ?? s.termin ? ` Hedef: ${gunYaz((s.ic_termin ?? s.termin)!)}.` : ""}</DialogDescription>
           </DialogHeader>
-          <label className="grid gap-1.5 text-sm font-medium">Başlangıç günü
+          <label className="grid grid-cols-1 gap-1.5 text-sm font-medium">Başlangıç günü
             <select value={gun} onChange={(e) => setGun(e.target.value)} disabled={!duzenler} className="h-11 rounded-xl bg-yuz px-3 text-base shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy md:text-sm">
               {(secenek.length ? secenek : [gun]).map((g) => <option key={g} value={g}>{haftaGunu(g)} · {gunYaz(g)}</option>)}
             </select>
@@ -513,18 +513,18 @@ function KaydiPencere({ L, bekliyor, kapat, yaz }: { L: PlanKaydi[]; bekliyor: b
   return (
     <Dialog open onOpenChange={(a) => { if (!a && !bekliyor) kapat(); }}>
       <DialogContent className="sm:max-w-md">
-        <form onSubmit={(e) => { e.preventDefault(); if (neden.trim().length >= 3) yaz(neden); }} className="grid gap-4">
+        <form onSubmit={(e) => { e.preventDefault(); if (neden.trim().length >= 3) yaz(neden); }} className="grid grid-cols-1 gap-4">
           <DialogHeader>
             <DialogTitle>Onaylı Plan Değişiyor</DialogTitle>
             <DialogDescription>{"Bu siparişlerin hazır olacağı gün Sevkiyat ve Montaj'a bildirilmişti. Nedenini yaz, yeni gün ekiplere gitsin."}</DialogDescription>
           </DialogHeader>
-          <ul className="grid gap-2">{L.map((k) => (
+          <ul className="grid grid-cols-1 gap-2">{L.map((k) => (
             <li key={k.id} className="rounded-lg border px-3 py-2 text-sm">
               <span className="flex flex-wrap items-center gap-x-2"><span className="sayi font-medium text-primary">{k.no}</span><span className="sayi">{gunYaz(k.eski)}</span><ArrowRight className="size-3.5 text-muted-foreground" aria-label="yeni gün" /><span className="sayi font-medium text-primary">{k.yeni ? gunYaz(k.yeni) : "plansız, onay kalkar"}</span></span>
               {(k.sevk_plan && (!k.yeni || k.sevk_plan < k.yeni)) || (k.randevu && (!k.yeni || k.randevu < k.yeni)) ? <span className="block t-kucuk text-warn">{[k.sevk_plan && (!k.yeni || k.sevk_plan < k.yeni) ? `sevk planı ${gunYaz(k.sevk_plan)}` : null, k.randevu && (!k.yeni || k.randevu < k.yeni) ? `montaj randevusu ${gunYaz(k.randevu)}` : null].filter(Boolean).join(" ve ")} etkileniyor</span> : null}
             </li>
           ))}</ul>
-          <label className="grid gap-1.5 text-sm font-medium">Neden<input autoFocus required minLength={3} maxLength={200} value={neden} onChange={(e) => setNeden(e.target.value)} placeholder="ör. Boya hattı arızası" className="h-[34px] rounded-[9px] border bg-card px-3 text-sm font-normal outline-none focus-visible:ring-2 focus-visible:ring-navy" /></label>
+          <label className="grid grid-cols-1 gap-1.5 text-sm font-medium">Neden<input autoFocus required minLength={3} maxLength={200} value={neden} onChange={(e) => setNeden(e.target.value)} placeholder="ör. Boya hattı arızası" className="h-[34px] rounded-[9px] border bg-card px-3 text-sm font-normal outline-none focus-visible:ring-2 focus-visible:ring-navy" /></label>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={kapat} disabled={bekliyor}>Sonra</Button>
             <Button type="submit" disabled={bekliyor || neden.trim().length < 3}>Kaydır ve Bildir</Button>

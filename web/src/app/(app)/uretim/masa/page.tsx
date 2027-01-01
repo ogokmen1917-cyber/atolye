@@ -169,7 +169,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
 
         <Bolum ikon={ListChecks} baslik={<>Gündem <span className="sayi rounded-md bg-yuz px-1.5 text-sm font-medium">{gundem.length}</span></>} sag="veriden otomatik" className="lg:sticky lg:top-3">
           {gundem.length ? (
-            <ol className="grid gap-3">
+            <ol className="grid grid-cols-1 gap-3">
               {gundem.map((g, i) => (
                 <li key={i} className="grid grid-cols-[22px_minmax(0,1fr)] border-b border-border/70 pb-3 last:border-0 last:pb-0">
                   <span className="sayi pt-0.5 text-sm text-muted-foreground">{i + 1}.</span>

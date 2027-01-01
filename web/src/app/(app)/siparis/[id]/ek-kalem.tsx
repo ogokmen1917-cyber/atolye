@@ -42,7 +42,7 @@ export function EkKalem({ siparis, onayli, kapali = false, hakedisGitti = false,
         sec={(U, m) => { setSecilen(U); setAdet(Object.fromEntries(U.map((u) => [u.id, m[u.id] || "1"]))); setAdim("adet"); }} />
       <Dialog open={adim === "adet"} onOpenChange={(a) => { if (!a) setAdim(null); }}>
         <DialogContent className="sm:max-w-xl">
-          <form onSubmit={(e) => { e.preventDefault(); gonder(); }} className="grid gap-4">
+          <form onSubmit={(e) => { e.preventDefault(); gonder(); }} className="grid grid-cols-1 gap-4">
             <DialogHeader>
               <DialogTitle>Ek Kalem · Adetler</DialogTitle>
               <DialogDescription>{kapali ? `Sipariş kapalı: eklediğinde yeniden açılır. Sadece yeni ürünler üretime gider; teslim edilmiş parçalar teslim olarak kalır. ${hakedisGitti ? "Hakediş gönderildiği için yeni kalemler o hakedişe girmez." : "Hazırlanan hakediş silinir, iş yeniden kapanınca yeni kalemlerle birlikte oluşur."}` : onayli ? "Sipariş onaylı: eklenen ürünlerin üretim parçaları ve rota adımları hemen oluşur. Neden sipariş geçmişine yazılır." : "Sipariş taslak: ürünler kalem listesine eklenir."}</DialogDescription>
@@ -59,7 +59,7 @@ export function EkKalem({ siparis, onayli, kapali = false, hakedisGitti = false,
               ))}
             </ul>
             {onayli ? (
-              <div className="grid gap-2">
+              <div className="grid grid-cols-1 gap-2">
                 <Label htmlFor="ek-neden">Neden</Label>
                 <textarea id="ek-neden" value={neden} onChange={(e) => setNeden(e.target.value)} rows={2} placeholder="ör. Müşteri ek tabela istedi" className="w-full rounded-2xl bg-yuz px-3 py-2 text-base shadow-gomuk outline-none focus-visible:ring-2 focus-visible:ring-navy md:text-sm" />
               </div>

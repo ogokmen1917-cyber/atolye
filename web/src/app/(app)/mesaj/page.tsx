@@ -50,7 +50,7 @@ async function Mesajlar({ sp }: { sp: Sorgu }) {
   const yeni = p.yeni === "1";
 
   return (
-    <div className="grid gap-3 md:grid-cols-[340px_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-3 md:grid-cols-[340px_minmax(0,1fr)]">
       {/* Telefonda kanal açıkken liste gizlenir; sohbet bütün ekranı alır. */}
       <section aria-label="Sohbetler" className={cn("min-w-0", (secili || yeni) && "max-md:hidden")}>
         <div className="mb-3 flex items-center justify-between gap-3">
@@ -87,7 +87,7 @@ async function Mesajlar({ sp }: { sp: Sorgu }) {
         {yeni ? (
           <div className="rounded-2xl bg-card p-4 shadow-kabarik-kucuk">
             <div className="mb-3 flex items-center gap-2"><Link href="/mesaj" aria-label="Geri" className="grid size-10 place-items-center rounded-full hover:bg-tile md:hidden"><ChevronLeft className="size-5" aria-hidden /></Link><h2 className="t-bolum">Kime Yazacaksın</h2></div>
-            <ul className="grid gap-1 sm:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-1 sm:grid-cols-2">
               {kisiler.map((k) => (
                 <li key={k.id}><Link href={`/mesaj?kisi=${k.id}`} className="flex min-h-12 items-center gap-3 rounded-xl px-2.5 py-2 hover:bg-tile"><span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-navy-soft text-xs font-semibold text-navy">{basHarf(k.ad)}</span><span className="truncate text-sm font-medium">{baslik(k.ad)}</span></Link></li>
               ))}

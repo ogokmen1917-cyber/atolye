@@ -53,13 +53,13 @@ export function ZiyaretForm({ sid, bugun, kalemler, araclar = [], ilkArac = null
   return (
     <form onSubmit={(e) => { e.preventDefault(); kaydet(); }} className="space-y-3">
       <div className="flex flex-wrap items-end gap-3 rounded-2xl bg-card p-4 shadow-kabarik-kucuk">
-        <label className="grid gap-1 text-sm font-medium">Ziyaret Günü<input type="date" value={gun} max={bugun} onChange={(e) => setGun(e.target.value)} required className="h-11 rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-navy" /></label>
+        <label className="grid grid-cols-1 gap-1 text-sm font-medium">Ziyaret Günü<input type="date" value={gun} max={bugun} onChange={(e) => setGun(e.target.value)} required className="h-11 rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-navy" /></label>
         <button type="button" onClick={() => setA(Object.fromEntries(kalemler.map((k) => [k.id, { takilan: kalan(k), hasarli: 0, gelmeyen: 0 }])))} className="dugme flex items-center gap-2 rounded-md border border-border px-3.5 hover:bg-tile"><Check className="size-4" aria-hidden />Kalanların Hepsi Takıldı</button>
       </div>
       <fieldset className="rounded-2xl bg-card p-4 shadow-kabarik-kucuk">
         <legend className="float-left mb-3 w-full text-sm font-medium">Araç, Ekip ve Saatler <span className="font-normal text-muted-foreground">· isteğe bağlı, iş özetine yazılır</span></legend>
-        <div className="grid clear-both gap-3 sm:grid-cols-2">
-          <label className="grid gap-1 text-sm font-medium">Araç
+        <div className="grid grid-cols-1 clear-both gap-3 sm:grid-cols-2">
+          <label className="grid grid-cols-1 gap-1 text-sm font-medium">Araç
             <select value={arac} onChange={(e) => setArac(e.target.value)} className={GIRIS}>
               <option value="">Araç seçilmedi</option>
               {araclar.map((a) => <option key={a.id} value={a.id}>{a.ad}</option>)}
@@ -69,7 +69,7 @@ export function ZiyaretForm({ sid, bugun, kalemler, araclar = [], ilkArac = null
         </div>
         <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
           {SAATLER.map(([k, ad]) => (
-            <div key={k} className="grid gap-1">
+            <div key={k} className="grid grid-cols-1 gap-1">
               <label htmlFor={`saat-${k}`} className="text-sm font-medium">{ad}</label>
               <div className="flex gap-1.5">
                 <input id={`saat-${k}`} type="time" value={saat[k]} onChange={(e) => setSaat((o) => ({ ...o, [k]: e.target.value }))} className={cn(GIRIS, "min-w-0 flex-1 px-2")} />
@@ -95,14 +95,14 @@ export function ZiyaretForm({ sid, bugun, kalemler, araclar = [], ilkArac = null
           </li>
         ))}
       </ul>
-      {!dolu ? <label className="grid gap-1 rounded-2xl bg-card p-4 text-sm font-medium shadow-kabarik-kucuk">İş Yapılamadıysa Sebebi
+      {!dolu ? <label className="grid grid-cols-1 gap-1 rounded-2xl bg-card p-4 text-sm font-medium shadow-kabarik-kucuk">İş Yapılamadıysa Sebebi
         <select value={bosSebep} onChange={(e) => setBosSebep(e.target.value)} className={GIRIS}>
           <option value="">Seç (adet yazdıysan gerekmez)</option>
           {["Yeri hazır değildi", "Bayi ya da yetkili yoktu", "Malzeme eksik geldi", "Hava koşulları", "Araç ya da ekipman sorunu", "Diğer (nota yaz)"].map((s) => <option key={s}>{s}</option>)}
         </select>
         <span className="font-normal text-muted-foreground">Hiçbir şey takılamadıysa sebebi seç; ziyaret boşa giden sefer olarak yazılır.</span>
       </label> : null}
-      <label className="grid gap-1 rounded-2xl bg-card p-4 text-sm font-medium shadow-kabarik-kucuk">Not
+      <label className="grid grid-cols-1 gap-1 rounded-2xl bg-card p-4 text-sm font-medium shadow-kabarik-kucuk">Not
         <textarea value={notu} onChange={(e) => setNotu(e.target.value)} maxLength={1000} rows={3} placeholder="ör. Totem ayağı için beton bekleniyor" className="rounded-md border border-input bg-background px-3 py-2 text-base font-normal outline-none focus-visible:ring-2 focus-visible:ring-navy" />
       </label>
       <div className="sticky bottom-20 z-10 md:bottom-4">

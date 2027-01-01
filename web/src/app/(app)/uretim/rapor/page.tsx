@@ -94,7 +94,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
         </div>
       </header>
 
-      <section aria-label="Bölümler" className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <section aria-label="Bölümler" className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {kartlar.map((k) => { const ust = Math.max(1, ...k.yuk.map((y) => y.n)); return (
           <Link key={k.id} href={`/uretim/bolum/${k.id}`} aria-label={`${baslik(k.ad)}: ${k.toplam} açık adım, ${k.gecikmis} gecikmiş. Usta ekranını aç`}
             className={cn("flex flex-col gap-2.5 rounded-2xl bg-card px-4 pt-3.5 pb-3 shadow-kabarik-kucuk outline-none break-inside-avoid hover:shadow-kabarik focus-visible:ring-2 focus-visible:ring-navy", sikisik(k) && "ring-2 ring-late/45")}>
