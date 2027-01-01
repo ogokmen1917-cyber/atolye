@@ -13,7 +13,8 @@ export type BordroYil = {
   dilim: [number, number][];
 };
 
-// Kaynak: 332 seri no.lu Gelir Vergisi Genel Tebliği ve 2026 asgari ücret kararı (1 Ocak 2026).
+// Kaynak 2026: 332 seri no.lu Gelir Vergisi Genel Tebliği ve 2026 asgari ücret kararı.
+// Kaynak 2027: 337 seri no.lu Gelir Vergisi Genel Tebliği (RG 31.12.2026/33477) ve asgari ücret kararı (RG 25.12.2026/33471).
 export const BORDRO: Record<number, BordroYil> = {
   2026: {
     asgariBrut: 33030,
@@ -27,6 +28,21 @@ export const BORDRO: Record<number, BordroYil> = {
       [400000, 0.2],
       [1500000, 0.27],
       [5300000, 0.35],
+      [Infinity, 0.4],
+    ],
+  },
+  2027: {
+    asgariBrut: 42966,
+    sgkTavan: 386694,
+    sgkIsci: 0.14,
+    issizlikIsci: 0.01,
+    isverenPay: 0.2375,
+    damga: 0.00759,
+    dilim: [
+      [240000, 0.15],
+      [500000, 0.2],
+      [1900000, 0.27],
+      [6700000, 0.35],
       [Infinity, 0.4],
     ],
   },

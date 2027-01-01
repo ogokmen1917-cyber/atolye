@@ -7,7 +7,7 @@ const U='http://localhost:3111',S='http://localhost:9999';const log=async()=>(aw
 const p=await ac(1440,900);const gor=(l)=>l.locator('visible=true'); // gezinince önceki sayfa gizli olarak DOM'da kalır; yalnız görünen alınır
 const ozet=(ad)=>p.getByRole('group',{name:new RegExp('^'+ad+':')});
 // ── Satış raporu: özet, döküm, alta inme, grup, dönem
-await p.goto(U+'/rapor',{waitUntil:'networkidle'});await p.waitForURL('**/rapor/satis');await p.getByRole('heading',{name:'Satış Raporu'}).waitFor();
+await p.goto(U+'/rapor',{waitUntil:'networkidle'});await p.waitForURL('**/rapor/satis');await p.getByRole('heading',{name:'Satış Raporu'}).waitFor();await p.goto(U+'/rapor/satis?donem=tum',{waitUntil:'networkidle'}); // sahte veri 2026'da; varsayılan dönem bu yıl
 assert.equal(await p.getByRole('navigation',{name:'Raporlar ekranları'}).getByRole('link',{name:'Satış'}).getAttribute('aria-current'),'page');
 assert.match(await ozet('Açılan Sipariş').getAttribute('aria-label'),/: \d+$/);
 const dk=p.getByRole('table',{name:'Döküm'});assert.match(await dk.innerText(),/OPET Market[\s\S]*Toplam/);assert.match(await dk.innerText(),/Sipariş Tutarı ₺/);
@@ -17,7 +17,7 @@ await sl.getByRole('link',{name:/SIP-15826 sipariş sayfası/}).click();await p.
 await p.getByRole('link',{name:'Satış Raporu'}).click();await p.waitForURL(/\/rapor\/satis/);
 await p.getByRole('navigation',{name:'Döküm grubu'}).getByRole('link',{name:'İl',exact:true}).click();await p.waitForURL(/grup=il/);assert.match(await p.getByRole('table',{name:'Döküm'}).innerText(),/Ankara/);
 await p.getByRole('navigation',{name:'Döküm grubu'}).getByRole('link',{name:'Ay',exact:true}).click();await p.waitForURL(/grup=ay/);assert.match(await p.getByRole('table',{name:'Döküm'}).innerText(),/Kas 2026/);
-await p.getByRole('navigation',{name:'Dönem'}).getByRole('link',{name:'Geçen Yıl'}).click();await p.waitForURL(/donem=gecenyil/);await p.getByText('Bu dönemde açılan sipariş yok.').waitFor();
+await p.getByRole('navigation',{name:'Dönem'}).getByRole('link',{name:'Geçen Yıl'}).click();await p.waitForURL(/donem=gecenyil/);await p.goto(U+'/rapor/satis?bas=2020-01-01&bit=2020-12-31',{waitUntil:'networkidle'});await p.getByText('Bu dönemde açılan sipariş yok.').waitFor();
 // özel tarih aralığı
 await p.locator('summary:visible',{hasText:'Tarih'}).click();await gor(p.getByLabel('Başlangıç tarihi')).fill('2026-11-01');await gor(p.getByLabel('Bitiş tarihi')).fill('2026-11-30');await gor(p.getByRole('button',{name:'Uygula'})).click();
 await p.waitForURL(/bas=2026-11-01&bit=2026-11-30/);assert.match(await p.locator('main header').innerText(),/01\.11\.2026 – 30\.11\.2026/);assert.match(await ozet('Açılan Sipariş').getAttribute('aria-label'),/: \d+$/);
@@ -34,9 +34,9 @@ await p.goto(U+'/rapor/uretim',{waitUntil:'networkidle'});const ut=p.getByRole('
 await ut.getByRole('link',{name:'SIP-15834 iş kartı'}).click();await p.waitForURL('**/uretim/is/3');
 await p.goto(U+'/rapor/kapasite',{waitUntil:'networkidle'});assert.match(await p.getByRole('note').innerText(),/işlem süreleri/);assert.match(await p.getByRole('table',{name:'Bölümler'}).innerText(),/Bu Hafta[\s\S]*Sonrası[\s\S]*Metal Kesim Merkezi/);
 assert.match(await ozet('Süresi Girilmemiş Adım').getAttribute('aria-label'),/: 5$/);
-await p.goto(U+'/rapor/sevk',{waitUntil:'networkidle'});assert.match(await p.getByRole('table',{name:'Sevkler'}).innerText(),/SIP-15826[\s\S]*1 \/ 1[\s\S]*06 ABC 123[\s\S]*Tamamı Gitti/);
+await p.goto(U+'/rapor/sevk?donem=tum',{waitUntil:'networkidle'});assert.match(await p.getByRole('table',{name:'Sevkler'}).innerText(),/SIP-15826[\s\S]*1 \/ 1[\s\S]*06 ABC 123[\s\S]*Tamamı Gitti/);
 await p.goto(U+'/rapor/parcali',{waitUntil:'networkidle'});await p.getByText('Parçalı giden, kalanı bekleyen sipariş yok.').waitFor();
-await p.goto(U+'/rapor/montaj',{waitUntil:'networkidle'});assert.match(await p.getByRole('table',{name:'Döküm'}).innerText(),/Ekip 1[\s\S]*Toplam/);
+await p.goto(U+'/rapor/montaj?donem=tum',{waitUntil:'networkidle'});assert.match(await p.getByRole('table',{name:'Döküm'}).innerText(),/Ekip 1[\s\S]*Toplam/);
 await p.goto(U+'/rapor/hakedis',{waitUntil:'networkidle'});assert.match(await ozet('Hazırlanacak Hakediş').getAttribute('aria-label'),/: \d+$/);assert.match(await p.getByRole('table',{name:'Döküm'}).innerText(),/Ödeme Bekleyen ₺/);
 await p.goto(U+'/rapor/yok',{waitUntil:'networkidle'});assert.equal(await p.getByRole('table').count(),0,'tanımsız rapor açılmaz');
 // ── Excel: dökümün tamamı gerçek .xlsx olarak iner

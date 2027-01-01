@@ -56,3 +56,9 @@ test("parametresi olmayan yıl için hesap yapılmaz", () => {
   assert.strictEqual(nettenBrute(2031, 50000), null);
   assert.strictEqual(bruttenNete(2026, 0), null);
 });
+
+test("2027 asgari ücret: brüt 42.966 → net 36.521,10; tavan asgari ücretin 9 katı", () => {
+  for (const m of bruttenNete(2027, 42966)!) { yakin(m.net, 36521.1); yakin(m.gelirVergisi, 0); }
+  yakin(bruttenNete(2027, 500000)![0].sgk, 386694 * 0.14);
+  assert.equal(42966 * 9, 386694);
+});
