@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { CalendarRange, CheckCheck, ChevronRight, Factory, Users } from "lucide-react";
 import { SayfaBasi, Sayfalama } from "@/components/parca";
+import { MontajBitti } from "@/components/montaj-bitti";
 import { IlSuzgec, ilSuz } from "@/components/il-suzgec";
 import { Tablo, sirali, type Sutun } from "@/components/tablo";
 import { TelListe, type TelSatir } from "@/components/tel-liste";
@@ -139,7 +140,8 @@ async function Icerik({ sp }: { sp: Sorgu }) {
     alt: [baslik(x.il), m?.ekip_id ? ekipAdi.get(m.ekip_id) : null, m?.randevu ? `montaj ${tarih(m.randevu)}` : x.termin ? `termin ${tarih(x.termin)}` : null].filter(Boolean).join(" · "),
     uyari: !m?.ekip_id ? "Ekip atanmadı" : undefined,
     sayi: `${x.parca_hazir ?? 0} / ${x.parca_toplam ?? 0}`, sayiAd: "parça hazır",
-    eylem: hazir && x.asama === "montaj" && kapatir ? { href: `/montaj/ziyaret/${x.siparis_id}`, ad: "Ziyaret Yaz" } : undefined,
+    alti: planlar && hazir && x.asama !== "uretim" ? <>{x.asama === "montaj" ? <Link href={`/montaj/ziyaret/${x.siparis_id}`} className="dugme inline-flex items-center rounded-md border border-border bg-card px-3.5">Ziyaret Yaz</Link> : null}<MontajBitti sid={x.siparis_id} no={x.no} ad={kisaAd(x.bayi)} sevk={x.asama === "sevk"} /></> : undefined,
+    eylem: !planlar && hazir && x.asama === "montaj" && kapatir ? { href: `/montaj/ziyaret/${x.siparis_id}`, ad: "Ziyaret Yaz" } : undefined,
   }; };
 
   return (

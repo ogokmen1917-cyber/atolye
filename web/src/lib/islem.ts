@@ -616,6 +616,10 @@ export async function montajKapat(sid: number, f: Form): Promise<Sonuc> {
   if (!bos(f.ta)) return { hata: "Teslim alan kişinin adını yaz." };
   return rpc("montaj_kapat", { p_siparis: sid, p_teslim_alan: f.ta.trim() }, f, "Montaj kapandı, sipariş hakedişe düştü");
 }
+/** Montajda "Bitti": ziyaret, teslim alan ve tutanak istemeden kapatır. Montaj ve yönetici. */
+export async function montajBitti(sid: number, f: Form): Promise<Sonuc> {
+  return rpc("montaj_bitti", { p_siparis: sid }, f, "Montaj bitti, sipariş hakedişe düştü");
+}
 export async function montajMasraf(isi: number, f: Form): Promise<Sonuc> {
   const t = oku(f.tutar ?? "", PARA);
   if (t.tip !== "sayi" || t.v <= 0n) return { hata: t.tip === "hata" ? t.neden : "Tutarı yaz." };

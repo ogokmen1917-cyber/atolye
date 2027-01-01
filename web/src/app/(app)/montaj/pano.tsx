@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import { CalendarClock, Camera, CheckCheck, ChevronDown, Coffee, Factory, GripVertical, HardHat, List, ListFilter, Lock, MapPin, PackageCheck, Receipt, Route, Search, Truck, UserPlus, UserRoundX, Users, X, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Islem, type Alan } from "@/components/islem";
+import { MontajBitti } from "@/components/montaj-bitti";
 import { montajEkipAta, montajKapat, montajMasraf, montajSahaya, montajTopluAta } from "@/lib/islem";
 import { cn } from "@/lib/utils";
 
@@ -255,18 +256,19 @@ export function MontajPano({ isler, ekipler, bugun, planlar, kapatir }: { isler:
                       <ol className="border-t border-border/70 bg-tile/60">
                         {I.map((x) => (
                           <li key={x.sid} draggable={planlar && !x.sahada} onDragStart={tut([x.sid])} onDragEnd={birakti}
-                            className="grid grid-cols-[4px_minmax(0,1fr)_auto] items-center gap-2.5 border-b border-border/60 py-2 pr-3 last:border-0">
-                            <i aria-hidden className="h-7 rounded-r" style={{ background: r }} />
+                            className="grid grid-cols-[4px_minmax(0,1fr)] items-center gap-x-2.5 gap-y-1.5 border-b border-border/60 py-2 pr-3 last:border-0">
+                            <i aria-hidden className="row-span-2 h-full min-h-7 rounded-r" style={{ background: r }} />
                             <span className="min-w-0">
                               <Link href={`/siparis/${x.sid}`} className="block truncate text-sm font-medium hover:underline"><span className="sayi text-primary">{x.no}</span> · {x.ad}</Link>
                               <span className="block truncate t-kucuk">{x.il} · {x.sahada ? `sahada ${gunAd(x.sahada)}'den beri` : x.randevu ? `${gunAd(x.randevu)}${x.bitis && x.bitis !== x.randevu ? ` – ${gunAd(x.bitis)}` : ""}` : "gün yok"}{x.asama !== "montaj" ? ` · ${DURUM[x.asama]?.ad ?? x.asama}` : ""}</span>
                             </span>
-                            <span className="flex items-center gap-1">
+                            <span className="col-start-2 flex flex-wrap items-center gap-1">
                               {kapatir && x.asama === "montaj" ? <Link href={`/montaj/ziyaret/${x.sid}`} className="dugme relative z-10 inline-flex items-center rounded-md border border-border bg-card px-2.5 hover:bg-tile">Ziyaret Yaz</Link> : null}
-                              {kapatir && x.asama === "montaj" && x.sahada ? <Islem gorunum="yesil" className="h-8 px-2.5" baslik="Montajı Bitir" aciklama={`${x.no} teslim edildi olarak kapanır ve hakedişe düşer. Teslim tutanağı kapanışı engellemez; fotoğraf düğmesinden yüklenir.`} alanlar={[{ k: "ta", etiket: "Teslim Alan Kişi", zorunlu: true }]} onay="Montajı Kapat" islem={montajKapat.bind(null, x.sid)}><CheckCheck aria-hidden />Bitir</Islem>
-                                : kapatir && x.asama === "montaj" && x === ilk && !["onayli", "sahada", "muaf"].includes(x.saha ?? "") ? <Link href={`/saha?s=${x.sid}`} title="Saha formu onaylanmadan ekip sahaya çıkamaz" className="inline-flex h-8 items-center gap-1.5 rounded-md bg-late-soft px-2.5 text-sm font-medium whitespace-nowrap text-late hover:underline"><Lock className="size-4" aria-hidden />Saha Formu</Link>
-                                : kapatir && x.asama === "montaj" && x === ilk ? <Islem gorunum="ikincil" className="h-8 px-2.5" baslik="Sahaya Çıkar" aciklama={`${x.no} · ${e.ad} montaja başlıyor olarak işaretlenir.`} alanlar={[{ k: "gun", etiket: "Sahaya Çıkış Günü", tip: "date", ilk: bugun }]} onay="Sahaya Çıkar" islem={montajSahaya.bind(null, x.sid)}><Truck aria-hidden />Sahaya Çıkar</Islem> : null}
-                              <details className="relative">
+                              {kapatir && !planlar && x.asama === "montaj" && x.sahada ? <Islem gorunum="yesil" className="h-8 px-2.5" baslik="Montajı Bitir" aciklama={`${x.no} teslim edildi olarak kapanır ve hakedişe düşer. Teslim tutanağı kapanışı engellemez; fotoğraf düğmesinden yüklenir.`} alanlar={[{ k: "ta", etiket: "Teslim Alan Kişi", zorunlu: true }]} onay="Montajı Kapat" islem={montajKapat.bind(null, x.sid)}><CheckCheck aria-hidden />Bitir</Islem>
+                                : kapatir && !x.sahada && x.asama === "montaj" && x === ilk && !["onayli", "sahada", "muaf"].includes(x.saha ?? "") ? <Link href={`/saha?s=${x.sid}`} title="Saha formu onaylanmadan ekip sahaya çıkamaz" className="inline-flex h-8 items-center gap-1.5 rounded-md bg-late-soft px-2.5 text-sm font-medium whitespace-nowrap text-late hover:underline"><Lock className="size-4" aria-hidden />Saha Formu</Link>
+                                : kapatir && !x.sahada && x.asama === "montaj" && x === ilk ? <Islem gorunum="ikincil" className="h-8 px-2.5" baslik="Sahaya Çıkar" aciklama={`${x.no} · ${e.ad} montaja başlıyor olarak işaretlenir.`} alanlar={[{ k: "gun", etiket: "Sahaya Çıkış Günü", tip: "date", ilk: bugun }]} onay="Sahaya Çıkar" islem={montajSahaya.bind(null, x.sid)}><Truck aria-hidden />Sahaya Çıkar</Islem> : null}
+                              {planlar && (x.asama === "montaj" || x.asama === "sevk") ? <MontajBitti className="h-8 px-2.5" sid={x.sid} no={x.no} ad={x.ad} sevk={x.asama === "sevk"} /> : null}
+                              <details className="relative ml-auto">
                                 <summary aria-label={`${x.no} diğer işlemler`} className="grid size-8 cursor-pointer list-none place-items-center rounded-lg text-muted-foreground hover:bg-tile [&::-webkit-details-marker]:hidden"><ChevronDown className="size-4" aria-hidden /></summary>
                                 <div className="absolute right-0 z-20 mt-1 grid grid-cols-1 w-52 gap-1 rounded-xl bg-card p-1.5 shadow-kabarik">
                                   <Link href={`/siparis/${x.sid}#foto`} className="flex h-9 items-center gap-2 rounded-lg px-2 text-sm hover:bg-tile"><Camera className="size-4" aria-hidden />Fotoğraf ve tutanak</Link>

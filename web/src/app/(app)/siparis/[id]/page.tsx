@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CalendarClock, Check, ChevronLeft, FastForward, FileText, ImagePlus, MessageSquare, Minus, PackageCheck, Pencil, Phone, Plus, Send, Upload, UserRoundPen } from "lucide-react";
+import { MontajBitti } from "@/components/montaj-bitti";
 import { Islem, type Alan } from "@/components/islem";
 import { PdfYap, TopluIndir } from "@/components/dosya-arac";
 import { Yukle } from "@/components/yukle";
@@ -172,6 +173,7 @@ async function Detay({ params, sp }: { params: Promise<{ id: string }>; sp: Aram
       {acik && x.durum === "taslak" && montajli && !S.cizimci_id ? (
         <Islem baslik="Çizimci Ata" aciklama="Montajlı iş çizimci atanmadan üretime aktarılamaz." alanlar={[{ k: "cizimci", etiket: "Çizimci", tip: "select", zorunlu: true, secenek: [["", "Çizimci seç"], ...(cizimciler.data ?? []).map((c) => [String(c.id), baslik(c.ad)] as [string, string])] }]} onay="Ata" islem={cizimciAta.bind(null, id)}><UserRoundPen aria-hidden /> Çizimci Ata</Islem>
       ) : null}
+      {x.durum === "onayli" && montajli && (x.asama === "sevk" || x.asama === "montaj") && (ben?.rol === "yonetici" || ben?.rol === "montaj") ? <MontajBitti sid={id} no={x.no} ad={baslik(x.bayi)} sevk={x.asama === "sevk"} /> : null}
       <Link href={`/siparis/${id}/form`} className="dugme inline-flex items-center gap-1.5 rounded-[9px] border border-border bg-card px-3.5 text-foreground hover:bg-tile"><FileText className="size-4" aria-hidden />Formlar</Link>
       {acik && vergiGorur && montajli ? (
         <Islem baslik="Saha Formu Muafiyeti" aciklama="Küçük işte saha güvenlik formu gerekmez. Sebebi yaz; İK bunu Saha Dosyaları listesinde görür. Muafiyeti kaldırmak için sebebi boş bırak." alanlar={[{ k: "neden", etiket: "Sebep", tip: "textarea", ilk: S.saha_muaf_neden ?? "", ipucu: "ör. Tek tabela değişimi, yüksekte çalışma yok" }]} onay="Kaydet" islem={sahaMuaf.bind(null, id)}>{S.saha_muaf_neden ? "Saha Formu: Muaf" : "Saha Formu Gerekmez"}</Islem>
