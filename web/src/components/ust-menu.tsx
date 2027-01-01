@@ -105,7 +105,7 @@ export function UstMenu({ ad, rol, yetki, sayac = {}, modulSayi = {} }: { ad: st
   return (
     <>
     <header data-menu ref={kutu} className="z-40 print:hidden max-md:sticky max-md:top-0 max-md:bg-card">
-      <div className="flex bg-card max-md:items-center max-md:gap-2 max-md:border-b max-md:border-border max-md:px-3 md:fixed md:inset-y-0 md:left-0 md:z-40 md:w-(--menu-en) md:flex-col md:gap-2 md:overflow-y-auto md:border-r md:border-border md:p-2.5 md:[scrollbar-width:none]">
+      <div className="flex bg-card max-md:items-center max-md:gap-1 max-md:border-b max-md:border-border max-md:pr-1.5 max-md:pl-2.5 md:fixed md:inset-y-0 md:left-0 md:z-40 md:w-(--menu-en) md:flex-col md:gap-2 md:overflow-y-auto md:border-r md:border-border md:p-2.5 md:[scrollbar-width:none]">
         <div className="flex items-center gap-2 max-md:hidden">
           <Link href={acilisEkrani(rol)} aria-label="AtOlye ana ekran" className="menu-yazi flex h-9 flex-1 items-center px-1 text-foreground"><Logo className="h-[18px] w-auto" /></Link>
           <button type="button" onClick={menuDegis} aria-label="Menüyü daralt ya da genişlet" title="Menüyü daralt ya da genişlet" className={cn(ALT, "w-9 shrink-0")}><PanelLeft className="size-[17px]" aria-hidden /></button>
@@ -118,7 +118,7 @@ export function UstMenu({ ad, rol, yetki, sayac = {}, modulSayi = {} }: { ad: st
         <Link href="/ara" onClick={(e) => { e.preventDefault(); paletAc(); }} aria-label="Ara ya da komut yaz" aria-keyshortcuts="Control+K" title="Ara (Ctrl K)" className="flex h-9 items-center gap-2 rounded-lg border border-border bg-card px-2.5 text-sm text-muted-foreground hover:text-foreground max-md:hidden">
           <Search className="size-[17px] shrink-0 text-foreground" aria-hidden /><span className="menu-yazi flex-1">Ara</span><kbd className="menu-yazi rounded-sm bg-muted font-mono px-1.5 py-0.5 text-xs text-foreground">Ctrl K</kbd>
         </Link>
-        <nav aria-label="Modüller" className="flex min-w-0 max-md:flex-1 max-md:gap-1.5 max-md:overflow-x-auto md:gap-0.5 max-md:[scrollbar-width:none] md:flex-col">
+        <nav aria-label="Modüller" className="flex min-w-0 max-md:flex-1 max-md:gap-1.5 max-md:overflow-x-auto md:gap-0.5 max-md:pr-7 max-md:[mask-image:linear-gradient(to_right,#000_calc(100%-28px),transparent)] max-md:[scrollbar-width:none] md:flex-col">
           {MODUL.map((m) => {
             const secili = m === modul && !serbest, Ikon = m.sekme[0].ikon;
             return (
@@ -140,8 +140,10 @@ export function UstMenu({ ad, rol, yetki, sayac = {}, modulSayi = {} }: { ad: st
             {(sayac.mesaj ?? 0) + (sayac.bildirim ?? 0) > 0 ? <span aria-hidden className="sayi absolute top-0 right-0 grid h-4 min-w-4 place-items-center rounded-full bg-late px-1 text-xs leading-none font-medium text-white">{Math.max(sayac.mesaj ?? 0, sayac.bildirim ?? 0)}</span> : null}
           </Link>
           <Link href="/arac" aria-label="Dosya araçları" title="Dosya Araçları: PDF ve ZIP" aria-current={icinde("/arac") ? "page" : undefined} className={cn(ALT, "max-md:hidden ", icinde("/arac") && "bg-foreground text-background")}><FolderArchive className="size-[17px]" aria-hidden /></Link>
-          <span className={cn(ALT, "")}><KontrastDugmesi /></span>
-          <form action={cikisYap} className="contents"><button type="submit" aria-label="Çıkış yap" title="Çıkış Yap" className={cn(ALT, "max-md:w-10 ")}><LogOut className="size-[17px]" aria-hidden /></button></form>
+          <span className={cn(ALT, "max-md:hidden")}><KontrastDugmesi /></span>
+          <form action={cikisYap} className="contents max-md:hidden"><button type="submit" aria-label="Çıkış yap" title="Çıkış Yap" className={ALT}><LogOut className="size-[17px]" aria-hidden /></button></form>
+          {/* Telefonda şeridin sağında tek simge: kişi, tema ve çıkış onun menüsündedir. */}
+          <span className="md:hidden"><KontrastDugmesi className="size-11" hesap={{ ad, rol: ROL_AD[rol] ?? rol }} /></span>
         </div>
       </div>
       {!serbest && (modul.sekme.length > 1 || yeniKayit) ? (

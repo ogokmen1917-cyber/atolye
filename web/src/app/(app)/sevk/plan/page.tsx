@@ -155,8 +155,8 @@ async function Icerik({ sp }: { sp: Sorgu }) {
           </div>
         ) : null}
         <div className="overflow-x-auto rounded-b-xl">
-          <table aria-label="Sevk ve montaj planı" className="w-full min-w-[1250px] 2xl:min-w-[1320px] table-fixed border-collapse text-xs">
-            <colgroup><col className="w-[96px]" /><col className="w-[180px]" /><col className="w-[116px]" /><col /><col className="w-[150px]" /><col className="w-[112px]" /><col className="w-[112px]" /><col className="w-[88px]" /><col className="w-[250px] 2xl:w-[318px]" /></colgroup>
+          <table aria-label="Sevk ve montaj planı" className="w-full min-w-[1110px] 2xl:min-w-[1320px] table-fixed border-collapse text-xs">
+            <colgroup><col className="w-[88px]" /><col className="w-[156px] 2xl:w-[200px]" /><col className="w-[92px] 2xl:w-[112px]" /><col /><col className="w-[116px] 2xl:w-[150px]" /><col className="w-[112px]" /><col className="w-[112px]" /><col className="w-[84px] 2xl:w-[92px]" /><col className="w-[232px] 2xl:w-[318px]" /></colgroup>
             <thead>
               <tr className="bg-tile text-left text-muted-foreground [&>th]:h-10 [&>th]:px-2 [&>th]:font-semibold">
                 <th scope="col">No</th><th scope="col">Bayi · İl / İlçe</th><th scope="col">Durum</th><th scope="col">Açıklama</th><th scope="col">Ekip</th><th scope="col">Sevk Tarihi</th><th scope="col">Hedeflenen</th><th scope="col">Hazır</th><th scope="col" className="sticky right-0 bg-tile [box-shadow:inset_1px_0_0_var(--border)] print:static">Plan</th>

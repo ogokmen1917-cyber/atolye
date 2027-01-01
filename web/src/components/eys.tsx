@@ -42,7 +42,7 @@ export function Dizi<T>({ ad, kolon, satir, anahtar, href, secili, enAz = 720, u
 }
 /** Liste solda, seçilen kart sağda. Telefonda seçilen kart listenin üstüne çıkar. */
 export function Ikili({ sol, sag, secildi, genis }: { sol: React.ReactNode; sag: React.ReactNode; secildi?: boolean; genis?: boolean }) {
-  return <div className={cn("grid items-start gap-3", sag && (genis ? "lg:grid-cols-[minmax(0,1fr)_300px]" : "lg:grid-cols-[minmax(0,1fr)_330px]"))}><section className={cn(KART, "min-w-0")}>{sol}</section>{sag ? <aside className={cn(KART, "min-w-0 lg:sticky lg:top-3", secildi && "max-lg:order-first")}>{sag}</aside> : null}</div>;
+  return <div className={cn("grid items-start gap-3", sag && (genis ? "lg:grid-cols-[minmax(0,1fr)_300px]" : "lg:grid-cols-[minmax(0,1fr)_300px] 2xl:grid-cols-[minmax(0,1fr)_330px]"))}><section className={cn(KART, "min-w-0")}>{sol}</section>{sag ? <aside className={cn(KART, "min-w-0 lg:sticky lg:top-3", secildi && "max-lg:order-first")}>{sag}</aside> : null}</div>;
 }
 export function ListeBasi({ children, sag }: { children: React.ReactNode; sag?: React.ReactNode }) { return <header className="flex flex-wrap items-center justify-between gap-2 px-3 pt-3 pb-1">{children}{sag ? <span className="flex flex-wrap items-center gap-2">{sag}</span> : null}</header>; }
 export function Bolum({ baslik, sag, children }: { baslik: string; sag?: React.ReactNode; children: React.ReactNode }) {

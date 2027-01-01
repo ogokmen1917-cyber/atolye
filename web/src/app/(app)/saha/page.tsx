@@ -45,13 +45,11 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const sid = L.find((x) => x.sid === +(p.s ?? 0))?.sid ?? (takvim ? undefined : L[0]?.sid), v = sid ? await sahaVeri(sb, sid) : null;
   const yazar = ["yonetici", "satis"].includes(ben.rol) || !!ben.yetki?.includes("secg") || ik;
   const kolon: Kolon<(typeof S)[number]>[] = [
-    { k: "no", ad: "Sipariş", en: "104px", hucre: (x) => <span className="sayi truncate font-semibold text-primary">{x.no}</span> },
-    { k: "yer", ad: "Yer", en: "minmax(130px,1.3fr)", hucre: (x) => <span className="truncate font-medium" title={x.yer}>{x.yer}</span> },
+    { k: "no", ad: "Sipariş", en: "94px", hucre: (x) => <span className="sayi truncate font-semibold text-primary">{x.no}</span> },
+    { k: "yer", ad: "Yer", en: "minmax(150px,1fr)", hucre: (x) => <span className="w-full"><span className="block truncate font-medium" title={x.yer}>{x.yer}</span><span className="block truncate t-kucuk">{[x.ekip ?? "Ekip atanmadı", x.temsilci].filter(Boolean).join(" · ")}</span></span> },
     { k: "m", ad: "Montaj", en: "66px", hucre: (x) => { const n = gunAz(bugun, x.randevu); return <span className={cn("sayi text-sm", !kapanan && n <= 1 && x.d?.durum !== "onayli" && x.d?.durum !== "sahada" && "text-late")}>{tarih(x.randevu)}</span>; } },
-    { k: "e", ad: "Ekip", en: "minmax(80px,.7fr)", hucre: (x) => <span className={cn("truncate", !x.ekip && "text-muted-foreground")}>{x.ekip ?? "Atanmadı"}</span> },
-    ...GOZ_AD.map((a, i): Kolon<(typeof S)[number]> => ({ k: a, ad: a, en: i === 6 ? "56px" : "46px", orta: true, cizgi: i === 0, hucre: (x) => <GozSimge g={x.goz[i]} ad={a} /> })),
-    { k: "d", ad: "Durum", en: "112px", cizgi: true, hucre: (x) => x.muaf ? <span className="rozet bg-muted text-foreground" title={`Saha formu gerekmez: ${x.muaf}`}>Muaf</span> : <DurumYaz d={x.d} y={x.y} /> },
-    { k: "t", ad: "Temsilci", en: "minmax(70px,.6fr)", hucre: (x) => <span className="truncate t-kucuk">{x.temsilci}</span> },
+    ...GOZ_AD.map((a, i): Kolon<(typeof S)[number]> => ({ k: a, ad: a, en: ["46px", "44px", "56px", "46px", "46px", "46px", "70px"][i], orta: true, cizgi: i === 0, hucre: (x) => <GozSimge g={x.goz[i]} ad={a} /> })),
+    { k: "d", ad: "Durum", en: "116px", cizgi: true, hucre: (x) => x.muaf ? <span className="rozet bg-muted text-foreground" title={`Saha formu gerekmez: ${x.muaf}`}>Muaf</span> : <DurumYaz d={x.d} y={x.y} /> },
   ];
   const bas = <ListeBasi sag={<Sekmeler ad="Görünüm" L={[{ href: git({ t: undefined, ay: undefined }), ad: "Liste", secili: !takvim }, { href: git({ t: "takvim", s: undefined }), ad: "Takvim", secili: takvim }]} />}><Sekmeler ad="Süzgeç" L={([["yaklasan", "Yaklaşan"], ["benim", "Benim İşlerim"], ["onay", "Onay Bekleyen"], ["sahada", "Sahada"], ["kapanan", "Kapanan"]] as const).map(([k, a]) => ({ href: git({ g: k === "yaklasan" ? undefined : k, s: undefined }), ad: a, secili: g === k, sayi: k === "kapanan" && !kapanan ? undefined : kapanan && k !== "kapanan" ? undefined : S.filter(uyar[k]).length }))} /></ListeBasi>;
   const ay = ayMi(p.ay) ? p.ay : bugun.slice(0, 7), ilk = ay + "-01", gunSay = gunAz(ilk, ayEkle(ay, 1) + "-01");
@@ -63,7 +61,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
           {Array.from({ length: haftaGunu(ilk) }, (_, i) => <span key={"b" + i} className="border-r border-b border-border bg-tile" />)}
           {Array.from({ length: gunSay }, (_, i) => gunEkle(ilk, i)).map((d) => <div key={d} className="min-h-[92px] min-w-0 border-r border-b border-border p-1.5"><span className={cn("sayi mb-1 inline-grid size-6 place-items-center rounded-md text-xs", d === bugun ? "bg-navy text-white" : "text-muted-foreground")}>{+d.slice(8)}</span>
             {L.filter((x) => x.randevu === d).map((x) => <Link key={x.sid} href={git({ s: String(x.sid) })} scroll={false} className={cn("mb-1 block rounded-lg px-2 py-1 text-xs leading-tight outline-none hover:brightness-95 focus-visible:ring-2 focus-visible:ring-navy", x.d && ["onayli", "sahada", "kapandi"].includes(x.d.durum) ? "bg-done-soft" : x.d?.durum === "onayda" ? "bg-warn-soft" : gunAz(bugun, d) <= 3 ? "bg-late-soft" : "bg-navy-soft", x.sid === sid && "ring-2 ring-foreground")}><span className="block truncate font-medium">{x.yer}</span><span className="block truncate text-muted-foreground">{x.ekip ?? "Ekip Yok"}</span></Link>)}</div>)}</div></div></>
-        : <>{bas}<Dizi ad="Saha dosyaları" kolon={kolon} satir={L} anahtar={(x) => x.sid} secili={sid} href={(x) => ({ yol: git({ s: String(x.sid) }), ad: `${x.no} ${x.yer}` })} enAz={840} bos={g === "yaklasan" ? "Randevulu montaj yok. Montaj ekranında gün verilince iş burada görünür." : "Bu görünümde iş yok."} /><GozAciklama /></>}
+        : <>{bas}<Dizi ad="Saha dosyaları" kolon={kolon} satir={L} anahtar={(x) => x.sid} secili={sid} href={(x) => ({ yol: git({ s: String(x.sid) }), ad: `${x.no} ${x.yer}` })} enAz={800} bos={g === "yaklasan" ? "Randevulu montaj yok. Montaj ekranında gün verilince iş burada görünür." : "Bu görünümde iş yok."} /><GozAciklama /></>}
         sag={v ? <Ozet v={v} bugun={bugun} yazar={yazar} /> : null} />
     </>
   );
