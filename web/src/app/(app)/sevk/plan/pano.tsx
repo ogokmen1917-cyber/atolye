@@ -70,7 +70,7 @@ export function PlanPano({ satirlar, ekipler, bas, bugun, g, yazar, onaylar, git
       </section>
 
       <section aria-label="Sevke hazır, günü olmayan işler" className={KART}>
-        <header className="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-3.5 py-2.5"><h2 className="t-bolum">Sevke Hazır, Günü Yok <span className="sayi font-normal text-muted-foreground">{gunsuz.length}</span></h2><p className="t-kucuk">Ekibi, sevk gününü ve montaj hedefini seç, sonra onaya gönder.</p>{gunsuz.length > 12 ? <Link href={git({ v: "tablo", g: "tum" })} className="ml-auto text-sm font-medium text-navy hover:underline">Tümünü tabloda aç</Link> : null}</header>
+        <header className="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-3.5 py-2.5"><h2 className="t-bolum">Sevke Hazır, Günü Yok <span className="sayi font-normal text-muted-foreground">{gunsuz.length}</span></h2><p className="t-kucuk">Ekibi, sevk gününü ve montaj hedefini seç. Seçtiğin an kaydedilir; günü seçince iş yukarıdaki haftaya geçer.</p>{gunsuz.length > 12 ? <Link href={git({ v: "tablo", g: "tum" })} className="ml-auto text-sm font-medium text-navy hover:underline">Tümünü tabloda aç</Link> : null}</header>
         {gunsuz.length ? <ul>{gunsuz.slice(0, 12).map((x) => (
           <li key={x.sid} className="flex min-h-[56px] flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-(--satir-cizgi) px-3.5 py-2">
             <Kim x={x} /><Hazir x={x} />

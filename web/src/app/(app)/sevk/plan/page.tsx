@@ -68,9 +68,12 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   };
   let gizliTarihsiz = 0;
   if (g === "tum") {
-    gunlereBol(suz.filter((x) => x.sevk));
-    const T = suz.filter((x) => !x.sevk).sort((a, b) => Number(tarihsizHazir(b)) - Number(tarihsizHazir(a)) || (a.termin ?? "9999").localeCompare(b.termin ?? "9999"));
+    gunlereBol(suz.filter((x) => x.sevk && gitmedi(x)));
+    const T = suz.filter((x) => !x.sevk && gitmedi(x)).sort((a, b) => Number(tarihsizHazir(b)) - Number(tarihsizHazir(a)) || (a.termin ?? "9999").localeCompare(b.termin ?? "9999"));
     if (T.length) gruplar.push({ k: "yok", baslik: "Sevk Tarihi Verilmemiş", alt: `${T.length} sipariş`, L: T });
+    // Malzemesi gitmiş işler sevk planında yer tutmasın: en sonda durur.
+    const M = suz.filter((x) => !gitmedi(x)).sort((a, b) => (a.randevu ?? "9999").localeCompare(b.randevu ?? "9999") || (a.termin ?? "9999").localeCompare(b.termin ?? "9999"));
+    if (M.length) gruplar.push({ k: "gitti", baslik: "Malzemesi Gitti, Montajda", alt: `${M.length} sipariş`, sag: "Sevk günü gerekmez", L: M });
   } else {
     if (g === "bu") {
       const G = suz.filter((x) => x.sevk && x.sevk < bas && gitmedi(x)).sort(siraGun);

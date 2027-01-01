@@ -8,9 +8,9 @@ const U='http://localhost:3111',S='http://localhost:9999';const log=async()=>(aw
 const plan=async()=>(await log()).filter(x=>/rpc\/plan_yaz/.test(x)).map(x=>JSON.parse(x.slice(x.indexOf('{'))));
 await fetch(S+'/__rol?rol=yonetici&kisi=1');
 const p=await ac(1440,900);
-// ── Tablo: Tümü görünümünde iki açık montaj işi; planlı olan kendi gününün başlığı altında, planlanmamış en sonda
+// ── Tablo: Tümü görünümünde iki açık montaj işi; günü verilmemiş olan üstte, malzemesi gitmiş montaj işi en sonda
 await p.goto(U+'/sevk/plan?v=tablo&g=tum',{waitUntil:'networkidle'});const T=p.getByRole('table',{name:'Sevk ve montaj planı'});
-const t=await T.innerText();assert.match(t,/3 Aralık Perşembe[\s\S]*SIP-15826[\s\S]*Sevk Tarihi Verilmemiş[\s\S]*SIP-15834/);
+const t=await T.innerText();assert.match(t,/Sevk Tarihi Verilmemiş[\s\S]*SIP-15834[\s\S]*Malzemesi Gitti, Montajda[\s\S]*SIP-15826/);
 assert.equal(await p.getByRole('navigation',{name:/Sevkiyat ekranları/}).getByRole('link',{name:'Plan'}).getAttribute('aria-current'),'page');
 // ── Hücreye yazma: çıkınca kaydedilir, aynı değer tekrar gönderilmez
 const aci=p.getByLabel('SIP-15834 açıklama');await aci.fill('Kahve kolonları kurulumu');await aci.press('Enter');
@@ -18,8 +18,8 @@ await p.waitForFunction(async()=>true);await p.waitForTimeout(800);
 let P=await plan();assert.deepEqual(P.map(x=>[x.p_siparis,x.p_alan,x.p_deger]),[[3,'aciklama','Kahve kolonları kurulumu']]);assert.ok(P[0].p_islem);
 await p.getByLabel('SIP-15834 açıklama').click();await p.getByLabel('SIP-15834 ekip').focus();assert.equal(await p.getByLabel('SIP-15834 proje türü').count(),0,'proje türü sütunu ekranda olmamalı');await p.waitForTimeout(400);assert.equal((await plan()).length,1,'değişmeyen hücre gönderilmez');
 await p.getByLabel('SIP-15834 ekip').selectOption({label:'Ekip 2'});await p.waitForTimeout(600);
-await p.getByLabel('SIP-15834 sevk tarihi').fill('2026-12-16');await p.getByLabel('SIP-15834 sevk tarihi').press('Enter');await p.waitForTimeout(900);
-P=await plan();assert.deepEqual(P.slice(1).map(x=>[x.p_alan,x.p_deger]),[['ekip','2'],['sevk_plan','2026-12-16']]);
+await p.getByLabel('SIP-15834 sevk tarihi').fill('2026-12-16');/* takvimden seçim: Enter'a basmadan ve kutudan çıkmadan kaydedilir */await p.getByText(/SIP-15834: sevk günü 16 Aralık Çarşamba/).waitFor();await p.waitForTimeout(900);
+P=await plan();assert.deepEqual(P.slice(1).map(x=>[x.p_alan,x.p_deger]),[['ekip','2'],['sevk_plan','2026-12-16']],'tarih bir kez gider');
 // sayfa yenilenince yazılan görünür; sevk günü verilen iş kendi gününe geçer
 await p.reload({waitUntil:'networkidle'});assert.match(await T.innerText(),/16 Aralık Çarşamba[\s\S]*SIP-15834/);assert.equal(await p.getByLabel('SIP-15834 açıklama').inputValue(),'Kahve kolonları kurulumu');
 assert.equal(await p.getByLabel('SIP-15834 ekip').inputValue(),'2');
