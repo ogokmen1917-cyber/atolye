@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { CEREZ, SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase/config";
+import { CEREZ, oturumKimligi, SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase/config";
 
 // Her istekte oturumu yeniler; girişsiz kullanıcıyı /giris sayfasına yollar.
 export async function proxy(request: NextRequest) {
@@ -16,9 +16,9 @@ export async function proxy(request: NextRequest) {
       },
     },
   });
-  const { data } = await sb.auth.getUser();
+  const girisli = !!(await oturumKimligi(sb));
   const giris = request.nextUrl.pathname.startsWith("/giris");
-  if (!data.user && !giris) {
+  if (!girisli && !giris) {
     const url = request.nextUrl.clone();
     url.pathname = "/giris";
     url.search = "";
@@ -26,7 +26,7 @@ export async function proxy(request: NextRequest) {
   }
   // Sıfırlama bağlantısı oturum açtıktan sonra da yeni şifre ekranında kalmalı.
   const sifreYolu = /^\/giris\/(kod|yeni-sifre|dogrula|cikis)(\/|$)/.test(request.nextUrl.pathname);
-  if (data.user && giris && !sifreYolu) {
+  if (girisli && giris && !sifreYolu) {
     const url = request.nextUrl.clone();
     url.pathname = "/ana";
     return NextResponse.redirect(url);

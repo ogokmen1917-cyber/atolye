@@ -1,7 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
-import { CEREZ, SCHEMA, SUPABASE_KEY, SUPABASE_URL } from "./config";
+import { cache } from "react";
+import { CEREZ, oturumKimligi, SCHEMA, SUPABASE_KEY, SUPABASE_URL } from "./config";
 
 /** Sunucu tarafı istemci: her sorgu, çerezdeki kullanıcının kendi oturumuyla (RLS altında) çalışır. */
 export async function sunucuSb() {
@@ -25,11 +26,11 @@ export async function sunucuSb() {
 
 export type Kisi = { id: number; ad: string; rol: string; yetki: string[] | null };
 
-/** Giriş yapan kişinin AtOlye kaydı; yoksa null. */
-export async function benKimim(): Promise<Kisi | null> {
+/** Giriş yapan kişinin AtOlye kaydı; yoksa null. Aynı sayfa açılışında menü ve sayfa tek sorguyu paylaşır. */
+export const benKimim = cache(async (): Promise<Kisi | null> => {
   const sb = await sunucuSb();
-  const { data: u } = await sb.auth.getUser();
-  if (!u.user) return null;
-  const { data } = await sb.from("kisi").select("id,ad,rol,yetki").eq("auth_id", u.user.id).eq("aktif", true).maybeSingle();
+  const kimlik = await oturumKimligi(sb);
+  if (!kimlik) return null;
+  const { data } = await sb.from("kisi").select("id,ad,rol,yetki").eq("auth_id", kimlik).eq("aktif", true).maybeSingle();
   return (data as Kisi) ?? null;
-}
+});
