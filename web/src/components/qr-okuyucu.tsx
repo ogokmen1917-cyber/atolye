@@ -71,7 +71,7 @@ export function QrOkuyucu() {
             <div className="grid justify-items-center gap-3">
               {durum === "bekliyor" ? <Camera className="size-9" aria-hidden /> : <CameraOff className="size-9" aria-hidden />}
               <p className="max-w-xs text-sm">{durum === "izin" ? "Kamera izni verilmedi. Tarayıcının adres çubuğundaki kilit simgesinden kameraya izin ver, sonra tekrar dene." : durum === "yok" ? "Bu cihazda kamera açılamadı. Etiketin altındaki kodu aşağıya yazabilirsin." : "Parçanın üstündeki QR etiketini okut."}</p>
-              <button type="button" onClick={() => { setTaninmadi(false); setDurum("aciliyor"); }} className="h-11 rounded-md bg-navy px-6 text-sm font-medium text-white shadow-[5px_5px_14px_rgb(0_0_0/0.3)] outline-none focus-visible:ring-2 focus-visible:ring-white">{durum === "bekliyor" ? "Kamerayı Aç" : "Tekrar Dene"}</button>
+              <button type="button" onClick={() => { setTaninmadi(false); setDurum("aciliyor"); }} className="h-11 rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground shadow-[5px_5px_14px_rgb(0_0_0/0.3)] outline-none focus-visible:ring-2 focus-visible:ring-white">{durum === "bekliyor" ? "Kamerayı Aç" : "Tekrar Dene"}</button>
             </div>
           </div>
         )}

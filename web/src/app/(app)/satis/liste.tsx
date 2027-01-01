@@ -85,10 +85,10 @@ export async function SiparisListesi({ sp, kapali }: { sp: Sorgu; kapali?: boole
   const sutunlar: Sutun<Satir>[] = [
     { k: "kat", ad: "Kategori", bas: <span className="sr-only">Kategori</span>, en: "32px", hucre: (x) => <KatIkon kat={x.kategori} /> },
     { k: "no", ad: "Sip No", bas: bas("no", "Sip No"), en: "104px", tip: "sip", hucre: (x) => x.no },
-    { k: "ad", ad: "Sipariş Adı", bas: bas("ad", "Sipariş Adı"), en: "minmax(180px,1.2fr)", hucre: (x) => <span className="block truncate font-medium" title={baslik(x.bayi)}>{kisaAd(x.bayi)}</span> },
+    { k: "ad", ad: "Sipariş Adı", bas: bas("ad", "Sipariş Adı"), en: "minmax(160px,1.2fr)", hucre: (x) => <span className="block truncate font-medium" title={baslik(x.bayi)}>{kisaAd(x.bayi)}</span> },
     { k: "il", ad: "İl", bas: bas("il", "İl"), en: "112px", hucre: (x) => <span className="block truncate text-sm">{baslik(x.il) || "—"}</span> },
     { k: "kalem", ad: "Adet", bas: bas("kalem", "Adet"), en: "92px", hucre: (x) => <span className="text-sm whitespace-nowrap"><span className="sayi font-medium">{x.kalem}</span> kalem</span> },
-    { k: "dok", ad: "Doküman", en: "84px", hucre: (x) => x.dokuman ? <span className="inline-flex items-center gap-1 text-sm"><Paperclip className="size-4 text-navy" aria-hidden /><span className="sayi">{x.dokuman}</span></span> : <span className="t-yan">Yok</span> },
+    { k: "dok", ad: "Doküman", en: "78px", hucre: (x) => x.dokuman ? <span className="inline-flex items-center gap-1 text-sm"><Paperclip className="size-4 text-navy" aria-hidden /><span className="sayi">{x.dokuman}</span></span> : <span className="t-yan">Yok</span> },
     { k: "tarih", ad: "Sip. Tarihi", bas: bas("tarih", "Sip. Tarihi"), en: "104px", hucre: (x) => <span className="sayi text-sm">{tarih(x.tarih) ?? "—"}</span> },
     { k: "termin", ad: "Termin", bas: bas("termin", "Termin"), en: "124px", hucre: (x) => {
       const g = x.asama === "hakedis" || tamam ? null : kalanGun(x.termin, bugun);
@@ -198,7 +198,7 @@ export async function SiparisListesi({ sp, kapali }: { sp: Sorgu; kapali?: boole
         {p.sor ? <SuzgecEtiketi href={git({ sor: undefined })}>Sorumlu: {p.sor === "-" ? "Atanmamış" : baslik(p.sor)}</SuzgecEtiketi> : null}
       </div>
 
-      <Tablo ad={tamam ? "Kapalı siparişler" : "Açık siparişler"} sutunlar={sutunlar} satirlar={grupla ? ozetL : L.slice((sayfa - 1) * SAYFA, sayfa * SAYFA)} anahtar={(x) => x.siparis_id} enAz={tamam ? 1120 : 980}
+      <Tablo ad={tamam ? "Kapalı siparişler" : "Açık siparişler"} sutunlar={sutunlar} satirlar={grupla ? ozetL : L.slice((sayfa - 1) * SAYFA, sayfa * SAYFA)} anahtar={(x) => x.siparis_id} enAz={tamam ? 1110 : 980}
         grup={grupla ? (x) => x.kategori ?? "Diğer" : undefined}
         grupSayi={(g) => { const I = L.filter((x) => (x.kategori ?? "Diğer") === g); const n = I.filter(gec).length; return <><span className="rozet bg-card px-1.5 py-0.5"><span className="sayi">{I.length}</span> sipariş</span>{n ? <span className="rozet bg-card px-1.5 py-0.5 text-late"><span className="sayi">{n}</span> gecikti</span> : null}</>; }}
         grupRenk={grupla ? (g) => katHex(g) : undefined}

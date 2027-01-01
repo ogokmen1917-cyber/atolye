@@ -35,7 +35,7 @@ function Kart({ o }: { o: Olay }) {
   const sinif = cn("block min-w-0 rounded-md border border-l-[3px] bg-card px-2 py-1.5 leading-tight outline-none focus-visible:ring-2 focus-visible:ring-navy",
     o.gec && "border-late/40 bg-late-soft", o.bitti && "opacity-60", o.tasinir && "cursor-grab active:cursor-grabbing");
   const ic = <>
-    <span className="flex items-center justify-between gap-1"><span className="truncate text-xs font-semibold tracking-wide uppercase" style={{ color: TIP_RENK[o.tip] }}>{TIP_KISA[o.tip]}{o.bitti ? " ✓" : ""}</span>{o.saat ? <span className="sayi t-kucuk">{o.saat}</span> : null}</span>
+    <span className="flex items-center justify-between gap-1"><span className="truncate text-xs font-semibold" style={{ color: TIP_RENK[o.tip] }}>{TIP_KISA[o.tip]}{o.bitti ? " ✓" : ""}</span>{o.saat ? <span className="sayi t-kucuk">{o.saat}</span> : null}</span>
     {o.no ? <span className="sayi block truncate text-xs font-medium text-primary">{o.no}</span> : null}
     <b className={cn("block text-sm font-medium [overflow-wrap:anywhere]", o.bitti && "line-through")}>{o.ad}</b>
     <span className="block truncate t-kucuk">{o.alt.replace(/^(Müşteri termini|İç termin|Survey|Sevk|Montaj|Görev)( · |$)/, "") || (o.tip === "termin" ? "Müşteri termini" : "")}{o.gec ? <span className="text-late"> · tarihi geçti</span> : null}</span>

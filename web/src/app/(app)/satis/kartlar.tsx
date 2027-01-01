@@ -1,10 +1,13 @@
 // Açık Siparişler'in üstündeki kategori kartları ve satırdaki aşama çizgisi.
 import Link from "next/link";
 import { KatIkon } from "@/components/parca";
-import { ASAMALAR, ASAMA_AD } from "@/lib/satis";
+import { ASAMALAR, ASAMA_AD, ASAMA_RENK } from "@/lib/satis";
 import { cn } from "@/lib/utils";
 
 type Kart = { ad: string; renk: string; href: string; secili: boolean; sayi: number; gecikti: number; asama: { ad: string; renk: string; n: number }[] };
+
+/** "12 gecikti" hapı. */
+export const Gecikti = ({ n }: { n: number }) => <span className="rozet bg-late-soft text-late"><i aria-hidden className="size-[7px] rounded-full bg-current" /><span><span className="sayi">{n}</span> gecikti</span></span>;
 
 /** Her kategori kendi renginde bir kart: iş sayısı, geciken, işlerin aşamalara dağılımı. Karta basınca liste o kategoriye süzülür. */
 export function KategoriKartlari({ kartlar: tum, hepsi }: { kartlar: Kart[]; hepsi: { href: string; secili: boolean; sayi: number; gecikti: number } }) {
@@ -17,18 +20,18 @@ export function KategoriKartlari({ kartlar: tum, hepsi }: { kartlar: Kart[]; hep
         const dolu = k.asama.filter((a) => a.n);
         return (
           <Link key={k.ad} href={k.href} aria-current={k.secili ? "true" : undefined}
-            className={cn("relative flex flex-col gap-2 overflow-hidden rounded-2xl bg-card px-4 pt-4 pb-3.5 shadow-kabarik-kucuk outline-none hover:shadow-kabarik focus-visible:ring-2 focus-visible:ring-navy", k.secili && "ring-[1.5px] ring-navy")}>
-            <i aria-hidden className="absolute inset-x-0 top-0 h-1" style={{ background: k.renk }} />
-            <span className="flex items-center gap-2.5 font-medium"><KatIkon kat={k.ad === "Diğer" ? null : k.ad} />{k.ad}</span>
-            <span className="flex items-baseline gap-2">
-              <b className="sayi text-2xl leading-none font-semibold">{k.sayi}</b>
-              {k.gecikti ? <span className="text-sm text-late"><span className="sayi">{k.gecikti}</span> gecikti</span> : null}
+            className={cn("relative flex flex-col gap-2 overflow-hidden rounded-2xl bg-card py-3.5 pr-4 pl-5 shadow-kabarik-kucuk outline-none hover:shadow-kabarik focus-visible:ring-2 focus-visible:ring-navy", k.secili && "ring-[1.5px] ring-navy")}>
+            <i aria-hidden className="absolute inset-y-0 left-0 w-[5px]" style={{ background: k.renk }} />
+            <span className="flex items-center gap-2.5 t-bolum"><KatIkon kat={k.ad === "Diğer" ? null : k.ad} />{k.ad}</span>
+            <span className="flex items-center justify-between gap-2">
+              <b className="buyuk-sayi">{k.sayi}</b>
+              {k.gecikti ? <Gecikti n={k.gecikti} /> : null}
             </span>
-            <span aria-hidden className="flex h-2 gap-0.5 overflow-hidden rounded-full bg-tile">
-              {dolu.map((a) => <i key={a.ad} className="block h-full first:rounded-l-full last:rounded-r-full" style={{ flexGrow: a.n, background: a.renk }} />)}
+            <span aria-hidden className="flex h-[9px] gap-0.5 overflow-hidden rounded-sm bg-tile">
+              {dolu.map((a) => <i key={a.ad} className="block h-full" style={{ flexGrow: a.n, background: a.renk }} />)}
             </span>
-            <span className="t-kucuk text-muted-foreground">
-              {dolu.map((a, i) => <span key={a.ad}>{i ? " · " : ""}<span className="whitespace-nowrap"><i aria-hidden className="mr-1 inline-block size-2 rounded-full align-middle" style={{ background: a.renk }} />{a.ad} <span className="sayi">{a.n}</span></span></span>)}
+            <span className="flex flex-wrap gap-x-3.5 gap-y-1 t-kucuk">
+              {dolu.map((a) => <span key={a.ad} className="whitespace-nowrap"><i aria-hidden className="mr-1.5 inline-block size-[9px] rounded-[2px]" style={{ background: a.renk }} />{a.ad} <b className="sayi text-foreground">{a.n}</b></span>)}
             </span>
           </Link>
         );
@@ -36,8 +39,8 @@ export function KategoriKartlari({ kartlar: tum, hepsi }: { kartlar: Kart[]; hep
       <div className={cn("relative flex flex-col justify-center gap-1 rounded-2xl bg-card px-4 py-4 shadow-kabarik-kucuk hover:shadow-kabarik", hepsi.secili && "ring-[1.5px] ring-navy")}>
         <Link href={hepsi.href} aria-current={hepsi.secili ? "true" : undefined} className="flex flex-col gap-1 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-navy">
           <span className="text-sm text-muted-foreground">Hepsi</span>
-          <b className="sayi text-2xl leading-none font-semibold">{hepsi.sayi}</b>
-          <span className="text-sm text-muted-foreground">{hepsi.gecikti ? <span className="text-late"><span className="sayi">{hepsi.gecikti}</span> gecikti</span> : "Geciken yok"}</span>
+          <b className="buyuk-sayi">{hepsi.sayi}</b>
+          <span className="text-sm text-muted-foreground">{hepsi.gecikti ? <Gecikti n={hepsi.gecikti} /> : "Geciken yok"}</span>
         </Link>
         {kucuk.length ? (
           <span className="mt-1.5 flex flex-wrap gap-1.5 border-t border-border pt-2">
@@ -49,22 +52,16 @@ export function KategoriKartlari({ kartlar: tum, hepsi }: { kartlar: Kart[]; hep
   );
 }
 
-/** Yedi aşamalık noktalı hat (Atölye Beyazı · C): biten adımlar dolu yeşil nokta, şu anki adım antrasit halka
- * (gecikmişse kırmızı halka), kalanlar gri. Noktaları ince çizgi bağlar; yanında aşamanın adı. */
+/** Yedi aşamalık çizgi: geçilen aşamalar gri, şu anki kendi renginde, kalanlar açık gri; yanında aşamanın adı. */
 export function AsamaCizgi({ asama, gecikti }: { asama: string; gecikti: boolean }) {
   const i = ASAMALAR.findIndex(([k]) => k === asama);
   const ad = asama === "onay" ? "Onay" : ASAMA_AD[asama] ?? asama;
   return (
     <span className="flex items-center gap-2.5" title={`${ad}${i >= 0 ? ` · ${i + 1}/7` : ""}${gecikti ? " · gecikti" : ""}`}>
-      <span aria-hidden className="flex items-center">
-        {ASAMALAR.map(([k], j) => (
-          <span key={k} className="flex items-center">
-            {j ? <i className={cn("block h-[1.5px] w-2", j <= i ? "bg-done" : "bg-cubuk")} /> : null}
-            <i className={cn("block size-[9px] rounded-full", j < i ? "bg-done" : j === i ? cn("bg-card ring-[2.5px] ring-inset", gecikti ? "ring-late" : "ring-navy") : "bg-cubuk")} />
-          </span>
-        ))}
+      <span aria-hidden className="flex items-center gap-[3px]">
+        {ASAMALAR.map(([k], j) => <i key={k} className={cn("block h-1.5 w-3 rounded-[2px]", j < i ? "bg-cubuk-orta" : j > i && "bg-cubuk")} style={j === i ? { background: ASAMA_RENK[k] } : undefined} />)}
       </span>
-      <span className="truncate text-sm font-medium">{ad}</span>
+      <span className="truncate font-medium">{ad}</span>
     </span>
   );
 }

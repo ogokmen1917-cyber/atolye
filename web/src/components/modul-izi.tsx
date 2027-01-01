@@ -2,7 +2,7 @@
 import { usePathname } from "next/navigation";
 import { TUM_MODUL } from "@/components/ust-menu";
 
-/** Sayfa başlığının üstündeki iz: modülün renkli karesi, modül adı ve içinde bulunulan ekran. */
+/** Sayfa başlığının üstündeki iz: modül adı ve içinde bulunulan ekran. */
 export function ModulIzi() {
   const yol = usePathname();
   const icinde = (h: string) => yol === h || yol.startsWith(h + "/");
@@ -14,9 +14,8 @@ export function ModulIzi() {
   }
   if (!modul) return null;
   return (
-    <p className="mb-1 flex items-center gap-2 text-sm">
-      <span aria-hidden className="size-[11px] shrink-0 rounded-[2px]" style={{ background: modul.renk }} />
-      <span className="font-semibold">{modul.ad}</span>
+    <p className="mb-1 flex items-center gap-2 font-mono text-xs">
+      <span className="font-medium text-sip">{modul.ad}</span>
       {ekran && ekran !== modul.ad ? <><span aria-hidden className="text-muted-foreground">/</span><span className="text-muted-foreground">{ekran}</span></> : null}
     </p>
   );

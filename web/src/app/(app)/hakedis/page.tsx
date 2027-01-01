@@ -41,19 +41,19 @@ async function Liste({ sp }: { sp: Arama }) {
   // Toplam satırı sıralamadan etkilenmez; sütunlar süzülmüş listeden kurulur, sıralama sonra uygulanır.
   const L = suzulmus;
   const sutunlar: Sutun<Satir>[] = [
-    { k: "no", ad: "Sipariş", en: "120px", tip: "sip", sirala: (x) => x.no, hucre: (x) => x.no },
-    { k: "ist", ad: "İstasyon", en: "minmax(200px,1.4fr)", sirala: (x) => kisaAd(x.bayi), ayak: `${L.length} Hakediş`, hucre: (x) => (
+    { k: "no", ad: "Sipariş", en: "100px", tip: "sip", sirala: (x) => x.no, hucre: (x) => x.no },
+    { k: "ist", ad: "İstasyon", en: "minmax(160px,1.4fr)", sirala: (x) => kisaAd(x.bayi), ayak: `${L.length} Hakediş`, hucre: (x) => (
       <>
         <span className="block truncate font-medium">{kisaAd(x.bayi)}</span>
         <span className="block truncate t-yan">{[baslik(x.il), TESLIM_AD[x.teslim ?? ""]].filter(Boolean).join(" · ")}</span>
       </>
     ) },
-    { k: "il", ad: "İl / İlçe", en: "150px", sirala: (x) => x.il ? `${x.il} ${x.ilce ?? ""}` : null, hucre: (x) => <span className="block truncate text-sm">{[baslik(x.il), baslik(x.ilce ?? null)].filter(Boolean).join(" / ") || "—"}</span> },
-    { k: "kat", ad: "Kategori", en: "190px", sirala: (x) => x.kategori, hucre: (x) => <span className="flex items-center gap-2 t-yan"><i aria-hidden className="size-3 shrink-0 rounded-[4px]" style={{ background: katHex(x.kategori) }} /><span className="truncate">{x.kategori}</span></span> },
-    { k: "tarih", ad: TARIH_AD[secili], en: "104px", sirala: gun, hucre: (x) => <span className="sayi text-sm">{tarih(gun(x)) ?? "—"}</span> },
-    { k: "fatura", ad: "Fatura No", en: "130px", sirala: (x) => hk.get(x.siparis_id)?.fatura_no, hucre: (x) => hk.get(x.siparis_id)?.fatura_no ? <span className="sayi text-sm">{hk.get(x.siparis_id)!.fatura_no}</span> : <span className="t-yan">girilmedi</span> },
-    { k: "tutar", ad: "Tutar · KDV Hariç", en: "170px", tip: "para", sirala: (x) => Number(kurus(x)), ayak: paraYaz(topla(L.map(kurus))), hucre: (x) => { const h = hk.get(x.siparis_id); return h?.bedelsiz ? <span className="font-sans t-yan">{h.bedelsiz === "garanti" ? "Garanti Kapsamında" : "Bedelsiz"}</span> : kurus(x) > 0n ? paraYaz(kurus(x)) : <span className="font-sans t-yan">fiyat girilmedi</span>; } },
-    { k: "islem", ad: "", en: "150px", hucre: (x) => (
+    { k: "il", ad: "İl / İlçe", en: "120px", sirala: (x) => x.il ? `${x.il} ${x.ilce ?? ""}` : null, hucre: (x) => <span className="block truncate text-sm">{[baslik(x.il), baslik(x.ilce ?? null)].filter(Boolean).join(" / ") || "—"}</span> },
+    { k: "kat", ad: "Kategori", en: "150px", sirala: (x) => x.kategori, hucre: (x) => <span className="flex items-center gap-2 t-yan"><i aria-hidden className="size-3 shrink-0 rounded-[4px]" style={{ background: katHex(x.kategori) }} /><span className="truncate">{x.kategori}</span></span> },
+    { k: "tarih", ad: TARIH_AD[secili], en: "96px", sirala: gun, hucre: (x) => <span className="sayi text-sm">{tarih(gun(x)) ?? "—"}</span> },
+    { k: "fatura", ad: "Fatura No", en: "104px", sirala: (x) => hk.get(x.siparis_id)?.fatura_no, hucre: (x) => hk.get(x.siparis_id)?.fatura_no ? <span className="sayi text-sm">{hk.get(x.siparis_id)!.fatura_no}</span> : <span className="t-yan">girilmedi</span> },
+    { k: "tutar", ad: "Tutar · KDV Hariç", en: "144px", tip: "para", sirala: (x) => Number(kurus(x)), ayak: paraYaz(topla(L.map(kurus))), hucre: (x) => { const h = hk.get(x.siparis_id); return h?.bedelsiz ? <span className="font-sans t-yan">{h.bedelsiz === "garanti" ? "Garanti Kapsamında" : "Bedelsiz"}</span> : kurus(x) > 0n ? paraYaz(kurus(x)) : <span className="font-sans t-yan">fiyat girilmedi</span>; } },
+    { k: "islem", ad: "", en: "132px", hucre: (x) => (
       <span className="relative z-10 flex justify-end">
         {secili === "hazirlanacak" ? <Islem gorunum="birincil" baslik="Hakediş Gönderildi" aciklama={`${x.no} hakedişi gönderildi olarak işaretlenecek ve iş kapanacak.`} alanlar={[{ k: "fatura", etiket: "Fatura No" }]} onay="İşaretle" islem={hakedisIlerle.bind(null, x.siparis_id, "gonderildi")}><Send aria-hidden /> Gönderildi</Islem> : null}
       </span>
@@ -73,7 +73,7 @@ async function Liste({ sp }: { sp: Arama }) {
         ))}
       </nav>
       <IlSuzgec yol="/hakedis" satirlar={sekmedeki} p={p} sakla={{ d: secili === "hazirlanacak" ? undefined : secili, sira: p.sira }} className="mb-3" />
-      <Tablo ad="Hakedişler" sutunlar={sutunlar} satirlar={sirali(L, sutunlar, p.sira)} anahtar={(x) => x.siparis_id} enAz={1140} sira={p.sira} siraGit={(x) => git({ sira: x })}
+      <Tablo ad="Hakedişler" sutunlar={sutunlar} satirlar={sirali(L, sutunlar, p.sira)} anahtar={(x) => x.siparis_id} enAz={1110} sira={p.sira} siraGit={(x) => git({ sira: x })}
         href={(x) => ({ yol: `/hakedis/${x.siparis_id}`, ad: `${x.no} hakediş kalemleri` })}
         bos={p.il ? "Bu il ya da ilçede hakediş yok." : "Bu durumda hakediş yok. Kargo işi kapanınca, montajlı iş montaj bitince buraya düşer."} />
     </>

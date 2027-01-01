@@ -1,14 +1,14 @@
 // Parça sayfası: bütün ekranlar bu parçalardan kurulur. Yeni bir görünüm gerekiyorsa önce buraya eklenir.
 import Link from "next/link";
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, Fuel, Package, Plug, Search, Store, X, type LucideIcon, BadgeCheck, ClipboardList, Clock, Hammer, Receipt, Truck, Users, CircleCheck, Ban, Box, Wrench } from "lucide-react";
-import { katRenk } from "@/lib/satis";
+import { katHex, katRenk } from "@/lib/satis";
 import { cn } from "@/lib/utils";
 
 /** Sayfa başlığı. Arama üst bardadır; buraya yalnız sayfanın kendi düğmeleri gelir. */
 import { ModulIzi } from "@/components/modul-izi";
 export function SayfaBasi({ baslik, alt, cetvel, children }: { baslik: React.ReactNode; alt?: React.ReactNode; /** Bandın altına cetvel çizgisi: yalnız Plan Tahtası ve Takvim. */ cetvel?: boolean; children?: React.ReactNode }) {
   return (
-    <header className={cn("mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-3 rounded-t-lg border border-b-foreground bg-card px-4 py-3", cetvel && "cetvel")}>
+    <header className={cn("mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-3", cetvel && "cetvel")}>
       <div className="min-w-0">
         <ModulIzi />
         <h1 className="t-sayfa">{baslik}</h1>
@@ -177,7 +177,7 @@ export function OzetKutu({ sayi, ad, ikon, ton = "yesil", href }: { sayi: number
     <>
       <Yuvarlak ikon={ikon} ton={ton} />
       <span>
-        <b className={cn("sayi block text-2xl leading-none font-semibold", ton === "turuncu" && "text-primary")}>{sayi}</b>
+        <b className={cn("buyuk-sayi block", ton === "turuncu" && "text-primary")}>{sayi}</b>
         <span className="t-etiket">{ad}</span>
       </span>
     </>
@@ -226,7 +226,7 @@ const KAT_IKON: Record<string, LucideIcon> = { "OPET Kurumsal Kimlik": Fuel, "OP
 export function KatIkon({ kat, kucuk }: { kat: string | null; kucuk?: boolean }) {
   const Ikon = KAT_IKON[kat ?? ""] ?? Package;
   return (
-    <span role="img" aria-label={kat ?? "Diğer"} title={kat ?? "Diğer"} className={cn("grid shrink-0 place-items-center text-foreground", kucuk ? "size-6 rounded-lg" : "size-8 rounded-md", katRenk(kat))}>
+    <span role="img" aria-label={kat ?? "Diğer"} title={kat ?? "Diğer"} className={cn("grid shrink-0 place-items-center", kucuk ? "size-6 rounded-lg" : "size-8 rounded-md", katRenk(kat))} style={{ color: katHex(kat) }}>
       <Ikon className={kucuk ? "size-3.5" : "size-[17px]"} aria-hidden />
     </span>
   );

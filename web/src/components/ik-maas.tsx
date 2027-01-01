@@ -41,7 +41,7 @@ export function Maas({ pid, bugun, kayit, yil, ay, sabit, adres }: { pid: number
           </summary>
         <div className="overflow-x-auto border-t border-(--satir-cizgi)">
           <table className="w-full min-w-[760px] border-collapse text-sm">
-            <thead><tr className="bg-tile/60 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{["Ay", "Net", "Brüt", "SGK %14", "İşsizlik %1", "Gelir Vergisi", "Damga", "Dilim", "İşveren Maliyeti"].map((b, i) => <th key={b} scope="col" className={cn("border-b px-3.5 py-2 font-semibold", i ? "text-right" : "text-left")}>{b}</th>)}</tr></thead>
+            <thead><tr className="bg-tile/60 text-xs font-semibold text-muted-foreground">{["Ay", "Net", "Brüt", "SGK %14", "İşsizlik %1", "Gelir Vergisi", "Damga", "Dilim", "İşveren Maliyeti"].map((b, i) => <th key={b} scope="col" className={cn("border-b px-3.5 py-2 font-semibold", i ? "text-right" : "text-left")}>{b}</th>)}</tr></thead>
             <tbody>{aylar.map((a, i) => {
               const degisti = i > 0 && a.oran !== aylar[i - 1].oran;
               return <tr key={a.ay} className={cn("border-b border-(--satir-cizgi)", degisti && "bg-warn-soft/60")}>

@@ -106,7 +106,7 @@ export function ZiyaretForm({ sid, bugun, kalemler, araclar = [], ilkArac = null
         <textarea value={notu} onChange={(e) => setNotu(e.target.value)} maxLength={1000} rows={3} placeholder="ör. Totem ayağı için beton bekleniyor" className="rounded-md border border-input bg-background px-3 py-2 text-base font-normal outline-none focus-visible:ring-2 focus-visible:ring-navy" />
       </label>
       <div className="sticky bottom-20 z-10 md:bottom-4">
-        <button type="submit" disabled={(!dolu && !bosSebep) || bekliyor} aria-busy={bekliyor} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-navy text-base font-medium text-white shadow-kabarik outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:opacity-40">{bekliyor ? "Kaydediliyor" : "Ziyareti Kaydet"}</button>
+        <button type="submit" disabled={(!dolu && !bosSebep) || bekliyor} aria-busy={bekliyor} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-base font-medium text-primary-foreground shadow-kabarik outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:opacity-40">{bekliyor ? "Kaydediliyor" : "Ziyareti Kaydet"}</button>
       </div>
     </form>
   );

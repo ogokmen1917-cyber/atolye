@@ -5,7 +5,7 @@ import { ChartColumn, CalendarDays, ChevronRight, Flame, List, TriangleAlert, Tr
 import { Etiket, Secim } from "@/components/parca";
 import { AsamaCizgi } from "@/app/(app)/satis/kartlar";
 import { Tablo, type Sutun } from "@/components/tablo";
-import { ASAMALAR, IS_SUTUN, baslik, bugunTr, durum, kalanGun, katHex, kisaAd, sendenMi, siradaki, tarih, type Is } from "@/lib/satis";
+import { ASAMALAR, ASAMA_RENK, IS_SUTUN, baslik, bugunTr, durum, kalanGun, katHex, kisaAd, sendenMi, siradaki, tarih, type Is } from "@/lib/satis";
 import { hepsi } from "@/lib/supabase/hepsi";
 import type { sunucuSb } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
@@ -77,7 +77,7 @@ export async function AnaEkran({ ad, yonetici, sb }: { ad: string; yonetici: boo
     { k: "ist", ad: "Bayi", en: "minmax(200px,1.4fr)", hucre: (x) => <span className="block min-w-0"><span className="block truncate font-medium">{kisaAd(x.bayi)}</span><span className="block truncate t-yan">{baslik(x.il) || "İl yok"}</span></span> },
     { k: "asama", ad: "Aşama", en: "196px", hucre: (x) => <AsamaCizgi asama={x.asama} gecikti={gecikme(x, bugun) > 0} /> },
     { k: "sira", ad: "Sıradaki İş", en: "minmax(160px,1fr)", hucre: (x) => <span className="inline-flex h-8 max-w-full items-center gap-1 truncate rounded-md bg-card px-3 text-sm ring-1 ring-border"><ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden /><span className="truncate">{siradaki(x)}</span></span> },
-    { k: "termin", ad: "Termin", en: "104px", hucre: (x) => { const g = gecikme(x, bugun), k = kalanGun(x.termin, bugun); return x.termin ? <span className="whitespace-nowrap"><span className="sayi block text-sm font-medium">{tarih(x.termin)}</span><span className={cn("block t-kucuk", g > 0 ? "text-late" : "text-muted-foreground")}>{g ? `${g} gün gecikti` : k === 0 ? "bugün" : k !== null && k > 0 ? `${k} gün` : x.asama === "hakedis" ? "montaj bitti" : ""}</span></span> : <span className="t-yan">—</span>; } },
+    { k: "termin", ad: "Termin", en: "120px", hucre: (x) => { const g = gecikme(x, bugun), k = kalanGun(x.termin, bugun); return x.termin ? <span className="whitespace-nowrap"><span className="sayi block text-sm font-medium">{tarih(x.termin)}</span><span className={cn("block t-kucuk", g > 0 ? "text-late" : "text-muted-foreground")}>{g ? `${g} gün gecikti` : k === 0 ? "bugün" : k !== null && k > 0 ? `${k} gün` : x.asama === "hakedis" ? "montaj bitti" : ""}</span></span> : <span className="t-yan">—</span>; } },
     { k: "durum", ad: "Durum", en: "176px", hucre: (x) => <Etiket ton={durum(x).ton}>{durum(x).ad}</Etiket> },
     { k: "ok", ad: "", en: "20px", hucre: () => <ChevronRight className="size-5 text-muted-foreground" aria-hidden /> },
   ];
@@ -111,7 +111,7 @@ export async function AnaEkran({ ad, yonetici, sb }: { ad: string; yonetici: boo
             {ASAMALAR.map(([k, a]) => (
               <li key={k}><Link href={`/satis?asama=${k}`} className={cn("grid h-6 grid-cols-[132px_1fr_28px] items-center gap-2.5 text-sm whitespace-nowrap hover:underline", !say(k) && "text-muted-foreground")}>
                 <span>{a}</span>
-                <span aria-hidden className="h-[5px] overflow-hidden rounded-full bg-tile"><i className="block h-full rounded-full bg-foreground" style={{ width: `${(say(k) / enCok) * 100}%` }} /></span>
+                <span aria-hidden className="h-[5px] overflow-hidden rounded-full bg-tile"><i className="block h-full rounded-full" style={{ width: `${(say(k) / enCok) * 100}%`, background: ASAMA_RENK[k] }} /></span>
                 <b className="sayi text-right font-medium">{say(k)}</b>
               </Link></li>
             ))}

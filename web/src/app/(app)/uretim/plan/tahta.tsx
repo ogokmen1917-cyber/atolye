@@ -302,7 +302,7 @@ export function PlanTahta({ kartlar: kartlarS, siparisler, bolumler, gunler, bug
           onDrop={birak}>
           {/* Gün başlığı */}
           <div className="sticky top-0 z-20 flex border-b border-foreground bg-card" style={{ width: genislik }}>
-            <div className="sticky left-0 z-10 flex shrink-0 items-end border-r border-border bg-card px-3 py-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase" style={{ width: SOL }}>Sipariş / Kalem</div>
+            <div className="sticky left-0 z-10 flex shrink-0 items-end border-r border-border bg-card px-3 py-2 text-xs font-semibold text-muted-foreground" style={{ width: SOL }}>Sipariş / Kalem</div>
             {gunler.map((g, i) => (
               <div key={g} className={cn("cetvel shrink-0 border-r border-(--satir-cizgi) pt-1.5 pb-2 text-center", i % 6 === 5 && "border-r-border", i === bugunI && "bg-navy bg-none text-white")} data-gun={i} style={{ width: DW }}>
                 <div className={cn("text-xs", i === bugunI ? "text-white/80" : "text-muted-foreground")}>{haftaGunu(g)}</div>
@@ -313,7 +313,7 @@ export function PlanTahta({ kartlar: kartlarS, siparisler, bolumler, gunler, bug
 
           {gruplar.length ? gruplar.map((g) => (
             <Fragment key={g.ad}>
-              <div className="sticky left-0 border-b border-(--satir-cizgi) bg-card px-3 py-1.5 text-xs font-semibold tracking-wide uppercase" style={{ width: genislik }}>
+              <div className="sticky left-0 border-b border-(--satir-cizgi) bg-card px-3 py-1.5 text-xs font-semibold" style={{ width: genislik }}>
                 <span className={cn(g.ad === "Gecikmiş" && "text-late")}>{g.ad}</span> <span className="sayi font-normal text-muted-foreground">{g.L.length}</span>
               </div>
               {g.L.map((s) => {
@@ -483,7 +483,7 @@ function OnayPencere({ L, bekliyor, kapat, onayla }: { L: { s: PSiparis; son: st
         </DialogHeader>
         <div className="max-h-[52vh] overflow-y-auto rounded-lg border">
           <table className="w-full border-collapse text-sm">
-            <thead><tr className="bg-tile/60 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase">{["", "Sipariş", "Hazır Günü", "Termin", "Durum"].map((b, i) => <th key={i} scope="col" className="border-b px-2.5 py-2 font-semibold">{b}</th>)}</tr></thead>
+            <thead><tr className="bg-tile/60 text-left text-xs font-semibold text-muted-foreground">{["", "Sipariş", "Hazır Günü", "Termin", "Durum"].map((b, i) => <th key={i} scope="col" className="border-b px-2.5 py-2 font-semibold">{b}</th>)}</tr></thead>
             <tbody>{L.map(({ s, son }) => {
               const gec = !!son && !!s.termin && son > s.termin, ayni = !!son && son === s.hazirGun;
               return (

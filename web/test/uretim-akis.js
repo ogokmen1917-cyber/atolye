@@ -50,12 +50,12 @@ assert.equal(await it.getByRole('link',{name:/iş kartı/}).first().getAttribute
 await p.goto(U+'/uretim/rapor',{waitUntil:'networkidle'});assert.match(await p.getByRole('region',{name:'Bu Hafta Bitmesi Gerekenler'}).innerText(),/Kartal/i);assert.match(await p.getByRole('region',{name:'Bölümler'}).innerText(),/açık adım/);
 console.log('masaüstü hata',p.hatalar);assert.deepEqual(p.hatalar,[]);
 const YOL=['/uretim','/uretim?ac=3','/uretim?g=bolum','/uretim/bolum/0','/uretim/is/3','/uretim/rapor'];
-const SET=[11,13,15,20];
+const SET=[12,14,16,24,30];
 for(const yol of YOL){await p.goto(U+yol,{waitUntil:'networkidle'});await p.waitForTimeout(300);
  const boy=await p.evaluate(()=>[...new Set([...document.querySelectorAll('header *, main *')].filter(e=>[...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim())).map(e=>parseFloat(getComputedStyle(e).fontSize)))]);
  const dis=boy.filter(b=>!SET.includes(b));assert.deepEqual(dis,[],yol+' set dışı yazı boyu: '+dis);
  const aile=await p.evaluate(()=>[...new Set([...document.querySelectorAll('header *, main *')].filter(e=>[...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim())).map(e=>getComputedStyle(e).fontFamily.split(',')[0].replace(/"/g,'').trim()))]);
- assert.deepEqual(aile.filter(a=>!['JetBrains Mono'].includes(a)),[],yol+' set dışı font');
+ assert.deepEqual(aile.filter(a=>!['Space Grotesk','IBM Plex Mono'].includes(a)),[],yol+' set dışı font');
  await p.screenshot({path:'/tmp/ur'+yol.replace(/\W+/g,'_')+'.jpg',type:'jpeg',quality:70,fullPage:true});}
 // telefonda Üretim: izleme görünümü. Kart, şu anki bölüm, dokununca kalem rotası ve Durumu Paylaş; Bölüme Göre
 {const t=await ac(390,844);await t.goto(U+'/uretim',{waitUntil:'networkidle'});const tel=t.getByRole('region',{name:'Üretim, telefon görünümü'});await tel.waitFor();assert.equal(await t.getByRole('table',{name:'Üretimdeki siparişler'}).isVisible(),false);

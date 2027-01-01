@@ -68,7 +68,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
           <tbody>{G.map((x) => { const s = x.id === sec?.id, sorun = x.L.filter((b) => b.durum === "eksik" || b.durum === "bitti"), sira = x.L.filter((b) => b.belge?.bitis && b.durum !== "yok" && b.durum !== "eksik").sort((a, b) => a.belge!.bitis!.localeCompare(b.belge!.bitis!))[0];
             return <tr key={x.id} className={cn("border-b border-border last:border-b-0", s ? "bg-satir-secili" : "hover:bg-tile")}>
               <th scope="row" className="py-1.5 pr-2 pl-3 text-left font-normal"><Link href={git({ s: String(x.id), b: undefined })} scroll={false} className="block rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-navy"><KisiAdi ad={x.ad} /></Link></th>
-              <td className="px-3 text-muted-foreground">{[x.gorev, Y.ad(x)].filter(Boolean).join(" · ")}</td>
+              <td className="min-w-[170px] px-3 leading-snug text-muted-foreground">{[x.gorev, Y.ad(x)].filter(Boolean).join(" · ")}</td>
               {ik ? <td className="sayi px-3 text-sm">{ggaayyyy(x.ise_giris) || "–"}</td> : null}
               <td className="px-3"><span className="flex items-center gap-2"><span aria-hidden className="block h-1.5 w-[72px] shrink-0 overflow-hidden rounded-full bg-cubuk"><i className="block h-full bg-done" style={{ width: `${x.o.toplam ? (x.o.tamam / x.o.toplam) * 100 : 0}%` }} /></span><span className="sayi w-10 shrink-0 t-kucuk">{x.o.tamam}/{x.o.toplam}</span>
                 {x.o.eksik ? <Durum ton="late">{x.o.eksik} eksik</Durum> : null}{x.o.yakin ? <Durum ton="warn">{x.o.yakin} bitiyor</Durum> : null}{!x.o.eksik && !x.o.yakin ? <Durum ton="done">Tam</Durum> : null}</span></td>

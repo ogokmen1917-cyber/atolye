@@ -66,7 +66,7 @@ export function Sohbet({ kanal, ad, alt, siparis, ben, adlar, mesajlar, okunmami
         <textarea id="mesaj-kutu" value={metin} onChange={(e) => setMetin(e.target.value)} rows={1} maxLength={2000} placeholder="Mesaj yaz" enterKeyHint="send"
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && window.matchMedia("(pointer: fine)").matches) { e.preventDefault(); gonder(); } }}
           className="max-h-32 min-h-11 flex-1 resize-none rounded-xl border border-input bg-background px-3 py-2.5 text-base outline-none [field-sizing:content] focus-visible:ring-2 focus-visible:ring-navy md:text-sm" />
-        <button type="submit" disabled={!metin.trim() || bekliyor} aria-label="Gönder" className="grid size-11 shrink-0 place-items-center rounded-xl bg-navy text-white outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:opacity-40"><Send className="size-[18px]" aria-hidden /></button>
+        <button type="submit" disabled={!metin.trim() || bekliyor} aria-label="Gönder" className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:opacity-40"><Send className="size-[18px]" aria-hidden /></button>
       </form>
     </div>
   );

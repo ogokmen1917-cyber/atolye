@@ -26,7 +26,7 @@ export type Sutun<T> = {
 export const STIL = {
   kap: "overflow-x-auto rounded-2xl bg-card text-sm shadow-kabarik-kucuk",
   bas: "col-span-full grid grid-cols-subgrid items-center gap-x-3 border-b border-border -mx-5 px-5 py-2 t-kucuk font-medium",
-  grup: "col-span-full -mx-5 max-md:-mx-4 max-md:px-4 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 border-t-2 border-t-foreground border-b border-b-border bg-warn-soft px-5 py-2 text-foreground",
+  grup: "relative col-span-full -mx-5 max-md:-mx-4 max-md:px-4 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 border-y border-border bg-tile px-5 py-2 text-foreground",
   grupAlt: "relative col-span-full -mx-5 max-md:-mx-4 max-md:px-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-(--satir-cizgi) bg-background px-5 py-2 t-etiket",
   satir: "relative col-span-full grid grid-cols-subgrid items-center gap-x-3 border-b border-(--satir-cizgi) -mx-5 px-5 py-1.5 last:border-b-0 min-h-11",
   /** Telefonda satır karta döner: başlık satırı gizlenir, her hücre kendi sütun adını üstünde taşır, geniş sütun tam satır olur. */
@@ -36,7 +36,7 @@ export const STIL = {
   bos: "col-span-full px-5 py-10 text-center t-yan",
 };
 export const hucreSinif = (tip: Tip | undefined) =>
-  cn("min-w-0 [overflow-wrap:anywhere]", (tip === "sayi" || tip === "para") && "sayi text-right whitespace-nowrap", tip === "sip" && "sayi overflow-hidden font-semibold leading-tight text-primary");
+  cn("min-w-0 [overflow-wrap:anywhere]", (tip === "sayi" || tip === "para") && "sayi text-right whitespace-nowrap", tip === "sip" && "sayi overflow-hidden font-semibold leading-tight text-sip");
 /** Sipariş numarası ya da ürün kodu. Yalnız bölü işaretinden alt satıra geçer; numara ortasından kırılmaz. Birleşik numara ("SIP-15426/SIP-15582") dar sütunda bölü işaretinden alt satıra geçer; komşu sütunun üstüne binmez. */
 export function SipNo({ no }: { no: string }) {
   const P = no.split("/");
@@ -65,7 +65,7 @@ export function Tablo<T>({ ad, sutunlar, satirlar, anahtar, href, grup, grupSayi
   href?: (x: T) => { yol: string; ad: string } | undefined; grup?: (x: T) => string;
   /** Grup başlığındaki sayı; verilmezse tablodaki satır sayısı yazılır. Listenin yalnız başı gösterilirken toplamı yazmak için. */
   grupSayi?: (grup: string) => React.ReactNode;
-  /** Grup bandında adın solundaki küçük kare rengi, sağdaki düğme alanı ve grubun son satırının altındaki satır. */
+  /** Grup bandında adın solundaki renk çizgisi, sağdaki düğme alanı ve grubun son satırının altındaki satır. */
   grupRenk?: (grup: string) => string; grupSag?: (grup: string) => React.ReactNode; grupAlt?: (grup: string) => React.ReactNode; bos: React.ReactNode; enAz?: number;
   /** Geçerli sıralama ("il" ya da "-il") ve yeni sıralamanın adresi. İkisi de verilirse `sirala` tanımlı sütunların başlığı tıklanır olur. */
   sira?: string; siraGit?: (s: string | undefined) => string;
@@ -101,8 +101,8 @@ export function Tablo<T>({ ad, sutunlar, satirlar, anahtar, href, grup, grupSayi
               {baslik ? (
                 <div role="row" className={cn(STIL.grup, i === 0 && "border-t-0")}>
                   <span role="cell" className="contents">
-                    {grupRenk ? <i aria-hidden className="size-3 shrink-0 ring-1 ring-border" style={{ background: grupRenk(g!) }} /> : null}
-                    <b className="text-sm font-semibold tracking-[0.045em] uppercase">{g}</b>
+                    {grupRenk ? <i aria-hidden className="absolute inset-y-0 left-0 w-[5px]" style={{ background: grupRenk(g!) }} /> : null}
+                    <b className="t-bolum">{g}</b>
                     <span className="flex flex-wrap items-center gap-2 text-xs font-medium">{grupSayi ? grupSayi(g!) : <span className="rozet sayi bg-card px-1.5 py-0.5">{sayim.get(g!)}</span>}</span>
                     {grupSag ? <span className="relative z-10 ml-auto flex flex-wrap items-center gap-2.5">{grupSag(g!)}</span> : null}
                   </span>

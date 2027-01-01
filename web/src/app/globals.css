@@ -24,7 +24,8 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --color-sip: var(--sip);
   --color-yuz: var(--yuz);
   --color-navy: var(--navy);
   --color-navy-soft: var(--navy-soft);
@@ -74,30 +75,30 @@
 :root {
   /* AtOlye 2.0 "Keskin" dili (Aralık 2026), açık tema: nötr açık gri zemin, beyaz kutu, siyaha yakın yazı, net çizgi, 4 piksel köşe.
      Renk yalnız anlam taşır: yeşil yürüyor, hardal bekliyor, kırmızı gecikme; bakır yalnız SIP numarası ve ana düğme. İkinci tema Koyu'dur. */
-  --background: #F4F4F1;
-  --foreground: #0E1113;
+  --background: #EEEEEA;
+  --foreground: #15181C;
   --card: #FFFFFF;
-  --card-foreground: #0E1113;
+  --card-foreground: #15181C;
   --popover: #FFFFFF;
-  --popover-foreground: #0E1113;
-  --primary: #0E1113;
+  --popover-foreground: #15181C;
+  --primary: #15181C;
   --primary-foreground: #FFFFFF;
   --secondary: #FAFAF8;
-  --secondary-foreground: #0E1113;
-  --muted: #EDEEE9;
-  --muted-foreground: #575D5F;
-  --accent: #EDEEE9;
-  --accent-foreground: #0E1113;
-  --destructive: #A3221B;
-  --border: #232B31;
-  --input: #232B31;
-  --ring: #232B31;
-  --chart-1: #0E1113;
-  --chart-2: #1E8E5A;
-  --chart-3: #E0940F;
-  --chart-4: #4A5157;
-  --chart-5: #0E1113;
-  --radius: 0rem;
+  --secondary-foreground: #15181C;
+  --muted: #E6E7E1;
+  --muted-foreground: #565C63;
+  --accent: #E9EAE4;
+  --accent-foreground: #15181C;
+  --destructive: #B3201B;
+  --border: #D3D5CE;
+  --input: #BFC2BA;
+  --ring: #1B3A7A;
+  --chart-1: #1B3A7A;
+  --chart-2: #23886A;
+  --chart-3: #E29A33;
+  --chart-4: #55637E;
+  --chart-5: #8B4FD0;
+  --radius: 0.375rem;
   --sidebar: #0E1113;
   --sidebar-foreground: #FFFFFF;
   --sidebar-primary: #232B31;
@@ -106,36 +107,48 @@
   --sidebar-accent-foreground: #FFFFFF;
   --sidebar-border: #2C3237;
   --sidebar-ring: #232B31;
-  --ink: #0E1113;
-  --tile: #FAFAF8;
+  --ink: #15181C;
+  --tile: #F7F7F4;
   --row: #FFFFFF;
-  --done: #17764A;
-  --done-soft: #DFF3E7;
-  --warn: #0E1113;
-  --warn-soft: #E6E7E2;
-  --late: #B3261E;
-  --late-soft: #FCE3E0;
-  --font-sans: "JetBrains Mono", ui-monospace, "Courier New", monospace;
+  --done: #1B7358;
+  --done-soft: #DDF1E8;
+  --warn: #15181C;
+  --warn-soft: #E6E7E1;
+  --late: #B3201B;
+  --late-soft: #FCE4E3;
+  --font-sans: "Space Grotesk", system-ui, sans-serif;
   /* Vurgu rengi (değişken adı navy olarak kaldı). */
-  --cizgi: #D5D7D1;
+  --cizgi: #D8D9D3;
   --satir-acik: #FAFAF8;
   --satir-cizgi: #ECEDE8;
-  --satir-secili: #EDEEE9;
-  --cubuk: #E7E8E3;
-  --cubuk-orta: #B7BAB3;
+  --satir-secili: #E4E9F4;
+  --cubuk: #E0E1DC;
+  --cubuk-orta: #9FA3A0;
   --cubuk-tam: #A9D0BA;
-  --yazi-koyu: #0E1113;
-  --kat-kurumsal: #7F9DBD;
-  --kat-market: #A596CC;
-  --kat-siemens: #C2A765;
-  --kat-kurumsal-soft: #E3EAF1;
-  --kat-market-soft: #ECE8F5;
-  --kat-siemens-soft: #F4EDDC;
+  --yazi-koyu: #15181C;
+  --kat-kurumsal: #1B3A7A;
+  --kat-market: #8B4FD0;
+  --kat-siemens: #24809A;
+  --kat-kurumsal-soft: #E4E9F4;
+  --kat-market-soft: #F0E8FA;
+  --kat-siemens-soft: #E1F1F5;
   --yuz: #FFFFFF;
-  --navy: #232B31;
-  --navy-soft: #EDEEE9;
-  --anahtar-zemin: #EDEEE9;
+  --navy: #1B3A7A;
+  --navy-soft: #E4E9F4;
+  --anahtar-zemin: #E9EAE4;
   --anahtar-secili: #FFFFFF;
+  --kat-diger: #8C9186;
+  /* Koyu turuncu: seçili modül çizgisi ve SIP numarası. Aşama renkleri her ekranda aynıdır. */
+  --vurgu: #D27208;
+  --vurgu-soft: #FBF3E8;
+  --sip: #A05500;
+  --as-survey: #A8A5B8;
+  --as-onay: #7E86A8;
+  --as-uretim: #55637E;
+  --as-sevk: #46A0BC;
+  --as-montaj: #23886A;
+  --as-kargo: #E29A33;
+  --as-hakedis: #3B73DA;
   color-scheme: light;
 }
 
@@ -156,9 +169,9 @@
   --accent: #252B30;
   --accent-foreground: #ECEEF0;
   --destructive: #F27A6E;
-  --border: #5A646D;
-  --input: #5A646D;
-  --ring: #C9D0D6;
+  --border: #353D44;
+  --input: #4C565F;
+  --ring: #8FB0EE;
   --chart-4: #A7AFB6;
   --chart-5: #ECEEF0;
   --ink: #ECEEF0;
@@ -169,32 +182,43 @@
   --warn: #ECEEF0;
   --warn-soft: #2A3137;
   --late: #F27A6E;
-  --late-soft: #3E2023;
+  --late-soft: #45201F;
   --cizgi: #323A41;
   --satir-acik: #1A1F23;
   --satir-cizgi: #262C31;
-  --satir-secili: #252B30;
+  --satir-secili: #1E2A40;
   --cubuk: #2A3137;
   --cubuk-orta: #46505A;
   --cubuk-tam: #2F6A4E;
   --yazi-koyu: #ECEEF0;
-  --kat-kurumsal: #7A9CC4;
-  --kat-market: #9A8CC9;
-  --kat-siemens: #B89C5E;
-  --kat-kurumsal-soft: #1E3350;
-  --kat-market-soft: #2A2847;
-  --kat-siemens-soft: #3A3220;
+  --kat-kurumsal: #7FA3E6;
+  --kat-market: #B48AE8;
+  --kat-siemens: #5DB4CC;
+  --kat-kurumsal-soft: #1D2C4A;
+  --kat-market-soft: #33264A;
+  --kat-siemens-soft: #173640;
   --yuz: #171B1E;
-  --navy: #4A5560;
-  --navy-soft: #20262B;
+  --navy: #3A62B0;
+  --navy-soft: #1E2A40;
   --anahtar-zemin: #1C2125;
   --anahtar-secili: #2C343B;
+  --kat-diger: #8C9489;
+  --vurgu: #F0993A;
+  --vurgu-soft: #33271A;
+  --sip: #F0A857;
+  --as-survey: #B7B4C8;
+  --as-onay: #98A0C4;
+  --as-uretim: #8594B5;
+  --as-sevk: #58B4D0;
+  --as-montaj: #35A985;
+  --as-kargo: #EBA847;
+  --as-hakedis: #6C99EE;
   color-scheme: dark;
 }
 /* Koyu temada sayfa ve tablo başlıkları vurgu rengi yerine açık yazıyla okunur. */
 .koyu main h1, .koyu main h2 svg { color: var(--foreground); }
 /* Vurgu rengi koyu temada zemin olarak kalır; yazı ve simge olarak kullanıldığı yerde açık griye döner ki okunabilsin. */
-.koyu .text-navy { color: #C3CAD1; }
+.koyu .text-navy { color: #A9C2F2; }
 .koyu .bg-navy.text-navy, .koyu .bg-navy .text-navy { color: #FFFFFF; }
 
 @layer base {
@@ -212,12 +236,14 @@
 }
 /* Yazı seti: beş boy, üç ağırlık. Ekranlar bu sınıfları kullanır, elle boy verilmez. */
 /* Sayı, para, tarih ve SIP numarası: aynı yazı tipi, yalnız rakamlar eş genişlikte; haneler alt alta gelir. */
-@utility sayi { font-variant-numeric: tabular-nums; }
+@utility sayi { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+/* Özet kutularındaki büyük sayı başlık yazısıyladır. */
+@utility buyuk-sayi { font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-size: 30px; line-height: 1; font-weight: 600; letter-spacing: -0.02em; }
 
 /* Durum etiketi: simge + yazı, zemin yok. Etiket ve Durum bileşenleri bunu kullanır. */
-@utility durum { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; line-height: 1.4; white-space: nowrap; & > svg { width: 16px; height: 16px; flex: none; } }
+@utility durum { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; line-height: 1.4; white-space: nowrap; & > svg { width: 16px; height: 16px; flex: none; } }
 /* Rozet: kısa bilgi kutucuğu ("3 Gün Gecikti", "Hazır", bölüm adı). Renk sınıfla verilir; biçim hep aynıdır. */
-@utility rozet { display: inline-flex; align-items: center; gap: 4px; min-height: 20px; padding: 0 7px; border-radius: 4px; font-size: 11px; line-height: 1.4; font-weight: 600; white-space: nowrap; }
+@utility rozet { display: inline-flex; align-items: center; gap: 4px; min-height: 22px; padding: 0 9px; border-radius: 99px; font-family: var(--font-mono); font-size: 12px; line-height: 1.4; font-weight: 500; white-space: nowrap; }
 
 /* Elle yazılmış liste tabloları (<table class="liste">): ortak tabloyla aynı satır yüksekliği, aynı satır çizgisi, aynı başlık.
    Yatay boşluğu hücreler kendi verir; takvim ve çizelge gibi ızgara tablolar bu sınıfı almaz. */
@@ -251,17 +277,13 @@ html.tv main { max-width: none; }
 
 /* Ortak başlık takımı: her ekranda bölüm başlığı ve tablo başlığı aynı görünür. Kağıt çıktıları (.kagit) dışında. */
 @media screen {
-  /* Başlıklar büyük harfle yazılır (Türkçe kuralıyla: i → İ). Kağıt çıktıları kendi düzenini korur. */
-  main :is(h1, h2):not(.kagit *, .sr-only) { text-transform: uppercase; letter-spacing: 0.02em; }
   /* Sayfa başlığı bandı: başlığını kendi çizen ekranlar da ortak başlıkla aynı beyaz bandı alır. */
-  main header:has(> h1, > div > h1):not(.kagit *) { margin-bottom: 16px; padding: 12px 16px; border: 1px solid var(--border); border-bottom-color: var(--foreground); border-radius: 8px 8px 0 0; background: var(--card); }
-  /* Başlığı header içinde olmayan ekranlar (İK, Makineler, Saha Belgeleri, Hakediş, Sipariş, Ana Ekran) da aynı bandı alır. */
-  main div:not(:is(.min-w-0, :not([class]), [class=""])):has(> h1.t-sayfa:not(.mb-3)):not(.kagit *, header *), main div:has(> div:is(.min-w-0, :not([class]), [class=""]) > h1.t-sayfa:not(.mb-3)):not(.kagit *, header *), main h1.t-sayfa.mb-3:not(header h1, .kagit *) { margin-bottom: 16px; padding: 12px 16px; border: 1px solid var(--border); border-bottom-color: var(--foreground); border-radius: 8px 8px 0 0; background: var(--card); }
-  main h1.t-sayfa.mb-3:not(header h1, .kagit *) { display: block; }
+  main header:has(> h1, > div > h1):not(.kagit *) { margin-bottom: 14px; }
+  /* Başlığı header içinde olmayan ekranlarda da başlığın altında aynı boşluk. */
+  main div:has(> h1.t-sayfa:not(.mb-3)):not(.min-w-0, [class=""], .kagit *, header *) { margin-bottom: 14px; }
   main h2:not(.kagit *, .sr-only) { font-size: 18px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; color: var(--foreground); }
-  main h2:not(.kagit *, .sr-only, :has(svg))::before { content: ""; display: inline-block; width: 4px; height: 16px; margin-right: 8px; border-radius: 2px; background: var(--navy); vertical-align: -2px; flex: none; }
   main h2:not(.kagit *) svg { color: var(--navy); }
-  main :is(thead th, [role="row"]:has(> [role="columnheader"])):not(.kagit *) { background: var(--navy-soft); color: var(--foreground); font-size: 12px; font-weight: 600; }
+  main :is(thead th, [role="row"]:has(> [role="columnheader"])):not(.kagit *) { background: var(--tile); color: var(--muted-foreground); font-family: var(--font-mono); font-size: 12px; font-weight: 500; }
   main :is(thead th, [role="columnheader"]):not(.kagit *) :is(button, span, a) { color: inherit; font-weight: inherit; }
 }
 
@@ -277,7 +299,7 @@ html.tv main { max-width: none; }
 
 /* Cetvel çizgisi: yalnız başlık bandı, Plan Tahtası ve Takvim gün başlıklarında. */
 .cetvel { background-image: repeating-linear-gradient(90deg, color-mix(in oklab, var(--foreground) 45%, transparent) 0 1px, transparent 1px 12px), repeating-linear-gradient(90deg, color-mix(in oklab, var(--foreground) 45%, transparent) 0 1px, transparent 1px 60px); background-size: auto 4px, auto 8px; background-repeat: repeat-x; background-position: 0 100%, 0 100%; }
-main header.cetvel:has(> h1, > div > h1):not(.kagit *) { padding-bottom: 20px; background: repeating-linear-gradient(90deg, color-mix(in oklab, var(--foreground) 45%, transparent) 0 1px, transparent 1px 12px) 0 100% / auto 4px repeat-x, repeating-linear-gradient(90deg, color-mix(in oklab, var(--foreground) 45%, transparent) 0 1px, transparent 1px 60px) 0 100% / auto 8px repeat-x, var(--card); }
+main header.cetvel:has(> h1, > div > h1):not(.kagit *) { padding-bottom: 20px; background: repeating-linear-gradient(90deg, color-mix(in oklab, var(--foreground) 45%, transparent) 0 1px, transparent 1px 12px) 0 100% / auto 4px repeat-x, repeating-linear-gradient(90deg, color-mix(in oklab, var(--foreground) 45%, transparent) 0 1px, transparent 1px 60px) 0 100% / auto 8px repeat-x }
 @media print { .cetvel { background-image: none; } }
 
 /* Plan Tahtası: sürüklenen işin bırakılacağı gün. */
@@ -287,11 +309,15 @@ main header.cetvel:has(> h1, > div > h1):not(.kagit *) { padding-bottom: 20px; b
    yoksa o öğeler kutudan taşıp telefonda bütün sayfayı yana kaydırır. */
 .overflow-x-auto { position: relative; }
 
-/* ── Kutulu tema (Aralık 2026, son tema): tek font (JetBrains Mono), keskin köşe, gölge yok, Mimari Beyaz zemin.
-   Renk kuralı: siyah yazı ve seçili olan; kırmızı yalnız gecikme ve hata; yeşil yalnız hazır ve biten; gri ikincil bilgi;
-   modül rengi yalnız küçük karede. Kağıt çıktıları (.kagit) kendi düzenini korur. */
+/* ── Görünüm (1 Ocak 2027): iki yazı, hafif yuvarlak köşe, gölge yok, açık gri zemin.
+   Yazı: başlık, ad, metin ve düğme Space Grotesk; numara, tarih, adet, etiket ve menü IBM Plex Mono.
+   Boy: sayfa başlığı 24, bölüm başlığı 16, metin 14, etiket 12; özet sayısı 30. Kalınlık: 400, 500, 600.
+   Renk: aşama renkleri (--as-*) her yerde aynı; koyu turuncu seçili modül ve SIP numarası; kırmızı yalnız gecikme ve hata;
+   yeşil tik biten iş. Büyük harf yalnız menüde. Kağıt çıktıları (.kagit) kendi düzenini korur. */
 @theme inline {
-  --text-xs: 0.6875rem; --text-sm: 0.8125rem; --text-base: 0.875rem; --text-lg: 1rem; --text-xl: 1.125rem;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-base: 0.875rem; --text-lg: 1rem; --text-xl: 1rem; --text-2xl: 1.5rem;
+  --font-weight-medium: 500; --font-weight-bold: 600;
+  --radius-sm: 4px; --radius-md: 5px; --radius-lg: 6px; --radius-xl: 7px; --radius-2xl: 7px; --radius-3xl: 8px; --radius-4xl: 8px;
   --shadow-2xs: 0 0 0 1px var(--border); --shadow-xs: 0 0 0 1px var(--border); --shadow-sm: 0 0 0 1px var(--border); --shadow-md: 0 0 0 1px var(--border);
   --shadow-lg: 0 0 0 1px var(--border); --shadow-xl: 0 0 0 1px var(--border); --shadow-2xl: 0 0 0 1px var(--border);
 }
@@ -303,52 +329,30 @@ html.menu-genis { --menu-en: 248px; }
   html.menu-dar .menu-yazi { display: none; }
   @media (max-width: 1359px) { html:not(.menu-genis) .menu-yazi { display: none; } }
 }
-@media screen {
-  *:not(.kagit *, .kagit, input[type="radio"], .yuvarlak) { border-radius: 0 !important; }
-  body { font-size: 0.8125rem; }
-  :is(th, [role="columnheader"], label, .anahtar-oge, .rozet, .t-etiket):not(.kagit *, .duz-yazi) { text-transform: uppercase; letter-spacing: 0.045em; }
-  .rozet { font-weight: 500; font-size: 11px; box-shadow: inset 0 0 0 1px currentColor; }
-  [data-slot="button"]:not(.kagit *, .duz-yazi) { text-transform: uppercase; letter-spacing: 0.045em; font-weight: 500; }
-  main h2:not(.kagit *, .sr-only) { font-size: 16px; }
-  [class*="backdrop-blur"] { backdrop-filter: none; }
-  .anahtar { padding: 0; gap: 0; background: var(--muted); box-shadow: inset 0 0 0 1px var(--border); }
-  .anahtar-oge { height: 34px; border-right: 1px solid var(--border); }
-  .anahtar-oge:last-child { border-right: 0; }
-  .anahtar-oge[aria-current]:not([aria-current="false"]), .anahtar-oge[aria-pressed="true"] { background: var(--foreground); color: var(--background); box-shadow: none; font-weight: 500; }
-  main :is(h1, h2):not(.kagit *, .sr-only) { letter-spacing: 0.05em; font-weight: 500; }
-  main h2:not(.kagit *, .sr-only, :has(svg))::before { width: 8px; height: 8px; vertical-align: 0; background: var(--foreground); }
-  main header:has(> h1, > div > h1):not(.kagit *) { border-color: var(--border); }
-  main :is(thead th, [role="row"]:has(> [role="columnheader"])):not(.kagit *) { font-size: 11px; font-weight: 500; border-bottom: 1px solid var(--border); }
-}
-@utility t-sayfa { font-size: 20px; line-height: 1.4; font-weight: 600; letter-spacing: 0.03em; }
-@utility t-bolum { font-size: 15px; line-height: 1.35; font-weight: 600; letter-spacing: 0.03em; }
-@utility t-etiket { font-size: 11px; line-height: 1.5; font-weight: 400; color: var(--muted-foreground); }
-@utility t-yan { font-size: 13px; line-height: 1.5; color: var(--muted-foreground); }
-@utility t-kucuk { font-size: 11px; line-height: 1.5; color: var(--muted-foreground); }
-
-/* ── Yazı düzeni (30 Aralık 2026): bütün ekranlarda aynı.
-   Dört punto: sayfa başlığı 20, bölüm başlığı 15, metin 13, etiket ve düğme 11.
-   İki kalınlık: normal (400) ve kalın (600). Kalın yalnız başlık, önemli değer ve düğmede. font-medium normal sayılır.
-   Büyük harf yalnız etiket, bölüm başlığı, düğme ve durum kutusunda; isim, adres ve ürün normal yazılır.
-   Düğme ve giriş kutusu tek boy: 36 piksel; dokunmatik ekranda düğme en az 44. */
-@theme inline {
-  --text-base: 0.8125rem; --text-lg: 0.9375rem; --text-xl: 0.9375rem; --text-2xl: 1.25rem;
-  --font-weight-medium: 400; --font-weight-bold: 600;
-}
 @layer base {
-  body { font-variant-ligatures: none; }
+  body { font-size: 0.875rem; font-variant-ligatures: none; }
   b, strong { font-weight: 600; }
 }
+@utility t-sayfa { font-size: 24px; line-height: 1.25; font-weight: 600; letter-spacing: -0.01em; }
+@utility t-bolum { font-size: 16px; line-height: 1.35; font-weight: 600; }
+@utility t-etiket { font-family: var(--font-mono); font-size: 12px; line-height: 1.5; font-weight: 400; color: var(--muted-foreground); }
+@utility t-yan { font-size: 14px; line-height: 1.5; color: var(--muted-foreground); }
+@utility t-kucuk { font-family: var(--font-mono); font-size: 12px; line-height: 1.5; color: var(--muted-foreground); }
 @media screen {
-  main h1:not(.kagit *, .sr-only) { font-size: 20px; font-weight: 600; letter-spacing: 0.03em; }
-  main h2:not(.kagit *, .sr-only) { font-size: 15px; font-weight: 600; letter-spacing: 0.03em; }
-  .rozet { font-weight: 600; }
-  .anahtar-oge { height: 36px; font-size: 11px; font-weight: 400; }
-  .anahtar-oge[aria-current]:not([aria-current="false"]), .anahtar-oge[aria-pressed="true"] { font-weight: 600; }
-  main :is(thead th, [role="row"]:has(> [role="columnheader"])):not(.kagit *) { font-weight: 400; color: var(--muted-foreground); }
-  :is([data-slot="button"], .dugme):not(.kagit *) { height: 36px; font-size: 11px; font-weight: 600; letter-spacing: 0.05em; white-space: nowrap; }
-  :is([data-slot="button"], .dugme):not(.kagit *, .duz-yazi) { text-transform: uppercase; }
-  :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"], .sr-only), select:not([multiple], [size], .sr-only), [data-slot="select-trigger"]):not(.kagit *) { height: 36px; }
+  main h1:not(.kagit *, .sr-only) { font-size: 24px; line-height: 1.25; font-weight: 600; letter-spacing: -0.01em; }
+  main h2:not(.kagit *, .sr-only) { font-size: 16px; font-weight: 600; letter-spacing: 0; }
+  .sayi.text-2xl:not(.kagit *) { font-family: var(--font-sans); letter-spacing: -0.01em; }
+  /* Ana düğme her ekranda siyahtır; lacivert yalnız seçili satır, simge ve odak çizgisidir. */
+  :is(.dugme, [data-slot="button"]).bg-navy:not(.kagit *) { background: var(--foreground); color: var(--background); }
+  .sayi.text-primary:not(.text-2xl, .kagit *) { color: var(--sip); }
+  /* Tabloda adın altındaki küçük satır (il, adet) etiket yazısıyladır. */
+  main :is(td, [role="cell"]) .t-yan:not(.kagit *) { font-family: var(--font-mono); font-size: 12px; }
+  [class*="backdrop-blur"] { backdrop-filter: none; }
+  .anahtar { padding: 3px; gap: 2px; border-radius: 6px; background: var(--anahtar-zemin); box-shadow: inset 0 0 0 1px var(--border); }
+  .anahtar-oge { height: 30px; border-radius: 4px; font-family: var(--font-mono); font-size: 12px; font-weight: 400; }
+  .anahtar-oge[aria-current]:not([aria-current="false"]), .anahtar-oge[aria-pressed="true"] { background: var(--foreground); color: var(--background); box-shadow: none; font-weight: 500; }
+  :is([data-slot="button"], .dugme):not(.kagit *) { height: 38px; border-radius: 6px; font-size: 14px; font-weight: 500; white-space: nowrap; }
+  :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"], .sr-only), select:not([multiple], [size], .sr-only), [data-slot="select-trigger"]):not(.kagit *) { height: 38px; }
 }
 /* Dar telefonda yazısı gizlenip yalnız simgesi kalan düğmeler. */
 @media (max-width: 639px) { .dugme:is(.max-sm\:px-0) { width: 44px; padding-inline: 0; font-size: 0; } }

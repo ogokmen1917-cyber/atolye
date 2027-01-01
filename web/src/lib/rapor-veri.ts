@@ -130,8 +130,8 @@ async function satis(sb: Sb, T: Taban): Promise<Rapor> {
   const sutunlar: Sut[] = [
     { k: "ad", ad: SATIS_GRUP.find(([k]) => k === grup)![1], en: "minmax(220px,1.4fr)" }, { k: "siparis", ad: "Sipariş", tip: "sayi", en: "76px" }, { k: "acik", ad: "Açık", tip: "sayi", en: "64px" },
     { k: "kapali", ad: "Kapalı", tip: "sayi", en: "70px" }, { k: "geciken", ad: "Geciken", tip: "sayi", en: "78px" },
-    ...(fiyat ? [{ k: "tutar", ad: "Sipariş Tutarı ₺", tip: "para", en: "150px" }, { k: "fatura", ad: "Faturalanan ₺", tip: "para", en: "150px" }, { k: "bekleyen", ad: "Hakediş Bekleyen ₺", tip: "para", en: "160px" }] as Sut[] : []),
-    { k: "gun", ad: "Ort. Teslim Gün", tip: "sayi", en: "126px" },
+    ...(fiyat ? [{ k: "tutar", ad: "Sipariş Tutarı ₺", tip: "para", en: "140px" }, { k: "fatura", ad: "Faturalanan ₺", tip: "para", en: "134px" }, { k: "bekleyen", ad: "Hakediş Bekleyen ₺", tip: "para", en: "160px" }] as Sut[] : []),
+    { k: "gun", ad: "Ort. Teslim Gün", tip: "sayi", en: "118px" },
   ];
   return { ...ortak, tabloAlt: "satıra tıklayınca o grubun siparişleri açılır", sutunlar, satirlar, toplam: { ad: "Toplam", ...satirHucre(L) }, sira: grup === "ay" ? ["ad", "artan"] : ["siparis", "azalan"], bos: "Bu dönemde açılan sipariş yok." };
 }

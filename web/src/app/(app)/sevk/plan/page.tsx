@@ -172,7 +172,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
                       <tr><th scope="rowgroup" colSpan={9} className={cn("h-10 border-b border-b-border bg-warn-soft px-3 text-left font-normal", i > 0 && "border-t-2 border-t-foreground")}>
                         <span className="flex items-center gap-2.5">
                           {gr.ton === "gec" ? <TriangleAlert className="size-4 shrink-0 text-late" aria-hidden /> : null}
-                          <b className={cn("text-sm font-semibold tracking-[0.045em] uppercase", gr.ton === "gec" && "text-late")}>{gr.baslik}</b>
+                          <b className={cn("text-sm font-semibold", gr.ton === "gec" && "text-late")}>{gr.baslik}</b>
                           {gr.alt ? <span className="rozet bg-card px-1.5 py-0.5">{gr.alt}</span> : null}
                           {gr.sag ? <span className="ml-auto truncate t-etiket">{gr.sag}</span> : null}
                         </span>
