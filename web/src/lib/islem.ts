@@ -620,6 +620,18 @@ export async function montajKapat(sid: number, f: Form): Promise<Sonuc> {
 export async function montajBitti(sid: number, f: Form): Promise<Sonuc> {
   return rpc("montaj_bitti", { p_siparis: sid }, f, "Montaj bitti, sipariş hakedişe düştü");
 }
+/** Seçilen montajları sırayla kapatır. Kapanmayan işi atlar ve nedenini söyler; biri takılınca kalanlar durmaz. */
+export async function montajTopluBitti(L: { sid: number; no: string }[], islem: string): Promise<{ biten: number; kalan: { no: string; neden: string }[] }> {
+  const sb = await sunucuSb(), kok = uuid(islem), kalan: { no: string; neden: string }[] = [];
+  let biten = 0;
+  for (const x of L.slice(0, 15)) {
+    if (!Number.isInteger(x.sid)) continue;
+    const { error } = await sb.rpc("montaj_bitti", { p_siparis: x.sid, p_islem: altIslem(kok, x.sid) });
+    if (error) kalan.push({ no: x.no, neden: cevir(error) }); else biten++;
+  }
+  revalidatePath("/", "layout");
+  return { biten, kalan };
+}
 export async function montajMasraf(isi: number, f: Form): Promise<Sonuc> {
   const t = oku(f.tutar ?? "", PARA);
   if (t.tip !== "sayi" || t.v <= 0n) return { hata: t.tip === "hata" ? t.neden : "Tutarı yaz." };

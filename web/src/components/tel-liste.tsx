@@ -8,6 +8,8 @@ export type TelSatir = {
   id: number | string; href: string; no: string; ad: string;
   /** İkinci satır: il, ekip, gün gibi kısa bilgi. */
   alt?: string;
+  /** Üçüncü satır: işin ne olduğu. */
+  detay?: string;
   /** Sağdaki sayı ("9 / 14") ve altındaki kısa etiket ("parça hazır"). */
   sayi?: string; sayiAd?: string; uyari?: string;
   /** Satırın tek işi: Yükle, Ziyaret Yaz gibi. Verilmezse satıra dokununca `href` açılır. */
@@ -31,6 +33,7 @@ export function TelListe({ gruplar }: { gruplar: TelGrup[] }) {
                 <span className="w-0 min-w-0 flex-1">
                   <span className="block truncate font-medium"><span className="sayi font-semibold text-primary">{x.no}</span> · {x.ad}</span>
                   {x.alt ? <span className="block truncate t-yan">{x.alt}</span> : null}
+                  {x.detay ? <span className="block truncate t-kucuk">{x.detay}</span> : null}
                   {x.uyari ? <span className="block truncate text-sm font-medium text-late">{x.uyari}</span> : null}
                 </span>
                 {x.sayi ? <span className="shrink-0 text-right leading-tight"><b className="sayi block text-base font-semibold">{x.sayi}</b>{x.sayiAd ? <span className="t-kucuk">{x.sayiAd}</span> : null}</span> : null}

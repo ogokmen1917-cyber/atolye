@@ -10,6 +10,7 @@ import { Tablo, sirali, type Sutun } from "@/components/tablo";
 import { TelListe, type TelSatir } from "@/components/tel-liste";
 import { adres } from "@/lib/liste";
 import { IS_SUTUN, baslik, bugunTr, katHex, kisaAd, tarih, type Is } from "@/lib/satis";
+import { isOzeti } from "@/lib/is-ozet";
 import { hepsi } from "@/lib/supabase/hepsi";
 import { benKimim, sunucuSb } from "@/lib/supabase/server";
 import { PLAN_DURUM, type PlanDurum } from "@/lib/plan-ortak";
@@ -44,10 +45,19 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const planlar = ben?.rol === "montaj" || ben?.rol === "yonetici", kapatir = planlar || ben?.rol === "saha";
   const git = (d: Record<string, string | undefined>) => adres("/montaj", { g: p.g, il: p.il, ilce: p.ilce, sira: p.sira, ...d, sayfa: d.sayfa });
 
+  // Satırın altındaki "iş ne" yazısı: siparişin açıklaması, yoksa ürünlerin kısa adları.
+  const sidler = g === "ekip" ? tum.map((x) => x.siparis_id) : [];
+  const [AC, KL] = sidler.length ? await Promise.all([
+    hepsi<{ id: number; aciklama: string | null }>((s) => s.from("siparis").select("id,aciklama").in("id", sidler).order("id"), sb),
+    hepsi<{ id: number; siparis_id: number; urun: { ad: string } | null }>((s) => s.from("kalem").select("id,siparis_id,urun(ad)").in("siparis_id", sidler).order("id"), sb),
+  ]) : [[], []];
+  const aciklama = new Map(AC.map((a) => [a.id, a.aciklama])), urunler = Map.groupBy(KL, (k) => k.siparis_id);
+  const detay = (x: Is) => isOzeti(x.kategori, aciklama.get(x.siparis_id) ?? null, (urunler.get(x.siparis_id) ?? []).flatMap((k) => k.urun?.ad ? [k.urun.ad] : []));
+
   const isler: PIs[] = tum.map((x) => { const m = mi.get(x.siparis_id); return {
     sid: x.siparis_id, mid: m?.id ?? null, no: x.no, ad: kisaAd(x.bayi), il: baslik(x.il) || "İl yok", kat: katHex(x.kategori), asama: x.asama,
     ekipId: m?.ekip_id ?? null, randevu: m?.randevu ?? null, bitis: m?.plan_bitis ?? null, sahada: m?.sahada_bas ?? null, sevk: m?.sevk_plan ?? null,
-    hazir: x.parca_toplam ? `hazır ${x.parca_hazir ?? 0}/${x.parca_toplam}` : "", termin: x.termin ?? null, parca: x.parca_toplam ?? 0, saha: saha.get(x.siparis_id) ?? null, hazirGun: hazirGun.get(x.siparis_id) ?? null,
+    hazir: x.parca_toplam ? `hazır ${x.parca_hazir ?? 0}/${x.parca_toplam}` : "", termin: x.termin ?? null, parca: x.parca_toplam ?? 0, saha: saha.get(x.siparis_id) ?? null, hazirGun: hazirGun.get(x.siparis_id) ?? null, detay: detay(x),
   }; });
   const ekipsiz = isler.filter((x) => !x.ekipId), sahada = new Set(isler.filter((x) => x.sahada && x.asama === "montaj").map((x) => x.ekipId)).size;
   const bos = ekipler.filter((e) => !isler.some((x) => x.ekipId === e.id)).length;
@@ -138,6 +148,7 @@ async function Icerik({ sp }: { sp: Sorgu }) {
   const telSatir = (x: Is, hazir: boolean): TelSatir => { const m = mi.get(x.siparis_id); return {
     id: x.siparis_id, href: `/siparis/${x.siparis_id}`, no: x.no, ad: kisaAd(x.bayi),
     alt: [baslik(x.il), m?.ekip_id ? ekipAdi.get(m.ekip_id) : null, m?.randevu ? `montaj ${tarih(m.randevu)}` : x.termin ? `termin ${tarih(x.termin)}` : null].filter(Boolean).join(" · "),
+    detay: detay(x),
     uyari: !m?.ekip_id ? "Ekip atanmadı" : undefined,
     sayi: `${x.parca_hazir ?? 0} / ${x.parca_toplam ?? 0}`, sayiAd: "parça hazır",
     alti: planlar && hazir && x.asama !== "uretim" ? <>{x.asama === "montaj" ? <Link href={`/montaj/ziyaret/${x.siparis_id}`} className="dugme inline-flex items-center rounded-md border border-border bg-card px-3.5">Ziyaret Yaz</Link> : null}<MontajBitti sid={x.siparis_id} no={x.no} ad={kisaAd(x.bayi)} sevk={x.asama === "sevk"} /></> : undefined,

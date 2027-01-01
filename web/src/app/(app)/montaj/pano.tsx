@@ -6,15 +6,15 @@
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CalendarClock, Camera, CheckCheck, ChevronDown, Coffee, Factory, GripVertical, HardHat, List, ListFilter, MapPin, PackageCheck, PencilLine, Receipt, Route, Search, Truck, UserPlus, UserRoundX, Users, X, type LucideIcon } from "lucide-react";
+import { CalendarClock, Camera, CheckCheck, ChevronDown, Coffee, Factory, GripVertical, HardHat, List, ListChecks, ListFilter, MapPin, PackageCheck, PencilLine, Receipt, Route, Search, Truck, UserPlus, UserRoundX, Users, X, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Islem, type Alan } from "@/components/islem";
 import { MontajBitti } from "@/components/montaj-bitti";
-import { montajEkipAta, montajKapat, montajMasraf, montajSahaya, montajTopluAta } from "@/lib/islem";
+import { montajEkipAta, montajKapat, montajMasraf, montajSahaya, montajTopluAta, montajTopluBitti } from "@/lib/islem";
 import { cn } from "@/lib/utils";
 
 const gunYaz = (d: string) => new Date(d + "T12:00:00").toLocaleDateString("tr-TR", { day: "numeric", month: "long", weekday: "long" });
-export type PIs = { sid: number; mid: number | null; no: string; ad: string; il: string; kat: string; asama: string; ekipId: number | null; randevu: string | null; bitis: string | null; sahada: string | null; sevk: string | null; hazir: string; termin: string | null; parca: number; saha?: string | null; hazirGun?: string | null };
+export type PIs = { sid: number; mid: number | null; no: string; ad: string; il: string; kat: string; asama: string; ekipId: number | null; randevu: string | null; bitis: string | null; sahada: string | null; sevk: string | null; hazir: string; termin: string | null; parca: number; saha?: string | null; hazirGun?: string | null; detay: string };
 export type PEkip = { id: number; ad: string; il: string | null };
 const MASRAF: [string, string][] = ["Yakıt", "Konaklama", "Yemek", "Malzeme", "Diğer"].map((x) => [x, x]);
 const DURUM: Record<string, { ad: string; ikon: LucideIcon; renk: string }> = {
@@ -57,12 +57,24 @@ export function MontajPano({ isler, ekipler, bugun, planlar, kapatir }: { isler:
   const [grupAcik, setGrupAcik] = useState<Record<string, boolean>>({});
   const [ekipAcik, setEkipAcik] = useState<Set<number>>(new Set());
   const [, baslat] = useTransition();
+  // Toplu kapatma: "Seç" açıkken sevk bekleyen ve malzemesi gitmiş işler işaretlenir. null: seçim kapalı.
+  const [secim, setSecim] = useState<Set<number> | null>(null);
+  const secilir = (x: PIs) => x.asama === "montaj" || x.asama === "sevk";
+  const isaretle = (L: PIs[], var_: boolean) => setSecim((s) => { const n = new Set(s); for (const x of L) if (secilir(x)) { if (var_) n.add(x.sid); else n.delete(x.sid); } return n; });
+  const topluBitir = async (f: Record<string, string>) => {
+    const L = isler.filter((x) => secim?.has(x.sid) && secilir(x)).map((x) => ({ sid: x.sid, no: x.no })), kalan: { no: string; neden: string }[] = [];
+    let n = 0;
+    for (let i = 0; i < L.length; i += 15) { const r = await montajTopluBitti(L.slice(i, i + 15), f.islem); n += r.biten; kalan.push(...r.kalan); }
+    setSecim(kalan.length ? new Set(L.filter((x) => kalan.some((k) => k.no === x.no)).map((x) => x.sid)) : null);
+    const neden = kalan.length ? `${kalan.length} iş kapanmadı: ${kalan.slice(0, 3).map((k) => `${k.no} (${k.neden})`).join(", ")}${kalan.length > 3 ? " ve diğerleri" : ""}` : "";
+    return n ? { mesaj: `${n} montaj kapandı, hakedişe düştü.${neden ? ` ${neden}` : ""}` } : { hata: neden || "Seçili iş yok." };
+  };
 
   const renk = useMemo(() => new Map(ekipler.map((e, i) => [e.id, EKIP_RENK[i % EKIP_RENK.length]])), [ekipler]);
   const bekleyenHepsi = useMemo(() => isler.filter((x) => !x.ekipId), [isler]);
   const aranan = q.trim().toLocaleLowerCase("tr");
   const bekleyen = useMemo(() => bekleyenHepsi
-    .filter((x) => (suz === "hepsi" || x.asama === suz) && (!aranan || `${x.no} ${x.ad} ${x.il}`.toLocaleLowerCase("tr").includes(aranan)))
+    .filter((x) => (suz === "hepsi" || x.asama === suz) && (!aranan || `${x.no} ${x.ad} ${x.il} ${x.detay}`.toLocaleLowerCase("tr").includes(aranan)))
     .sort((a, b) => (a.termin ?? "9999").localeCompare(b.termin ?? "9999") || a.no.localeCompare(b.no)), [bekleyenHepsi, suz, aranan]);
   const sayi = (a: string) => bekleyenHepsi.filter((x) => a === "hepsi" || x.asama === a).length;
 
@@ -124,20 +136,21 @@ export function MontajPano({ isler, ekipler, bugun, planlar, kapatir }: { isler:
     const d = DURUM[x.asama] ?? DURUM.uretim;
     const D = d.ikon;
     return (
-      <li key={x.sid} draggable={planlar} onDragStart={tut([x.sid])} onDragEnd={birakti}
-        className={cn("relative grid grid-cols-[16px_minmax(0,1fr)_auto] items-center gap-x-3 border-b border-border/70 py-1.5 pr-3 pl-3.5 text-sm last:border-0 hover:bg-tile md:grid-cols-[14px_minmax(0,1fr)_112px_56px_auto]", planlar && "cursor-grab active:cursor-grabbing", surukle?.includes(x.sid) && "opacity-40")}>
+      <li key={x.sid} draggable={planlar && !secim} onDragStart={tut([x.sid])} onDragEnd={birakti}
+        className={cn("relative grid grid-cols-[16px_minmax(0,1fr)_auto] items-center gap-x-3 border-b border-border/70 py-1.5 pr-3 pl-3.5 text-sm last:border-0 hover:bg-tile md:grid-cols-[14px_minmax(0,1fr)_112px_56px_auto]", planlar && !secim && "cursor-grab active:cursor-grabbing", secim?.has(x.sid) && "bg-navy-soft/50", surukle?.includes(x.sid) && "opacity-40")}>
         <i aria-hidden className="absolute inset-y-0 left-0 w-[3px]" style={{ background: x.kat }} />
-        <GripVertical className="size-3.5 text-muted-foreground/40" aria-hidden />
+        {secim ? <input type="checkbox" aria-label={`${x.no} seç`} disabled={!secilir(x)} checked={secim.has(x.sid)} onChange={(e) => isaretle([x], e.target.checked)} className="size-4 accent-foreground disabled:opacity-30" /> : <GripVertical className="size-3.5 text-muted-foreground/40" aria-hidden />}
         <span className="min-w-0">
           <Link href={`/siparis/${x.sid}`} className="flex items-baseline gap-1.5 font-medium hover:underline" draggable={false}>
             <span className="sayi shrink-0 text-primary">{x.no}</span><span className="truncate">{x.ad}</span>{x.parca ? <span className="shrink-0 t-kucuk max-sm:hidden">{x.parca} parça</span> : null}
           </Link>
+          {x.detay ? <span className="block truncate t-kucuk" title={x.detay}>{x.detay}</span> : null}
           {ilGoster || x.il !== anaIl(x.il) ? <span className="flex items-center gap-1 t-kucuk"><MapPin className="size-3.5" aria-hidden />{x.il}</span> : null}
           <span className="mt-0.5 flex items-center gap-2 md:hidden"><span className="inline-flex items-center gap-1 text-xs font-medium" style={{ color: d.renk }}><D className="size-3.5" aria-hidden />{d.ad}</span><Gecikme termin={x.termin} bugun={bugun} /></span>
         </span>
         <span className="flex items-center gap-1.5 whitespace-nowrap t-kucuk max-md:hidden"><i aria-hidden className="size-1.5 shrink-0 rounded-full" style={{ background: d.renk }} />{d.ad}</span>
         <span className="text-right max-md:hidden"><Gecikme termin={x.termin} bugun={bugun} /></span>
-        {planlar && x.mid ? <Islem gorunum="ikincil" className="kucuk" baslik="Montaj Ekibi" aciklama={`${x.no} · ${x.ad} için ekip ve sahaya çıkış günü.`} alanlar={ekipAlan(x)} islem={montajEkipAta.bind(null, x.sid)}><UserPlus aria-hidden /><span className="max-sm:sr-only">Ekip Ata</span></Islem> : <span />}
+        {planlar && x.mid && !secim ? <Islem gorunum="ikincil" className="kucuk" baslik="Montaj Ekibi" aciklama={`${x.no} · ${x.ad} için ekip ve sahaya çıkış günü.`} alanlar={ekipAlan(x)} islem={montajEkipAta.bind(null, x.sid)}><UserPlus aria-hidden /><span className="max-sm:sr-only">Ekip Ata</span></Islem> : <span />}
       </li>
     );
   };
@@ -155,7 +168,8 @@ export function MontajPano({ isler, ekipler, bugun, planlar, kapatir }: { isler:
         <section aria-label="Ekip bekleyen işler" className="min-w-0">
           <header className="mb-3 flex flex-wrap items-center gap-2">
             <h2 className="mr-1 flex items-center gap-2 text-base font-semibold">Ekip Bekleyen İşler<span className="sayi inline-flex h-6 items-center rounded-lg bg-late-soft px-2 text-sm font-medium text-late">{bekleyenHepsi.length}</span></h2>
-            <div className="anahtar ml-auto" role="group" aria-label="Görünüm">
+            {planlar ? <button type="button" aria-pressed={!!secim} onClick={() => setSecim((s) => (s ? null : new Set()))} className="dugme kucuk ml-auto inline-flex items-center border border-border bg-card outline-none hover:bg-tile focus-visible:ring-2 focus-visible:ring-navy"><ListChecks aria-hidden />{secim ? "Seçimi Kapat" : "Seç ve Kapat"}</button> : null}
+            <div className={cn("anahtar", !planlar && "ml-auto")} role="group" aria-label="Görünüm">
               <button type="button" aria-pressed={gorunum === "liste"} aria-current={gorunum === "liste" ? "true" : undefined} onClick={() => setGorunum("liste")} className="anahtar-oge"><List className="size-4" aria-hidden />Tek liste</button>
               <button type="button" aria-pressed={gorunum === "il"} aria-current={gorunum === "il" ? "true" : undefined} onClick={() => setGorunum("il")} className="anahtar-oge"><MapPin className="size-4" aria-hidden />İle göre</button>
             </div>
@@ -190,7 +204,7 @@ export function MontajPano({ isler, ekipler, bugun, planlar, kapatir }: { isler:
                 const gec = g.enEski ? gunFark(bugun, g.enEski) : 0;
                 return (
                   <section key={g.il} aria-label={`${g.il}, ${g.L.length} iş`} className={cn("rounded-2xl bg-card shadow-kabarik-kucuk", surukle && sids.every((s) => surukle.includes(s)) && "opacity-50")}>
-                    <header draggable={planlar} onDragStart={tut(sids)} onDragEnd={birakti}
+                    <header draggable={planlar && !secim} onDragStart={tut(sids)} onDragEnd={birakti}
                       className={cn("flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-t-2xl bg-tile px-3.5 py-2", acik ? "border-b border-border" : "rounded-b-2xl", planlar && "cursor-grab active:cursor-grabbing")}>
                       <button type="button" onClick={() => setGrupAcik((s) => ({ ...s, [g.il]: !acik }))} aria-expanded={acik} className="flex min-w-0 items-baseline gap-1.5 rounded text-left outline-none focus-visible:ring-2 focus-visible:ring-navy">
                         <b className="text-base font-semibold">{g.il}</b>
@@ -202,7 +216,8 @@ export function MontajPano({ isler, ekipler, bugun, planlar, kapatir }: { isler:
                         </span>
                       ))}
                       <span className="ml-auto flex items-center gap-1">
-                        {planlar && g.L.length > 1 ? <Islem gorunum="ikincil" className="kucuk" baslik={`${g.il} · ${g.L.length} iş`} aciklama={`${g.il} ilindeki ${g.L.length} işin hepsi seçilen ekibe eklenir. Gün girersen hepsine yazılır.`} alanlar={topluAlan} onay="Hepsini Ata" islem={montajTopluAta.bind(null, sids)}><Users aria-hidden /><span className="max-sm:sr-only">Hepsini ekibe ata</span></Islem> : null}
+                        {secim && g.L.some(secilir) ? (() => { const S = g.L.filter(secilir), hepsi = S.every((x) => secim.has(x.sid)); return <button type="button" onClick={() => isaretle(S, !hepsi)} aria-label={`${g.il}: ${hepsi ? "seçimi kaldır" : "hepsini seç"}`} className="dugme kucuk inline-flex items-center border border-border bg-card outline-none hover:bg-tile focus-visible:ring-2 focus-visible:ring-navy">{hepsi ? "Seçimi Kaldır" : "Hepsini Seç"}</button>; })() : null}
+                        {planlar && !secim && g.L.length > 1 ? <Islem gorunum="ikincil" className="kucuk" baslik={`${g.il} · ${g.L.length} iş`} aciklama={`${g.il} ilindeki ${g.L.length} işin hepsi seçilen ekibe eklenir. Gün girersen hepsine yazılır.`} alanlar={topluAlan} onay="Hepsini Ata" islem={montajTopluAta.bind(null, sids)}><Users aria-hidden /><span className="max-sm:sr-only">Hepsini ekibe ata</span></Islem> : null}
                         <button type="button" onClick={() => setGrupAcik((s) => ({ ...s, [g.il]: !acik }))} aria-label={acik ? `${g.il} grubunu kapat` : `${g.il} grubunu aç`} className="grid size-8 place-items-center rounded-lg text-muted-foreground hover:bg-tile">
                           <ChevronDown className={cn("size-4 transition-transform", acik && "rotate-180")} aria-hidden />
                         </button>
@@ -215,7 +230,17 @@ export function MontajPano({ isler, ekipler, bugun, planlar, kapatir }: { isler:
               {!gruplar.length ? <p className="rounded-2xl bg-card px-4 py-8 text-center t-yan shadow-kabarik-kucuk">{bekleyenHepsi.length ? "Bu süzgeçte iş yok." : "Ekip bekleyen iş yok."}</p> : null}
             </div>
           )}
-          {planlar && bekleyenHepsi.length ? <p className="mt-2 t-kucuk"><span className="max-lg:hidden">İşi ya da il başlığını tutup sağdaki ekibin üstüne bırak. </span><span className="lg:hidden">Ekibe vermek için işin yanındaki düğmeye dokun. </span>Aynı ildeki işleri tek ekibe vermek ekibi bir kez yola çıkarmak demek.</p> : null}
+          {secim ? (
+            <div role="region" aria-label="Seçilen işler" className="sticky bottom-3 z-20 mt-3 flex flex-wrap items-center gap-3 rounded-lg border border-foreground bg-card px-3.5 py-2 max-md:bottom-20">
+              <span className="text-sm"><b className="sayi">{secim.size}</b> iş seçildi<span className="t-kucuk max-sm:hidden"> · montajı gerçekten bitenleri işaretle</span></span>
+              <span className="ml-auto flex items-center gap-2">
+                <button type="button" onClick={() => setSecim(null)} className="dugme kucuk inline-flex items-center border border-border bg-card outline-none hover:bg-tile focus-visible:ring-2 focus-visible:ring-navy">Vazgeç</button>
+                {secim.size ? <Islem gorunum="yesil" className="kucuk" baslik={`${secim.size} Montaj Bitti mi?`} onay="Evet, Hepsi Bitti" islem={topluBitir}
+                  aciklama={`Seçtiğin ${secim.size} iş kapanır ve hakedişe düşer. Ziyaret ve tutanak istenmez, sevki işaretlenmemiş parçalar gönderilmiş sayılır. Bu işlem geri alınamaz.`}><CheckCheck aria-hidden />Hepsi Bitti</Islem> : null}
+              </span>
+            </div>
+          ) : null}
+          {planlar && !secim && bekleyenHepsi.length ? <p className="mt-2 t-kucuk"><span className="max-lg:hidden">İşi ya da il başlığını tutup sağdaki ekibin üstüne bırak. </span><span className="lg:hidden">Ekibe vermek için işin yanındaki düğmeye dokun. </span>Aynı ildeki işleri tek ekibe vermek ekibi bir kez yola çıkarmak demek.</p> : null}
         </section>
 
         <section aria-label="Ekipler" className="min-w-0 lg:sticky lg:top-24">
@@ -259,6 +284,7 @@ export function MontajPano({ isler, ekipler, bugun, planlar, kapatir }: { isler:
                             <span className="min-w-0">
                               <Link href={`/siparis/${x.sid}`} className="block truncate text-sm font-medium hover:underline"><span className="sayi text-primary">{x.no}</span> · {x.ad}</Link>
                               <span className="block truncate t-kucuk">{x.il} · {x.sahada ? `sahada ${gunAd(x.sahada)}'den beri` : x.randevu ? `${gunAd(x.randevu)}${x.bitis && x.bitis !== x.randevu ? ` – ${gunAd(x.bitis)}` : ""}` : "gün yok"}{x.asama !== "montaj" ? ` · ${DURUM[x.asama]?.ad ?? x.asama}` : ""}</span>
+                              {x.detay ? <span className="block truncate t-kucuk" title={x.detay}>{x.detay}</span> : null}
                             </span>
                             <span className="flex items-center gap-0.5">
                               {kapatir && !planlar && x.asama === "montaj" && x.sahada ? <Islem gorunum="yesil" className="kucuk" baslik="Montajı Bitir" aciklama={`${x.no} teslim edildi olarak kapanır ve hakedişe düşer. Teslim tutanağı kapanışı engellemez; fotoğraf düğmesinden yüklenir.`} alanlar={[{ k: "ta", etiket: "Teslim Alan Kişi", zorunlu: true }]} onay="Montajı Kapat" islem={montajKapat.bind(null, x.sid)}><CheckCheck aria-hidden />Bitir</Islem> : null}
