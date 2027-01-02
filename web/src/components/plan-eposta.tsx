@@ -1,35 +1,30 @@
 "use client";
 // Planı e-postaya koymak için kopyalar: Outlook ya da Gmail'de yeni e-postaya yapıştırınca
-// ekibin tablosu aynı sütunlarla, her sevk günü kendi başlığıyla gelir (hücre birleştirme yok).
-// E-posta servisi bağlanınca aynı tablo doğrudan gönderilecek.
+// ekrandaki ve PDF'teki sade tablo gelir; her satırda sevk günü yazar (hücre birleştirme yok).
 import { Mail } from "lucide-react";
 import { toast } from "sonner";
+import type { PlanBelge } from "@/lib/plan-ortak";
 
-export type EpostaGrup = { baslik: string; satirlar: string[][] };
-const SUTUN = ["No", "Bayi", "İl / İlçe", "Proje Türü", "Durum", "Açıklama", "Ekip", "Sevk", "Montaj", "Hazır Parça"];
+const SUTUN = ["Sevk günü", "İstasyon", "Sipariş", "İl / İlçe", "Ne gidiyor", "Ekip", "Montaj", "Hazırlık"];
 const kac = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-export function PlanEposta({ konu, gruplar }: { konu: string; gruplar: EpostaGrup[] }) {
+export function PlanEposta({ belge, sinif }: { belge: PlanBelge; sinif: string }) {
   const kopyala = async () => {
-    const h = "border:1px solid #E7E4DD;padding:4px 8px;font:12px Arial,sans-serif;text-align:left;vertical-align:top";
-    const html = `<p style="font:14px Arial,sans-serif"><b>${kac(konu)}</b></p><table style="border-collapse:collapse">`
-      + `<tr>${SUTUN.map((s) => `<th style="${h};background:#2F3A45;color:#fff">${s}</th>`).join("")}</tr>`
-      + gruplar.map((g) => `<tr><td colspan="${SUTUN.length}" style="${h};background:#FAF9F7;font-weight:bold">${kac(g.baslik)}</td></tr>`
-        + g.satirlar.map((r) => `<tr>${r.map((c, i) => `<td style="${h}${i === 0 ? ";color:#E8501A;font-weight:bold" : ""}">${kac(c)}</td>`).join("")}</tr>`).join("")).join("")
+    const konu = `${belge.baslik} · ${belge.alt}`;
+    const S = belge.gruplar.flatMap((g) => g.satirlar.map((r, i) => ({ ilk: i === 0, gec: g.gec, uyari: r.uyari, h: [g.gec ? `${r.tarih} (günü geçti)` : `${g.alt} ${g.baslik}`, r.istasyon, r.no, r.il, r.ne, r.ekip, r.montaj, r.hazir + (r.plan ? ` (${r.plan})` : "")] })));
+    const h = "padding:7px 10px;font:13px Arial,sans-serif;text-align:left;vertical-align:top;color:#15181C";
+    const html = `<p style="font:600 16px Arial,sans-serif;margin:0 0 4px">${kac(konu)}</p><p style="font:13px Arial,sans-serif;color:#454B52;margin:0 0 10px">${kac(belge.cumle)}</p><table style="border-collapse:collapse;border:1px solid #D8D9D3">`
+      + `<tr>${SUTUN.map((s) => `<th style="${h};background:#F6F6F2;color:#5A6068;font-weight:normal">${s}</th>`).join("")}</tr>`
+      + S.map((r) => `<tr>${r.h.map((c, i) => `<td style="${h};border-top:1px solid ${r.ilk ? "#9A9C94" : "#E6E7E2"}${i === 1 || (i === 0 && r.ilk) ? ";font-weight:bold" : ""}${i === 2 ? ";color:#9A5600;white-space:nowrap" : ""}${(i === 0 && r.gec) || (i === 7 && r.uyari) ? ";color:#B3211C" : ""}">${kac(c)}</td>`).join("")}</tr>`).join("")
       + "</table>";
-    const duz = [konu, "", SUTUN.join("\t"), ...gruplar.flatMap((g) => [g.baslik, ...g.satirlar.map((r) => r.join("\t"))])].join("\n");
+    const duz = [konu, belge.cumle, "", SUTUN.join("\t"), ...S.map((r) => r.h.join("\t"))].join("\n");
     try {
       await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([html], { type: "text/html" }), "text/plain": new Blob([duz], { type: "text/plain" }) })]);
-      toast.success("Plan kopyalandı. Yeni e-postaya yapıştır; tablo sütunlarıyla gelir.");
+      toast.success("Plan kopyalandı. Yeni e-postaya yapıştır; tablo olarak gelir.");
     } catch {
       try { await navigator.clipboard.writeText(duz); toast.success("Plan düz metin olarak kopyalandı."); }
       catch { toast.error("Tarayıcı kopyalamaya izin vermedi."); }
     }
   };
-  return (
-    <button type="button" onClick={kopyala} disabled={!gruplar.length}
-      className="dugme inline-flex shrink-0 items-center gap-1.5 rounded-md bg-card px-3 text-foreground outline-none hover:bg-navy/90 focus-visible:ring-2 focus-visible:ring-navy disabled:opacity-50">
-      <Mail className="size-4" aria-hidden />E-posta İçin Kopyala
-    </button>
-  );
+  return <button type="button" onClick={kopyala} disabled={!belge.gruplar.length} className={sinif}><Mail className="size-4 text-navy" aria-hidden />E-posta için kopyala</button>;
 }

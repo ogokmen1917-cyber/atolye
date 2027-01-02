@@ -7,14 +7,15 @@ const ac=async(rol)=>{await fetch(`http://localhost:9999/__rol?rol=${rol}&kisi=1
 // Üretim müdürü: onay bekleyen planı onaylar, sebep yazmadan geri gönderemez
 let p=await ac('uretim_mudur');
 await p.goto('http://localhost:3111/sevk/plan?v=tablo&g=tum',{waitUntil:'networkidle'});
-assert.ok(await p.getByText('Onay Bekliyor').first().isVisible());assert.ok(await p.getByText('Planlanmadı').first().isVisible());
-await p.getByRole('button',{name:'Geri Gönder'}).click();let d=p.getByRole('dialog');await d.waitFor();
+await p.getByRole('link',{name:'Onay Bekleyenleri Göster'}).click();await p.waitForURL(/onay=1/);await p.getByRole('button',{name:/Kızılay İstasyonu 3/}).first().click();
+await p.getByRole('dialog').getByText('Onay Bekliyor').waitFor();
+await p.getByRole('button',{name:'Geri Gönder'}).click();let d=p.getByRole('dialog',{name:'Planı Geri Gönder'});await d.waitFor();
 await d.getByRole('button',{name:'Geri Gönder'}).click();await p.waitForTimeout(600);
 assert.ok(!(await log()).includes('"p_adim":"geri"'),'sebepsiz geri çevrilmez');
 await d.locator('textarea').fill('Araç yok, 29 Aralık olsun');await d.getByRole('button',{name:'Geri Gönder'}).click();await p.waitForTimeout(1000);
 assert.match(await log(),/rpc\/plan_durum_degis .*"p_siparis":1,"p_adim":"geri","p_not":"Araç yok, 29 Aralık olsun"/);
-await p.goto('http://localhost:3111/sevk/plan?v=tablo&g=tum',{waitUntil:'networkidle'});
-await p.getByRole('button',{name:'Onayla'}).click();d=p.getByRole('dialog');await d.waitFor();await d.getByRole('button',{name:'Onayla'}).click();await p.waitForTimeout(1000);
+await p.goto('http://localhost:3111/sevk/plan?v=tablo&onay=1',{waitUntil:'networkidle'});await p.getByRole('button',{name:/Kızılay İstasyonu 3/}).first().click();
+await p.getByRole('button',{name:'Onayla'}).click();d=p.getByRole('dialog',{name:'Planı Onayla'});await d.waitFor();await d.getByRole('button',{name:'Onayla'}).click();await p.waitForTimeout(1000);
 assert.match(await log(),/rpc\/plan_durum_degis .*"p_adim":"onayla","p_not":null/);
 console.log('üretim müdürü: onay ve geri gönderme tamam');
 // Pano: açılış görünümü; onay bekleyenler üstte, sevkiyat onay düğmesi görmez
@@ -23,13 +24,13 @@ const bek=p.getByRole('region',{name:'Onay bekleyen planlar'});assert.match(awai
 assert.equal(await bek.getByRole('button',{name:'Onayla'}).count(),1);assert.equal(await bek.getByRole('button',{name:'Geri Gönder'}).count(),1);
 assert.match(await p.getByRole('region',{name:'Sevke hazır, günü olmayan işler'}).innerText(),/SIP-15834/);
 assert.ok(await p.getByRole('region',{name:'Haftanın sevkleri'}).isVisible());
-await p.getByRole('link',{name:'Tablo',exact:true}).click();await p.waitForURL(/v=tablo/);assert.ok(await p.getByRole('table').first().isVisible());
+await p.getByRole('link',{name:'Tablo',exact:true}).click();await p.waitForURL(/v=tablo/);await p.getByRole('heading',{name:'Sevk Planı'}).waitFor();
 p=await ac('sevkiyat');await p.goto('http://localhost:3111/sevk/plan',{waitUntil:'networkidle'});
 assert.equal(await p.getByRole('button',{name:/^Onayla$|Geri Gönder/}).count(),0);
 console.log('pano: onay şeridi, hazır işler, tablo geçişi tamam');
 // Montaj: onay düğmesi görmez; üretimden gelecek işleri görür
 p=await ac('montaj');
-await p.goto('http://localhost:3111/sevk/plan?v=tablo&g=tum',{waitUntil:'networkidle'});
+await p.goto('http://localhost:3111/sevk/plan?v=tablo&onay=1',{waitUntil:'networkidle'});await p.getByRole('button',{name:/Kızılay İstasyonu 3/}).first().click();await p.getByRole('dialog').getByText('Onay Bekliyor').waitFor();
 assert.equal(await p.getByRole('button',{name:/^Onayla$|Geri Gönder/}).count(),0);
 await p.goto('http://localhost:3111/montaj?g=uretim',{waitUntil:'networkidle'});
 const satir=p.locator('main [role=table] [role=row]').filter({hasText:'SIP-15834'});

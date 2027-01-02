@@ -21,7 +21,7 @@ const KOYU = "dugme inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 
 const TON = { yesil: "bg-done-soft text-done", kirmizi: "bg-late-soft text-late", turuncu: "bg-warn-soft text-warn", gri: "bg-tile text-muted-foreground" };
 const sade = (t: string) => t.toLocaleLowerCase("tr").replace(/\s+/g, " ").trim();
 
-export function PlanAktar({ satirlar, ekipler }: { satirlar: AktarSatir[]; ekipler: Ekip[] }) {
+export function PlanAktar({ satirlar, ekipler, sinif = KOYU, ad = "Yapıştır" }: { satirlar: AktarSatir[]; ekipler: Ekip[]; sinif?: string; ad?: string }) {
   const router = useRouter();
   const [acik, setAcik] = useState(false);
   const [metin, setMetin] = useState("");
@@ -43,7 +43,7 @@ export function PlanAktar({ satirlar, ekipler }: { satirlar: AktarSatir[]; ekipl
       if (!s) return { satir: y.satir, no: y.no, bayi: "", ton: "kirmizi", not: "Planda yok (montajlı açık iş değil), atlanır", degisim: [] };
       if (y.hata) return { satir: y.satir, no: s.no, bayi: s.bayi, ton: "kirmizi", not: y.hata, degisim: [] };
       const e = ekipBul(y.ekip);
-      if (e === undefined) return { satir: y.satir, no: s.no, bayi: s.bayi, ton: "turuncu", not: `"${y.ekip}" ekip listesinde yok; Excel'de adı düzelt ya da tabloda seç`, degisim: [] };
+      if (e === undefined) return { satir: y.satir, no: s.no, bayi: s.bayi, ton: "turuncu", not: `"${y.ekip}" ekip listesinde yok; Excel'de adı düzelt ya da işe dokunup seç`, degisim: [] };
       const d: Degisim[] = [];
       if (y.proje && y.proje !== s.proje) d.push({ sid: s.sid, alan: "proje_turu", deger: y.proje });
       if (y.aciklama && y.aciklama !== s.aciklama) d.push({ sid: s.sid, alan: "aciklama", deger: y.aciklama });
@@ -67,7 +67,7 @@ export function PlanAktar({ satirlar, ekipler }: { satirlar: AktarSatir[]; ekipl
 
   return (
     <>
-      <button type="button" className={KOYU} onClick={() => setAcik(true)}><ClipboardPaste className="size-4 text-navy" aria-hidden />Yapıştır</button>
+      <button type="button" className={sinif} onClick={() => setAcik(true)}><ClipboardPaste className="size-4 text-navy" aria-hidden />{ad}</button>
       <Dialog open={acik} onOpenChange={(a) => { if (!bekliyor) setAcik(a); }}>
         <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col gap-3 sm:max-w-3xl">
           <DialogHeader>

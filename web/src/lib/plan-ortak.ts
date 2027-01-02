@@ -7,6 +7,10 @@ export type PlanSatir = {
   durum: { ton: string; ad: string }; hazir: number; toplam: number; sevkEdilen: number;
   /** Atölyede bekleyen parça: nerede ve kaç tane (sevk günü verilmişse "öne alındı" diye gösterilir). */
   eksik: { yer: string; adet: number } | null;
+  /** Hazır olmayan ürünler: kaç tane, hangi bölümde. */
+  eksikler: { ad: string; adet: number; yer: string }[];
+  /** "Ne gidiyor": kategori, sonra açıklama ya da ürünlerin kısa adları. */
+  ne: string;
   termin: string | null;
   /** Plan onay durumu. "yok": sevk ya da montaj günü yazılmamış (ekip seçilmiş olsa bile plan sayılmaz). */
   planDurum: PlanDurum; planNot: string;
@@ -18,7 +22,7 @@ export const PLAN_DURUM: Record<PlanDurum, { ad: string; renk: string }> = {
   geri_cevrildi: { ad: "Geri Çevrildi", renk: "bg-late-soft text-late" },
 };
 export type Ekip = { id: number; ad: string };
-export type PlanVeri = { satirlar: PlanSatir[]; ekipler: Ekip[]; projeler: string[] };
+export type PlanVeri = { satirlar: PlanSatir[]; ekipler: Ekip[] };
 
 /** Pazartesi başlangıçlı hafta: [pazartesi, pazar] (YYYY-AA-GG). */
 export function hafta(gun: string, kayma = 0): [string, string] {
@@ -27,6 +31,61 @@ export function hafta(gun: string, kayma = 0): [string, string] {
   const p = d.toISOString().slice(0, 10);
   d.setUTCDate(d.getUTCDate() + 6);
   return [p, d.toISOString().slice(0, 10)];
+}
+
+// ───────── Sevk Planı çıktısı: ekran, kağıt, PDF ve e-posta aynı gruplardan üretilir.
+
+const gunBic = (g: string, o: Intl.DateTimeFormatOptions) => new Date(g + "T00:00:00Z").toLocaleDateString("tr-TR", { ...o, timeZone: "UTC" });
+export const gunAdi = (g: string) => gunBic(g, { weekday: "long" });
+/** "5 Ocak" */
+export const gunAy = (g: string) => gunBic(g, { day: "numeric", month: "long" });
+/** "4 – 9 Ocak", ay değişiyorsa "28 Aralık – 3 Ocak". */
+export const aralik = (a: string, b: string) => (a.slice(0, 7) === b.slice(0, 7) ? `${+a.slice(8)} – ${gunAy(b)}` : `${gunAy(a)} – ${gunAy(b)}`);
+
+/** Malzemesinin tamamı gitmiş iş sevk planında yer tutmaz. */
+export const gitmedi = (x: PlanSatir) => x.sevkEdilen < x.toplam || x.toplam === 0;
+export type PlanGrup = { k: string; tur: "gec" | "gun" | "gitti"; gun: string | null; L: PlanSatir[] };
+
+/** Gün gün gruplar; günü geçmiş ve gitmemiş işler en üstte tek gruptur. `bas`/`son` verilmezse bütün günler gelir. */
+export function planGrupla(satirlar: PlanSatir[], { bugun, bas, son, gecen = true }: { bugun: string; bas?: string; son?: string; gecen?: boolean }): { gruplar: PlanGrup[]; gunsuz: PlanSatir[]; gitti: PlanSatir[] } {
+  const sira = (a: PlanSatir, b: PlanSatir) => (a.sevk ?? "").localeCompare(b.sevk ?? "") || a.ekipAd.localeCompare(b.ekipAd, "tr") || (a.randevu ?? "9999").localeCompare(b.randevu ?? "9999") || a.no.localeCompare(b.no, "tr", { numeric: true });
+  const acik = satirlar.filter(gitmedi), gruplar: PlanGrup[] = [];
+  const gec = gecen ? acik.filter((x) => x.sevk && x.sevk < bugun).sort(sira) : [];
+  if (gec.length) gruplar.push({ k: "gec", tur: "gec", gun: null, L: gec });
+  const gunler = new Map<string, PlanSatir[]>();
+  for (const x of acik.filter((y) => y.sevk && y.sevk >= bugun && (!bas || y.sevk >= bas) && (!son || y.sevk <= son)).sort(sira)) gunler.set(x.sevk!, [...(gunler.get(x.sevk!) ?? []), x]);
+  for (const [gun, L] of gunler) gruplar.push({ k: gun, tur: "gun", gun, L });
+  const tam = (x: PlanSatir) => x.toplam > 0 && x.hazir >= x.toplam;
+  const gunsuz = acik.filter((x) => !x.sevk).sort((a, b) => Number(tam(b)) - Number(tam(a)) || (a.termin ?? "9999").localeCompare(b.termin ?? "9999") || a.no.localeCompare(b.no, "tr", { numeric: true }));
+  return { gruplar, gunsuz, gitti: satirlar.filter((x) => !gitmedi(x)) };
+}
+
+/** Başlığın altındaki tek cümle: "Bu hafta 5 iş, 3 ekip çıkıyor. Birinin parçası eksik." */
+export function planCumle(gruplar: PlanGrup[], donem: string): string {
+  const L = gruplar.filter((g) => g.tur === "gun").flatMap((g) => g.L), gec = gruplar.find((g) => g.tur === "gec")?.L.length ?? 0;
+  const ekip = new Set(L.map((x) => x.ekip).filter(Boolean)).size, eksik = L.filter((x) => x.eksik).length, ekipsiz = L.filter((x) => !x.ekip).length;
+  return [
+    L.length ? `${donem} ${L.length} iş${ekip ? `, ${ekip} ekip` : ""} çıkıyor.` : `${donem} çıkacak iş yok.`,
+    eksik === 1 ? (L.length === 1 ? "Parçası eksik." : "Birinin parçası eksik.") : eksik ? `${eksik} işin parçası eksik.` : "",
+    ekipsiz ? `${ekipsiz} işin ekibi yok.` : "",
+    gec ? `${gec} işin günü geçti, gitmedi.` : "",
+  ].filter(Boolean).join(" ");
+}
+
+/** Hazırlık sütununun yazısı; `uyari` kırmızı yazılır. */
+export const hazirlik = (x: PlanSatir): { yazi: string; uyari: boolean } => (x.toplam === 0 ? { yazi: "Parça girilmemiş", uyari: false } : x.eksik ? { yazi: `${x.eksik.adet} parça eksik`, uyari: true } : { yazi: "Tamam", uyari: false });
+
+/** Kağıda giden satır: PDF ve e-posta bunu çizer. */
+export type BelgeSatir = { tarih: string; istasyon: string; no: string; il: string; ne: string; ekip: string; montaj: string; hazir: string; uyari: boolean; plan: string };
+export type PlanBelge = { baslik: string; alt: string; cumle: string; dosya: string; gruplar: { baslik: string; alt: string; gec: boolean; satirlar: BelgeSatir[] }[] };
+export function planBelge(gruplar: PlanGrup[], o: { donem: string; cumle: string; ekip: string | null; dosya: string }): PlanBelge {
+  return {
+    baslik: "Sevk Planı", alt: [o.donem, o.ekip].filter(Boolean).join(" · "), cumle: o.cumle, dosya: o.dosya,
+    gruplar: gruplar.map((g) => ({
+      baslik: g.tur === "gec" ? "Günü geçti" : g.gun ? gunAdi(g.gun) : "Gitti", alt: g.gun ? gunAy(g.gun) : "", gec: g.tur === "gec",
+      satirlar: g.L.map((x) => { const h = hazirlik(x); return { tarih: x.sevk ? gunAy(x.sevk) : "", istasyon: x.bayi, no: x.no, il: [x.il, x.ilce].filter(Boolean).join(" / "), ne: x.ne, ekip: x.ekipAd || "Ekip yok", montaj: x.randevu ? gunAy(x.randevu) : "—", hazir: h.yazi, uyari: h.uyari, plan: x.planDurum === "programda" ? "" : PLAN_DURUM[x.planDurum].ad }; }),
+    })),
+  };
 }
 
 /** Yapıştırılan Excel satırları. Sütun sırası ekibin tablosudur: No, Bayi, İl/İlçe, Proje Türü, Durum, Açıklama, Ekip, Sevk Tarihi, Montaj Başlama. */
