@@ -2,7 +2,7 @@
 // Her sayı ve her satır ilgili listeye ya da sipariş sayfasına gider.
 import Link from "next/link";
 import { ChartColumn, CalendarDays, ChevronRight, Flame, List, TriangleAlert, Truck, Wrench, type LucideIcon } from "lucide-react";
-import { Etiket, Secim } from "@/components/parca";
+import { Etiket } from "@/components/parca";
 import { AsamaCizgi } from "@/app/(app)/satis/kartlar";
 import { Tablo, type Sutun } from "@/components/tablo";
 import { ASAMALAR, ASAMA_RENK, IS_SUTUN, baslik, bugunTr, durum, kalanGun, katHex, kisaAd, sendenMi, siradaki, tarih, type Is } from "@/lib/satis";
@@ -34,7 +34,7 @@ function Ozet({ ikon: Ikon, ikonRenk, ad, href, n, renk, alt, ek }: { ikon: Luci
   );
 }
 
-export async function AnaEkran({ ad, yonetici, sb }: { ad: string; yonetici: boolean; sb: Sb }) {
+export async function AnaEkran({ ad, sb }: { ad: string; sb: Sb }) {
   const bugun = bugunTr();
   const pzt = haftaBasi(bugun);
   const hafta = Array.from({ length: 7 }, (_, i) => gunEkle(pzt, i));
@@ -89,7 +89,6 @@ export async function AnaEkran({ ad, yonetici, sb }: { ad: string; yonetici: boo
           <h1 className="t-sayfa">Merhaba, {baslik(ad).split(" ")[0]}</h1>
           <p className="t-yan">{new Date(bugun + "T00:00:00Z").toLocaleDateString("tr-TR", { day: "numeric", month: "long", weekday: "long", timeZone: "UTC" })}{bugunSevk || bugunMontaj ? <> · bugün {[bugunSevk ? `${bugunSevk} sevk` : "", bugunMontaj ? `${bugunMontaj} montaj başlıyor` : ""].filter(Boolean).join(", ")}</> : " · bugün planlı sevk ve montaj yok"}</p>
         </div>
-        {yonetici ? <div className="ml-auto max-sm:w-full"><Secim etiket="Görünüm" secenek={[{ href: "/ana", ad: "Satış", secili: true }, { href: "/ana?gorunum=yonetici", ad: "Yönetici", secili: false }]} /></div> : null}
       </div>
 
       <div className="mb-3 grid grid-cols-2 gap-3 xl:grid-cols-4">

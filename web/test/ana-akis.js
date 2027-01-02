@@ -27,8 +27,8 @@ await p.goto('http://localhost:3111/fiyat',{waitUntil:'networkidle'});
 assert.equal(await p.getByRole('navigation',{name:'Satış ekranları'}).getByRole('link',{name:'Fiyatlar'}).getAttribute('aria-current'),'page');
 await p.getByRole('navigation',{name:'Modüller'}).getByRole('link',{name:'Üretim'}).click();await p.waitForURL('**/uretim');
 assert.ok(await p.getByRole('navigation',{name:'Üretim ekranları'}).isVisible());
-// yönetici görünümü hâlâ ulaşılır
-await p.goto('http://localhost:3111/ana',{waitUntil:'networkidle'});await p.getByRole('link',{name:'Yönetici'}).click();await p.waitForURL('**gorunum=yonetici');
+// ayrı yönetici görünümü kaldırıldı; eski adres de tek ana ekranı açar
+await p.goto('http://localhost:3111/ana?gorunum=yonetici',{waitUntil:'networkidle'});assert.equal(await p.getByRole('group',{name:'Görünüm'}).count(),0);assert.match(await p.locator('main').innerText(),/Senden Bekleyen/);
 console.log('masaüstü hata',p.hatalar);
 // Satış ekranlarının hepsi aynı yazı setini kullanır: 12, 14, 16, 18, 28 ve büyük rakamlar için 40, 56.
 const SET=[12,14,16,24,30];
