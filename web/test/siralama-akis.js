@@ -21,7 +21,7 @@ await p.goto(U+'/uretim',{waitUntil:'networkidle'});await p.waitForTimeout(800);
 await p.goto(U+'/montaj',{waitUntil:'networkidle'});await p.getByText('Ekip Bekleyen Sipariş').first().waitFor();
 // Öteki tablolar: sıralanabilir ilk başlığa tıklanınca adres değişir, satır sayısı aynı kalır, sayfa hata vermez.
 const hata=[];p.on('pageerror',e=>hata.push(String(e)));
-for(const yol of ['/satis','/kargo','/hakedis','/sevk','/sevk?g=kargo','/montaj?g=biten','/depo','/depo?g=hareket','/urun']){
+for(const yol of ['/satis','/kargo','/hakedis','/sevk?g=kargo','/montaj?g=biten','/depo','/depo?g=hareket','/urun']){
   await p.goto(U+yol,{waitUntil:'networkidle'});const tb=p.getByRole('table').first();
   if(!await tb.count()){console.log(yol,'tablo yok (boş liste)');continue;}
   const VERI='[role=row]:has([role=cell] + [role=cell])';const n=await tb.locator(VERI).count(),bas=tb.getByRole('columnheader').getByRole('link');const kac=await bas.count();
@@ -30,11 +30,12 @@ for(const yol of ['/satis','/kargo','/hakedis','/sevk','/sevk?g=kargo','/montaj?
   assert.ok(await p.getByRole('table').first().locator('[aria-sort]').count()>=1,yol+': sıralı başlık işaretlenmedi');
   console.log(yol,'başlık',kac,'satır',n);
 }
-for(const yol of ['/satis','/kargo','/hakedis','/sevk','/survey']){
+for(const yol of ['/satis','/kargo','/hakedis','/survey']){
   await p.goto(U+yol,{waitUntil:'networkidle'});const il=p.getByLabel('İl',{exact:true});
   if(!await il.count()){console.log(yol,'il süzgeci yok (tek il ya da boş)');continue;}
+  if(!await il.isVisible())await p.locator('summary',{hasText:'Süzgeç'}).click();
   const v=await il.locator('option').nth(1).getAttribute('value');await il.selectOption(v);await p.waitForURL(/il=/);await p.waitForLoadState('networkidle');await p.waitForTimeout(500);
-  const ilce=p.getByLabel('İlçe',{exact:true});const k=await ilce.locator('option').count();
+  const ilce=p.getByLabel('İlçe',{exact:true});if(!await ilce.isVisible())await p.locator('summary',{hasText:'Süzgeç'}).click();const k=await ilce.locator('option').count();
   if(k>1){const w=await ilce.locator('option').nth(1).getAttribute('value');await ilce.selectOption(w);await p.waitForURL(/ilce=/);await p.waitForLoadState('networkidle');await p.waitForTimeout(700);}
   console.log(yol,'il',v,'ilçe seçeneği',k-1);
 }

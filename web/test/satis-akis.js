@@ -26,14 +26,27 @@ const KOK = "http://localhost:3111";
   // tablo başlıkları, kalem ve doküman sayısı, başlıktan sıralama
   await git("/satis", SATIR);
   const T = p.getByRole("table", { name: "Açık siparişler" });
-  assert.deepEqual((await T.getByRole("columnheader").allInnerTexts()).map((t) => t.trim()).filter(Boolean), ["Kategori", "Sip No", "Bayi", "Kalem", "Aşama", "Sorumlu", "Termin", "Durum"]);
-  const s3 = T.getByRole("row").filter({ hasText: "SIP-15834" }); assert.match(await s3.innerText(), /\n3\nÜretim\n/); assert.match(await s3.innerText(), /\nOG\n/);
+  assert.deepEqual((await T.getByRole("columnheader").allInnerTexts()).map((t) => t.trim()).filter(Boolean), ["Kategori", "Sip No", "İstasyon", "Nerede", "Sorumlu", "Termin"]);
+  const s3 = T.getByRole("row").filter({ hasText: "SIP-15834" }); assert.match(await s3.innerText(), /Üretim\n+Mobilya Kesim Merkezi, 9 \/ 14 parça hazır/); assert.match(await s3.innerText(), /\nOG\n/);
   await T.getByRole("link", { name: "Sip No" }).click(); await p.waitForURL("**sira=no**"); await p.waitForTimeout(600);
   const nolar = (await T.locator("[role=row] > [role=cell]:nth-child(3)").allInnerTexts()); assert.deepEqual(nolar, [...nolar].sort((a, b) => a.localeCompare(b, "tr", { numeric: true })), "Sip No artan sıralı");
   await T.getByRole("link", { name: "Sip No" }).click(); await p.waitForURL("**yon=azalan**");
   assert.ok(await p.getByRole("navigation", { name: "Aşama" }).getByRole("link", { name: /Hakediş 1/ }).isVisible());
   assert.ok(await T.getByRole("img", { name: "OPET Market" }).first().isVisible());
   await git("/satis?sor=-", SATIR); assert.equal(await satir(), 4, "atanmamış süzgeci");
+
+  // Satıştan bekleyen adımlar: düğme tek işse doğrudan o işe gider. Hızlı pencere: yazı hazır, WhatsApp bağlantısı, termin.
+  await git("/satis", SATIR);
+  const bek = p.getByRole("region", { name: "Satıştan bekleyen" }); assert.match(await bek.innerText(), /Survey günü yok[\s\S]*Hakediş hazırlanacak[\s\S]*Kargo numarası yok/);
+  assert.equal(await bek.getByRole("link", { name: /Numara gir/ }).getAttribute("href"), "/siparis/5");
+  await T.getByRole("button", { name: /Durumu yaz\s*: SIP-15834/ }).click(); await pencere().waitFor();
+  assert.match(await pencere().getByLabel("Bayiye gidecek yazı").inputValue(), /SIP-15834[\s\S]*üretimde/); await pencere().getByLabel("Bayiye gidecek yazı").fill("Deneme & yazı");
+  assert.match(await pencere().getByRole("link", { name: "WhatsApp'ta aç" }).getAttribute("href"), /^https:\/\/wa\.me\/(90\d{10})?\?text=Deneme%20%26%20yaz%C4%B1$/);
+  await pencere().getByRole("button", { name: "Termin" }).click(); const tp = p.getByRole("dialog", { name: "Termini Değiştir" }); await tp.getByLabel(/Yeni Termin/).fill("2027-02-01"); await tp.getByLabel(/Neden/).fill("Müşteri erteledi"); await tp.getByRole("button", { name: "Termini Kaydet" }).click(); await p.waitForTimeout(1200);
+  assert.match(await log(), /rpc\/siparis_termin_degistir .*"p_termin":"2027-02-01","p_neden":"Müşteri erteledi"/); await p.keyboard.press("Escape");
+  // Satışçı süzgeçsiz girince kendi işlerini, Herkes ile hepsini görür
+  await fetch("http://localhost:9999/__rol?rol=satis&kisi=1"); await git("/satis", SATIR); assert.equal(await p.getByRole("link", { name: "Benim işlerim" }).getAttribute("aria-current"), "true"); const benim = await satir(); assert.ok(benim >= 1 && benim < 8, "yalnız kendi işleri: " + benim);
+  await p.getByRole("link", { name: "Herkes", exact: true }).first().click(); await p.waitForURL(/sor=hepsi/); await p.waitForTimeout(700); assert.equal(await satir(), 8); await fetch("http://localhost:9999/__rol?rol=yonetici&kisi=1");
 
   // Üretimdeki sipariş: detay bölümleri
   await git("/siparis/3");

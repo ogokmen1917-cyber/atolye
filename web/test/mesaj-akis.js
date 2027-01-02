@@ -29,7 +29,7 @@ assert.deepEqual(boy.filter(x=>!SET.includes(x)),[],'set dışı yazı boyu');
 await p.goto(U+'/ana',{waitUntil:'networkidle'});const n=+(await p.getByRole('link',{name:/^Geciken: \d+/}).locator('b.sayi').first().innerText());
 await p.getByRole('link',{name:/^Geciken: \d+/}).click();await p.waitForURL(/gecik=1/);await p.waitForLoadState('networkidle');
 assert.equal(await p.locator('main [role=row] a[aria-label^="SIP-"], main [role=row] a[href^="/siparis/"]').count()>0,true);
-assert.ok(await p.getByRole('link',{name:new RegExp('Geciken\\s*'+n)}).first().isVisible(),'Geciken süzgeci seçili ve sayısı kartla aynı');
+await p.getByRole('navigation',{name:'Aşama'}).waitFor();const gc=p.getByRole('link',{name:/Termini geçen/});assert.match(await gc.innerText(),new RegExp('Termini geçen\\s*'+n+'$'),'sayısı kartla aynı');assert.equal(await gc.getAttribute('aria-current'),'true');
 // telefon: liste ve sohbet ayrı ekran, taşma yok, dokunma hedefleri en az 40px
 const t=await ac(390,800);await t.goto(U+'/mesaj',{waitUntil:'networkidle'});
 assert.ok(await t.getByRole('heading',{level:1,name:'Mesajlar'}).isVisible());assert.equal(await t.getByRole('log').count(),0);

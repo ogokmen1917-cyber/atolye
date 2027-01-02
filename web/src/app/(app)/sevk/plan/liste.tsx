@@ -6,18 +6,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import { toast } from "sonner";
+import { EkipAd } from "@/components/ekip-ad";
 import { PlanDurum } from "@/components/plan-durum";
 import { SipNo } from "@/components/tablo";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { planYaz, type PlanAlan } from "@/lib/islem";
-import { PLAN_DURUM, ekipRengi, gunAdi, gunAy, hazirlik, type Ekip, type PlanGrup, type PlanSatir } from "@/lib/plan-ortak";
+import { PLAN_DURUM, gunAdi, gunAy, hazirlik, type Ekip as EkipT, type PlanGrup, type PlanSatir } from "@/lib/plan-ortak";
 import { cn } from "@/lib/utils";
 
-const harf = (ad: string) => { const k = ad.split(/\s+/).filter(Boolean); return ((k[0]?.[0] ?? "") + (k.length > 1 ? k[k.length - 1][0] : k[0]?.[1] ?? "")).toLocaleUpperCase("tr"); };
-function EkipAd({ x }: { x: PlanSatir }) {
-  if (!x.ekip) return <span className="font-medium text-late">Ekip yok</span>;
-  return <span className="inline-flex max-w-full items-center gap-2"><i aria-hidden className="grid size-6 shrink-0 place-items-center rounded-full text-xs font-semibold text-white not-italic print:hidden" style={{ background: ekipRengi(x.ekip) }}>{harf(x.ekipAd)}</i><span className="truncate print:whitespace-normal">{x.ekipAd}</span></span>;
-}
+const Ekip = ({ x }: { x: PlanSatir }) => <EkipAd id={x.ekip} ad={x.ekipAd} />;
 const Durum = ({ x }: { x: PlanSatir }) => (x.planDurum === "programda" || x.planDurum === "yok" ? null : <span className={cn("rozet print:bg-transparent! print:px-0", PLAN_DURUM[x.planDurum].renk)}>{PLAN_DURUM[x.planDurum].ad}</span>);
 const yer = (x: PlanSatir) => [x.il, x.ilce].filter(Boolean).join(" / ") || "İl yok";
 
@@ -33,7 +30,7 @@ function Satir({ x, gec, ac }: { x: PlanSatir; gec?: boolean; ac: () => void }) 
         <Durum x={x} />
       </span>
       <span className="grid max-w-[46%] shrink-0 justify-items-end gap-1 text-right">
-        {x.sevk || x.ekip ? <EkipAd x={x} /> : null}
+        {x.sevk || x.ekip ? <Ekip x={x} /> : null}
         {gec && x.sevk ? <span className="t-kucuk text-late!">sevk {gunAy(x.sevk)}</span> : null}
         {x.randevu ? <span className="t-kucuk">montaj {gunAy(x.randevu)}</span> : null}
         {!x.sevk && !x.ekip ? <span className="t-kucuk">{h.uyari ? `${x.hazir} / ${x.toplam}` : "hazır"}</span> : null}
@@ -42,7 +39,7 @@ function Satir({ x, gec, ac }: { x: PlanSatir; gec?: boolean; ac: () => void }) 
   );
 }
 
-function Pencere({ x, ekipler, yazar, onaylar, kapat }: { x: PlanSatir; ekipler: Ekip[]; yazar: boolean; onaylar: boolean; kapat: () => void }) {
+function Pencere({ x, ekipler, yazar, onaylar, kapat }: { x: PlanSatir; ekipler: EkipT[]; yazar: boolean; onaylar: boolean; kapat: () => void }) {
   const router = useRouter();
   const [f, setF] = useState({ ekip: x.ekip ? String(x.ekip) : "", sevk: x.sevk ?? "", randevu: x.randevu ?? "", aciklama: x.aciklama });
   const [hata, setHata] = useState<string | null>(null);
@@ -75,7 +72,7 @@ function Pencere({ x, ekipler, yazar, onaylar, kapat }: { x: PlanSatir; ekipler:
     <DialogContent initialFocus={false} className="flex max-h-[calc(100dvh-1.5rem)] flex-col gap-0 overflow-y-auto p-4 max-sm:top-auto max-sm:bottom-0 max-sm:max-w-full max-sm:translate-y-0 max-sm:rounded-b-none max-sm:pb-[max(1rem,env(safe-area-inset-bottom))] sm:max-w-md">
       <div className="mb-3 pr-9"><p className="sayi text-xs text-primary"><SipNo no={x.no} /></p><DialogTitle className="text-lg leading-snug font-semibold">{x.bayi}</DialogTitle><DialogDescription className="t-kucuk">{yer(x)}{x.ne ? ` · ${x.ne}` : ""}</DialogDescription></div>
       <label className={SA}><span className="shrink-0 text-muted-foreground">Ekip</span>
-        {yazar ? <select aria-label={`${x.no} ekip`} value={f.ekip} disabled={bekliyor} onChange={(e) => yaz("ekip", e.target.value)} className={cn(KUTU, "max-w-[65%]")}><option value="">Ekip seç</option>{ekipler.map((e) => <option key={e.id} value={e.id}>{e.ad}</option>)}</select> : <EkipAd x={x} />}
+        {yazar ? <select aria-label={`${x.no} ekip`} value={f.ekip} disabled={bekliyor} onChange={(e) => yaz("ekip", e.target.value)} className={cn(KUTU, "max-w-[65%]")}><option value="">Ekip seç</option>{ekipler.map((e) => <option key={e.id} value={e.id}>{e.ad}</option>)}</select> : <Ekip x={x} />}
       </label>
       {gunSatiri("sevk", "Sevk günü")}
       {gunSatiri("randevu", "Montaj hedefi")}
@@ -95,7 +92,7 @@ function Pencere({ x, ekipler, yazar, onaylar, kapat }: { x: PlanSatir; ekipler:
   );
 }
 
-export function PlanListe({ gruplar, gunsuz, gitti, ekipler, yazar, onaylar, gunsuzAcik, bos }: { gruplar: PlanGrup[]; gunsuz: PlanSatir[]; gitti: PlanSatir[]; ekipler: Ekip[]; yazar: boolean; onaylar: boolean; gunsuzAcik: boolean; bos: string }) {
+export function PlanListe({ gruplar, gunsuz, gitti, ekipler, yazar, onaylar, gunsuzAcik, bos }: { gruplar: PlanGrup[]; gunsuz: PlanSatir[]; gitti: PlanSatir[]; ekipler: EkipT[]; yazar: boolean; onaylar: boolean; gunsuzAcik: boolean; bos: string }) {
   const [sid, setSid] = useState<number | null>(null);
   const secili = sid === null ? null : [...gruplar.flatMap((g) => g.L), ...gunsuz, ...gitti].find((x) => x.sid === sid) ?? null;
   const tamam = gunsuz.filter((x) => !x.eksik).length;
@@ -125,9 +122,9 @@ export function PlanListe({ gruplar, gunsuz, gitti, ekipler, yazar, onaylar, gun
               <tbody key={g.k}>{g.L.map((x, i) => { const h = hazirlik(x), T = cn(TD, !i && "border-t-input"); return (
                 <tr key={x.sid} onClick={() => setSid(x.sid)} className="cursor-pointer hover:bg-tile print:break-inside-avoid">
                   <td className={cn(T, i > 0 && "border-t-transparent")}>{!i ? <b className={cn("block font-semibold", g.tur === "gec" && "text-late")}>{g.gun ? gunAdi(g.gun) : "Günü geçti"}</b> : null}{g.tur === "gec" ? <span className="t-kucuk">{gunAy(x.sevk!)}</span> : !i ? <span className="t-kucuk">{gunAy(g.gun!)}</span> : null}</td>
-                  <td className={T}><button type="button" onClick={(e) => { e.stopPropagation(); setSid(x.sid); }} className="block min-h-0! max-w-full text-left font-medium outline-none hover:underline focus-visible:ring-2 focus-visible:ring-navy">{x.bayi}</button><span className="block t-kucuk"><span className="text-primary"><SipNo no={x.no} /></span> · {yer(x)}</span></td>
+                  <td className={T}><button type="button" onClick={(e) => { e.stopPropagation(); setSid(x.sid); }} className="block min-h-0! max-w-full text-left font-medium outline-none hover:underline focus-visible:ring-2 focus-visible:ring-navy">{x.bayi}</button><span className="block t-kucuk"><span className="sayi text-primary"><SipNo no={x.no} /></span> · {yer(x)}</span></td>
                   <td className={cn(T, "break-words")}>{x.ne || "—"}</td>
-                  <td className={T}><EkipAd x={x} /></td>
+                  <td className={T}><Ekip x={x} /></td>
                   <td className={T}>{x.randevu ? gunAy(x.randevu) : "—"}</td>
                   <td className={T}><span className={cn("block", h.uyari && "font-medium text-late")}>{h.yazi}</span><Durum x={x} /></td>
                 </tr>); })}</tbody>

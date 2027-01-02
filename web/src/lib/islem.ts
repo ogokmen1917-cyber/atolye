@@ -565,6 +565,31 @@ export async function planTopluGonder(sidler: number[], f: Form): Promise<Sonuc>
   }
   return { mesaj: `${n} plan onaya gönderildi` };
 }
+/** Seçilen işleri tek seferde plana alır: ekip, sevk günü ve montaj hedefi hepsine yazılır. Onaylayan yazıyorsa plan hemen
+ * programa girer; sevkiyat ve montaj yazıyorsa aynı adımda onaya gider. */
+export async function planaAl(sidler: number[], f: Form): Promise<Sonuc> {
+  const S = [...new Set(sidler)], gun = (g?: string) => /^\d{4}-\d{2}-\d{2}$/.test(g ?? "");
+  if (!S.length || S.length > 100 || S.some((x) => !Number.isInteger(x))) return { hata: "Plana alınacak iş seç." };
+  if (!/^\d+$/.test(f.ekip ?? "")) return { hata: "Ekip seç." };
+  if (!gun(f.sevk) || !gun(f.randevu)) return { hata: "Sevk gününü ve montaj hedefini seç." };
+  if (f.randevu < f.sevk) return { hata: "Montaj hedefi sevk gününden önce olamaz." };
+  let n = 0;
+  for (const sid of S) {
+    for (const [alan, deger] of [["ekip", f.ekip], ["sevk_plan", f.sevk], ["randevu", f.randevu]] as [PlanAlan, string][]) {
+      const r = await planYaz(sid, alan, deger, uuid(`${f.islem}-${sid}-${alan}`));
+      if (r.hata) return { hata: `${n} iş plana alındı, sonra durdu. ${r.hata}` };
+    }
+    n++;
+  }
+  const sb = await sunucuSb();
+  const { data } = await sb.from("montaj_isi").select("siparis_id,plan_durum").in("siparis_id", S);
+  const gidecek = ((data ?? []) as { siparis_id: number; plan_durum: string | null }[]).filter((x) => x.plan_durum === "taslak" || x.plan_durum === "geri_cevrildi").map((x) => x.siparis_id);
+  if (gidecek.length) {
+    const r = await planTopluGonder(gidecek, { islem: uuid(`${f.islem}-onay`) });
+    if (r.hata) return { hata: `İşler plana alındı ama onaya gönderilemedi. ${r.hata}` };
+  }
+  return { mesaj: `${n} iş plana alındı${gidecek.length ? ", onaya gönderildi" : ""}` };
+}
 /** Excel'den yapıştırılan satırları sırayla yazar; ilk hatada durur ve kaçıncı satırda kaldığını söyler. */
 export async function planAktar(L: { sid: number; alan: PlanAlan; deger: string; islem: string }[]): Promise<Sonuc> {
   if (!L.length) return { hata: "Aktarılacak değişiklik yok." };

@@ -7,25 +7,26 @@ const ses=Buffer.from(JSON.stringify({access_token:'x.eyJzdWIiOiJ1MSIsImV4cCI6ND
 const ac=async(w,h)=>{const ctx=await b.newContext({viewport:{width:w,height:h}});await ctx.addCookies([{name:'duz',value:'1',domain:'localhost',path:'/'},{name:'sb-localhost-auth-token',value:'base64-'+ses,domain:'localhost',path:'/'}]);const p=await ctx.newPage();p.hatalar=[];p.on('console',m=>{if(m.type()==='error')p.hatalar.push(m.text().slice(0,200))});return p};
 const U='http://localhost:3111';const log=async()=>(await (await fetch('http://localhost:9999/__log')).json());const son=async(re)=>(await log()).filter(x=>re.test(x)).pop();
 const p=await ac(1440,900);const d=p.getByRole('dialog');
-// ── Sevkiyat: üretimi süren işin hazır parçaları da listede; montajlı iş ekipsiz sevk edilmez
-await p.goto(U+'/sevk',{waitUntil:'networkidle'});const st=p.getByRole('table',{name:'Sevk bekleyenler'});await st.waitFor();
-// Sevkiyat gruplu gelir: açılan grupta Esentepe, öbür grup soldan seçilince Kartal görünür
-assert.match(await st.innerText(),/Esentepe/i);assert.doesNotMatch(await st.innerText(),/Kartal/i);await p.getByRole('navigation',{name:'Gruplar'}).getByRole('link',{name:/Parçalı Sevk/}).click();await st.getByText(/Kartal/i).first().waitFor();assert.match(await st.getByRole('row').filter({hasText:'SIP-15834'}).innerText(),/Ekip Atanmadı/);
-assert.equal(await st.getByRole('row').filter({hasText:'SIP-15834'}).getByRole('link',{name:/Yükle/}).count(),0);assert.ok(await st.getByRole('row').filter({hasText:'SIP-15834'}).getByRole('link',{name:/^Ekip Ata\s*:/}).isVisible());
+// ── Sevkiyat: montajsız hazır iş Yüklenecek'te; montajlı, günsüz iş Gün verilecek'te ve ekipsizken yüklenemez
+await p.goto(U+'/sevk',{waitUntil:'networkidle'});const yk=p.getByRole('region',{name:'Yüklenecekler'}),gv=p.getByRole('region',{name:'Gün verilecekler'});await yk.waitFor();
+assert.match(await yk.innerText(),/Esentepe/i);assert.doesNotMatch(await yk.innerText(),/Kartal/i);
+await p.getByRole('button',{name:/^Gün verilecek/}).click();await gv.getByText(/Kartal/i).first().waitFor();assert.match(await gv.innerText(),/İstanbul[\s\S]*5 parça eksik, kısmi gider/);assert.equal(await gv.getByRole('link',{name:/^Yükle/}).count(),0);
+// arama üç listeye birden bakar; yazarken süzer
+await p.getByLabel('Sevkiyatta ara').fill('esentepe');await yk.waitFor();assert.equal(await gv.count(),0);await p.getByLabel('Sevkiyatta ara').fill('15834');await gv.waitFor();assert.equal(await yk.count(),0);await p.getByLabel('Sevkiyatta ara').fill('yokboyle');await p.getByText(/için sevkiyatta iş yok/).waitFor();await p.getByRole('button',{name:'Aramayı temizle'}).click();
 await p.goto(U+'/sevk/yukle/3',{waitUntil:'networkidle'});const oz=p.getByRole('region',{name:'Sevkiyat özeti'});assert.match(await oz.innerText(),/Montaj ekibi[\s\S]*Atanmadı/);assert.ok(await oz.getByRole('button',{name:/Onayla ve Sevk Et/}).isDisabled());
 assert.match(await p.getByRole('region',{name:'Bu sevkiyatta gitmeyecekler'}).innerText(),/KASA BANKOSU/);
 // fabrika teslim iş: yükleme ekranı tam sayfa; kalemler işaretli gelir, − ile adet düşer, kalan eksik kalır
-await p.goto(U+'/sevk',{waitUntil:'networkidle'});await st.getByRole('link',{name:/Yükle: SIP-15843/}).click();await p.waitForURL('**/sevk/yukle/7');
+await p.goto(U+'/sevk',{waitUntil:'networkidle'});await yk.getByRole('link',{name:/Yükle: SIP-15843/}).click();await p.waitForURL('**/sevk/yukle/7');
 const hz=p.getByRole('region',{name:'Sevke hazır'});await hz.getByText('TEŞHİR STANDI').waitFor();const oz2=p.getByRole('region',{name:'Sevkiyat özeti'});assert.match(await oz2.innerText(),/Gidecek\s*9 parça/);
 await hz.getByRole('button',{name:'TEŞHİR STANDI bir azalt'}).click();await hz.getByRole('button',{name:'TEŞHİR STANDI bir azalt'}).click();
 assert.equal((await hz.getByLabel('TEŞHİR STANDI gidecek adet').innerText()).trim(),'2');assert.match(await oz2.innerText(),/Gidecek\s*7 parça/);assert.match(await oz2.innerText(),/Eksik kalacak\s*2 parça/);assert.match(await hz.innerText(),/2\s*eksik kalır/);
 await oz2.getByLabel('Araç plakası').fill('06 abc  123');await oz2.getByLabel('Şoför').fill('Yusuf Kaya');await oz2.getByRole('button',{name:/Onayla ve Sevk Et/}).click();await p.waitForURL(/\/sevk$/);
 let L=await son(/rpc\/sevk_olustur/);let g=JSON.parse(L.slice(L.indexOf('{')));assert.equal(g.p_siparis,7);assert.equal(g.p_parcalar.length,7);assert.deepEqual(g.p_hazir,{});assert.equal(g.p_plaka,'06 ABC 123');assert.equal(g.p_sofor,'Yusuf Kaya');assert.equal(g.p_not,null);
 // kargo sekmesi ve son gidenler
-await p.getByRole('link',{name:/Kargoya Verilecek/}).click();await p.waitForURL('**g=kargo');const kt=p.getByRole('table',{name:'Kargoya verilecekler'});await kt.waitFor();
+await p.getByRole('link',{name:/^Kargo /}).click();await p.waitForURL('**g=kargo');const kt=p.getByRole('table',{name:'Kargoya verilecekler'});await kt.waitFor();
 await kt.getByRole('button',{name:/Kargoyu Kapat/}).click();await d.locator('#i-no').fill('YK123456');await d.getByRole('button',{name:'Kargoyu Kapat'}).click();await d.waitFor({state:'hidden'});
 assert.match(await son(/rpc\/kargo_kapat/),/"p_siparis":5,"p_kargo_no":"YK123456"/);
-await p.getByRole('link',{name:/Son Gidenler/}).click();await p.getByRole('table',{name:'Son gidenler'}).waitFor();assert.match(await p.getByRole('table').innerText(),/06 ABC 123/);
+await p.getByRole('link',{name:/Son Gidenler/i}).click();await p.getByRole('table',{name:'Son gidenler'}).waitFor();assert.match(await p.getByRole('table').innerText(),/06 ABC 123/);
 // ── Montaj: ekip bekleyen iş, ekip atama, sahaya çıkarma, ekiplere göre
 await p.goto(U+'/montaj',{waitUntil:'networkidle'});const mt=p.getByRole('region',{name:'Ekip bekleyen işler'});await mt.waitFor();assert.match(await mt.innerText(),/Kartal/i);
 // sürükle bırak: kart ekibin üstüne bırakılınca o ekibe atanır
@@ -61,6 +62,10 @@ await p.goto(U+'/kargo',{waitUntil:'networkidle'});await p.getByRole('table',{na
 assert.equal(await p.getByRole('navigation',{name:'Satış ekranları'}).getByRole('link',{name:'Kargo'}).getAttribute('aria-current'),'page');
 await p.goto(U+'/kapali',{waitUntil:'networkidle'});await p.getByRole('heading',{name:'Kapalı Siparişler'}).waitFor();assert.equal(await p.getByRole('navigation',{name:'Aşama'}).count(),0);
 await p.goto(U+'/satis?il=ANTALYA',{waitUntil:'networkidle'});await p.getByRole('table',{name:'Açık siparişler'}).waitFor();assert.equal(await p.locator("main [role=table] a[href^='/siparis/']").count(),1);
+// topluca plana al: ekip, sevk günü ve montaj hedefi tek seferde yazılır
+await p.goto(U+'/sevk?g=gun',{waitUntil:'networkidle'});const pa=p.getByRole('complementary',{name:'Plana al'});assert.ok(await pa.getByRole('button',{name:'Önce iş seç'}).isDisabled());await gv.getByRole('checkbox',{name:'İstanbul: hepsini seç'}).click();assert.equal(await gv.getByRole('checkbox',{name:/SIP-15834/}).getAttribute('aria-checked'),'true');
+await pa.getByRole('button',{name:'Ekip 2'}).click();await pa.getByRole('button',{name:'Bugün',exact:true}).click();await pa.getByRole('button',{name:'2 gün sonra'}).click();await pa.getByRole('button',{name:'1 işi plana al'}).click();await p.getByText(/1 iş plana alındı/).waitFor();
+{const bg=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Istanbul'}),ik=new Date(Date.parse(bg+'T00:00:00Z')+2*864e5).toISOString().slice(0,10);const Y=(await log()).filter(x=>/rpc\/plan_yaz/.test(x)).map(x=>JSON.parse(x.slice(x.indexOf('{')))).map(x=>[x.p_siparis,x.p_alan,x.p_deger]);assert.deepEqual(Y,[[3,'ekip','2'],[3,'sevk_plan',bg],[3,'randevu',ik]]);}
 console.log('masaüstü hata',p.hatalar);assert.deepEqual(p.hatalar,[]);
 const YOL=['/sevk','/sevk?g=kargo','/sevk?g=giden','/montaj','/montaj?g=ekip','/urun','/urun/100','/depo','/depo?g=malzeme','/depo?g=urun','/depo?g=hareket','/kargo','/kapali'];
 const SET=[12,14,16,24,30];

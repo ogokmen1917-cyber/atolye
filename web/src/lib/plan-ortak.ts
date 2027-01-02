@@ -33,6 +33,14 @@ export function hafta(gun: string, kayma = 0): [string, string] {
   return [p, d.toISOString().slice(0, 10)];
 }
 
+export const gunEkle = (g: string, n: number) => new Date(Date.parse(g + "T00:00:00Z") + n * 86400000).toISOString().slice(0, 10);
+/** Plana alırken düğme olarak sunulan günler: bugün, yarın ve sonraki iki iş günü (Pazar atlanır). */
+export function gunSecenek(bugun: string): { gun: string; ad: string }[] {
+  const L = [{ gun: bugun, ad: "Bugün" }, { gun: gunEkle(bugun, 1), ad: "Yarın" }];
+  for (let i = 2; L.length < 4; i++) { const g = gunEkle(bugun, i); if (new Date(g + "T00:00:00Z").getUTCDay()) L.push({ gun: g, ad: `${gunAdi(g)} ${+g.slice(8)}` }); }
+  return L;
+}
+
 // ───────── Sevk Planı çıktısı: ekran, kağıt, PDF ve e-posta aynı gruplardan üretilir.
 
 const gunBic = (g: string, o: Intl.DateTimeFormatOptions) => new Date(g + "T00:00:00Z").toLocaleDateString("tr-TR", { ...o, timeZone: "UTC" });

@@ -40,5 +40,5 @@ assert.deepStrictEqual(kon,[]);// ── Planı Onayla: pencere planlı sipariş
 await p.goto('http://localhost:3111/uretim/plan',{waitUntil:'networkidle'});await p.getByRole('button',{name:'Planı Onayla'}).click();const od=p.getByRole('dialog');await od.waitFor();
 assert.match(await od.innerText(),/hazır olacağı gün[\s\S]*SIP-/);assert.ok(await od.getByRole('checkbox').count()>=1);await p.screenshot({path:'/tmp/gor/Plan_onay.jpg',type:'jpeg',quality:82});
 const ob=od.getByRole('button',{name:/Siparişi Onayla|Sipariş Seç/});if(await ob.isEnabled()){await ob.click();await p.getByText(/planı onaylandı/).first().waitFor();}else{await p.keyboard.press('Escape');}
-await p.goto('http://localhost:3111/sevk?g=hazirlanan',{waitUntil:'networkidle'});await p.getByText('Planı onaylanmış, üretimi süren iş yok.').waitFor();
+await p.goto('http://localhost:3111/sevk?g=hazirlanan',{waitUntil:'networkidle'});assert.equal(await p.getByRole('button',{name:/^Üretimde/}).getAttribute('aria-pressed'),'true');
 console.log('GEÇTİ: plan tahtası');await b.close()})();
